@@ -1,0 +1,47 @@
+// Processo principale Electron generato da prepara.py
+const { app, BrowserWindow, session, shell, desktopCapturer } = require('electron');
+const path = require('path');
+
+const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
+  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let win;
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280, height: 800, minWidth: 800, minHeight: 500,
+    title: "Botte in Prima Pagina",
+    backgroundColor: '#ffd400',
+    icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
+    autoHideMenuBar: true,
+    webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false },
+  });
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // i link esterni si aprono nel browser di sistema
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e, url) => {
+    if (/^https?:/.test(url)) { e.preventDefault(); shell.openExternal(url); }
+  });
+}
+
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+
+app.whenReady().then(() => {
+  const s = session.defaultSession;
+  s.setPermissionRequestHandler((_wc, perm, cb) => cb(ALLOWED.has(perm)));
+  s.setPermissionCheckHandler((_wc, perm) => ALLOWED.has(perm));
+  // condivisione schermo (getDisplayMedia)
+  s.setDisplayMediaRequestHandler((_req, cb) => {
+    desktopCapturer.getSources({ types: ['screen', 'window'] })
+      .then(src => cb(src.length ? { video: src[0], audio: process.platform === 'win32' ? 'loopback' : undefined } : {}))
+      .catch(() => cb({}));
+  }, { useSystemPicker: true });
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

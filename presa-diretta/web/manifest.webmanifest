@@ -1,0 +1,43 @@
+{
+  "name": "Presa diretta",
+  "short_name": "Presa diretta",
+  "description": "Registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio, si fa suonare all’IA lo strumento che manca, si mixa con plugin e AUX, si pulisce l’audio con l’editing automatico, si monta il video su una timeline e si fanno prove online. Interfaccia italiana in grigio-blu da console, cinque schermate: Registra, Mixa, Timeline, Monta, Prove online.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "lang": "it",
+  "dir": "ltr",
+  "theme_color": "#2a343a",
+  "background_color": "#2a343a",
+  "categories": [
+    "music",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

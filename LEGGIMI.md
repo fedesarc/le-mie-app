@@ -1,0 +1,81 @@
+# Versioni installabili
+
+Due strade, per le due app (**Botte in Prima Pagina** e **Presa diretta**):
+
+| Piattaforma | Come |
+|---|---|
+| Windows, macOS, Linux, ChromeOS | PWA da Chrome/Edge, **oppure** app desktop vera (.exe / .dmg / .AppImage) |
+| Android | PWA ("Installa app"); per il Play Store vedi sotto |
+| iPhone / iPad | PWA (Safari → Condividi → Aggiungi alla schermata Home) |
+
+```
+Versioni installabili/
+├── prepara.py                 ← rigenera tutto dagli HTML originali
+├── index.html                 ← pagina iniziale con le due app (per il sito)
+├── .github/workflows/         ← compilazione automatica su GitHub
+├── botte-in-prima-pagina/
+│   ├── web/                   ← PWA: index.html, manifest, service worker, icone
+│   └── desktop/               ← progetto Electron (app desktop)
+└── presa-diretta/
+    ├── web/
+    └── desktop/
+```
+
+## Quando aggiorni un'app
+
+Sostituisci l'HTML nella cartella `APP create` su Dropbox (se cambia il nome del file, aggiornalo in `APPS` dentro `prepara.py`) e lancia:
+
+```bash
+python3 prepara.py
+```
+
+Le icone stanno in `*/web/icons/`: puoi sostituirle con le tue, stessi nomi e misure (`icon-1024.png` serve per le app desktop).
+
+## 1. PWA (tutte le piattaforme)
+
+Una PWA si installa solo da un indirizzo **https**. Il modo più semplice, gratis:
+
+- **GitHub Pages**: crea un repository con il contenuto di questa cartella, in *Settings → Pages* scegli *Source: GitHub Actions*. Il workflow `web.yml` pubblica il sito a ogni push su `main`: `https://<utente>.github.io/<repo>/botte/` e `.../presa-diretta/`.
+- In alternativa **Netlify Drop** o **Cloudflare Pages**: trascini la cartella `web` di un'app e ottieni l'indirizzo.
+
+Poi dal dispositivo apri l'indirizzo e installa (le istruzioni sono anche nella pagina iniziale). Dopo la prima apertura le app funzionano offline; il gioco online e le prove online richiedono la rete.
+
+Prova in locale (solo su questo Mac, l'installazione funziona anche da `localhost`):
+
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+e apri http://127.0.0.1:8080 in Chrome.
+
+### Store degli smartphone
+
+Con l'indirizzo https pubblicato, [PWABuilder](https://www.pwabuilder.com) crea dal manifest i pacchetti per Google Play (Android), Microsoft Store e App Store (quest'ultimo richiede Xcode e un account Apple Developer).
+
+## 2. App desktop (Electron)
+
+Ogni cartella `desktop/` è un progetto Electron pronto. Il microfono, la fotocamera, il MIDI (Presa diretta) e la condivisione schermo sono già abilitati.
+
+**Su GitHub (consigliato, crea tutte e tre le piattaforme):** nel repository vai su *Actions → App desktop → Run workflow*. Alla fine scarichi da quella pagina i file `.dmg` (Mac, Intel e Apple Silicon), `.exe` (Windows: installer e versione portable) e `.AppImage` (Linux). Se fai push di un tag `v1.0.0` crea anche una *Release* con i file allegati.
+
+**Sul tuo computer:** serve [Node.js](https://nodejs.org) (versione LTS). Poi, nella cartella `desktop` di un'app:
+
+```bash
+npm install
+npm start          # prova l'app
+npm run dist       # crea l'installabile per il sistema su cui sei, in dist/
+```
+
+Per aggiornare il numero di versione cambia `"version"` in `desktop/package.json` (`prepara.py` lo conserva).
+
+### Avvisi alla prima apertura
+
+Le app non sono firmate digitalmente (la firma costa: Apple Developer 99 $/anno, certificato per Windows a parte), quindi:
+
+- **macOS**: clic destro sull'app → *Apri* → *Apri*. Se dice che è "danneggiata", nel Terminale: `xattr -cr "/Applications/Presa diretta.app"`.
+- **Windows**: SmartScreen → *Ulteriori informazioni* → *Esegui comunque*.
+- **Linux**: rendi eseguibile l'AppImage (`chmod +x`) e aprila.
+
+## Cosa cambia rispetto all'anteprima in Claude
+
+Le funzioni che usano l'IA di Claude (generare un lottatore con l'IA, far suonare all'IA uno strumento) e le stanze di Claude esistono solo dentro Claude: nelle versioni installate le app usano già da sole il loro ripiego, come nella versione in file. Il gioco online passa dal collegamento diretto PeerJS.

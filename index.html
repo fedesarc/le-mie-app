@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le mie app</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f1ec; color: #1d1d1b; }
+  main { max-width: 640px; padding: 32px 20px; }
+  h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  p { margin: 0 0 24px; opacity: .75; line-height: 1.45; }
+  .apps { display: grid; gap: 14px; }
+  a.app { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 16px; background: #fff;
+          color: inherit; text-decoration: none; box-shadow: 0 1px 3px #0002; }
+  a.app:hover { box-shadow: 0 3px 12px #0003; }
+  a.app img { width: 64px; height: 64px; border-radius: 14px; }
+  a.app b { display: block; font-size: 1.1rem; }
+  a.app span { font-size: .9rem; opacity: .7; }
+  details { margin-top: 28px; font-size: .92rem; line-height: 1.5; }
+  summary { cursor: pointer; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { background: #17191a; color: #eee; } a.app { background: #222527; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Le mie app</h1>
+  <p>Apri un'app e installala sul tuo dispositivo: funziona anche senza connessione.</p>
+  <div class="apps">
+    <a class="app" href="botte/"><img src="botte/icons/icon-192.png" alt=""><div><b>Botte in Prima Pagina</b><span>Picchiaduro a fumetti, da soli, in compagnia o online</span></div></a>
+    <a class="app" href="presa-diretta/"><img src="presa-diretta/icons/icon-192.png" alt=""><div><b>Presa diretta</b><span>Registratore multitraccia audio, MIDI e video</span></div></a>
+  </div>
+  <details>
+    <summary>Come si installa</summary>
+    <ul>
+      <li><b>Chrome o Edge</b> (Windows, Mac, Linux, ChromeOS): icona di installazione nella barra degli indirizzi, oppure menu ⋮ → Installa app.</li>
+      <li><b>Android</b>: menu ⋮ → Installa app (o Aggiungi a schermata Home).</li>
+      <li><b>iPhone e iPad</b>: in Safari, Condividi → Aggiungi alla schermata Home.</li>
+      <li><b>Safari su Mac</b>: menu File → Aggiungi al Dock.</li>
+    </ul>
+  </details>
+</main>
+</body>
+</html>

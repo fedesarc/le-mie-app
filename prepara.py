@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Genera le versioni installabili (PWA + progetto desktop Electron) delle app HTML.
+
+Rilancialo ogni volta che aggiorni uno dei file HTML originali:
+    python3 prepara.py
+
+Per ogni app crea/aggiorna:
+    <app>/web/       PWA installabile da browser (Windows, macOS, Linux, Android, iOS, ChromeOS)
+    <app>/desktop/   progetto Electron che produce .dmg (macOS), .exe (Windows), .AppImage (Linux)
+Le icone in <app>/web/icons/ non vengono toccate: puoi sostituirle con le tue (stessi nomi e misure).
+"""
+import hashlib
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+# cartella con gli HTML originali (Dropbox); se non c'è, usa la cartella superiore
+SRC = Path.home() / "Library/CloudStorage/Dropbox/Fedes/APP create"
+if not SRC.exists():
+    SRC = ROOT.parent
+
+APPS = [
+    {
+        "dir": "botte-in-prima-pagina",
+        "src": "Botte in Prima Pagina_5.html",
+        "name": "Botte in Prima Pagina",
+        "short": "Botte!",
+        "pkg": "botte-in-prima-pagina",
+        "app_id": "app.botte.primapagina",
+        "theme": "#ffd400",
+        "bg": "#ffd400",
+        "categories": ["games", "entertainment"],
+        "mac_category": "public.app-category.action-games",
+        "linux_category": "Game",
+        "mic": "Il gioco usa il microfono solo se lo attivi tu.",
+        "cam": "La fotocamera serve per creare un lottatore da una foto.",
+        "size": [1280, 800],
+    },
+    {
+        "dir": "presa-diretta",
+        "src": "Presa diretta_4.html",
+        "name": "Presa diretta",
+        "short": "Presa diretta",
+        "pkg": "presa-diretta",
+        "app_id": "app.presadiretta.recorder",
+        "theme": "#2a343a",
+        "bg": "#2a343a",
+        "categories": ["music", "productivity", "utilities"],
+        "mac_category": "public.app-category.music",
+        "linux_category": "AudioVideo",
+        "mic": "Presa diretta registra l'audio dagli ingressi che scegli.",
+        "cam": "Presa diretta registra il video dalle fotocamere che scegli.",
+        "size": [1440, 900],
+    },
+]
+
+HEAD_SNIPPET = """
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="{short}">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {{
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {{}}));
+}}
+</script>
+"""
+
+SW = """// Service worker generato da prepara.py - versione {version}
+const CACHE = '{pkg}-{version}';
+const CORE = ['./', 'index.html', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+// librerie esterne da tenere anche offline
+const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
+
+self.addEventListener('install', e => {{
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+}});
+self.addEventListener('activate', e => {{
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('{pkg}-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+}});
+self.addEventListener('fetch', e => {{
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (req.mode === 'navigate') {{
+    // rete prima (per avere gli aggiornamenti), cache se offline
+    e.respondWith(fetch(req).then(r => {{
+      const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r;
+    }}).catch(() => caches.match('index.html')));
+    return;
+  }}
+  const sameOrigin = url.origin === location.origin;
+  if (!sameOrigin && !CDN.some(p => req.url.startsWith(p))) return;
+  e.respondWith(caches.match(req).then(hit => {{
+    const net = fetch(req).then(r => {{
+      if (r.ok || r.type === 'opaque') {{ const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }}
+      return r;
+    }}).catch(() => hit);
+    return hit || net;
+  }}));
+}});
+"""
+
+MAIN_JS = """// Processo principale Electron generato da prepara.py
+const {{ app, BrowserWindow, session, shell, desktopCapturer }} = require('electron');
+const path = require('path');
+
+const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
+  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let win;
+function createWindow() {{
+  win = new BrowserWindow({{
+    width: {w}, height: {h}, minWidth: 800, minHeight: 500,
+    title: {title},
+    backgroundColor: '{bg}',
+    icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
+    autoHideMenuBar: true,
+    webPreferences: {{ contextIsolation: true, sandbox: true, backgroundThrottling: false }},
+  }});
+  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  // i link esterni si aprono nel browser di sistema
+  win.webContents.setWindowOpenHandler(({{ url }}) => {{
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return {{ action: 'deny' }};
+  }});
+  win.webContents.on('will-navigate', (e, url) => {{
+    if (/^https?:/.test(url)) {{ e.preventDefault(); shell.openExternal(url); }}
+  }});
+}}
+
+app.on('second-instance', () => {{ if (win) {{ if (win.isMinimized()) win.restore(); win.focus(); }} }});
+
+app.whenReady().then(() => {{
+  const s = session.defaultSession;
+  s.setPermissionRequestHandler((_wc, perm, cb) => cb(ALLOWED.has(perm)));
+  s.setPermissionCheckHandler((_wc, perm) => ALLOWED.has(perm));
+  // condivisione schermo (getDisplayMedia)
+  s.setDisplayMediaRequestHandler((_req, cb) => {{
+    desktopCapturer.getSources({{ types: ['screen', 'window'] }})
+      .then(src => cb(src.length ? {{ video: src[0], audio: process.platform === 'win32' ? 'loopback' : undefined }} : {{}}))
+      .catch(() => cb({{}}));
+  }}, {{ useSystemPicker: true }});
+  createWindow();
+  app.on('activate', () => {{ if (BrowserWindow.getAllWindows().length === 0) createWindow(); }});
+}});
+
+app.on('window-all-closed', () => {{ if (process.platform !== 'darwin') app.quit(); }});
+"""
+
+
+def description(src_html: str) -> str:
+    m = re.search(r'<meta name="claude:search" content="([^"]*)"', src_html)
+    return html.unescape(m.group(1)) if m else ""
+
+
+def inject(src_html: str, cfg: dict) -> str:
+    # niente marcatori interni a Claude nella versione distribuita
+    out = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", src_html, count=1)
+    i = out.find("<head>")
+    if i < 0:
+        raise SystemExit(f"{cfg['src']}: tag <head> non trovato")
+    i += len("<head>")
+    # dopo <meta charset> se c'e' subito
+    m = re.match(r'\s*<meta charset="[^"]*">', out[i:])
+    if m:
+        i += m.end()
+    return out[:i] + HEAD_SNIPPET.format(short=html.escape(cfg["short"])) + out[i:]
+
+
+def build(cfg: dict) -> None:
+    src = (SRC / cfg["src"]).read_text(encoding="utf-8")
+    base = ROOT / cfg["dir"]
+    web, icons = base / "web", base / "web" / "icons"
+    if not (icons / "icon-512.png").exists():
+        raise SystemExit(f"Mancano le icone in {icons}")
+    desc = description(src)
+    page = inject(src, cfg)
+    version = hashlib.sha256(page.encode()).hexdigest()[:10]
+
+    (web / "index.html").write_text(page, encoding="utf-8")
+    manifest = {
+        "name": cfg["name"],
+        "short_name": cfg["short"],
+        "description": desc,
+        "id": "./",
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "display_override": ["window-controls-overlay", "standalone"],
+        "orientation": "any",
+        "lang": "it",
+        "dir": "ltr",
+        "theme_color": cfg["theme"],
+        "background_color": cfg["bg"],
+        "categories": cfg["categories"],
+        "icons": [
+            {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    (web / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (web / "sw.js").write_text(SW.format(pkg=cfg["pkg"], version=version), encoding="utf-8")
+
+    # ---- desktop (Electron) ----
+    desk = base / "desktop"
+    app_dir = desk / "app"
+    if app_dir.exists():
+        shutil.rmtree(app_dir)
+    shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest"))
+    (desk / "build").mkdir(parents=True, exist_ok=True)
+    shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
+    (desk / "main.js").write_text(MAIN_JS.format(
+        w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")
+
+    pkg_path = desk / "package.json"
+    old = json.loads(pkg_path.read_text()) if pkg_path.exists() else {}
+    pkg = {
+        "name": cfg["pkg"],
+        "productName": cfg["name"],
+        "version": old.get("version", "1.0.0"),
+        "description": desc[:200],
+        "author": cfg["name"],
+        "license": "UNLICENSED",
+        "private": True,
+        "main": "main.js",
+        "scripts": {
+            "start": "electron .",
+            "dist": "electron-builder",
+            "dist:mac": "electron-builder --mac",
+            "dist:win": "electron-builder --win",
+            "dist:linux": "electron-builder --linux",
+        },
+        "devDependencies": old.get("devDependencies", {"electron": "latest", "electron-builder": "latest"}),
+        "build": {
+            "appId": cfg["app_id"],
+            "productName": cfg["name"],
+            "artifactName": cfg["pkg"] + "-${version}-${os}-${arch}.${ext}",
+            "directories": {"output": "dist", "buildResources": "build"},
+            "files": ["main.js", "app/**/*"],
+            "mac": {
+                "category": cfg["mac_category"],
+                "target": [{"target": "dmg", "arch": ["universal"]}],
+                "extendInfo": {
+                    "NSMicrophoneUsageDescription": cfg["mic"],
+                    "NSCameraUsageDescription": cfg["cam"],
+                },
+            },
+            "win": {"target": [{"target": "nsis", "arch": ["x64", "arm64"]}, {"target": "portable", "arch": ["x64"]}]},
+            "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"]},
+            "linux": {"target": [{"target": "AppImage", "arch": ["x64", "arm64"]}], "category": cfg["linux_category"]},
+        },
+    }
+    pkg_path.write_text(json.dumps(pkg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"ok  {cfg['name']:<24} web/ + desktop/  (versione cache {version})")
+
+
+if __name__ == "__main__":
+    for c in APPS:
+        build(c)
