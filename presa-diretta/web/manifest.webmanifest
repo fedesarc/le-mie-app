@@ -1,7 +1,7 @@
 {
   "name": "Presa diretta 2",
   "short_name": "Presa diretta",
-  "description": "Registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio, si fa suonare all’IA lo strumento che manca, si mixa con plugin e AUX, si pulisce l’audio con l’editing automatico, si monta il video su una timeline e si fanno prove online. Interfaccia italiana in grigio-blu da console, cinque schermate: Registra, Mixa, Timeline, Monta, Prove online.",
+  "description": "Registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio, si fa suonare all’IA lo strumento che manca, si mixa con plugin e AUX, si pulisce l’audio con l’editing automatico, si monta il video su una timeline e si fanno prove online. IA gratuite integrate riconoscono strumenti e note, puliscono la voce e seguono i volti nel montaggio. Interfaccia italiana in grigio-blu da console, cinque schermate: Registra, Mixa, Timeline, Monta, Prove online.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

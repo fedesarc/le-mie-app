@@ -41,7 +41,7 @@ APPS = [
     },
     {
         "dir": "presa-diretta",
-        "src": "Presa diretta 2.html",
+        "src": "Presa diretta.html",
         "name": "Presa diretta 2",
         "short": "Presa diretta",
         "pkg": "presa-diretta",
@@ -54,6 +54,8 @@ APPS = [
         "mic": "Presa diretta registra l'audio dagli ingressi che scegli.",
         "cam": "Presa diretta registra il video dalle fotocamere che scegli.",
         "size": [1440, 900],
+        # cartella con le IA gratuite (modelli e motori), da tenere accanto all'HTML originale
+        "extra": ["ia"],
     },
 ]
 
@@ -189,6 +191,14 @@ def build(cfg: dict) -> None:
     version = hashlib.sha256(page.encode()).hexdigest()[:10]
 
     (web / "index.html").write_text(page, encoding="utf-8")
+    for extra in cfg.get("extra", []):
+        src_dir, dst_dir = SRC / extra, web / extra
+        if src_dir.exists():
+            if dst_dir.exists():
+                shutil.rmtree(dst_dir)
+            shutil.copytree(src_dir, dst_dir)
+        elif not dst_dir.exists():
+            print(f"Attenzione: manca la cartella {src_dir} (le IA gratuite non saranno incluse)")
     manifest = {
         "name": cfg["name"],
         "short_name": cfg["short"],
