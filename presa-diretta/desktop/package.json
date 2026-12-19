@@ -2,7 +2,7 @@
   "name": "presa-diretta",
   "productName": "Presa diretta",
   "version": "2.0.0",
-  "description": "Registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio, si fa suonare",
+  "description": "Presa diretta: registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio",
   "author": "Presa diretta",
   "license": "UNLICENSED",
   "private": true,

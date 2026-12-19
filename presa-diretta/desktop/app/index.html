@@ -25,6 +25,9 @@ svg.i{width:20px;height:20px;fill:currentColor;display:block}
 .btn:hover{background:#55656f}.btn:disabled{opacity:.45;cursor:default}.btn.on{background:var(--yellow);color:#201804}.btn.main{background:var(--ink);color:#20282d}.btn.main:hover{background:#fff}.btn.ic{width:44px;padding:0}
 /* testata */
 header{display:flex;align-items:stretch;gap:20px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));padding-top:env(safe-area-inset-top);background:var(--edge);flex:none}
+/* app nel Dock (Safari su Mac/iPad): lascia spazio ai tre pallini della finestra */
+@media (display-mode:standalone) and (hover:hover) and (pointer:fine),(display-mode:minimal-ui) and (hover:hover) and (pointer:fine){header{padding-left:max(84px,env(safe-area-inset-left))}}
+html.dock header{padding-left:max(84px,env(safe-area-inset-left))}
 header h1{font-size:19px;font-weight:700;margin:0;align-self:center;white-space:nowrap}.prj{display:flex;gap:6px;align-items:center;margin-left:auto}.prj .btn{min-height:36px}#prjb{flex:0 1 auto}#prjb svg{flex:none}#pname{overflow:hidden;text-overflow:ellipsis}#savb{flex:none;width:76px;padding:0}.recording .prj{opacity:.4;pointer-events:none}
 nav{display:flex;gap:2px;align-items:flex-end}nav button{background:none;border:0;border-radius:6px 6px 0 0;height:42px;margin-top:8px;padding:0 20px;font-size:17px;font-weight:600;color:var(--dim)}nav button[aria-selected=true]{background:var(--panel);color:var(--ink)}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -129,6 +132,7 @@ select{background:var(--well);border:1px solid var(--edge);border-radius:5px;min
 @media(max-width:760px){.tbar .auto>span{display:inline}.tbar .btn.auto{width:auto;padding:0 10px}.prj{order:2;flex:1}.hx{order:3;margin:0 0 0 8px}.hx .kbb{font-size:0;gap:0;width:44px;padding:0}nav{order:4}.hint2{display:none}#v-edit{overflow-y:auto}#v-edit .ed{flex:none;grid-template-rows:auto auto}#v-edit .pgm{aspect-ratio:16/9}.edt{height:clamp(170px,30vh,260px);padding:0 10px 8px}.edtb select{max-width:118px}}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 </style></head><body>
+<script>try{if(navigator.standalone&&matchMedia("(hover:hover) and (pointer:fine)").matches)document.documentElement.classList.add("dock")}catch(e){}</script>
 <header><h1>Presa diretta</h1><nav role="tablist"><button role="tab" data-v="rec" aria-selected="true">Registra</button><button role="tab" data-v="mix" aria-selected="false">Mixa</button><button role="tab" data-v="tl" aria-selected="false">Timeline</button><button role="tab" data-v="edit" aria-selected="false">Monta</button><button role="tab" data-v="live" aria-selected="false">Prove<span class="xl"> online</span></button></nav><div class="hx" id="hx"></div><div class="prj"><button class="btn" id="prjb" aria-haspopup="dialog" title="Progetti (Ctrl+O)"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.500A1.500 1.500 0 013.500 3h4l2 2.200h7A1.500 1.500 0 0118 6.700v8.800a1.500 1.500 0 01-1.500 1.500h-13A1.500 1.500 0 012 15.500z"/></svg><span id="pname"></span></button><button class="btn" id="savb" disabled>Salva</button></div></header>
 <main><section id="v-rec"></section><section id="v-mix" hidden></section><section id="v-tl" hidden></section><section id="v-edit" hidden></section><section id="v-live" hidden></section><div class="kbd" id="kbd" hidden></div></main>
 <div id="plug" hidden role="dialog" aria-label="Plugin"></div><div id="toast" role="status" hidden></div><div id="busy" hidden></div>
