@@ -160,7 +160,7 @@ p{margin:0}.hid{display:none!important}
 <style>
 #game{background:var(--k);padding:0;overflow:hidden;touch-action:none}#game.on{display:grid;place-items:center}#cv{display:block;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9}
 #pz{position:absolute;top:calc(6px + var(--st));left:50%;translate:-50% 0;margin-top:0;min-height:34px;padding:2px 12px;opacity:.0}body.touch #pz,#pz:focus-visible{opacity:.85}
-#tc{display:none}body.touch #tc.use{display:block}#tpad{position:absolute;left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));width:142px;height:142px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.7);touch-action:none}#tknob{position:absolute;inset:40px;border-radius:50%;background:rgba(255,212,0,.9);border:3px solid var(--k)}
+#tc{display:none}body.touch #tc.use{display:block}body.touch.ext #tc.use{display:none}#tpad{position:absolute;left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));width:142px;height:142px;border-radius:50%;background:rgba(255,255,255,.2);border:3px solid rgba(255,255,255,.7);touch-action:none}#tknob{position:absolute;inset:40px;border-radius:50%;background:rgba(255,212,0,.9);border:3px solid var(--k)}
 #tbtn{position:absolute;right:calc(12px + var(--sr));bottom:calc(14px + var(--sb));display:grid;grid-template-columns:repeat(3,62px);gap:9px}#tbtn button{width:62px;height:62px;padding:0;border-radius:50%;opacity:.8;font-size:15px;touch-action:none}#tbtn .s{background:var(--b);color:#fff}#tbtn .u{background:var(--r);color:#fff}#tbtn button.on{background:var(--y);color:var(--k);opacity:1}
 @media(orientation:landscape){body.touch #pz{top:auto;bottom:calc(8px + var(--sb))}}
 @media(orientation:portrait){body.touch #game.on{place-items:start center;padding-top:calc(56px + var(--st))}body.touch #tpad{bottom:calc(60px + var(--sb))}body.touch #tbtn{bottom:calc(56px + var(--sb))}}
@@ -6138,15 +6138,17 @@ const PADS=[
  {re:/xbox|045e|xinput|microsoft|360|xpad/i,n:'Xbox',l:['X','Y','A','B','RB','LB']},
  {re:/8bitdo|2dc8/i,n:'8BitDo',l:['Y','X','B','A','R','L']}];
 const ACTS=[['LP','Pugno veloce'],['HP','Pugno forte'],['LK','Calcio veloce'],['HK','Calcio forte'],['SP','Speciale'],['SU','Super']];
-const Input={keys:new Set(),touch:0,pads:{},lastPad:{},hasTouch:false,maps:store.get('maps',{}),last:'kb1',
+const Input={
+ // tasti a schermo nascosti quando si gioca con controller o tastiera, di nuovo visibili al primo tocco
+ ext(on){if(on===this.extOn)return;this.extOn=on;document.body.classList.toggle('ext',on)},keys:new Set(),touch:0,pads:{},lastPad:{},hasTouch:false,maps:store.get('maps',{}),last:'kb1',
  init(){
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=='Escape')return;if(!e.repeat)this.keys.add(e.code);if(UI.inGame&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
-   this.last=KB.kb2[e.code]?'kb2':'kb1';this.sawKb=true;if(!e.repeat||e.code.startsWith('Arrow'))UI.key(e)});
+   this.last=KB.kb2[e.code]?'kb2':'kb1';if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))this.ext(true);this.sawKb=true;if(!e.repeat||e.code.startsWith('Arrow'))UI.key(e)});
   addEventListener('keyup',e=>this.keys.delete(e.code));addEventListener('blur',()=>{this.keys.clear();this.touch=0});
-  addEventListener('gamepadconnected',e=>{this.scan();UI.toast(`${this.padType(e.gamepad).n} collegato: comandi pronti`);UI.devs()});
-  addEventListener('gamepaddisconnected',e=>{delete this.pads[e.gamepad.index];UI.toast('Controller scollegato');UI.padLost('pad'+e.gamepad.index);UI.devs()});
+  addEventListener('gamepadconnected',e=>{this.scan();this.ext(true);UI.toast(`${this.padType(e.gamepad).n} collegato: comandi pronti`);UI.devs()});
+  addEventListener('gamepaddisconnected',e=>{delete this.pads[e.gamepad.index];if(!this.raw().length)this.ext(false);UI.toast('Controller scollegato');UI.padLost('pad'+e.gamepad.index);UI.devs()});
   const t=()=>{if(!this.hasTouch){this.hasTouch=true;document.body.classList.add('touch');UI.devs()}};
-  if(matchMedia('(pointer:coarse)').matches)t();addEventListener('pointerdown',e=>{if(e.pointerType==='touch')t();Snd.init()},true);addEventListener('keydown',()=>Snd.init(),true);this.touchUI()},
+  if(matchMedia('(pointer:coarse)').matches)t();addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){t();if(!e.target.closest?.('#tc'))this.ext(false)}Snd.init()},true);addEventListener('keydown',()=>Snd.init(),true);this.touchUI()},
  raw(){try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected)}catch{return[]}},
  scan(){for(const p of this.raw())if(!this.pads[p.index]){this.pads[p.index]={id:p.id,t:this.padType(p)};UI.devs()}},
  padType(p){return PADS.find(x=>x.re.test(p.id))||{n:'Controller',l:p.mapping==='standard'?['X','Y','A','B','RB','LB']:['1','4','2','3','6','5']}},
@@ -6525,7 +6527,7 @@ const UI={inGame:false,scr:'menu',m:null,v:null,opt:{diff:.4,rt:99,...store.get(
  devs(){const pads=Input.raw(),n=[...(pads.map(p=>Input.padType(p).n)),...(Input.hasTouch?['tocco']:[]),'tastiera'];$('devsum').textContent='Pronti: '+n.join(', ');if(this.scr==='local')this.drawLocal();if(this.scr!=='opts')return;
   $('devl').innerHTML=Input.ids().map(d=>`<li><b>${esc(Input.name(d))}</b><span>${ACTS.map((a,i)=>`${a[1]}: ${esc(Input.labels(d)[i]||'')}`).join(' · ')}</span>${d.startsWith('pad')?`<button data-m="${d}">Cambia tasti</button>`:''}</li>`).join('');for(const b of $('devl').querySelectorAll('[data-m]'))b.onclick=()=>this.remap(b.dataset.m)},
  async remap(d){const gp=()=>Input.raw().find(p=>'pad'+p.index===d),id=gp()?.id;if(!id)return;const m=[];this.remapping=1;for(const a of[...ACTS,['ST','Pausa']]){this.toast('Premi il tasto per: '+a[1]);const b=await new Promise(r=>{let rel=false,t0=performance.now();const iv=setInterval(()=>{const p=gp();if(!p||performance.now()-t0>9000){clearInterval(iv);r(-1);return}const i=p.buttons.findIndex(b=>b.pressed);if(i<0)rel=true;else if(rel){clearInterval(iv);r(i)}},16)});if(b<0){this.remapping=0;this.toast('Tasti invariati');return}m.push(b);Snd.play('ok')}Input.maps[id]=m;store.set('maps',Input.maps);this.remapping=0;this.toast('Tasti salvati per questo controller')},
- pollMenu(now){Input.scan();let b=0;for(const p of Input.raw())b|=Input.padBits(p);const e=b&~(this.pb||0);if(b&15&&b===this.pb){if(now>this.rep){this.rep=now+130;this.navBits(b)}}else if(e)this.rep=now+380;this.pb=b;if(this.remapping)return;
+ pollMenu(now){Input.scan();let b=0;for(const p of Input.raw())b|=Input.padBits(p);if(b)Input.ext(true);const e=b&~(this.pb||0);if(b&15&&b===this.pb){if(now>this.rep){this.rep=now+130;this.navBits(b)}}else if(e)this.rep=now+380;this.pb=b;if(this.remapping)return;
   if(this.inGame&&!this.modal()){if(e&B.START)this.pause();return}if(!this.modal()&&(this.scr==='select'||this.scr==='local'&&this.lob&&e&~15))return;if(e){if(e&15)this.navBits(e);const a=document.activeElement;if(e&B.LK&&a?.click){if(a.tagName==='SELECT'){a.selectedIndex=(a.selectedIndex+1)%a.options.length;a.dispatchEvent(new Event('input',{bubbles:true}))}else a.click()}else if(e&B.HK){if($('pause').classList.contains('on'))this.resume();else if(!this.modal())this.back()}}},
  navBits(b){if(this.modal()||!['select','game'].includes(this.scr))this.nav(b&B.U?'Up':b&B.D?'Down':b&B.L?'Left':'Right')},
  loop(now){const dt=Math.min(100,now-(this.lt||now));this.lt=now;try{this.pollMenu(now);

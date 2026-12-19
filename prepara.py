@@ -25,7 +25,7 @@ if not SRC.exists():
 APPS = [
     {
         "dir": "botte-in-prima-pagina",
-        "src": "Botte in Prima Pagina_5.html",
+        "src": "Botte in Prima Pagina.html",
         "name": "Botte in Prima Pagina",
         "short": "Botte!",
         "pkg": "botte-in-prima-pagina",
@@ -41,8 +41,8 @@ APPS = [
     },
     {
         "dir": "presa-diretta",
-        "src": "Presa diretta_4.html",
-        "name": "Presa diretta",
+        "src": "Presa diretta 2.html",
+        "name": "Presa diretta 2",
         "short": "Presa diretta",
         "pkg": "presa-diretta",
         "app_id": "app.presadiretta.recorder",

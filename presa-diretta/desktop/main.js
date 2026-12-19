@@ -11,7 +11,7 @@ let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 800, minHeight: 500,
-    title: "Presa diretta",
+    title: "Presa diretta 2",
     backgroundColor: '#2a343a',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
