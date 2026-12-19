@@ -1,9 +1,9 @@
 {
   "name": "presa-diretta",
-  "productName": "Presa diretta 2",
+  "productName": "Presa diretta",
   "version": "2.0.0",
   "description": "Registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio, si fa suonare",
-  "author": "Presa diretta 2",
+  "author": "Presa diretta",
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "app.presadiretta.recorder",
-    "productName": "Presa diretta 2",
+    "productName": "Presa diretta",
     "artifactName": "presa-diretta-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
@@ -65,7 +65,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Presa diretta 2"
+      "shortcutName": "Presa diretta"
     },
     "linux": {
       "target": [

@@ -42,7 +42,9 @@ APPS = [
     {
         "dir": "presa-diretta",
         "src": "Presa diretta.html",
-        "name": "Presa diretta 2",
+        "name": "Presa diretta",
+        # cartella dei dati dell'app desktop: resta quella del vecchio nome, così non si perde niente
+        "data_dir": "Presa diretta 2",
         "short": "Presa diretta",
         "pkg": "presa-diretta",
         "app_id": "app.presadiretta.recorder",
@@ -118,7 +120,7 @@ const path = require('path');
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
   'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
 
-if (!app.requestSingleInstanceLock()) app.quit();
+{userdata}if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
 function createWindow() {{
@@ -231,7 +233,8 @@ def build(cfg: dict) -> None:
     shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest"))
     (desk / "build").mkdir(parents=True, exist_ok=True)
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
-    (desk / "main.js").write_text(MAIN_JS.format(
+    userdata = (f"app.setPath('userData', path.join(app.getPath('appData'), {json.dumps(cfg['data_dir'])}));\n" if cfg.get("data_dir") else "")
+    (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata, 
         w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")
 
     pkg_path = desk / "package.json"

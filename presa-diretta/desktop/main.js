@@ -5,13 +5,14 @@ const path = require('path');
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
   'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
 
+app.setPath('userData', path.join(app.getPath('appData'), "Presa diretta 2"));
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 800, minHeight: 500,
-    title: "Presa diretta 2",
+    title: "Presa diretta",
     backgroundColor: '#2a343a',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
