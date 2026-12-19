@@ -1,0 +1,481 @@
+"use strict";
+// ===================== utilità =====================
+const $ = id => document.getElementById(id);
+const COLS = 24, ROWS = 16;
+function post(url, body){ return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>({})); }
+function hint(t,ms){ const h=$("hint"); h.textContent=t; h.style.display="block"; clearTimeout(h._t); h._t=setTimeout(()=>h.style.display="none",ms||2500); }
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const n = (v,d=0) => (v===null||v===undefined||v===""||isNaN(v)) ? null : Number(v).toFixed(d);
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem("simdash."+k); if(v===null) localStorage.removeItem("simdash."+k); else localStorage.setItem("simdash."+k,v); }catch(e){ return null; } }
+function openM(id){ $(id).classList.add("on"); }
+function closeM(id){ $(id).classList.remove("on"); }
+function uid(){ return "w"+Math.random().toString(36).slice(2,8); }
+function tempColor(t, lo, hi){ if(t==null || t<=0) return "#1c2129"; if(t<lo) return "#1d3a66"; if(t>hi) return "#7a1f1f"; return "#1b5a33"; }
+
+// ===================== tutti i dati del gioco =====================
+// chiave: [etichetta, unità, decimali, tipo]  tipo: n numero, b sì/no, t testo, p percentuale 0-1
+const FIELDS = {
+  game:["Gioco","",0,"t"], car:["Auto","",0,"t"], carClass:["Classe","",0,"t"],
+  gear:["Marcia","",0,"t"], speed:["Velocità","km/h",0,"n"], rpm:["Giri motore","giri/min",0,"n"], maxRpm:["Giri massimi","giri/min",0,"n"],
+  shiftRpm:["Giri cambio marcia","giri/min",0,"n"], throttle:["Acceleratore","%",0,"p"], brake:["Freno","%",0,"p"], clutch:["Frizione","%",0,"p"],
+  steer:["Sterzo","%",0,"p"], fuel:["Carburante","L",1,"n"], fuelMax:["Serbatoio","L",0,"n"], fuelPerLap:["Consumo al giro","L",2,"n"],
+  fuelLaps:["Giri con il carburante","",1,"n"], fuelRange:["Autonomia","km",0,"n"], fuelAvg:["Consumo medio","L/100km",1,"n"],
+  brakeBias:["Ripartitore (anteriore)","%",1,"n"], tc:["TC","",0,"t"], abs:["ABS","",0,"t"], engineMap:["Mappa motore","",0,"t"],
+  drs:["DRS aperto","",0,"b"], drsAvail:["DRS disponibile","",0,"b"], pitLimiter:["Limitatore box","",0,"b"], ers:["Batteria ERS","%",0,"p"],
+  lights:["Luci","",0,"b"], highBeam:["Abbaglianti","",0,"b"], flashLights:["Lampeggio fari","",0,"b"], rainLights:["Luci pioggia","",0,"b"],
+  signalL:["Freccia sinistra","",0,"b"], signalR:["Freccia destra","",0,"b"], hazard:["Quattro frecce","",0,"b"], wipers:["Tergicristalli","",0,"b"],
+  handbrake:["Freno a mano / stazionamento","",0,"b"], engineOn:["Motore acceso","",0,"b"], ignition:["Quadro acceso","",0,"b"],
+  tcActive:["TC in azione","",0,"b"], absActive:["ABS in azione","",0,"b"], revLimiter:["Limitatore giri","",0,"b"], shiftUp:["Cambia marcia ora","",0,"b"],
+  warnFuel:["Spia carburante","",0,"b"], warnOil:["Spia olio","",0,"b"], warnWater:["Spia acqua","",0,"b"], warnBattery:["Spia batteria","",0,"b"], warnAir:["Spia aria freni","",0,"b"],
+  waterTemp:["Temperatura acqua","°C",0,"n"], oilTemp:["Temperatura olio","°C",0,"n"], turbo:["Turbo","bar",2,"n"],
+  gLat:["Forza G laterale","G",2,"n"], gLon:["Forza G longitudinale","G",2,"n"],
+  lap:["Giro","",0,"n"], position:["Posizione","",0,"n"], lapCur:["Giro attuale","",0,"t"], lapLast:["Ultimo giro","",0,"t"], lapBest:["Giro migliore","",0,"t"],
+  delta:["Delta sul migliore","s",2,"n"], lapInvalid:["Giro non valido","",0,"b"],
+  speedLimit:["Limite di velocità","km/h",0,"n"], cruise:["Cruise control","",0,"b"], cruiseSpeed:["Velocità cruise","km/h",0,"n"],
+  retarder:["Retarder","",0,"n"], retarderMax:["Livelli retarder","",0,"n"], engineBrake:["Freno motore","",0,"b"], airPressure:["Aria freni","psi",0,"n"],
+  diffLock:["Blocco differenziale","",0,"b"], beacon:["Lampeggianti","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
+};
+const HIDDEN = new Set(["ts","cfgVer","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct"]);
+function derived(k){ if(k==="fuelLaps") return (S.fuelPerLap && S.fuel!=null) ? S.fuel/S.fuelPerLap : null; return S[k]; }
+function fmtField(k, v){
+  const f=FIELDS[k]; if(v===null||v===undefined||v==="") return null;
+  if(!f) return typeof v==="number" ? n(v,2) : String(v);
+  if(f[3]==="b") return v ? "ON" : "OFF";
+  if(f[3]==="p") return n(v*100,f[2]);
+  if(f[3]==="t") return String(v);
+  return n(v,f[2]);
+}
+const BOOL_FIELDS = Object.keys(FIELDS).filter(k=>FIELDS[k][3]==="b");
+const ICON_LAMP = {"high-beam":"highBeam","low-beam":"lights","signal-left":"signalL","signal-right":"signalR","hazard":"hazard","wiper":"wipers",
+  "handbrake":"handbrake","parking":"handbrake","limiter":"pitLimiter","drs":"drs","cruise":"cruise","engine-brake":"engineBrake","diff-lock":"diffLock",
+  "lift-axle":"liftAxle","beacon":"beacon","rain-light":"rainLights","flash":"flashLights","ignition":"ignition","starter":"engineOn","engine":"engineOn"};
+const BLINK = new Set(["signalL","signalR","hazard"]);
+function lampOf(w){ if(w.lamp==="auto") return w.icon && w.icon.startsWith("lib:") ? (ICON_LAMP[w.icon.slice(4)]||"") : ""; return w.lamp||""; }
+
+// ===================== stato =====================
+let CFG=null, KEYS=[], GAMES={}, S={}, view="dash", editing=false, selId=null, screenId=null, curScreenKey=null, cfgVer=null;
+let devMode = store("mode") || "all";
+const TYPES = {formula:"Formula", gara:"Gara / GT", rally:"Rally", stradale:"Stradale", camion:"Camion"};
+function scr(){ return CFG && CFG.screens[screenId]; }
+function pickScreen(){
+  if(!CFG) return null;
+  const has = id => id && CFG.screens[id];
+  if(editing && has(screenId)) return screenId;
+  const dev=store("screen"); if(has(dev)) return dev;
+  if(has(S.manualScreen)) return S.manualScreen;
+  if(has(S.carScreen)) return S.carScreen;
+  return autoScreen();
+}
+function autoScreen(){
+  const g = S.gameId && CFG.gameScreens[S.gameId];
+  if(g && CFG.screens[g[S.autoProfile]]) return g[S.autoProfile];
+  if(CFG.screens[S.autoProfile]) return S.autoProfile;
+  const t=Object.keys(CFG.screens).find(k=>CFG.screens[k].type===S.autoProfile);
+  return t || Object.keys(CFG.screens)[0];
+}
+function screenName(id){ const s=CFG.screens[id]; return s ? s.name : id; }
+
+// ===================== tipi di elementi =====================
+const KV = (rows) => `<div class="kvs" style="--rows:${rows.length}">${rows.map(r=>`<div class="kv"><span>${r[0]}</span><b ${r[1]}>—</b></div>`).join("")}</div>`;
+const LAMP_SETS = {
+  luci:["signalL","lights","highBeam","handbrake","signalR"], motore:["engineOn","warnOil","warnWater","warnBattery","warnFuel"],
+  assistenze:["absActive","tcActive","pitLimiter","revLimiter","drs"], camion:["cruise","engineBrake","diffLock","beacon","warnAir"]};
+const LAMP_COLORS = {signalL:"c-g",signalR:"c-g",hazard:"c-r",highBeam:"c-b",lights:"c-g",handbrake:"c-r",warnOil:"c-r",warnWater:"c-r",warnBattery:"c-r",warnFuel:"c-y",
+  absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",cruise:"c-g",engineBrake:"c-b",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g"};
+const P_KEY = (pre,lab) => ({k:pre,label:lab,type:"key"});
+const WT = {
+  leds:{name:"Luci cambio marcia",size:[24,1],html:()=>`<div class="leds">${'<div class="led"></div>'.repeat(15)}</div>`,bare:true,upd:updLeds},
+  gear:{name:"Marcia",size:[6,8],props:[{k:"showSpeed",label:"Mostra velocità e giri",type:"check",def:true}],
+    html:w=>{ const sp=w.showSpeed!==false; return `<div class="big" data-f="gear" style="font-size:${sp?"min(52cqh,80cqw)":"min(78cqh,90cqw)"}"></div>`+
+      (sp?`<div class="big" style="font-size:min(13cqh,16cqw);margin-top:3%"><span data-f="speed"></span> <span style="font-size:.45em;color:var(--dim)">km/h</span></div><div style="text-align:center;color:var(--dim);font-size:min(7cqh,8cqw)"><span data-f="rpm"></span> giri/min</div>`:""); },
+    upd:(el)=>{ const g=el.querySelector('[data-f="gear"]'); if(g) g.style.color=(S.shiftRpm&&S.rpm>=S.shiftRpm)?"var(--red)":""; }},
+  speed:{name:"Velocità",size:[8,6],html:()=>`<div class="lbl" style="text-align:center">Velocità</div><div class="big" data-f="speed" style="font-size:min(60cqh,38cqw)"></div><div class="lbl" style="text-align:center">km/h</div>`},
+  rpmbar:{name:"Barra giri motore",size:[24,2],props:[{k:"eco",label:"Fascia verde di risparmio (camion)",type:"check"}],
+    html:w=>`<div class="kv"><span class="lbl">Giri motore</span><b class="mono" data-f="rpm" style="font-size:min(32cqh,6cqw)"></b></div><div class="bar" style="height:max(10px,30cqh);margin-top:2%"><i class="rpmfill"></i>${w.eco?"<s></s>":""}</div>`,
+    upd:(el)=>{ const mx=S.maxRpm||8000; el.querySelector(".bar i").style.width=Math.min(100,(S.rpm||0)/mx*100)+"%"; const s=el.querySelector(".bar s"); if(s){ s.style.left=(1000/mx*100)+"%"; s.style.width=(600/mx*100)+"%"; } }},
+  laps:{name:"Tempi sul giro",size:[5,4],html:()=>KV([["Giro",'data-f="lap"'],["Pos.",'data-f="position" data-pre="P"'],["Attuale",'data-f="lapCur"'],["Ultimo",'data-f="lapLast"'],["Migliore",'data-f="lapBest" style="color:var(--purple)"'],["Delta",'data-f="delta" data-sign="1"']])},
+  bias:{name:"Ripartitore freni",size:[5,4],props:[P_KEY("up","Tasto per spostarlo avanti"),P_KEY("down","Tasto per spostarlo dietro")],
+    html:w=>`<div class="lbl">Ripartitore freni</div><div class="kv"><b class="mono" data-b="v" style="font-size:min(30cqh,16cqw)">—</b><span data-b="r" style="font-size:min(9cqh,10px);color:var(--dim);text-align:right"></span></div><div class="bar" style="margin-top:3%;overflow:visible"><i data-b="m" style="width:4px;left:50%;background:var(--blue)"></i></div><div class="bias2"><button data-bias="down">▼ dietro</button><button data-bias="up">▲ avanti</button></div>`,
+    upd:(el)=>{ const v=el.querySelector('[data-b="v"]'), r=el.querySelector('[data-b="r"]'), m=el.querySelector('[data-b="m"]');
+      if(S.brakeBias!=null){ v.textContent=n(S.brakeBias,1)+"%"; v.classList.remove("na"); r.innerHTML="ant. "+n(S.brakeBias,1)+"<br>post. "+n(100-S.brakeBias,1); m.style.left=Math.max(0,Math.min(100,(S.brakeBias-40)/30*100))+"%"; }
+      else { v.textContent="—"; v.classList.add("na"); r.textContent="non disponibile"; } }},
+  fuel:{name:"Carburante",size:[4,4],html:()=>`<div class="lbl">Carburante</div><div class="big" style="text-align:left;font-size:min(26cqh,18cqw)" data-fu="v">—</div><div class="bar" style="margin:3% 0"><i data-fu="b"></i></div><div class="kv" style="font-size:min(12cqh,11cqw)"><span class="lbl" data-fu="l">Giri rimasti</span><b data-fu="x">—</b></div>`,
+    upd:(el)=>{ const f=S.fuel,mx=S.fuelMax, v=el.querySelector('[data-fu="v"]'), b=el.querySelector('[data-fu="b"]'), x=el.querySelector('[data-fu="x"]'), l=el.querySelector('[data-fu="l"]');
+      v.textContent = f==null ? "—" : (S.fuelPct ? n(f)+" %" : n(f,1)+" L"); v.classList.toggle("na",f==null);
+      b.style.width=(f!=null&&mx?Math.min(100,f/mx*100):0)+"%"; b.style.background=(f!=null&&mx&&f/mx<0.12)?"var(--red)":"var(--accent)";
+      if(S.fuelRange){ l.textContent="Autonomia"; x.textContent=n(S.fuelRange)+" km"; } else { l.textContent="Giri rimasti"; x.textContent=(S.fuelPerLap&&f!=null)?n(f/S.fuelPerLap,1):"—"; } }},
+  tyres:{name:"Temperatura gomme",size:[5,4],html:()=>`<div class="lbl">Gomme °C</div><div class="cells">${'<div class="cell">—</div>'.repeat(4)}</div>`,upd:(el)=>cells(el,S.tyreTemp,70,105,0)},
+  brakes:{name:"Temperatura freni",size:[5,4],html:()=>`<div class="lbl">Freni °C</div><div class="cells">${'<div class="cell">—</div>'.repeat(4)}</div>`,upd:(el)=>cells(el,S.brakeTemp,250,750,0)},
+  press:{name:"Pressione gomme",size:[5,4],html:()=>`<div class="lbl">Pressioni</div><div class="cells">${'<div class="cell">—</div>'.repeat(4)}</div>`,upd:(el)=>cells(el,S.tyrePress,0,0,S.pressUnit==="bar"?2:1)},
+  temps:{name:"Temperature motore",size:[5,4],html:()=>KV([["Acqua",'data-f="waterTemp" data-suf="°"'],["Olio",'data-f="oilTemp" data-suf="°"'],["Turbo",'data-f="turbo" data-suf=" bar"']])},
+  aids:{name:"TC, ABS, mappa, limitatore",size:[4,4],html:()=>`<div style="flex:1">${KV([["TC",'data-f="tc"'],["ABS",'data-f="abs"'],["Mappa",'data-f="engineMap"']])}</div><div class="pill lim" data-p="pitLimiter">LIMITATORE</div>`},
+  drs:{name:"DRS ed ERS",size:[4,4],html:()=>`<div class="pill" data-drs="1" style="font-size:min(26cqh,18cqw)">DRS</div><div class="lbl" style="margin-top:6%">ERS</div><div class="bar"><i data-ers="1" style="background:var(--purple)"></i></div>`,
+    upd:(el)=>{ el.querySelector("[data-drs]").className="pill"+(S.drs?" on":S.drsAvail?" av":""); el.querySelector("[data-ers]").style.width=(S.ers!=null?Math.min(100,S.ers*100):0)+"%"; }},
+  truck:{name:"Dati camion",size:[5,6],html:()=>KV([["Limite",'data-f="speedLimit" data-suf=" km/h"'],["Cruise",'data-f="cruiseSpeed" data-suf=" km/h"'],["Retarder",'data-ret="1"'],["Freno motore",'data-f="engineBrake"'],["Aria freni",'data-f="airPressure" data-suf=" psi"']]),
+    upd:(el)=>{ const r=el.querySelector("[data-ret]"); r.textContent=S.retarderMax? S.retarder+" / "+S.retarderMax : "—"; r.classList.toggle("na",!S.retarderMax); }},
+  lights:{name:"Spie",size:[6,2],props:[{k:"set",label:"Quali spie",type:"select",opts:[["luci","Luci e frecce"],["motore","Motore e avvisi"],["assistenze","Assistenze e box"],["camion","Camion"]]}],
+    html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
+    upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ const k=i.dataset.lamp; const on=!!S[k]; i.classList.toggle("on",on); i.classList.toggle("blink",on&&BLINK.has(k)); }); }},
+  value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],
+    html:w=>{ const f=FIELDS[w.field]||["?","",0]; return `<div class="lbl">${escapeHtml(w.label||f[0])}</div><div class="big" style="text-align:left;font-size:min(48cqh,${Math.max(14,80/Math.max(3,(f[1]||"").length+4))}cqw)"><span data-v="1"></span><span style="font-size:.4em;color:var(--dim)"> ${escapeHtml(f[1])}</span></div>`; },
+    upd:(el,w)=>{ let v=derived(w.field); if(w.abs && typeof v==="number") v=Math.abs(v); const t=fmtField(w.field,v); const s=el.querySelector("[data-v]"); s.textContent=t==null?"—":t; s.classList.toggle("na",t==null); }},
+  pedals:{name:"Pedali",size:[4,5],html:()=>`<div class="pedals"><div class="pedal"><i data-pd="clutch" style="background:var(--blue)"></i></div><div class="pedal"><i data-pd="brake" style="background:var(--red)"></i></div><div class="pedal"><i data-pd="throttle" style="background:var(--green)"></i></div></div>`,
+    upd:(el)=>el.querySelectorAll("[data-pd]").forEach(i=>i.style.height=Math.max(0,Math.min(1,S[i.dataset.pd]||0))*100+"%")},
+  gforce:{name:"Forze G",size:[4,5],html:()=>`<div style="position:relative;width:min(100%,100cqh);aspect-ratio:1;margin:auto"><div class="gring"></div><div class="gring" style="inset:28%"></div><div class="gdot"></div></div>`,
+    upd:(el)=>{ const d=el.querySelector(".gdot"); d.style.left=(50+Math.max(-3,Math.min(3,S.gLat||0))/3*44)+"%"; d.style.top=(50-Math.max(-3,Math.min(3,S.gLon||0))/3*44)+"%"; }},
+  label:{name:"Scritta",size:[6,1],props:[{k:"text",label:"Testo",type:"text"}],html:w=>`<div class="big" style="font-size:min(60cqh,12cqw)">${escapeHtml(w.text||"Testo")}</div>`},
+  button:{name:"Tasto",size:[4,3]},
+};
+function cells(el, arr, lo, hi, dec){ el.querySelectorAll(".cell").forEach((c,i)=>{ const v=arr&&arr[i]; c.textContent = v>0 ? Number(v).toFixed(dec) : "—"; c.style.background = lo ? tempColor(v,lo,hi) : "#1c2129"; }); }
+function updLeds(el){
+  const leds=el.querySelectorAll(".led"), shift=S.shiftRpm||(S.maxRpm||0)*0.96, rpm=S.rpm||0;
+  const start=shift*(S.autoProfile==="camion"?0.6:0.80), frac=shift>0?Math.max(0,Math.min(1,(rpm-start)/(shift-start))):0, lit=Math.round(frac*leds.length);
+  el.querySelector(".leds").classList.toggle("flash", shift>0 && rpm>=shift && (Date.now()/90|0)%2===0);
+  leds.forEach((l,i)=>l.className="led"+(i<lit?(i<leds.length*0.4?" g":i<leds.length*0.75?" y":" r"):""));
+}
+
+// ===================== tasti =====================
+function keyLabel(k){ const e=KEYS.find(x=>x.k===k); return e&&e.it ? k+" ("+e.it+")" : k; }
+function keyName(key,mods){ if(!key) return ""; return [...(mods||[]).map(m=>m[0].toUpperCase()+m.slice(1)), keyLabel(key)].join(" + "); }
+function buttonHTML(w){
+  const ic=iconHTML(w.icon), showLab=w.showLabel!==false || !ic;
+  const kn = w.key ? `<span class="kn${w.def?" ok":""}">${escapeHtml(keyName(w.key,w.mods))}${w.def?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
+  return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
+}
+function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
+function pressButton(el,w,down){
+  if(down){
+    if(!w.key){ hint("Questo tasto non ha ancora un tasto della tastiera: tocca ✎ Modifica, poi il tasto e Proprietà", 4000); return; }
+    el.querySelector(".btn").classList.add("down");
+    if(w.mode==="hold"){ el._held=true; sendKey("down",w.key,w.mods); } else sendKey("tap",w.key,w.mods);
+  } else {
+    el.querySelector(".btn")?.classList.remove("down");
+    if(el._held){ el._held=false; sendKey("up",w.key,w.mods); }
+  }
+}
+
+// ===================== disegno della schermata =====================
+let RENDERED=[];
+function applyTheme(t){
+  t=t||{}; const r=document.documentElement.style;
+  r.setProperty("--bg",t.bg||"#07080a"); r.setProperty("--tile",t.tile||"#111419"); r.setProperty("--txt",t.text||"#e9edf2"); r.setProperty("--accent",t.accent||"#2fd36b"); r.setProperty("--panel2",t.button||"#181c23");
+  r.setProperty("--radius",(t.radius!=null?t.radius:14)+"px"); r.setProperty("--gap",(t.gap!=null?t.gap:8)+"px");
+  const fonts={system:'-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif',condensed:'"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif',
+    din:'"DIN Alternate","DIN Condensed","Bahnschrift","D-DIN",sans-serif',mono:'"SF Mono",Menlo,"Roboto Mono",Consolas,monospace',round:'"SF Pro Rounded","Arial Rounded MT Bold","Varela Round",sans-serif'};
+  r.setProperty("--font",fonts[t.font]||fonts.system);
+}
+function visibleWidgets(s){
+  let ws=s.widgets;
+  if(!editing && devMode!=="all") ws=ws.filter(w=>devMode==="keys" ? w.type==="button" : w.type!=="button");
+  if(!ws.length) ws=s.widgets;
+  return ws;
+}
+function render(){
+  const s=scr(); const st=$("stage"); st.innerHTML=""; RENDERED=[];
+  if(!s) return;
+  applyTheme(s.theme);
+  let ws=visibleWidgets(s);
+  // telefono in verticale: elementi impilati in colonna, si scorre col dito
+  const flow = !editing && innerHeight>innerWidth && innerWidth<700;
+  st.classList.toggle("flow", flow);
+  if(flow) ws=[...ws].sort((a,b)=>a.y-b.y||a.x-b.x);
+  // con "solo dati" / "solo tasti" gli elementi rimasti riempiono lo schermo
+  let x0=0,y0=0,x1=COLS,y1=ROWS;
+  if(!editing && devMode!=="all" && !flow){ x0=Math.min(...ws.map(w=>w.x)); y0=Math.min(...ws.map(w=>w.y)); x1=Math.max(...ws.map(w=>w.x+w.w)); y1=Math.max(...ws.map(w=>w.y+w.h)); }
+  const sx=100/(x1-x0), sy=100/(y1-y0);
+  for(const w of ws){
+    const t=WT[w.type]; if(!t) continue;
+    const el=document.createElement("div"); el.className="w"+(t.bare?" bare":"")+(w.id===selId?" sel":""); el.dataset.id=w.id;
+    if(flow){ const isB=w.type==="button"; el.style.gridColumn="span "+(isB?2:Math.min(6,Math.max(3,Math.round(w.w/4)))); el.style.gridRow="span "+(isB?2:Math.max(1,Math.min(4,Math.ceil(w.h*0.6)))); }
+    else { el.style.left=(w.x-x0)*sx+"%"; el.style.top=(w.y-y0)*sy+"%"; el.style.width=w.w*sx+"%"; el.style.height=w.h*sy+"%"; }
+    if(w.type==="button") el.innerHTML=buttonHTML(w);
+    else el.innerHTML=`<div class="tile${t.center||w.type==="gear"?" center":""}"${w.bg?` style="background:${w.bg}"`:""}>${t.html(w)}</div>`;
+    el.insertAdjacentHTML("beforeend",'<div class="handle"></div>');
+    attach(el,w); st.appendChild(el); RENDERED.push([el,w]);
+  }
+  const r=st.getBoundingClientRect(); st.style.setProperty("--cw",r.width/COLS+"px"); st.style.setProperty("--ch",r.height/ROWS+"px");
+  updateEdbar();
+}
+function attach(el,w){
+  if(w.type==="button"){
+    el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake(); pressButton(el,w,true); });
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing) pressButton(el,w,false); }));
+  }
+  if(w.type==="bias"){
+    el.querySelectorAll("[data-bias]").forEach(b=>{
+      b.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); const d=b.dataset.bias; const key=w[d+"Key"], mods=w[d+"Mods"];
+        if(!key && !S.demo){ hint("Imposta il tasto del ripartitore: ✎ Modifica, tocca il ripartitore, Proprietà"); return; }
+        b.classList.add("down"); sendKey("tap",key,mods,d==="up"?"biasUp":"biasDown"); });
+      ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove("down")));
+    });
+  }
+}
+
+// ===================== aggiornamento continuo =====================
+function updateAll(){
+  const blinkPhase=(Date.now()/400|0)%2===0;
+  for(const [el,w] of RENDERED){
+    if(w.type==="button"){
+      const lamp=lampOf(w); const b=el.firstElementChild; if(!lamp){ b.classList.remove("lit"); continue; }
+      const on=!!S[lamp]; b.classList.toggle("lit",on); b.classList.toggle("blinkon",on&&BLINK.has(lamp)); continue;
+    }
+    el.querySelectorAll("[data-f]").forEach(e=>{
+      const k=e.dataset.f; let v=derived(k), t=fmtField(k,v);
+      if(t!=null && e.dataset.sign && v>0) t="+"+t;
+      if(t!=null) t=(e.dataset.pre||"")+t+(e.dataset.suf||"");
+      e.textContent=t==null?"—":t; e.classList.toggle("na",t==null);
+      if(e.dataset.sign) e.style.color = v==null?"":(v>0?"var(--red)":"var(--green)");
+    });
+    el.querySelectorAll("[data-p]").forEach(e=>e.classList.toggle("on",!!S[e.dataset.p]));
+    const t=WT[w.type]; if(t && t.upd) t.upd(el,w);
+  }
+}
+
+// ===================== modifica della schermata =====================
+let saveT=null;
+function saveScreen(now){ clearTimeout(saveT); const go=()=>post("/screen",{id:screenId,screen:scr()}).then(r=>{ if(!r.ok) hint("Salvataggio non riuscito"+(r.error?": "+r.error:"")); }); if(now) return go(); saveT=setTimeout(go,400); }
+function selW(){ const s=scr(); return s && s.widgets.find(w=>w.id===selId); }
+function updateEdbar(){ ["eProp","eDup","eDel"].forEach(id=>$(id).disabled=!selW()); }
+function select(id){ selId=id; document.querySelectorAll(".w").forEach(e=>e.classList.toggle("sel",e.dataset.id===id)); updateEdbar(); }
+function setEditing(on){
+  editing=on; document.body.classList.toggle("editing",on); $("edit").classList.toggle("on",on); $("edit").textContent=on?"✓ Fatto":"✎ Modifica";
+  if(on){ if(view!=="dash") setView("dash"); hint("Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa l'angolo giallo per ridimensionarlo. Doppio tocco = proprietà.",5000); }
+  else { selId=null; clearTimeout(saveT); saveScreen(true).then(()=>loadConfig()); }
+  render();
+}
+$("edit").onclick=()=>setEditing(!editing); $("eDone").onclick=()=>setEditing(false);
+// trascina e ridimensiona
+let drag=null, lastTap={id:null,t:0};
+$("stage").addEventListener("pointerdown",e=>{
+  if(!editing) return;
+  const wEl=e.target.closest(".w"); if(!wEl){ select(null); return; }
+  e.preventDefault();
+  const w=scr().widgets.find(x=>x.id===wEl.dataset.id); if(!w) return;
+  const now=Date.now(); if(lastTap.id===w.id && now-lastTap.t<350){ select(w.id); openProps(); return; } lastTap={id:w.id,t:now};
+  select(w.id);
+  const r=$("stage").getBoundingClientRect();
+  drag={w,el:wEl,mode:e.target.classList.contains("handle")?"size":"move",sx:e.clientX,sy:e.clientY,o:{x:w.x,y:w.y,w:w.w,h:w.h},cw:r.width/COLS,ch:r.height/ROWS,moved:false};
+  wEl.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener("pointermove",e=>{
+  if(!drag) return;
+  const dx=Math.round((e.clientX-drag.sx)/drag.cw), dy=Math.round((e.clientY-drag.sy)/drag.ch), w=drag.w, o=drag.o;
+  if(drag.mode==="move"){ w.x=Math.max(0,Math.min(COLS-w.w,o.x+dx)); w.y=Math.max(0,Math.min(ROWS-w.h,o.y+dy)); }
+  else { w.w=Math.max(1,Math.min(COLS-w.x,o.w+dx)); w.h=Math.max(1,Math.min(ROWS-w.y,o.h+dy)); }
+  if(w.x!==o.x||w.y!==o.y||w.w!==o.w||w.h!==o.h) drag.moved=true;
+  const el=drag.el; el.style.left=w.x/COLS*100+"%"; el.style.top=w.y/ROWS*100+"%"; el.style.width=w.w/COLS*100+"%"; el.style.height=w.h/ROWS*100+"%";
+});
+window.addEventListener("pointerup",()=>{ if(drag && drag.moved) saveScreen(); drag=null; });
+// aggiungi
+$("eAdd").onclick=()=>{
+  $("addGrid").innerHTML=Object.entries(WT).map(([k,t])=>`<button data-t="${k}">${k==="button"?"🔘 ":""}${t.name}</button>`).join("");
+  openM("mAdd");
+};
+$("addGrid").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return; const t=b.dataset.t, d=WT[t];
+  const w={id:uid(),type:t,x:0,y:0,w:d.size[0],h:d.size[1]};
+  Object.assign(w, freeSpot(w.w,w.h));
+  if(t==="button") Object.assign(w,{label:"Nuovo tasto",key:"",mods:[],mode:"tap",color:"",lamp:"auto",icon:"",showLabel:true,def:false});
+  if(t==="value") w.field="speed";
+  scr().widgets.push(w); closeM("mAdd"); selId=w.id; render(); saveScreen();
+  if(t==="button") openProps();
+};
+function freeSpot(ww,hh){
+  // primo posto libero nella griglia, altrimenti in alto a sinistra
+  const busy=(x,y)=>scr().widgets.some(o=>x<o.x+o.w && x+ww>o.x && y<o.y+o.h && y+hh>o.y);
+  for(let y=0;y<=ROWS-hh;y++) for(let x=0;x<=COLS-ww;x++) if(!busy(x,y)) return {x,y};
+  for(const [a,b] of [[2,2],[2,1],[1,1]]){ const w2=Math.min(ww,a), h2=Math.min(hh,b);
+    for(let y=0;y<=ROWS-h2;y++) for(let x=0;x<=COLS-w2;x++) if(!scr().widgets.some(o=>x<o.x+o.w && x+w2>o.x && y<o.y+o.h && y+h2>o.y)) return {x,y,w:w2,h:h2}; }
+  return {x:0,y:0};
+}
+$("eDup").onclick=()=>{ const w=selW(); if(!w) return; const c=JSON.parse(JSON.stringify(w)); c.id=uid(); c.x=Math.min(COLS-c.w,c.x+1); c.y=Math.min(ROWS-c.h,c.y+1); scr().widgets.push(c); selId=c.id; render(); saveScreen(); };
+$("eDel").onclick=()=>{ const s=scr(); s.widgets=s.widgets.filter(w=>w.id!==selId); selId=null; render(); saveScreen(); };
+$("eProp").onclick=()=>openProps();
+
+// ----- finestra proprietà -----
+function keyOptions(sel){ return '<option value="">— nessuno —</option>'+KEYS.map(k=>`<option value="${escapeHtml(k.k)}"${k.k===sel?" selected":""}>${escapeHtml(k.it?k.k+"  (tastiera italiana: "+k.it+")":k.k)}</option>`).join(""); }
+function keyBlock(pre,lab,key,mods){
+  return `<label>${lab}</label><div class="row"><div><select data-k="${pre}Key">${keyOptions(key)}</select></div></div>
+  <div class="chk">${["ctrl","shift","alt"].map(m=>`<label><input type="checkbox" data-m="${pre}" value="${m}"${(mods||[]).includes(m)?" checked":""}> ${m[0].toUpperCase()+m.slice(1)}</label>`).join("")}</div>
+  <div class="actions" style="margin-top:4px"><button type="button" data-send="${pre}" data-d="0">Invia ora</button><button type="button" data-send="${pre}" data-d="5">Invia tra 5 s</button></div>`;
+}
+let iconTarget=null;
+function openProps(){
+  const w=selW(); if(!w) return; const t=WT[w.type]; const f=$("propForm");
+  $("propTitle").textContent=t.name; $("propSub").textContent="Schermata: "+screenName(screenId);
+  let h="";
+  if(w.type==="button"){
+    h+=`<label>Nome</label><input type="text" data-p="label" value="${escapeHtml(w.label)}" maxlength="28">
+      <div class="chk"><label><input type="checkbox" data-p="showLabel"${w.showLabel!==false?" checked":""}> Mostra il nome sotto l'icona</label></div>
+      <label>Icona</label><div class="row"><button type="button" id="pIcon" class="tbtn" style="display:flex;align-items:center;gap:8px;justify-content:center;min-height:46px"><span id="pIconPrev" style="width:28px;height:28px;display:inline-flex">${iconHTML(w.icon)}</span> Cambia icona</button><button type="button" class="tbtn" id="pIconAuto">Icona automatica</button></div>
+      ${keyBlock("","Tasto della tastiera",w.key,w.mods)}
+      <div class="row"><div><label>Funzionamento</label><select data-p="mode"><option value="tap">Premi una volta</option><option value="hold"${w.mode==="hold"?" selected":""}>Tieni premuto</option></select></div>
+      <div><label>Colore</label><select data-p="color">${[["","Grigio"],["blu","Blu"],["verde","Verde"],["rosso","Rosso"],["giallo","Giallo"],["arancio","Arancione"],["viola","Viola"]].map(([v,l])=>`<option value="${v}"${(w.color||"")===v?" selected":""}>${l}</option>`).join("")}</select></div></div>
+      <label>Si illumina quando</label><select data-p="lamp"><option value="">Mai</option><option value="auto"${w.lamp==="auto"?" selected":""}>Automatico (in base all'icona)</option>${BOOL_FIELDS.map(k=>`<option value="${k}"${w.lamp===k?" selected":""}>${FIELDS[k][0]}${BLINK.has(k)?" (lampeggia)":""}</option>`).join("")}</select>`;
+  } else {
+    for(const p of (t.props||[])){
+      if(p.type==="check") h+=`<div class="chk"><label><input type="checkbox" data-p="${p.k}"${(w[p.k]===undefined?p.def:w[p.k])?" checked":""}> ${p.label}</label></div>`;
+      if(p.type==="text") h+=`<label>${p.label}</label><input type="text" data-p="${p.k}" value="${escapeHtml(w[p.k]||"")}">`;
+      if(p.type==="select") h+=`<label>${p.label}</label><select data-p="${p.k}">${p.opts.map(([v,l])=>`<option value="${v}"${w[p.k]===v?" selected":""}>${l}</option>`).join("")}</select>`;
+      if(p.type==="field") h+=`<label>${p.label}</label><select data-p="${p.k}">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}"${w[p.k]===k?" selected":""}>${v[0]}${v[1]?" ("+v[1]+")":""}</option>`).join("")}</select>`;
+      if(p.type==="key") h+=keyBlock(p.k,p.label,w[p.k+"Key"],w[p.k+"Mods"]);
+    }
+  }
+  h+=`<label>Colore di sfondo</label><div class="row"><div class="chk"><label><input type="checkbox" id="pBgOn"${w.bg?" checked":""}> personalizzato</label></div><div><input type="color" id="pBg" value="${w.bg||"#181c23"}"></div></div>`;
+  f.innerHTML=h; f._icon=w.icon;
+  f.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{ const pre=b.dataset.send; const key=f.querySelector(`[data-k="${pre}Key"]`).value;
+    const mods=[...f.querySelectorAll(`[data-m="${pre}"]`)].filter(c=>c.checked).map(c=>c.value); if(!key){ hint("Scegli prima il tasto"); return; }
+    const d=+b.dataset.d; post("/key",{action:"tap",key,mods,delay:d}); hint(d?"Tra 5 secondi il PC premerà "+keyName(key,mods)+": nel gioco scegli la funzione da assegnare":"Tasto "+keyName(key,mods)+" inviato",d?6000:2000); });
+  if($("pIcon")){ $("pIcon").onclick=()=>{ iconTarget=f; openIconPicker(f._icon); };
+    $("pIconAuto").onclick=()=>{ f._icon=autoIcon(f.querySelector('[data-p="label"]').value)||f._icon; $("pIconPrev").innerHTML=iconHTML(f._icon); }; }
+  openM("mProp");
+}
+$("propSave").onclick=()=>{
+  const w=selW(); const f=$("propForm"); if(!w) return;
+  f.querySelectorAll("[data-p]").forEach(i=>{ w[i.dataset.p] = i.type==="checkbox" ? i.checked : i.value; });
+  f.querySelectorAll("[data-k]").forEach(i=>{ const pre=i.dataset.k.slice(0,-3); const mods=[...f.querySelectorAll(`[data-m="${pre}"]`)].filter(c=>c.checked).map(c=>c.value);
+    const kk=pre?pre+"Key":"key", mk=pre?pre+"Mods":"mods";
+    if(w.type==="button" && (w[kk]!==i.value || JSON.stringify(w[mk]||[])!==JSON.stringify(mods))) w.def=false;
+    w[kk]=i.value; w[mk]=mods; });
+  if(w.type==="button") w.icon=f._icon||"";
+  w.bg = $("pBgOn").checked ? $("pBg").value : "";
+  closeM("mProp"); render(); saveScreen();
+};
+// ----- icone -----
+function openIconPicker(cur){
+  $("iconGrid").innerHTML=Object.entries(ICONS).map(([k,v])=>`<button data-i="lib:${k}" class="${cur==="lib:"+k?"on":""}">${iconHTML("lib:"+k)}<span>${v[1]}</span></button>`).join("");
+  $("icEmoji").value = cur&&cur.startsWith("emoji:") ? cur.slice(6) : ""; $("icFile").value="";
+  openM("mIcon");
+}
+function setIcon(v){ if(iconTarget){ iconTarget._icon=v; $("pIconPrev").innerHTML=iconHTML(v); } closeM("mIcon"); }
+$("iconGrid").onclick=e=>{ const b=e.target.closest("button"); if(b) setIcon(b.dataset.i); };
+$("icNone").onclick=()=>setIcon("");
+$("icOk").onclick=()=>{ const v=$("icEmoji").value.trim(); if(v) setIcon("emoji:"+v); else closeM("mIcon"); };
+$("icFile").onchange=e=>{
+  const file=e.target.files[0]; if(!file) return; const img=new Image(); const rd=new FileReader();
+  rd.onload=()=>{ img.onload=()=>{ const c=document.createElement("canvas"); const s=128, k=Math.min(s/img.width,s/img.height); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height); setIcon("img:"+c.toDataURL("image/png")); }; img.src=rd.result; };
+  rd.readAsDataURL(file);
+};
+// ----- impostazioni della schermata -----
+$("eScr").onclick=()=>openScreenSettings();
+function openScreenSettings(){
+  const s=scr(); const t=s.theme||{};
+  $("scrSub").textContent="Modifichi: "+s.name;
+  $("sName").value=s.name;
+  $("sType").innerHTML='<option value="">Solo se la scelgo io</option>'+Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${s.type===k?" selected":""}>${v}</option>`).join("");
+  $("sGame").innerHTML='<option value="">Tutti i giochi</option>'+Object.entries(GAMES).map(([k,g])=>`<option value="${k}"${s.game===k?" selected":""}>${escapeHtml(g.name)}</option>`).join("");
+  const used=[]; for(const [g,m] of Object.entries(CFG.gameScreens)) for(const [ty,id] of Object.entries(m)) if(id===screenId) used.push((GAMES[g]?GAMES[g].name:g)+" ("+(TYPES[ty]||ty)+")");
+  $("sGameNote").textContent = used.length ? "Usata in automatico per: "+used.join(", ") : (s.type && !s.game ? "Usata in automatico per i veicoli "+TYPES[s.type]+" quando un gioco non ha una schermata sua." : "");
+  $("tBg").value=t.bg||"#07080a"; $("tTile").value=t.tile||"#111419"; $("tText").value=t.text||"#e9edf2"; $("tAcc").value=t.accent||"#2fd36b"; $("tBtn").value=t.button||"#181c23";
+  $("tFont").value=t.font||"system"; $("tRad").value=t.radius!=null?t.radius:14; $("tGap").value=t.gap!=null?t.gap:8;
+  openM("mScr");
+}
+$("sSave").onclick=async()=>{
+  const s=scr(); s.name=$("sName").value.trim()||s.name; s.type=$("sType").value; s.game=$("sGame").value;
+  s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0};
+  await saveScreen(true);
+  if(s.type && s.game) await post("/game-screen",{game:s.game,type:s.type,id:screenId});
+  closeM("mScr"); render(); buildScreenSelect();
+};
+async function newScreen(copy){
+  const id=(copy?screenId:"schermata")+"-"+Math.random().toString(36).slice(2,6);
+  const s = copy ? JSON.parse(JSON.stringify(scr())) : {name:"Nuova schermata",type:"",theme:JSON.parse(JSON.stringify(scr().theme||{})),widgets:[{id:uid(),type:"leds",x:0,y:0,w:24,h:1}]};
+  if(copy){ s.name=s.name+" (copia)"; delete s.game; }
+  CFG.screens[id]=s; screenId=id;
+  await post("/screen",{id,screen:s}); await post("/profile",{profile:id}); S.manualScreen=id;
+  closeM("mScr"); render(); buildScreenSelect(); hint("Creata \""+s.name+"\". Ora puoi modificarla.");
+}
+$("sDup").onclick=()=>newScreen(true); $("sNew").onclick=()=>newScreen(false);
+$("sDel").onclick=async()=>{ if(!confirm("Eliminare la schermata \""+scr().name+"\"?")) return; await post("/screen-delete",{id:screenId}); delete CFG.screens[screenId]; screenId=null; closeM("mScr"); setEditing(false); };
+$("sReset").onclick=async()=>{ if(!confirm("Rimettere questa schermata com'era all'inizio?")) return; const r=await post("/screen-reset",{id:screenId}); if(!r.ok){ hint("Questa schermata l'hai creata tu: non ha un originale"); return; } closeM("mScr"); await loadConfig(); render(); };
+
+// ===================== scelta schermata =====================
+function buildScreenSelect(){
+  const sel=$("scrSel"); if(!CFG) return; const auto=autoScreen();
+  sel.innerHTML=`<option value="">Automatica · ${escapeHtml(screenName(auto))}</option>`+Object.keys(CFG.screens).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`).join("");
+  sel.value=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:"";
+  $("devScr").innerHTML='<option value="">Come gli altri dispositivi</option>'+Object.keys(CFG.screens).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`).join("");
+  $("devScr").value=store("screen")||"";
+}
+$("scrSel").onchange=()=>{ const v=$("scrSel").value||null; S.manualScreen=v; post("/profile",{profile:v}); refreshScreen(true); };
+$("pin").onclick=()=>{ if(!S.carKey) return; post("/profile",{profile:S.manualScreen,remember:true,carKey:S.carKey}).then(()=>{ hint("\""+screenName(S.manualScreen)+"\" ricordata per "+(S.car||"questa auto")); loadConfig(); }); };
+function refreshScreen(force){
+  const id=pickScreen(); const key=id+"|"+devMode;
+  if(force || key!==curScreenKey){ screenId=id; curScreenKey=key; render(); }
+  const sel=$("scrSel"); if(document.activeElement!==sel){ const want=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:""; if(sel.value!==want) sel.value=want; sel.options[0].textContent="Automatica · "+screenName(autoScreen()); }
+  $("pin").style.display=(S.manualScreen && S.connected && S.carKey && S.carScreen!==S.manualScreen)?"block":"none";
+}
+
+// ===================== viste =====================
+function setView(v){ view=v; document.body.classList.toggle("v-tele",v==="tele"); document.body.classList.toggle("v-data",v==="data");
+  document.querySelectorAll("#views button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); if(v==="tele") resizeCanvases(); }
+$("views").onclick=e=>{ const b=e.target.closest("button"); if(b && !editing) setView(b.dataset.v); };
+$("rec").onclick=()=>post("/log",{on:!S.logging}).then(r=>hint(r.on?"Registrazione avviata (file sul PC)":"Registrazione salvata nella cartella 'registrazioni' sul PC",3000));
+const TRACE=[], TRACE_SEC=12;
+function resizeCanvases(){ ["trace","gcirc"].forEach(id=>{ const c=$(id), r=c.parentElement.getBoundingClientRect(), d=window.devicePixelRatio||1; c.width=r.width*d; c.height=r.height*d; c.style.width=r.width+"px"; c.style.height=r.height+"px"; }); }
+function drawTele(){
+  const now=Date.now()/1000, dpr=window.devicePixelRatio||1;
+  $("pT").style.height=(S.throttle||0)*100+"%"; $("pB").style.height=(S.brake||0)*100+"%"; $("pC").style.height=(S.clutch||0)*100+"%";
+  const c=$("trace"), x=c.getContext("2d"), W=c.width, H=c.height; x.clearRect(0,0,W,H);
+  x.strokeStyle="#1c2129"; x.lineWidth=1; for(let i=1;i<4;i++){ x.beginPath(); x.moveTo(0,H*i/4); x.lineTo(W,H*i/4); x.stroke(); }
+  const maxSpd=Math.max(100,...TRACE.map(p=>p.s));
+  const line=(k,col,sc)=>{ x.strokeStyle=col; x.lineWidth=2.5*dpr; x.beginPath(); TRACE.forEach((p,i)=>{ const px=W-(now-p.t)/TRACE_SEC*W, py=H-4-(p[k]/sc)*(H-8); i?x.lineTo(px,py):x.moveTo(px,py); }); x.stroke(); };
+  line("s","#27d3e0",maxSpd); line("b","#ff3b3b",1); line("a","#2fd36b",1);
+  const g=$("gcirc"), y=g.getContext("2d"), w=g.width, h=g.height, R=Math.min(w,h)/2-6, cx=w/2, cy=h/2;
+  y.clearRect(0,0,w,h); y.strokeStyle="#252b35"; y.lineWidth=2; [1,2,3].forEach(k=>{ y.beginPath(); y.arc(cx,cy,R*k/3,0,7); y.stroke(); });
+  y.fillStyle="#ffc928"; y.beginPath(); y.arc(cx+Math.max(-3,Math.min(3,S.gLat||0))/3*R, cy-Math.max(-3,Math.min(3,S.gLon||0))/3*R, 7*dpr,0,7); y.fill();
+  const four=(id,a,lo,hi,dec)=>{ $(id).innerHTML=[0,1,2,3].map(i=>`<div style="background:${lo?tempColor(a&&a[i],lo,hi):"#1c2129"}">${a&&a[i]>0?Number(a[i]).toFixed(dec||0):"—"}</div>`).join(""); };
+  four("tTyre",S.tyreTemp,70,105); four("tBrake",S.brakeTemp,250,750); four("tPress",S.tyrePress,0,0,S.pressUnit==="bar"?2:1); $("tPU").textContent=S.pressUnit?"("+S.pressUnit+")":"";
+}
+let dataT=0;
+function drawData(){
+  if(Date.now()-dataT<250) return; dataT=Date.now();
+  const all=$("dataAll").checked; const rows=[];
+  const keys=[...Object.keys(FIELDS), ...Object.keys(S).filter(k=>!FIELDS[k] && !HIDDEN.has(k))];
+  for(const k of keys){ const v=fmtField(k,derived(k)); if(v==null && !all) continue; const f=FIELDS[k];
+    rows.push(`<tr class="${v==null?"off":""}"><td>${escapeHtml(f?f[0]:k)}</td><td>${v==null?"—":escapeHtml(v)+(f&&f[1]&&f[3]!=="b"?" "+f[1]:"")}</td></tr>`); }
+  const arr=(lab,a,dec,u)=>a&&a.some(x=>x>0)?`<tr><td>${lab}</td><td>${a.map(x=>Number(x).toFixed(dec)).join(" · ")}${u}</td></tr>`:"";
+  rows.push(arr("Gomme AS · AD · PS · PD",S.tyreTemp,0," °C"), arr("Freni AS · AD · PS · PD",S.brakeTemp,0," °C"), arr("Pressioni AS · AD · PS · PD",S.tyrePress,1," "+(S.pressUnit||"")));
+  $("dataTable").innerHTML=rows.join("") || '<tr class="off"><td>Nessun dato: avvia un gioco</td><td></td></tr>';
+}
+
+// ===================== questo dispositivo =====================
+function applyMode(){ document.querySelectorAll("#devmode button").forEach(b=>b.classList.toggle("on",b.dataset.m===devMode)); if(CFG) refreshScreen(true); }
+$("devmode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; devMode=b.dataset.m; store("mode",devMode); applyMode(); };
+$("devScr").onchange=()=>{ store("screen",$("devScr").value||null); refreshScreen(true); };
+$("dev").onclick=()=>{ $("devcount").textContent=S.clients?"Dispositivi collegati ora: "+S.clients:""; openM("mDev"); };
+const ua=navigator.userAgent, isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), isAndroid=/Android/.test(ua);
+const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)||navigator.standalone;
+$("howto").innerHTML=standalone?"SimDash è già installato come app su questo dispositivo.":isIOS?"In Safari tocca Condividi ⬆︎ e poi <b>Aggiungi alla schermata Home</b>.":isAndroid?"In Chrome tocca il menu ⋮ e poi <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>).":"Nel menu del browser scegli <b>Aggiungi alla schermata Home</b> o <b>Installa</b>.";
+const fsEl=document.documentElement; $("fs").style.display=(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen)&&!standalone?"":"none";
+$("fs").onclick=()=>{ const d=document; if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d); else (fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl); };
+let wl=null; async function wake(){ try{ if("wakeLock" in navigator && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>wl=null); } }catch(e){} }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+document.addEventListener("touchstart",wake,{passive:true});
+document.addEventListener("gesturestart",e=>e.preventDefault());
+window.addEventListener("resize",()=>{ if(CFG) render(); if(view==="tele") resizeCanvases(); });
+
+// ===================== dati in arrivo =====================
+function onState(st){
+  S=st;
+  if(cfgVer===null) cfgVer=S.cfgVer;
+  if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
+  if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
+  while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();
+  $("dot").classList.toggle("on",!!S.connected);
+  $("carname").innerHTML=S.connected?`<b>${escapeHtml(S.game)}</b> · ${escapeHtml(S.car||"")}`:escapeHtml(S.hint||"In attesa di un gioco…");
+  $("rec").classList.toggle("on",!!S.logging); $("rec").textContent=S.logging?"■ STOP":"● REC";
+  if(CFG && !editing) refreshScreen(false);
+}
+function frame(){ if(CFG && screenId){ if(view==="dash") updateAll(); else if(view==="tele") drawTele(); else drawData(); } requestAnimationFrame(frame); }
+function connect(){
+  const es=new EventSource("/stream");
+  es.onmessage=e=>{ try{ onState(JSON.parse(e.data)); }catch(err){ console.error(err); } };
+  es.onerror=()=>{ $("dot").classList.remove("on"); $("carname").textContent="PC non raggiungibile, riprovo…"; };
+}
+function loadConfig(){
+  return fetch("/config").then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); });
+}
+applyMode();
+loadConfig().then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); });

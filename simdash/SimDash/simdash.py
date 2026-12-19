@@ -1,0 +1,624 @@
+# -*- coding: utf-8 -*-
+"""
+SimDash - cruscotto e pulsantiera per iPad / iPhone, via WiFi.
+
+Giochi con telemetria: RaceRoom, Assetto Corsa, Assetto Corsa Competizione,
+Assetto Corsa EVO, Assetto Corsa Rally, iRacing, Le Mans Ultimate, rFactor 2,
+Automobilista 2, BeamNG.drive, Euro Truck Simulator 2, American Truck Simulator.
+City Car Driving: solo tasti (il gioco non fornisce telemetria).
+
+Solo libreria standard di Python 3.8+: niente da installare.
+Avvio:  python simdash.py          (oppure doppio clic su AVVIA.bat)
+        python simdash.py --demo   (dati finti, per provare senza gioco)
+"""
+import csv
+import ctypes
+import json
+import os
+import socket
+import sys
+import threading
+import time
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+
+from giochi.base import IS_WIN, empty_frame, running_processes
+from giochi.assetto import AssettoReader, EvoReader, which_ac, NAMES as AC_NAMES
+from giochi.raceroom import RaceRoomReader
+from giochi.beamng import BeamNGReader
+from giochi.iracing import IRacingReader
+from giochi.rfactor import LMUReader, RF2Reader
+from giochi.ams2 import AMS2Reader
+from giochi.camion import SCSReader
+from giochi.demo import DemoReader
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(BASE, "web")
+CONFIG_PATH = os.path.join(BASE, "config.json")
+DEFAULT_CONFIG_PATH = os.path.join(BASE, "config_predefinita.json")
+LOG_DIR = os.path.join(BASE, "registrazioni")
+
+# --------------------------------------------------------------------------
+# Elenco giochi: nome, programmi (.exe), cosa impostare per la telemetria
+# --------------------------------------------------------------------------
+GAMES = {
+    "r3e": ("RaceRoom", RaceRoomReader.exes, "Niente da impostare."),
+    "ac": ("Assetto Corsa", ("acs.exe", "acs_x86.exe"), "Niente da impostare."),
+    "acc": ("Assetto Corsa Competizione", ("ac2-win64-shipping.exe", "acc.exe"), "Niente da impostare."),
+    "acr": ("Assetto Corsa Rally", ("acr.exe", "acrally.exe"), "Niente da impostare."),
+    "acevo": ("Assetto Corsa EVO", EvoReader.exes,
+              "Niente da impostare (serve il gioco aggiornato, dalla versione 0.6)."),
+    "iracing": ("iRacing", IRacingReader.exes, "Niente da impostare: i dati arrivano quando sei in macchina."),
+    "lmu": ("Le Mans Ultimate", LMUReader.exes,
+            "Nel gioco: Impostazioni > Gameplay > Enable Plugins = ON, poi riavvia il gioco."),
+    "rf2": ("rFactor 2", RF2Reader.exes,
+            "Serve il plugin rF2SharedMemoryMapPlugin64.dll in Bin64\\Plugins, attivato nelle opzioni."),
+    "ams2": ("Automobilista 2", AMS2Reader.exes,
+             "Nel gioco: Opzioni > Sistema > Shared Memory = Project CARS 2."),
+    "beamng": ("BeamNG.drive", BeamNGReader.exes,
+               "Nel gioco: Opzioni > Other > Protocols > OutGauge attivo, IP 127.0.0.1, porta 4444."),
+    "ets2": ("Euro Truck Simulator 2", ("eurotrucks2.exe",),
+             "Serve il plugin scs-telemetry.dll nella cartella del gioco bin\\win_x64\\plugins."),
+    "ats": ("American Truck Simulator", ("amtrucks.exe",),
+            "Serve il plugin scs-telemetry.dll nella cartella del gioco bin\\win_x64\\plugins."),
+    "ccd": ("City Car Driving", ("starter.exe",),
+            "City Car Driving non fornisce dati di telemetria: funzionano i tasti, il cruscotto no."),
+}
+# profilo preferito per gioco (se il gioco è di un solo tipo)
+GAME_PROFILE = {"ets2": "camion", "ats": "camion", "acr": "rally", "ccd": "stradale"}
+
+# --------------------------------------------------------------------------
+# Configurazione
+# --------------------------------------------------------------------------
+cfg_lock = threading.Lock()
+
+
+def load_config():
+    with open(DEFAULT_CONFIG_PATH, "r", encoding="utf-8") as f:
+        default = json.load(f)
+    cfg = default
+    if os.path.exists(CONFIG_PATH):
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+    for k, v in default.items():
+        cfg.setdefault(k, v)
+    if "profiles" in cfg or "screens" not in cfg:
+        # configurazione della versione precedente (senza schermate): si riparte dalle nuove
+        for old in ("profiles", "gameButtons"):
+            cfg.pop(old, None)
+        cfg["screens"], cfg["gameScreens"] = default["screens"], default["gameScreens"]
+    for k, v in default["screens"].items():
+        cfg["screens"].setdefault(k, v)
+    for g, m in default["gameScreens"].items():
+        cfg["gameScreens"].setdefault(g, {})
+        for t, sid in m.items():
+            cfg["gameScreens"][g].setdefault(t, sid)
+    return cfg
+
+
+CONFIG_VERSION = [0]
+
+
+def save_config(cfg):
+    CONFIG_VERSION[0] += 1
+    tmp = CONFIG_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, CONFIG_PATH)
+
+
+CONFIG = load_config()
+
+# --------------------------------------------------------------------------
+# Stato condiviso
+# --------------------------------------------------------------------------
+state_lock = threading.Lock()
+clients_lock = threading.Lock()
+CLIENTS = {}  # dispositivi collegati in questo momento
+STATE = {"game": None, "connected": False}
+STATE_VERSION = [0]
+MANUAL = {"profile": None}
+DEMO = {"on": "--demo" in sys.argv}
+DEMO_READER = DemoReader()
+
+# --------------------------------------------------------------------------
+# Scelta automatica del profilo
+# --------------------------------------------------------------------------
+F1_WORDS = ("f1", "formula", "fr2", "fr3", "fr x", "fr90", "sf15", "sf70", "sf24", "w12",
+            "rss_formula", "tatuus", "lotus_98t", "lotus_exos", "mclaren_mp4", "ferrari_312",
+            "f2004", "f138", "sf-", "dallara", "indy", "skip barber", "ultimate", "f-ult",
+            "f-v10", "f-v12", "f-classic", "f-retro", "f-reiza", "f-vintage", "superformula")
+RACE_WORDS = ("gt3", "gt2", "gt4", "gte", "gtr", "gt-r", "dtm", "lmp", "lmdh", "lmh", "cup",
+              "racing", "race", "touring", "tcr", "wtcc", "wtcr", "nascar", "hypercar", "group",
+              "gr.", "_gt", " gt", "stock car", "prototype", "challenge", "trophy")
+TRUCK_WORDS = ("truck", "camion", "lorry", "semi", "t series", "tseries", "us_semi")
+RALLY_WORDS = ("rally", "wrc", "r5", "rally2", "rally1", "group b", "gr.b")
+
+
+def auto_profile(f):
+    gid = f.get("gameId")
+    if gid in GAME_PROFILE:
+        return GAME_PROFILE[gid], "tipo di gioco"
+    name = ((f.get("car") or "") + " " + (f.get("carClass") or "")).lower()
+    mx = f.get("maxRpm") or 0
+    if any(w in name for w in TRUCK_WORDS):
+        return "camion", "nome del veicolo"
+    if any(w in name for w in F1_WORDS):
+        return "formula", "nome del veicolo"
+    if any(w in name for w in RALLY_WORDS):
+        return "rally", "nome del veicolo"
+    if gid != "beamng" and 0 < mx <= 3600:
+        return "camion", "regime massimo basso"
+    if mx >= 10500:
+        return "formula", "regime massimo alto"
+    if any(w in name for w in RACE_WORDS):
+        return "gara", "nome del veicolo"
+    if gid in ("r3e", "acc", "lmu", "rf2", "iracing", "ams2", "demo"):
+        return "gara", "gioco da corsa"
+    if f.get("brakeBias") is not None and gid in ("ac", "acevo") and f.get("tc") not in (None, "OFF", 0):
+        return "gara", "auto con TC e ripartitore"
+    return "stradale", "predefinito"
+
+
+# --------------------------------------------------------------------------
+# Registrazione telemetria su file CSV
+# --------------------------------------------------------------------------
+class Logger:
+    COLS = ["t", "gioco", "auto", "giro", "tempo_giro", "velocita", "giri_motore", "marcia",
+            "gas", "freno", "frizione", "sterzo", "ripartitore", "tc", "abs", "carburante",
+            "g_lat", "g_long", "gomma_AS", "gomma_AD", "gomma_PS", "gomma_PD",
+            "freno_AS", "freno_AD", "freno_PS", "freno_PD", "acqua", "olio"]
+
+    def __init__(self):
+        self.file = self.writer = self.path = None
+        self.t0 = self.last = 0
+
+    @property
+    def on(self):
+        return self.file is not None
+
+    def start(self):
+        if self.file:
+            return
+        os.makedirs(LOG_DIR, exist_ok=True)
+        self.path = os.path.join(LOG_DIR, time.strftime("telemetria_%Y%m%d_%H%M%S.csv"))
+        self.file = open(self.path, "w", newline="", encoding="utf-8-sig")
+        self.writer = csv.writer(self.file, delimiter=";")
+        self.writer.writerow(self.COLS)
+        self.t0 = time.time()
+        print("Registrazione avviata:", self.path)
+
+    def stop(self):
+        if self.file:
+            self.file.close()
+            print("Registrazione salvata:", self.path)
+        self.file = self.writer = None
+
+    def write(self, f):
+        now = time.time()
+        if not self.file or now - self.last < 0.05:
+            return
+        self.last = now
+        tt = f.get("tyreTemp") or [None] * 4
+        bt = f.get("brakeTemp") or [None] * 4
+
+        def r(v, n=3):  # virgola decimale e ";" -> si apre bene con Excel in italiano
+            if v is None:
+                return ""
+            if isinstance(v, float):
+                return str(round(v, n)).replace(".", ",")
+            return v
+        self.writer.writerow([
+            r(now - self.t0), f["game"], f["car"], r(f["lap"]), r(f["lapCur"]),
+            r(float(f["speed"]), 1), int(f["rpm"] or 0), f["gear"], r(f["throttle"]), r(f["brake"]),
+            r(f["clutch"]), r(f["steer"]), r(f["brakeBias"], 1), r(f["tc"]), r(f["abs"]),
+            r(f["fuel"], 2), r(f["gLat"]), r(f["gLon"]),
+            *[r(x, 1) for x in tt], *[r(x, 1) for x in bt], r(f["waterTemp"], 1), r(f["oilTemp"], 1)])
+
+
+LOGGER = Logger()
+
+
+# --------------------------------------------------------------------------
+# Ciclo principale di lettura
+# --------------------------------------------------------------------------
+def clean(v):
+    """Rende i numeri adatti al JSON (niente NaN/infinito)."""
+    if isinstance(v, float):
+        return v if v == v and abs(v) < 1e12 else None
+    if isinstance(v, list):
+        return [clean(x) for x in v]
+    return v
+
+
+def detect_game(procs):
+    for gid, (name, exes, hint) in GAMES.items():
+        if procs & set(exes):
+            if gid in ("ac", "acc", "acr"):
+                gid = which_ac(procs)
+                return gid, AC_NAMES[gid], GAMES[gid][2]
+            return gid, name, hint
+    return None, None, None
+
+
+def reader_loop():
+    readers = [RaceRoomReader(), AssettoReader(), EvoReader(), IRacingReader(), LMUReader(),
+               RF2Reader(), AMS2Reader(), SCSReader(), BeamNGReader(int(CONFIG.get("beamngPort", 4444)))]
+    hz = max(5, min(60, int(CONFIG.get("hz", 30))))
+    current = None
+    procs, procs_time = set(), 0
+    while True:
+        now = time.time()
+        if now - procs_time > 2:
+            procs, procs_time = running_processes(), now
+        frame = None
+        if DEMO["on"]:
+            frame = DEMO_READER.read(procs)
+        else:
+            # prima il gioco già trovato, poi quelli aperti, poi tutti gli altri
+            running = [r for r in readers if procs & set(r.exes)]
+            order = ([current] if current else []) + running + readers
+            seen = set()
+            for r in order:
+                if r is None or id(r) in seen:
+                    continue
+                seen.add(id(r))
+                try:
+                    frame = r.read(procs)
+                except Exception as e:  # una lettura sbagliata non deve fermare tutto
+                    print("Errore lettura", r.name, "-", e)
+                    frame = None
+                if frame:
+                    current = r
+                    break
+            else:
+                current = None
+        if frame:
+            frame = {k: clean(v) for k, v in frame.items()}
+            frame["connected"] = True
+            auto, why = auto_profile(frame)
+            frame["autoProfile"], frame["autoWhy"] = auto, why
+            with cfg_lock:
+                frame["carScreen"] = CONFIG.get("carProfiles", {}).get(frame.get("carKey") or "")
+            LOGGER.write(frame)
+        else:
+            frame = empty_frame()
+            gid, name, hint = detect_game(procs)
+            if gid:
+                frame["gameId"], frame["game"] = gid, name
+                frame["hint"] = name + " è aperto ma non manda dati. " + hint
+                frame["autoProfile"] = GAME_PROFILE.get(gid, CONFIG.get("defaultProfile", "gara"))
+            else:
+                frame["hint"] = "In attesa di un gioco…"
+                frame["autoProfile"] = CONFIG.get("defaultProfile", "gara")
+        frame["manualScreen"] = MANUAL["profile"]
+        frame["logging"] = LOGGER.on
+        frame["demo"] = DEMO["on"]
+        frame["ts"] = time.time()
+        frame["cfgVer"] = CONFIG_VERSION[0]
+        with clients_lock:
+            frame["clients"] = len(CLIENTS)
+        with state_lock:
+            STATE.clear()
+            STATE.update(frame)
+            STATE_VERSION[0] += 1
+        time.sleep(1.0 / hz)
+
+
+# --------------------------------------------------------------------------
+# Invio dei tasti a Windows (scancode: funziona anche con i giochi DirectInput).
+# I nomi seguono la posizione sulla tastiera americana; tra parentesi
+# il tasto che c'è nella stessa posizione sulla tastiera italiana.
+# --------------------------------------------------------------------------
+SCANCODES = {
+    "Esc": 0x01, "1": 0x02, "2": 0x03, "3": 0x04, "4": 0x05, "5": 0x06, "6": 0x07, "7": 0x08,
+    "8": 0x09, "9": 0x0A, "0": 0x0B, "-": 0x0C, "=": 0x0D, "Backspace": 0x0E, "Tab": 0x0F,
+    "Q": 0x10, "W": 0x11, "E": 0x12, "R": 0x13, "T": 0x14, "Y": 0x15, "U": 0x16, "I": 0x17,
+    "O": 0x18, "P": 0x19, "[": 0x1A, "]": 0x1B, "Invio": 0x1C, "A": 0x1E, "S": 0x1F, "D": 0x20,
+    "F": 0x21, "G": 0x22, "H": 0x23, "J": 0x24, "K": 0x25, "L": 0x26, ";": 0x27, "'": 0x28,
+    "`": 0x29, "\\": 0x2B, "Z": 0x2C, "X": 0x2D, "C": 0x2E, "V": 0x2F, "B": 0x30, "N": 0x31,
+    "M": 0x32, ",": 0x33, ".": 0x34, "/": 0x35, "Spazio": 0x39,
+    "F1": 0x3B, "F2": 0x3C, "F3": 0x3D, "F4": 0x3E, "F5": 0x3F, "F6": 0x40, "F7": 0x41,
+    "F8": 0x42, "F9": 0x43, "F10": 0x44, "F11": 0x57, "F12": 0x58,
+    "Num7": 0x47, "Num8": 0x48, "Num9": 0x49, "Num-": 0x4A, "Num4": 0x4B, "Num5": 0x4C,
+    "Num6": 0x4D, "Num+": 0x4E, "Num1": 0x4F, "Num2": 0x50, "Num3": 0x51, "Num0": 0x52,
+    "Num.": 0x53, "Num*": 0x37,
+    "NumInvio": 0xE01C, "Num/": 0xE035, "Home": 0xE047, "Su": 0xE048, "PagSu": 0xE049,
+    "Sinistra": 0xE04B, "Destra": 0xE04D, "Fine": 0xE04F, "Giu": 0xE050, "PagGiu": 0xE051,
+    "Ins": 0xE052, "Canc": 0xE053,
+}
+ITALIAN = {"-": "'", "=": "ì", "[": "è", "]": "+", ";": "ò", "'": "à", "`": "\\",
+           "\\": "ù", "/": "-"}
+MODS = {"ctrl": 0x1D, "shift": 0x2A, "alt": 0x38}
+
+if IS_WIN:
+    from ctypes import wintypes
+
+    ULONG_PTR = ctypes.c_size_t
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD), ("dwExtraInfo", ULONG_PTR)]
+
+    class MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG), ("mouseData", wintypes.DWORD),
+                    ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD), ("dwExtraInfo", ULONG_PTR)]
+
+    class _INPUTUNION(ctypes.Union):
+        _fields_ = [("ki", KEYBDINPUT), ("mi", MOUSEINPUT)]
+
+    class INPUT(ctypes.Structure):
+        _fields_ = [("type", wintypes.DWORD), ("u", _INPUTUNION)]
+
+
+def _send_scan(code, up):
+    if not IS_WIN:
+        print("[tasto]", hex(code), "su" if up else "giù")
+        return
+    flags = 0x0008  # KEYEVENTF_SCANCODE
+    if code & 0xE000:
+        flags |= 0x0001  # KEYEVENTF_EXTENDEDKEY
+    if up:
+        flags |= 0x0002  # KEYEVENTF_KEYUP
+    inp = INPUT(type=1, u=_INPUTUNION(ki=KEYBDINPUT(0, code & 0xFF, flags, 0, 0)))
+    ctypes.windll.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+
+key_lock = threading.Lock()
+
+
+def key_action(action, key, mods):
+    code = SCANCODES.get(key)
+    if code is None:
+        return False
+    mods = [MODS[m] for m in (mods or []) if m in MODS]
+    hold_ms = int(CONFIG.get("tapMs", 60))
+    with key_lock:
+        if action in ("down", "tap"):
+            for m in mods:
+                _send_scan(m, False)
+            _send_scan(code, False)
+        if action == "tap":
+            time.sleep(hold_ms / 1000.0)
+        if action in ("up", "tap"):
+            _send_scan(code, True)
+            for m in reversed(mods):
+                _send_scan(m, True)
+    return True
+
+
+def delayed_key(seconds, key, mods):
+    time.sleep(seconds)
+    key_action("tap", key, mods)
+
+
+# --------------------------------------------------------------------------
+# Server web per l'iPad
+# --------------------------------------------------------------------------
+MIME = {".webmanifest": "application/manifest+json", ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
+        ".json": "application/json"}
+
+
+def valid_screen(scr):
+    """Controllo di base di una schermata inviata dall'editor."""
+    if not isinstance(scr, dict) or not isinstance(scr.get("widgets"), list):
+        return False
+    if len(scr["widgets"]) > 200 or len(json.dumps(scr)) > 3_000_000:
+        return False
+    for w in scr["widgets"]:
+        if not isinstance(w, dict) or not isinstance(w.get("type"), str):
+            return False
+        if w.get("key") and w["key"] not in SCANCODES:
+            w["key"] = ""
+    return True
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 1_000_000:
+            return {}
+        try:
+            return json.loads(self.rfile.read(n) or b"{}")
+        except ValueError:
+            return {}
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path == "/stream":
+            return self.stream()
+        if path == "/config":
+            with cfg_lock:
+                return self._json({
+                    "config": CONFIG,
+                    "keys": [{"k": k, "it": ITALIAN.get(k)} for k in SCANCODES],
+                    "games": {g: {"name": v[0], "hint": v[2]} for g, v in GAMES.items()},
+                })
+        if path == "/indirizzi":
+            port = int(CONFIG.get("port", 8800))
+            return self._json({"urls": ["http://%s:%d" % (ip, port) for ip in local_ips()]})
+        if path == "/state":
+            with state_lock:
+                return self._json(STATE)
+        if path == "/":
+            path = "/index.html"
+        full = os.path.normpath(os.path.join(WEB, path.lstrip("/")))
+        if not full.startswith(WEB) or not os.path.isfile(full):
+            self.send_error(404)
+            return
+        with open(full, "rb") as fh:
+            data = fh.read()
+        self.send_response(200)
+        self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def stream(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+        last = -1
+        hz = max(5, min(60, int(CONFIG.get("hz", 30))))
+        me = object()
+        with clients_lock:
+            CLIENTS[me] = self.client_address[0]
+        try:
+            while True:
+                with state_lock:
+                    v = STATE_VERSION[0]
+                    data = json.dumps(STATE, ensure_ascii=False) if v != last else None
+                if data:
+                    last = v
+                    self.wfile.write(("data: " + data + "\n\n").encode("utf-8"))
+                    self.wfile.flush()
+                time.sleep(1.0 / hz)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+        finally:
+            with clients_lock:
+                CLIENTS.pop(me, None)
+
+    def do_POST(self):
+        path = self.path.split("?")[0]
+        body = self._body()
+        if path == "/key":
+            if DEMO["on"] and body.get("role"):
+                DEMO_READER.key(body.get("role"))
+            delay = float(body.get("delay") or 0)
+            if delay > 0:
+                threading.Thread(target=delayed_key, args=(min(delay, 10), body.get("key"),
+                                                           body.get("mods")), daemon=True).start()
+                return self._json({"ok": body.get("key") in SCANCODES})
+            ok = key_action(body.get("action", "tap"), body.get("key"), body.get("mods"))
+            return self._json({"ok": ok})
+        if path == "/profile":
+            sid = body.get("profile")
+            with cfg_lock:
+                valid = sid in CONFIG["screens"]
+            MANUAL["profile"] = sid if valid else None
+            car = body.get("carKey")
+            if body.get("remember") and car:
+                with cfg_lock:
+                    cp = CONFIG.setdefault("carProfiles", {})
+                    if valid:
+                        cp[car] = sid
+                    else:
+                        cp.pop(car, None)
+                    save_config(CONFIG)
+            return self._json({"ok": True})
+        if path == "/screen":
+            sid, scr = str(body.get("id") or "")[:40], body.get("screen")
+            if not sid or not valid_screen(scr):
+                return self._json({"ok": False, "error": "schermata non valida"}, 400)
+            with cfg_lock:
+                CONFIG["screens"][sid] = scr
+                save_config(CONFIG)
+            return self._json({"ok": True})
+        if path == "/screen-delete":
+            sid = body.get("id")
+            with cfg_lock:
+                if sid in CONFIG["screens"] and len(CONFIG["screens"]) > 1:
+                    CONFIG["screens"].pop(sid)
+                    for m in CONFIG["gameScreens"].values():
+                        for t in [t for t, v in m.items() if v == sid]:
+                            m.pop(t)
+                    for c in [c for c, v in CONFIG["carProfiles"].items() if v == sid]:
+                        CONFIG["carProfiles"].pop(c)
+                    save_config(CONFIG)
+            if MANUAL["profile"] == sid:
+                MANUAL["profile"] = None
+            return self._json({"ok": True})
+        if path == "/screen-reset":
+            sid = body.get("id")
+            with open(DEFAULT_CONFIG_PATH, "r", encoding="utf-8") as fh:
+                default = json.load(fh)
+            with cfg_lock:
+                if sid in default["screens"]:
+                    CONFIG["screens"][sid] = default["screens"][sid]
+                    save_config(CONFIG)
+                    return self._json({"ok": True})
+            return self._json({"ok": False})
+        if path == "/game-screen":
+            # quale schermata usare per un gioco e un tipo di veicolo
+            g, t, sid = body.get("game"), body.get("type"), body.get("id")
+            with cfg_lock:
+                m = CONFIG["gameScreens"].setdefault(str(g)[:20], {})
+                if sid in CONFIG["screens"]:
+                    m[str(t)[:20]] = sid
+                else:
+                    m.pop(t, None)
+                save_config(CONFIG)
+            return self._json({"ok": True})
+        if path == "/log":
+            LOGGER.start() if body.get("on") else LOGGER.stop()
+            return self._json({"ok": True, "on": LOGGER.on})
+        if path == "/demo":
+            DEMO["on"] = bool(body.get("on"))
+            return self._json({"ok": True})
+        self.send_error(404)
+
+
+def local_ips():
+    ips = []
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("192.168.1.1", 80))  # non invia nulla, serve solo a scoprire la scheda di rete
+        ips.append(s.getsockname()[0])
+        s.close()
+    except OSError:
+        pass
+    try:
+        for ip in socket.gethostbyname_ex(socket.gethostname())[2]:
+            if ip not in ips and not ip.startswith("127."):
+                ips.append(ip)
+    except OSError:
+        pass
+    return ips or ["127.0.0.1"]
+
+
+def main():
+    port = int(CONFIG.get("port", 8800))
+    threading.Thread(target=reader_loop, daemon=True).start()
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    server.daemon_threads = True
+    print("=" * 64)
+    print("  SimDash avviato")
+    print("  Sull'iPad o iPhone apri Safari e vai a uno di questi indirizzi:")
+    for ip in local_ips():
+        print("     http://%s:%d" % (ip, port))
+    print("  (PC e dispositivi devono essere sulla stessa rete WiFi;")
+    print("   puoi collegare più tablet e telefoni insieme)")
+    if DEMO["on"]:
+        print("  Modalità DEMO: dati finti")
+    print("  Per chiudere: chiudi questa finestra o premi Ctrl+C")
+    print("=" * 64)
+    if IS_WIN and CONFIG.get("apriPaginaQR", True) and "--no-qr" not in sys.argv:
+        # sul PC si apre una pagina con il codice QR da inquadrare con i dispositivi
+        import webbrowser
+        threading.Timer(1.0, webbrowser.open, args=("http://localhost:%d/collega.html" % port,)).start()
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        LOGGER.stop()
+
+
+if __name__ == "__main__":
+    main()

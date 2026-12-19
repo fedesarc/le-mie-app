@@ -1,4 +1,4 @@
-# Pubblica le due PWA su GitHub Pages (HTTPS), da dove si installano
+# Pubblica le PWA e la pagina di SimDash su GitHub Pages (HTTPS), da dove si installano
 # su Windows, macOS, Linux, ChromeOS, Android e iPhone/iPad.
 name: App web (PWA)
 
@@ -30,6 +30,9 @@ jobs:
           cp index.html site/
           cp -r botte-in-prima-pagina/web site/botte
           cp -r presa-diretta/web site/presa-diretta
+          # SimDash: pagina di presentazione + zip da scaricare, creato dalla cartella del programma
+          cp -r simdash/pagina site/simdash
+          (cd simdash && zip -r -X ../site/simdash/SimDash.zip SimDash -x '*/__pycache__/*' '*/config.json' '*/registrazioni/*')
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

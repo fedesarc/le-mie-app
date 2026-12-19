@@ -1,0 +1,161 @@
+SIMDASH - cruscotto e pulsantiera per iPad e iPhone
+===================================================
+
+Il PC Windows legge i dati del gioco e li manda all'iPad via WiFi.
+I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
+
+
+1) LA PRIMA VOLTA
+-----------------
+- Estrai la cartella dallo zip (tasto destro > Estrai tutto).
+- Doppio clic su INSTALLA.bat e conferma il permesso di amministratore.
+  Installa Python da solo se manca, imposta il firewall di Windows
+  e crea il collegamento "SimDash" sul desktop.
+- Se Windows dice "Windows ha protetto il PC": "Ulteriori informazioni"
+  > "Esegui comunque".
+- Da quel momento basta il collegamento "SimDash" sul desktop
+  (oppure AVVIA.bat nella cartella).
+- Nella finestra nera compare un indirizzo tipo http://192.168.1.20:8800
+  e sul PC si apre una pagina con un codice QR.
+- Inquadra il QR con la fotocamera del tablet o del telefono (stessa rete
+  WiFi del PC), oppure scrivi l'indirizzo nel browser.
+
+INSTALLARLO COME APP (gratis, senza store)
+- iPhone e iPad: apri con Safari > Condividi > "Aggiungi alla schermata Home".
+  Si apre a schermo intero come un'app.
+- Android: apri con Chrome > menu ⋮ > "Aggiungi a schermata Home"
+  (o "Installa app"). Dentro SimDash, ⚙ > "Schermo intero".
+- Funziona anche su altri tablet e telefoni con un browser recente,
+  e perfino su un secondo PC.
+
+PIÙ DISPOSITIVI INSIEME
+Puoi collegare tutti i tablet e telefoni che vuoi nello stesso momento.
+Con ⚙ scegli cosa mostra ognuno: "Tutto", "Solo dati" o "Solo tasti",
+e anche una schermata fissa per quel dispositivo (per esempio tablet come cruscotto e telefono come
+pulsantiera). Ogni dispositivo ricorda la sua scelta. Il profilo e i tasti
+sono condivisi: se modifichi un tasto su un dispositivo, si aggiorna su tutti.
+
+Per provare senza gioco: PROVA_SENZA_GIOCO.bat (dati finti).
+
+
+2) IMPOSTARE I GIOCHI
+---------------------
+Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
+
+  RaceRoom ......................... niente da fare
+  Assetto Corsa .................... niente da fare
+  Assetto Corsa Competizione ....... niente da fare
+  Assetto Corsa Rally .............. niente da fare
+  Assetto Corsa EVO ................ niente da fare (gioco aggiornato, dalla 0.6)
+  iRacing .......................... niente da fare
+  Le Mans Ultimate ................. Impostazioni > Gameplay > Enable Plugins = ON,
+                                     poi riavvia il gioco
+  Automobilista 2 .................. Opzioni > Sistema > Shared Memory = "Project CARS 2"
+  BeamNG.drive ..................... Opzioni > Other > Protocols > OutGauge:
+                                     attivo, IP 127.0.0.1, porta 4444
+  rFactor 2 ........................ serve il plugin gratuito
+                                     rF2SharedMemoryMapPlugin64.dll
+                                     (github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
+                                     da copiare in Bin64\Plugins e attivare nelle opzioni
+  Euro Truck Simulator 2 /
+  American Truck Simulator ......... serve il plugin gratuito scs-telemetry.dll
+                                     (github.com/RenCloud/scs-sdk-plugin, sezione Releases)
+                                     da copiare in  <cartella gioco>\bin\win_x64\plugins
+                                     (crea la cartella "plugins" se non c'è)
+  City Car Driving ................. non fornisce telemetria: funzionano i tasti,
+                                     il cruscotto resta vuoto
+
+
+3) I TASTI
+----------
+Ogni tasto sull'iPad preme un tasto della tastiera del PC.
+Il programma NON cambia le impostazioni dei giochi: nel gioco la funzione
+deve essere assegnata allo stesso tasto.
+
+Tasti predefiniti già assegnati: quando un gioco è aperto, SimDash usa
+i comandi che quel gioco ha di fabbrica. Sotto ogni tasto vedi:
+  "predefinito del gioco"  = funziona subito, senza toccare niente
+  "da assegnare"           = il gioco non ha un tasto di fabbrica per
+                             quella funzione: va assegnato una volta
+Giochi con tasti predefiniti già pronti:
+  Euro Truck Simulator 2, American Truck Simulator, Assetto Corsa
+  Competizione, BeamNG.drive, City Car Driving, e in parte iRacing,
+  Le Mans Ultimate e Assetto Corsa.
+RaceRoom, Automobilista 2, rFactor 2, Assetto Corsa EVO e Assetto Corsa
+Rally non hanno tasti di fabbrica per queste funzioni: usano la
+pulsantiera generica (tastierino numerico), da assegnare una volta.
+Se nel gioco hai cambiato i comandi, cambiali anche qui.
+
+Per assegnare un tasto nel gioco:
+  1. sull'iPad tocca "Tasti", poi il tasto che vuoi
+  2. tocca "Invia tra 5 s"
+  3. sul PC, nel menu comandi del gioco, clicca la funzione da assegnare
+  4. dopo 5 secondi il PC preme il tasto e il gioco lo registra
+
+Ogni gioco ricorda i suoi tasti: se modifichi i tasti mentre è aperto
+Assetto Corsa, valgono solo per Assetto Corsa.
+Puoi cambiare nome, tasto, Ctrl/Shift/Alt, colore, "premi una volta"
+o "tieni premuto", la spia che lo illumina, e aggiungere, spostare
+ed eliminare tasti. "Ripristina" rimette quelli iniziali.
+
+Tastiera italiana: i nomi dei tasti seguono la tastiera americana.
+Accanto trovi il tasto italiano nella stessa posizione:
+  [ = è    ] = +    ; = ò    ' = à    \ = ù    / = -    - = '    = = ì
+
+Il gioco deve essere la finestra attiva sul PC. Se il gioco gira come
+amministratore, avvia anche AVVIA.bat come amministratore.
+
+
+4) SCHERMATE
+------------
+Ogni schermata è un cruscotto con i suoi dati e i suoi tasti. Ce ne sono
+già pronte per Formula, Gara/GT, Rally, Stradale e Camion, più versioni
+con i tasti dei singoli giochi (es. "Camion · ETS2", "Gara / GT · ACC").
+"Automatica" sceglie da sola in base al gioco e al veicolo. Se ne scegli
+una a mano compare "Ricorda": toccalo e quell'auto userà sempre quella.
+
+CREARE E MODIFICARE UNA SCHERMATA (✎ Modifica)
+- Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa
+  l'angolo giallo per ingrandirlo o rimpicciolirlo.
+- Doppio tocco (o "Proprietà") per cambiarne le impostazioni.
+- "＋ Aggiungi": marcia, velocità, giri, tempi, ripartitore, carburante,
+  gomme, freni, temperature, spie, pedali, forze G, scritte, un qualsiasi
+  dato del gioco, oppure un tasto.
+- "Duplica" copia l'elemento scelto. "Elimina" lo toglie.
+- "Schermata…": nome, colori (sfondo, riquadri, testo, colore principale,
+  tasti), carattere, angoli arrotondati, spazio tra gli elementi.
+  Da qui puoi anche duplicare la schermata per partire da una esistente,
+  crearne una vuota, ripristinare l'originale, e dire per quale tipo di
+  veicolo e quale gioco usarla in automatico.
+- Le modifiche si salvano da sole e arrivano subito su tutti i dispositivi.
+
+ICONE DEI TASTI
+Ogni tasto può avere un'icona: ce ne sono 50 pronte (luci, frecce,
+quattro frecce, tergicristalli, clacson, freno a mano, DRS, TC, ABS,
+limitatore, retarder, rimorchio, cruise…), oppure un'emoji, un testo
+breve o un'immagine tua. "Icona automatica" la sceglie dal nome.
+
+TASTI CHE SI ILLUMINANO
+Se il gioco lo comunica, il tasto si accende quando la funzione è attiva
+(abbaglianti, luci, limitatore, DRS, cruise, freno motore…). Le frecce e
+le quattro frecce lampeggiano. In "Proprietà" > "Si illumina quando"
+scegli tu a quale dato collegarlo, oppure "Automatico" in base all'icona.
+
+5) TELEMETRIA
+-------------
+"Telemetria": grafico di acceleratore, freno e velocità, pedali, forze G,
+temperature di gomme e freni, pressioni.
+"Dati": l'elenco di tutto quello che il gioco sta mandando in quel momento.
+"REC": salva i dati in un file nella cartella "registrazioni" sul PC
+(si apre con Excel).
+
+
+PROBLEMI
+--------
+- L'iPad non si collega: stessa rete WiFi? Firewall di Windows che
+  consente Python sulle reti private?
+- Un dato mostra un valore strano in un gioco: scrivimi quale e in che
+  gioco, si corregge facilmente.
+- Le tue impostazioni sono in config.json: cancellandolo torni a quelle iniziali.
+- Non vuoi che si apra la pagina col QR? In config.json metti
+  "apriPaginaQR": false

@@ -76,6 +76,18 @@ Le app non sono firmate digitalmente (la firma costa: Apple Developer 99 $/anno,
 - **Windows**: SmartScreen → *Ulteriori informazioni* → *Esegui comunque*.
 - **Linux**: rendi eseguibile l'AppImage (`chmod +x`) e aprila.
 
+## SimDash (programma per Windows)
+
+`simdash/` contiene **SimDash**, il cruscotto e pulsantiera per simulatori di guida:
+
+```
+simdash/
+├── SimDash/      ← il programma (Python per Windows + pagina web per tablet e telefono)
+└── pagina/       ← pagina di presentazione su https://fedesarc.github.io/le-mie-app/simdash/
+```
+
+Non è una PWA da installare dal sito: gira sul PC dove c'è il gioco e i dispositivi si collegano al PC via WiFi. Il workflow `web.yml` crea a ogni push `SimDash.zip` dalla cartella `simdash/SimDash` e lo mette sulla pagina da scaricare. Le istruzioni d'uso sono in `simdash/SimDash/LEGGIMI.txt`.
+
 ## Cosa cambia rispetto all'anteprima in Claude
 
 Le funzioni che usano l'IA di Claude (generare un lottatore con l'IA, far suonare all'IA uno strumento) e le stanze di Claude esistono solo dentro Claude: nelle versioni installate le app usano già da sole il loro ripiego, come nella versione in file. Il gioco online passa dal collegamento diretto PeerJS.

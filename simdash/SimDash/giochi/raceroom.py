@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""RaceRoom Racing Experience - API ufficiale r3e.h (versione 3.x, pack 1)."""
+import math
+
+from .base import Buf, SharedMem, Staleness, empty_frame, fmt_ms, gear_str
+
+O = {
+    "version_major": 0, "game_paused": 20, "game_in_menus": 24,
+    "ticks": 44, "position": 988, "completed_laps": 1028,
+    "lap_best": 1068, "lap_prev": 1084, "lap_cur": 1100,
+    "car_name": 1196, "model_id": 1268,
+    "car_speed": 1392, "engine_rps": 1396, "max_engine_rps": 1400, "upshift_rps": 1404,
+    "gear": 1408, "local_acc": 1440, "fuel_left": 1456, "fuel_capacity": 1460,
+    "fuel_per_lap": 1464, "engine_temp": 1480, "engine_oil_temp": 1484,
+    "throttle": 1500, "brake": 1508, "clutch": 1516, "steer": 1524,
+    "abs": 1536, "tc": 1540, "drs_equipped": 1556, "drs_available": 1560,
+    "drs_engaged": 1568, "pit_limiter": 1572, "brake_bias": 1596,
+    "tire_temp": 1744, "brake_temp": 1856,
+}
+RPS_TO_RPM = 60.0 / (2 * math.pi)
+
+
+class RaceRoomReader:
+    ids = ("r3e",)
+    exes = ("rrre64.exe", "rrre.exe")
+    name = "RaceRoom"
+
+    def __init__(self):
+        self.mem = SharedMem("$R3E")
+        self.st = Staleness()
+        self.warned = False
+
+    def close(self):
+        self.mem.close()
+
+    def read(self, procs):
+        if not self.mem.open():
+            return None
+        b = Buf(self.mem.read(2000))
+        if len(b.d) < 2000:
+            return None
+        i = lambda k: b.i(O[k])
+        fl = lambda k, o=0: b.f(O[k] + o)
+        if i("version_major") != 3 and not self.warned:
+            print("ATTENZIONE: versione memoria RaceRoom", i("version_major"))
+            self.warned = True
+        if self.st.stale(i("ticks")):
+            self.close()
+            return None
+        if i("game_in_menus") == 1 and i("game_paused") != 1:
+            return None
+        f = empty_frame()
+        f["game"], f["gameId"] = self.name, "r3e"
+        f["car"] = b.s(O["car_name"], 64)
+        f["carKey"] = "r3e:%d" % i("model_id")
+        f["rpm"] = max(0, fl("engine_rps") * RPS_TO_RPM)
+        f["maxRpm"] = max(0, fl("max_engine_rps") * RPS_TO_RPM)
+        up = fl("upshift_rps")
+        f["shiftRpm"] = up * RPS_TO_RPM if up > 0 else f["maxRpm"] * 0.96
+        g = i("gear")
+        f["gear"] = "-" if g == -2 else gear_str(g)
+        f["speed"] = max(0, fl("car_speed") * 3.6)
+        f["throttle"] = max(0, fl("throttle"))
+        f["brake"] = max(0, fl("brake"))
+        f["clutch"] = max(0, fl("clutch"))
+        f["steer"] = fl("steer")
+        fuel, cap = fl("fuel_left"), fl("fuel_capacity")
+        f["fuel"] = fuel if fuel >= 0 else None
+        f["fuelMax"] = cap if cap > 0 else None
+        fpl = fl("fuel_per_lap")
+        f["fuelPerLap"] = fpl if fpl > 0 else None
+        bb = fl("brake_bias")  # quota verso il POSTERIORE
+        f["brakeBias"] = (1 - bb) * 100 if 0 < bb < 1 else None
+        tc, ab = i("tc"), i("abs")
+        f["tc"] = None if tc < 0 else tc
+        f["abs"] = None if ab < 0 else ab
+        if i("drs_equipped") == 1:
+            f["drs"] = i("drs_engaged") == 1
+            f["drsAvail"] = i("drs_available") == 1
+        pl = i("pit_limiter")
+        f["pitLimiter"] = None if pl < 0 else pl == 1
+        et, ot = fl("engine_temp"), fl("engine_oil_temp")
+        f["waterTemp"] = et if et > 0 else None
+        f["oilTemp"] = ot if ot > 0 else None
+        tt = [fl("tire_temp", n * 24 + 4) for n in range(4)]  # temperatura al centro
+        f["tyreTemp"] = [round(x, 1) for x in tt] if tt[0] > 0 else None
+        bt = [fl("brake_temp", n * 16) for n in range(4)]
+        f["brakeTemp"] = [round(x, 1) for x in bt] if bt[0] > 0 else None
+        f["gLat"] = fl("local_acc") / 9.81
+        f["gLon"] = -fl("local_acc", 8) / 9.81
+        f["lap"] = i("completed_laps") + 1
+        f["position"] = i("position")
+        f["lapCur"] = fmt_ms(fl("lap_cur") * 1000)
+        f["lapLast"] = fmt_ms(fl("lap_prev") * 1000)
+        f["lapBest"] = fmt_ms(fl("lap_best") * 1000)
+        return f

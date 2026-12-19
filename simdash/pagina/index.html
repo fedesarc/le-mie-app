@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimDash · cruscotto e pulsantiera per simulatori di guida</title>
+<link rel="icon" href="img/icon-192.png">
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #f3f1ec; color: #1d1d1b; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 60px; }
+  a { color: inherit; }
+  .back { font-size: .9rem; opacity: .7; text-decoration: none; }
+  header { display: flex; align-items: center; gap: 16px; margin: 18px 0 8px; }
+  header img { width: 72px; height: 72px; border-radius: 16px; }
+  h1 { font-size: 1.7rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 34px 0 10px; }
+  p, li { line-height: 1.55; }
+  .lead { opacity: .8; margin: 0 0 22px; }
+  .dl { display: inline-flex; align-items: center; gap: 10px; background: #1d6b3d; color: #fff; text-decoration: none; font-weight: 700;
+        padding: 14px 22px; border-radius: 14px; box-shadow: 0 2px 8px #0003; }
+  .dl:hover { filter: brightness(1.1); }
+  .small { font-size: .88rem; opacity: .7; margin-top: 8px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border-radius: 12px; box-shadow: 0 2px 10px #0003; display: block; }
+  .shots figcaption { font-size: .85rem; opacity: .7; margin-top: 6px; }
+  .games { columns: 2; padding-left: 18px; }
+  ol li { margin-bottom: 6px; }
+  code { background: #0001; padding: 1px 5px; border-radius: 5px; }
+  @media (max-width: 640px) { .shots { grid-template-columns: 1fr; } .games { columns: 1; } }
+  @media (prefers-color-scheme: dark) { body { background: #17191a; color: #eee; } code { background: #fff2; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Le mie app</a>
+  <header>
+    <img src="img/icon-192.png" alt="">
+    <div><h1>SimDash</h1><div style="opacity:.7">Cruscotto e pulsantiera per simulatori di guida, su iPad e telefono</div></div>
+  </header>
+  <p class="lead">Il PC Windows legge i dati del gioco e li manda via WiFi al tablet o al telefono: marcia, giri motore, tempi, ripartitore di frenata, carburante, gomme e molto altro. I tasti sullo schermo premono i comandi del gioco, si illuminano quando la funzione è attiva e le frecce lampeggiano. Le schermate si creano e si modificano dal tablet.</p>
+
+  <a class="dl" href="SimDash.zip" download>⬇ Scarica SimDash per Windows</a>
+  <div class="small">Gratis. Dopo averlo estratto, fai doppio clic su <b>INSTALLA.bat</b>: pensa a tutto lui.</div>
+
+  <h2>Come si usa</h2>
+  <ol>
+    <li>Scarica lo zip, poi tasto destro → <b>Estrai tutto</b>.</li>
+    <li>Doppio clic su <b>INSTALLA.bat</b> e conferma il permesso. Installa Python se manca, imposta il firewall e crea il collegamento "SimDash" sul desktop. Se Windows dice "Windows ha protetto il PC": <i>Ulteriori informazioni</i> → <i>Esegui comunque</i>.</li>
+    <li>Avvia SimDash dal desktop: sul PC compare un codice QR.</li>
+    <li>Inquadra il QR con il tablet o il telefono (stessa rete WiFi del PC). Per averlo come app: su iPhone/iPad <i>Condividi → Aggiungi alla schermata Home</i>, su Android <i>menu ⋮ → Installa app</i>.</li>
+  </ol>
+  <p>Puoi collegare più dispositivi insieme: per esempio il tablet come cruscotto e il telefono come pulsantiera.</p>
+
+  <h2>Giochi</h2>
+  <ul class="games">
+    <li>Assetto Corsa</li><li>Assetto Corsa Competizione</li><li>Assetto Corsa EVO</li><li>Assetto Corsa Rally</li>
+    <li>RaceRoom Racing Experience</li><li>iRacing</li><li>Le Mans Ultimate</li><li>rFactor 2 <small>(con plugin gratuito)</small></li>
+    <li>Automobilista 2</li><li>BeamNG.drive</li><li>Euro Truck Simulator 2 <small>(con plugin gratuito)</small></li><li>American Truck Simulator <small>(con plugin gratuito)</small></li>
+    <li>City Car Driving <small>(solo tasti)</small></li>
+  </ul>
+  <p class="small">Le impostazioni per ogni gioco sono nel file LEGGIMI dentro lo zip, e l'app te le ricorda se un gioco è aperto ma non manda dati.</p>
+
+  <h2>Anteprime</h2>
+  <div class="shots">
+    <figure><img src="img/formula.jpg" alt="Cruscotto Formula" loading="lazy"><figcaption>Cruscotto Formula con ripartitore e tasti</figcaption></figure>
+    <figure><img src="img/camion.jpg" alt="Cruscotto camion" loading="lazy"><figcaption>Camion con i tasti di Euro Truck Simulator 2 e le spie accese</figcaption></figure>
+    <figure><img src="img/editor.jpg" alt="Editor delle schermate" loading="lazy"><figcaption>L'editor: sposta e ridimensiona gli elementi</figcaption></figure>
+    <figure><img src="img/icone.jpg" alt="Icone" loading="lazy"><figcaption>Icone per i tasti, o un'emoji, o una tua immagine</figcaption></figure>
+    <figure><img src="img/telefono-tasti.jpg" alt="Telefono come pulsantiera" loading="lazy"><figcaption>Il telefono come pulsantiera</figcaption></figure>
+    <figure><img src="img/dati.jpg" alt="Tutti i dati" loading="lazy"><figcaption>Tutti i dati che arrivano dal gioco</figcaption></figure>
+  </div>
+
+  <h2>Requisiti</h2>
+  <ul>
+    <li>PC con Windows 10 o 11 (dove gira il gioco).</li>
+    <li>Tablet o telefono con un browser recente: iPad, iPhone, Android o altro.</li>
+    <li>PC e dispositivi sulla stessa rete WiFi (il PC può anche essere collegato al router col cavo).</li>
+  </ul>
+</main>
+</body>
+</html>

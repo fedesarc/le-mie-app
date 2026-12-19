@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+__pycache__/
+simdash/SimDash/config.json
+simdash/SimDash/registrazioni/
