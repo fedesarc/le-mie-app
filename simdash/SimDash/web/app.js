@@ -444,14 +444,38 @@ function drawData(){
 function applyMode(){ document.querySelectorAll("#devmode button").forEach(b=>b.classList.toggle("on",b.dataset.m===devMode)); if(CFG) refreshScreen(true); }
 $("devmode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; devMode=b.dataset.m; store("mode",devMode); applyMode(); };
 $("devScr").onchange=()=>{ store("screen",$("devScr").value||null); refreshScreen(true); };
-$("dev").onclick=()=>{ $("devcount").textContent=S.clients?"Dispositivi collegati ora: "+S.clients:""; openM("mDev"); };
+$("dev").onclick=()=>{ $("devcount").textContent=S.clients?"Dispositivi collegati ora: "+S.clients:"";
+  $("awake").textContent = awakeMode ? "Schermo sempre acceso: attivo finché SimDash è aperto." : "Schermo sempre acceso: tocca lo schermo una volta per attivarlo.";
+  openM("mDev"); };
 const ua=navigator.userAgent, isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), isAndroid=/Android/.test(ua);
 const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)||navigator.standalone;
 $("howto").innerHTML=standalone?"SimDash è già installato come app su questo dispositivo.":isIOS?"In Safari tocca Condividi ⬆︎ e poi <b>Aggiungi alla schermata Home</b>.":isAndroid?"In Chrome tocca il menu ⋮ e poi <b>Aggiungi a schermata Home</b> (o <b>Installa app</b>).":"Nel menu del browser scegli <b>Aggiungi alla schermata Home</b> o <b>Installa</b>.";
 const fsEl=document.documentElement; $("fs").style.display=(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen)&&!standalone?"":"none";
 $("fs").onclick=()=>{ const d=document; if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d); else (fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl); };
-let wl=null; async function wake(){ try{ if("wakeLock" in navigator && !wl){ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>wl=null); } }catch(e){} }
+// ----- schermo sempre acceso finché SimDash è aperto -----
+// 1) Wake Lock del browser; 2) se manca o non funziona (iPhone/iPad meno recenti), un video
+// invisibile e muto in loop, che tiene sveglio il dispositivo. Si spegne da solo quando esci dall'app.
+let wl=null, awakeVideo=null, awakeMode="", touched=false;
+async function wake(){
+  if(document.visibilityState!=="visible") return;
+  if("wakeLock" in navigator){
+    try{ if(!wl){ wl=await navigator.wakeLock.request("screen"); awakeMode="lock"; wl.addEventListener("release",()=>{ wl=null; awakeMode=""; setTimeout(wake,1000); }); } return; }
+    catch(e){ /* non concesso: si passa al video */ }
+  }
+  if(!touched) return;  // il video può partire solo dopo un tocco
+  if(!awakeVideo){
+    awakeVideo=document.createElement("video");
+    awakeVideo.src="sveglia.mp4"; awakeVideo.muted=true; awakeVideo.loop=true;
+    awakeVideo.setAttribute("playsinline",""); awakeVideo.setAttribute("muted","");
+    awakeVideo.style.cssText="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;bottom:0";
+    document.body.appendChild(awakeVideo);
+  }
+  if(awakeVideo.paused) awakeVideo.play().then(()=>awakeMode="video").catch(()=>{});
+}
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+document.addEventListener("pointerdown",()=>{ touched=true; wake(); },{capture:true,passive:true});
+setInterval(()=>{ if(!wl && !(awakeVideo && !awakeVideo.paused)) wake(); },15000);
+wake();
 document.addEventListener("touchstart",wake,{passive:true});
 document.addEventListener("gesturestart",e=>e.preventDefault());
 window.addEventListener("resize",()=>{ if(CFG) render(); if(view==="tele") resizeCanvases(); });

@@ -3,7 +3,7 @@
  "hz": 30,
  "beamngPort": 4444,
  "tapMs": 60,
- "apriPaginaQR": true,
+ "apriPaginaQR": false,
  "defaultProfile": "gara",
  "carProfiles": {},
  "screens": {

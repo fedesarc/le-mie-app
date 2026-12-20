@@ -30,20 +30,14 @@
     <div><b>iPhone e iPad</b><br>Apri con Safari, poi Condividi ⬆︎ › <b>Aggiungi alla schermata Home</b>. Si aprirà a schermo intero come un'app.</div>
     <div><b>Android</b><br>Apri con Chrome, poi menu ⋮ › <b>Aggiungi a schermata Home</b> (o "Installa app"). Dentro SimDash c'è il tasto per lo schermo intero.</div>
   </div>
-  <p style="margin-top:18px;font-size:13px">Questa pagina si apre da sola quando avvii SimDash. Puoi chiuderla.</p>
+  
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 fetch("/indirizzi").then(r=>r.json()).then(j=>{
   const urls=j.urls||[]; const main=urls[0]||location.origin;
   document.getElementById("url").textContent=main;
   document.getElementById("alt").textContent=urls.length>1?"Se non funziona prova: "+urls.slice(1).join("   "):"";
-  try{
-    const q=qrcode(0,"M"); q.addData(main); q.make();
-    document.getElementById("qr").innerHTML=q.createImgTag(8,0);
-  }catch(e){
-    document.getElementById("qr").style.display="none";
-  }
+  document.getElementById("qr").innerHTML='<img src="/qr.svg" alt="codice QR">';
 });
 </script>
 </body>

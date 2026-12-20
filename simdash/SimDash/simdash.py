@@ -21,6 +21,13 @@ import threading
 import time
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE_DIR)
+# Avviato senza finestra nera (pythonw): i messaggi vanno nel file simdash.log
+if sys.stdout is None or "pythonw" in os.path.basename(sys.executable).lower():
+    _log = open(os.path.join(BASE_DIR, "simdash.log"), "w", encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = _log
+
 from giochi.base import IS_WIN, empty_frame, running_processes
 from giochi.assetto import AssettoReader, EvoReader, which_ac, NAMES as AC_NAMES
 from giochi.raceroom import RaceRoomReader
@@ -394,7 +401,7 @@ def delayed_key(seconds, key, mods):
 # --------------------------------------------------------------------------
 # Server web per l'iPad
 # --------------------------------------------------------------------------
-MIME = {".webmanifest": "application/manifest+json", ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
+MIME = {".mp4": "video/mp4", ".webmanifest": "application/manifest+json", ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
         ".json": "application/json"}
 
@@ -448,6 +455,22 @@ class Handler(BaseHTTPRequestHandler):
                     "keys": [{"k": k, "it": ITALIAN.get(k)} for k in SCANCODES],
                     "games": {g: {"name": v[0], "hint": v[2]} for g, v in GAMES.items()},
                 })
+        if path == "/qr.svg":
+            import qr
+            data = qr.svg(local_urls()[0]).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if path == "/mostra":
+            # un secondo avvio di SimDash chiede a questo di mostrare la finestra
+            hook = APP.get("show_hook")
+            if hook:
+                hook()
+            return self._json({"app": "simdash", "ok": True})
         if path == "/indirizzi":
             port = int(CONFIG.get("port", 8800))
             return self._json({"urls": ["http://%s:%d" % (ip, port) for ip in local_ips()]})
@@ -462,8 +485,24 @@ class Handler(BaseHTTPRequestHandler):
             return
         with open(full, "rb") as fh:
             data = fh.read()
+        rng = self.headers.get("Range")
+        if rng and rng.startswith("bytes="):
+            # richiesta a pezzi (Safari la usa per i video)
+            a, _, b = rng[6:].split(",")[0].partition("-")
+            start = int(a) if a else max(0, len(data) - int(b or 0))
+            end = min(int(b), len(data) - 1) if (a and b) else len(data) - 1
+            part = data[start:end + 1]
+            self.send_response(206)
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, len(data)))
+            self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
+            self.send_header("Content-Length", str(len(part)))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+            self.wfile.write(part)
+            return
         self.send_response(200)
         self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
@@ -594,28 +633,71 @@ def local_ips():
     return ips or ["127.0.0.1"]
 
 
+APP = {}
+
+
+def local_urls():
+    port = int(CONFIG.get("port", 8800))
+    return ["http://%s:%d" % (ip, port) for ip in local_ips()]
+
+
+def already_running(port):
+    """Se SimDash è già aperto, gli chiede di mostrare la finestra."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:%d/mostra" % port, timeout=2) as r:
+            return json.loads(r.read().decode("utf-8")).get("app") == "simdash"
+    except Exception:
+        return False
+
+
+def message_box(text):
+    if IS_WIN:
+        ctypes.windll.user32.MessageBoxW(None, text, "SimDash", 0x30)
+    else:
+        print(text)
+
+
 def main():
     port = int(CONFIG.get("port", 8800))
-    threading.Thread(target=reader_loop, daemon=True).start()
-    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    if already_running(port):
+        return  # c'era già: abbiamo solo riaperto la sua finestra
+    try:
+        server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    except OSError:
+        message_box("La porta %d è usata da un altro programma, quindi SimDash non può partire.\n"
+                    "Chiudi quel programma oppure cambia \"port\" nel file config.json." % port)
+        return
     server.daemon_threads = True
+    threading.Thread(target=reader_loop, daemon=True).start()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
+
+    use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
+    if use_window:
+        try:
+            import finestra
+            APP.update(base=BASE_DIR, port=port, urls=local_urls, log_dir=LOG_DIR,
+                       state=lambda: dict(STATE), on_quit=LOGGER.stop,
+                       show_at_start="--mostra" in sys.argv)
+            finestra.Window(APP).run()
+            return
+        except Exception as e:  # senza tkinter si torna alla finestra di testo
+            print("Finestra non disponibile:", e)
     print("=" * 64)
     print("  SimDash avviato")
-    print("  Sull'iPad o iPhone apri Safari e vai a uno di questi indirizzi:")
-    for ip in local_ips():
-        print("     http://%s:%d" % (ip, port))
-    print("  (PC e dispositivi devono essere sulla stessa rete WiFi;")
-    print("   puoi collegare più tablet e telefoni insieme)")
-    if DEMO["on"]:
-        print("  Modalità DEMO: dati finti")
+    print("  Sull'iPad o iPhone apri il browser e vai a uno di questi indirizzi:")
+    for u in local_urls():
+        print("     " + u)
+    print("  (PC e dispositivi sulla stessa rete WiFi; puoi collegarne più di uno)")
     print("  Per chiudere: chiudi questa finestra o premi Ctrl+C")
     print("=" * 64)
     if IS_WIN and CONFIG.get("apriPaginaQR", True) and "--no-qr" not in sys.argv:
-        # sul PC si apre una pagina con il codice QR da inquadrare con i dispositivi
         import webbrowser
         threading.Timer(1.0, webbrowser.open, args=("http://localhost:%d/collega.html" % port,)).start()
     try:
-        server.serve_forever()
+        while True:
+            time.sleep(3600)
     except KeyboardInterrupt:
         LOGGER.stop()
 

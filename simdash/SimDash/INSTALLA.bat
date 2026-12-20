@@ -54,17 +54,18 @@ if %errorlevel%==0 (echo       Fatto.) else (echo       Non riuscito: alla prima
 
 rem --- 3) collegamento sul desktop ---
 echo [3/3] Creo il collegamento "SimDash" sul desktop...
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'); $s.TargetPath='%~dp0AVVIA.bat'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0simdash.ico,0'; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save()" >nul 2>&1
-echo dati > "%~dp0icona.ok"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'); $s.TargetPath='%~dp0AVVIA.bat'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0simdash.ico,0'; $s.WindowStyle=7; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save()" >nul 2>&1
+echo ok > "%~dp0icona2.ok"
 
 echo.
 echo  Tutto pronto. Da ora basta il collegamento "SimDash" sul desktop.
+echo  SimDash parte senza finestre: la sua icona compare vicino all'orologio.
 echo.
 echo  Nota: se l'iPad non si collega, in Impostazioni ^> Rete e Internet
 echo  imposta la tua rete WiFi come "Rete privata".
 echo.
 choice /c SN /m "Avvio SimDash adesso"
-if %errorlevel%==1 start "" "%~dp0AVVIA.bat"
+if %errorlevel%==1 call "%~dp0AVVIA.bat" --mostra
 exit /b 0
 
 :trova_python

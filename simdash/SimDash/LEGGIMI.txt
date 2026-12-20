@@ -15,10 +15,24 @@ I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
   > "Esegui comunque".
 - Da quel momento basta il collegamento "SimDash" sul desktop
   (oppure AVVIA.bat nella cartella).
-- Nella finestra nera compare un indirizzo tipo http://192.168.1.20:8800
-  e sul PC si apre una pagina con un codice QR.
-- Inquadra il QR con la fotocamera del tablet o del telefono (stessa rete
-  WiFi del PC), oppure scrivi l'indirizzo nel browser.
+
+SIMDASH SUL PC
+- Parte senza finestre: la sua icona compare in basso a destra, vicino
+  all'orologio (se non la vedi, apri la freccia ^ accanto alle icone).
+- Clic sull'icona: si apre la finestra di SimDash con il codice QR,
+  l'indirizzo, i dispositivi collegati e il gioco riconosciuto.
+- Clic destro sull'icona: apri, pagina nel browser, cartella delle
+  registrazioni, esci.
+- Chiudere la finestra non spegne SimDash: per spegnerlo usa "Esci da SimDash".
+- Se riapri SimDash mentre è già acceso, si apre la sua finestra.
+
+COLLEGARE TABLET E TELEFONI
+- Inquadra il QR della finestra con la fotocamera del tablet o del
+  telefono (stessa rete WiFi del PC), oppure scrivi l'indirizzo nel browser.
+- Mentre SimDash è aperto, lo schermo del tablet o del telefono non si
+  spegne e non si blocca. Su iPhone e iPad, se in ⚙ leggi "tocca lo
+  schermo per attivarlo", basta toccarlo una volta. Con la modalità
+  risparmio energetico attiva iOS potrebbe non permetterlo.
 
 INSTALLARLO COME APP (gratis, senza store)
 - iPhone e iPad: apri con Safari > Condividi > "Aggiungi alla schermata Home".
@@ -157,5 +171,5 @@ PROBLEMI
 - Un dato mostra un valore strano in un gioco: scrivimi quale e in che
   gioco, si corregge facilmente.
 - Le tue impostazioni sono in config.json: cancellandolo torni a quelle iniziali.
-- Non vuoi che si apra la pagina col QR? In config.json metti
-  "apriPaginaQR": false
+- Se qualcosa non parte, gli errori sono nel file simdash.log nella
+  cartella di SimDash.
