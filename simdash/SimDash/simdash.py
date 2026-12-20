@@ -403,6 +403,25 @@ def delayed_key(seconds, key, mods):
 # --------------------------------------------------------------------------
 # Server web per l'iPad
 # --------------------------------------------------------------------------
+def _data_url(fname):
+    import base64
+    try:
+        with open(os.path.join(WEB, fname), "rb") as fh:
+            return "data:image/png;base64," + base64.b64encode(fh.read()).decode("ascii")
+    except OSError:
+        return fname
+
+
+def inline_icons(data):
+    """Mette le icone dentro la pagina e nel manifest: con https e il certificato del PC
+    l'iPhone non riesce a scaricarle a parte per la schermata Home e userebbe
+    una miniatura della pagina al posto dell'icona di SimDash."""
+    for f in ("icon.png", "icon-192.png", "icon-512.png"):
+        for q in (b'"', b"'"):
+            data = data.replace(q + f.encode() + q, q + _data_url(f).encode() + q)
+    return data
+
+
 MIME = {".mp4": "video/mp4", ".webmanifest": "application/manifest+json", ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
         ".json": "application/json"}
@@ -499,6 +518,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         with open(full, "rb") as fh:
             data = fh.read()
+        name = os.path.basename(full)
+        if name in ("index.html", "collega.html", "manifest.webmanifest"):
+            data = inline_icons(data)
         rng = self.headers.get("Range")
         if rng and rng.startswith("bytes="):
             # richiesta a pezzi (Safari la usa per i video)
