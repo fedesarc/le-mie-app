@@ -770,7 +770,10 @@ const enabled=(key,def)=>set.off[key]||set.sleep?.[key]?false:set.on[key]||def;
 
 async function openMic(d){ const c=await audio(), key='a:'+d.label, id='a:'+d.deviceId;
   const st=await navigator.mediaDevices.getUserMedia({audio:{deviceId:{exact:d.deviceId},echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:32},sampleRate:{ideal:set.rate}}});
-  const tr=st.getAudioTracks()[0], n=tr.getSettings().channelCount||1, node=c.createMediaStreamSource(st), src={id,key,kind:'audio',label:d.label||'Microfono',n,link:kindOf(d.label),node0:node,lat:tr.getSettings().latency||0};
+  const tr=st.getAudioTracks()[0]; let n=tr.getSettings().channelCount||1; const cap=tr.getCapabilities?.().channelCount?.max||0; if(cap>n){ try{ await tr.applyConstraints({channelCount:{exact:Math.min(cap,32)}}); n=tr.getSettings().channelCount||n; }catch{} }
+  // Il motore del browser passa al massimo 2 canali di un dispositivo (Safari 1): con una scheda audio lo diciamo una volta.
+  if(n<=2&&kindOf(d.label||'')==='Cavo o USB'&&!N&&!(openMic.warned??=new Set()).has(d.label)){ openMic.warned.add(d.label); setTimeout(()=>toast(`«${d.label}»: il browser passa solo ${n===1?'1 canale':'2 canali'} di una scheda audio${n===1?' (in Chrome sono 2)':''}.`),800); }
+  const node=c.createMediaStreamSource(st), src={id,key,kind:'audio',label:d.label||'Microfono',n,link:kindOf(d.label),node0:node,lat:tr.getSettings().latency||0};
   src.tr=tr; const tap=sourceTap(c,node,n,src); src.close=()=>{tap.port.postMessage(0);node.disconnect();tr.stop()}; tr.onended=()=>dropSource(id); addSource(src); }
 async function openNative(d){ const key='n:'+d.name, id='n:'+d.id, r=await N.open(d.id,d.inputs,set.rate), src={id,key,kind:'audio',label:d.name,n:d.inputs,link:kindOf(d.name),close:()=>N.close(d.id),native:d.id,rate:r}; addSource(src); }
 N?.onPcm((id,buf)=>{ const s=S.sources.get('n:'+id); if(!s)return; const f=new Float32Array(buf), n=s.n, len=f.length/n, ch=[]; for(let k=0;k<n;k++){ const a=new Float32Array(len); for(let i=0,j=k;i<len;i++,j+=n)a[i]=f[j]; ch.push(a); } onBlock(s,ch,null,set.rate); });
