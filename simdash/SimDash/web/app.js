@@ -312,7 +312,8 @@ function render(){
   let x0=0,y0=0,x1=COLS,y1=ROWS;
   if(!editing && devMode!=="all" && !flow){ x0=Math.min(...ws.map(w=>w.x)); y0=Math.min(...ws.map(w=>w.y)); x1=Math.max(...ws.map(w=>w.x+w.w)); y1=Math.max(...ws.map(w=>w.y+w.h)); }
   const sx=100/(x1-x0), sy=100/(y1-y0);
-  for(const w of ws){
+  for(const w0 of ws){
+    const w = editing ? w0 : withAlt(w0);
     const t=WT[w.type]; if(!t) continue;
     const el=document.createElement("div"); el.className="w"+(t.bare?" bare":"")+(w.id===selId?" sel":""); el.dataset.id=w.id;
     if(flow){ const isB=w.type==="button"; el.style.gridColumn="span "+(isB?2:Math.min(6,Math.max(3,Math.round(w.w/4)))); el.style.gridRow="span "+(isB?2:Math.max(1,Math.min(4,Math.ceil(w.h*0.6)))); }
@@ -320,14 +321,16 @@ function render(){
     if(w.type==="button") el.innerHTML=buttonHTML(w);
     else el.innerHTML=`<div class="tile${t.center||w.type==="gear"?" center":""}"${w.bg?` style="background:${w.bg}"`:""}>${t.html(w)}</div>`;
     el.insertAdjacentHTML("beforeend",'<div class="handle"></div>');
-    attach(el,w); st.appendChild(el); RENDERED.push([el,w]);
+    attach(el,w,w0); st.appendChild(el); RENDERED.push([el,w]);
   }
   const r=st.getBoundingClientRect(); st.style.setProperty("--cw",r.width/COLS+"px"); st.style.setProperty("--ch",r.height/ROWS+"px");
   updateEdbar();
 }
-function attach(el,w){
+function attach(el,w,w0){
   if(w.type==="button"){
-    el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake(); pressButton(el,w,true); });
+    el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake();
+      if(el.classList.contains("nocap")){ openSwap(w0||w); return; }   // comando che il veicolo non ha: proponi un'altra funzione
+      pressButton(el,w,true); });
     ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing) pressButton(el,w,false); }));
   }
   if(w.type==="bias"){
@@ -340,6 +343,67 @@ function attach(el,w){
   }
 }
 
+// ----- funzione diversa per i tasti dei comandi che il veicolo non ha -----
+// w.alt = { "<veicolo>": {...}, "*": {...} }: "*" vale per tutti i veicoli che non hanno il comando originale
+const ALT_FIELDS=["label","icon","key","mods","def","joy"];
+function capMissing(w){ const cap = w.type==="button" ? CAP_OF_ROLE[roleOf(w)] : CAP_OF_WIDGET[w.type]; return !!cap && (S.has||{})[cap]===false; }
+function withAlt(w){
+  if(!w.alt) return w;
+  const a = (S.carKey && w.alt[S.carKey]) || (capMissing(w) && w.alt["*"]);
+  if(!a) return w;
+  const m={...w,...a,_alt:true}; if(!a.joy) delete m.joy; return m;
+}
+let altKey="";
+function checkAltRender(){
+  const k=(S.carKey||"")+"|"+JSON.stringify(S.has||{});
+  if(k===altKey) return; const first=!altKey; altKey=k;
+  if(!first && !editing && (scr()?.widgets||[]).some(w=>w.alt)) render();
+}
+function swapOptions(w){
+  const has=S.has||{}, seen=new Set(), out=[];
+  const ok=role=>{ const c=CAP_OF_ROLE[role]; return !(c && has[c]===false); };
+  const add=o=>{ const k=(o.label||"")+"|"+(o.key||""); if(seen.has(k)||!o.label) return; seen.add(k); out.push(o); };
+  if(BIND.ok && (BIND.actions||[]).length){
+    for(const a of BIND.actions){
+      if(!a.keys.length || !ok(a.role)) continue;
+      const nice=a.name.split(" · ")[0];
+      add({label:nice, icon:a.role&&ICONS[a.role]?"lib:"+a.role:"", key:a.keys[0][0], mods:a.keys[0][1]||[], def:false, role:a.role, sub:"nel gioco: "+keyName(a.keys[0][0],a.keys[0][1]||[])});
+    }
+  }
+  const gs=Object.values((CFG.gameScreens||{})[S.gameId]||{}).concat([screenId]);
+  for(const id of gs){ for(const b of ((CFG.screens[id]||{}).widgets||[])){
+    if(b.type!=="button" || !b.key || b.id===w.id || !ok(roleOf(b))) continue;
+    add({label:b.label, icon:b.icon||"", key:b.key, mods:b.mods||[], def:!!b.def, role:roleOf(b), sub:keyName(b.key,b.mods||[])});
+  } }
+  return out.sort((a,b)=>(!a.role)-(!b.role) || a.label.localeCompare(b.label));
+}
+function openSwap(w){
+  const what=(w.label||"questo comando"), car=S.car||"questo veicolo";
+  $("swTitle").textContent=`${car} non ha: ${what}`;
+  $("swSub").textContent="Dai a questo tasto un'altra funzione che il veicolo ha.";
+  const opts=swapOptions(w);
+  const draw=()=>{
+    const q=$("swFind").value.trim().toLowerCase();
+    const list=opts.filter(o=>!q||o.label.toLowerCase().includes(q));
+    $("swList").innerHTML = list.length ? list.map((o,i)=>`<button type="button" class="swopt" data-i="${opts.indexOf(o)}"><span class="swic">${o.icon?iconHTML(o.icon):""}</span><span><b>${escapeHtml(o.label)}</b><small>${escapeHtml(o.sub||"")}</small></span></button>`).join("")
+      : '<div class="cmdnote">Nessuna funzione disponibile da proporre. Puoi impostarla da ✎ Modifica.</div>';
+    $("swList").querySelectorAll(".swopt").forEach(b=>b.onclick=()=>{
+      const o=opts[+b.dataset.i], forAll=document.querySelector('input[name="swFor"]:checked').value==="all";
+      const orig=scr().widgets.find(x=>x.id===w.id); if(!orig) return;
+      const alt={}; ALT_FIELDS.forEach(f=>{ if(o[f]!==undefined) alt[f]=o[f]; });
+      orig.alt={...(orig.alt||{}), [forAll||!S.carKey?"*":S.carKey]:alt};
+      saveScreen(true); closeM("mSwap"); render(); hint("Ora il tasto fa: "+o.label+(forAll||!S.carKey?" (veicoli senza "+what+")":" (solo "+car+")"),4000);
+    });
+  };
+  $("swFind").value=""; $("swFind").oninput=draw; draw();
+  const orig=scr().widgets.find(x=>x.id===w.id)||w;
+  $("swReset").style.display = orig.alt ? "" : "none";
+  $("swReset").onclick=()=>{ delete orig.alt; saveScreen(true); closeM("mSwap"); render(); hint("Tasto rimesso com'era"); };
+  document.querySelector('input[name="swFor"][value="car"]').checked=!!S.carKey;
+  document.querySelector('input[name="swFor"][value="car"]').disabled=!S.carKey;
+  openM("mSwap");
+}
+
 // ===================== aggiornamento continuo =====================
 // comandi che il veicolo non ha: nascosti (o spenti) sui dispositivi
 const CAP_OF_ROLE={drs:"drs",tc:"tc","tc-up":"tc","tc-down":"tc",abs:"abs","abs-up":"abs","abs-down":"abs","map-up":"engineMap","map-down":"engineMap",
@@ -347,13 +411,12 @@ const CAP_OF_ROLE={drs:"drs",tc:"tc","tc-up":"tc","tc-down":"tc",abs:"abs","abs-
 const CAP_OF_WIDGET={bias:"brakeBias",drs:"drs"};
 var capKey="";
 function applyCaps(){
-  const mode=(scr()||{}).caps||"hide", has=S.has||{};
+  const mode=(scr()||{}).caps||"dim", has=S.has||{};
   const key=JSON.stringify(has)+mode+editing+RENDERED.length+":"+(RENDERED[0]?RENDERED[0][0].dataset.id:"");
   if(key===capKey) return; capKey=key;
   document.body.dataset.caps=mode;
   for(const [el,w] of RENDERED){
-    const cap = w.type==="button" ? CAP_OF_ROLE[roleOf(w)] : CAP_OF_WIDGET[w.type];
-    el.classList.toggle("nocap", !!cap && has[cap]===false && mode!=="show" && !editing);
+    el.classList.toggle("nocap", capMissing(w) && mode!=="show" && !editing);
   }
 }
 function updateAll(){
@@ -455,6 +518,7 @@ function openProps(){
       <label>Comando del gioco</label>
       <div class="row"><div><select id="pGame"><option value="">Caricamento…</option></select></div></div>
       <div id="pCmds" class="cmdbox"></div>
+      ${w.alt?`<label>Funzioni sostituite</label><div class="cmdnote">${Object.entries(w.alt).map(([k,a])=>`${k==="*"?"Veicoli senza questo comando":"Solo "+escapeHtml(k)}: <b>${escapeHtml(a.label||"")}</b>`).join("<br>")}<div class="actions" style="justify-content:flex-start"><button type="button" onclick="delete selW().alt; saveScreen(true); this.closest('.cmdnote').textContent='Tolte.'">Togli le funzioni sostituite</button></div></div>`:""}
       <label>Pulsante del volante</label>
       <div id="pJoy" class="cmdbox"></div>
       ${keyBlock("","Tasto della tastiera",w.key,w.mods)}
@@ -630,7 +694,7 @@ function openScreenSettings(){
   $("tWall").innerHTML='<option value="">Nessuno (tinta unita)</option>'+[["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
   $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : WALL_IDS.has(t.wall) ? t.wall : "";
   $("tWall")._img = t.wallImg||""; $("tDim").value=t.wallDim!=null?t.wallDim:35;
-  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"hide";
+  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"dim";
   $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=t.btn||"";
   openM("mScr");
 }
@@ -774,6 +838,7 @@ function onState(st){
   if(cfgVer===null) cfgVer=S.cfgVer;
   if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
   { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
+  checkAltRender();
   if(S.appVer!==undefined){ if(window._appVer===undefined) window._appVer=S.appVer; else if(S.appVer!==window._appVer && !editing) location.reload(); }
   if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
   while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();

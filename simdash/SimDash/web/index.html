@@ -262,10 +262,34 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
 @media (orientation:portrait) and (max-width:700px){ #top{flex-wrap:wrap} #carname{display:none} }
 
 /* comandi che il veicolo non ha */
-.w.nocap{visibility:hidden;pointer-events:none}
-#stage.flow .w.nocap{display:none}
-body[data-caps="dim"] .w.nocap{visibility:visible;opacity:.22}
-body[data-caps="dim"] #stage.flow .w.nocap{display:block}
+body[data-caps="hide"] .w.nocap{visibility:hidden;pointer-events:none}
+body[data-caps="hide"] #stage.flow .w.nocap{display:none}
+/* spenti in grigio, ogni tipo di tasto a modo suo; si toccano per dargli un'altra funzione */
+#stage .w.nocap .btn{--bc:#4a4d52!important;color:#6b6f75!important;border-color:#2a2c30!important;box-shadow:none!important;text-shadow:none!important}
+#stage .w.nocap .btn:not([data-bt]){background:#1a1b1e!important}
+#stage .w.nocap .btn .ic{color:#55595f!important;filter:none!important}
+#stage .w.nocap .btn .lab{color:#6b6f75!important}
+#stage .w.nocap .btn .kn{color:#55595f!important}
+#stage .w.nocap .btn .kn::before{content:"non disponibile · ";}
+#stage .w.nocap .btn[data-bt="auto"]{background:linear-gradient(180deg,#232529,#16171a)!important}
+#stage .w.nocap .btn[data-bt="auto"]::after{background:#2b2d31!important;box-shadow:none!important}
+#stage .w.nocap .btn[data-bt="volante"]{background:#141516!important}
+#stage .w.nocap .btn[data-bt="gara"],#stage .w.nocap .btn[data-bt="cromato"]{border-color:transparent!important;background:transparent!important}
+#stage .w.nocap .btn[data-bt="gara"]::before{background:radial-gradient(circle at 38% 30%,#3b3c3f 0,#26272a 60%,#1b1c1e 100%)!important;box-shadow:0 0 0 max(3px,1.6cqh) #18191b,0 0 0 max(4px,2.3cqh) #333538!important}
+#stage .w.nocap .btn[data-bt="cromato"]::before{opacity:.4}
+#stage .w.nocap .btn[data-bt="levetta"]{background:#1a1b1e!important}
+#stage .w.nocap .btn[data-bt="levetta"]::before{background:rgba(80,82,86,.35)!important;border-color:#45484d!important}
+#stage .w.nocap .btn[data-bt="levetta"]::after{background:linear-gradient(90deg,#3c3e42,#6a6d72 45%,#45474b)!important}
+#stage .w.nocap .btn[data-bt="bilanciere"]{background:linear-gradient(180deg,#2a2b2e 0%,#222326 47%,#18191b 53%,#111214 100%)!important}
+#stage .w.nocap .btn[data-bt="bilanciere"] .ic{background:#0b0b0c!important}
+#stage .w.nocap .tile{opacity:.35}
+body[data-caps="dim"] #stage .w.nocap{cursor:pointer}
+.swlist{max-height:46vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.swopt{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:10px;background:#1c1e22;border:1px solid #2c2f34;color:#fff}
+.swopt:hover,.swopt:active{border-color:var(--accent)}
+.swopt b{display:block;font-size:14px}.swopt small{display:block;color:var(--dim);font-size:12px}
+.swic{width:28px;height:28px;flex:0 0 28px;color:#dfe3e8}.swic svg,.swic img{width:100%;height:100%}
+.swfor label{display:block;margin:4px 0}
 /* ===== sfondo del cruscotto ===== */
 #wall{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:384px;pointer-events:none}
 #wall.cover{background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -378,6 +402,11 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
 
 <div class="modal" id="mAdd"><div class="card"><h3>Aggiungi elemento</h3><div class="sub">Viene messo in alto a sinistra: poi lo trascini e lo ridimensioni con l'angolo giallo.</div><div class="addgrid" id="addGrid"></div><div class="actions"><button onclick="closeM('mAdd')">Annulla</button></div></div></div>
 <div class="modal" id="mProp"><div class="card"><h3 id="propTitle">Proprietà</h3><div class="sub" id="propSub"></div><div id="propForm"></div><div class="actions"><button onclick="closeM('mProp')">Annulla</button><button class="pri" id="propSave">Salva</button></div></div></div>
+<div class="modal" id="mSwap"><div class="card"><h3 id="swTitle"></h3><div class="sub" id="swSub"></div>
+  <input type="text" id="swFind" placeholder="Cerca una funzione…">
+  <div class="swlist" id="swList"></div>
+  <div class="chk swfor"><label><input type="radio" name="swFor" value="car" checked> Solo per questo veicolo</label><label><input type="radio" name="swFor" value="all"> Per tutti i veicoli che non hanno questo comando</label></div>
+  <div class="actions"><button id="swReset">Rimetti com'era</button><button onclick="closeM('mSwap')">Annulla</button></div></div></div>
 <div class="modal" id="mIcon"><div class="card"><h3>Scegli l'icona</h3>
   <div class="row"><div><label>Emoji o testo breve</label><input type="text" id="icEmoji" maxlength="4" placeholder="es. 🚦 o P"></div><div><label>Immagine tua</label><input type="file" id="icFile" accept="image/*" style="color:#fff;font-size:14px"></div></div>
   <label>Icone pronte</label><div class="icongrid" id="iconGrid"></div>
@@ -389,7 +418,7 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
   <label>Stile</label><select id="tStyle"></select>
   <p class="note">Lo stile cambia l'aspetto di riquadri, tasti e quadranti. Scegliendolo vengono proposti anche colori e carattere adatti: poi puoi cambiarli.</p>
   <label>Comandi che il veicolo non ha</label>
-  <select id="tCaps"><option value="hide">Nascondili (DRS, ERS, TC, ABS, retarder… se il veicolo non li ha)</option><option value="dim">Mostrali spenti</option><option value="show">Mostrali sempre</option></select>
+  <select id="tCaps"><option value="dim">Mostrali spenti in grigio (toccali per dargli un'altra funzione)</option><option value="hide">Nascondili</option><option value="show">Mostrali sempre</option></select>
   <label>Sfondo del cruscotto</label>
   <div class="row"><div><select id="tWall"></select><input type="file" id="tWallFile" accept="image/*" hidden></div><div><label style="margin-top:0">Scurisci lo sfondo</label><input type="range" id="tDim" min="0" max="85"></div></div>
   <div class="row"><div><label>Riquadri</label><select id="tTiles"><option value="pieni">Pieni</option><option value="semi">Semitrasparenti</option><option value="vetro">Vetro (sfocato)</option><option value="trasparenti">Trasparenti</option></select></div>

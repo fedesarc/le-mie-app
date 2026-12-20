@@ -833,6 +833,8 @@ def capabilities(f):
     """Cosa ha il veicolo guidato: {"drs": False, "tc": True, ...}. Solo ciò che si sa con certezza;
     i tasti dei comandi che il veicolo non ha possono essere nascosti sui dispositivi."""
     g, has = f.get("gameId"), {}
+    if g == "demo" and os.environ.get("SIMDASH_DEMO_HAS"):     # solo per le prove
+        return json.loads(os.environ["SIMDASH_DEMO_HAS"])
     if g in _ABSENT_MEANS_NO:
         for k in ("tc", "abs", "engineMap", "brakeBias"):
             has[k] = f.get(k) is not None

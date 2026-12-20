@@ -202,11 +202,16 @@ dei giochi installati. Allegalo nella chat con Claude: servirà a insegnare
 a SimDash a leggere anche quei giochi.
 
 COMANDI CHE IL VEICOLO NON HA
-Per ogni veicolo SimDash nasconde i tasti dei comandi che quel mezzo non ha
-(DRS, ERS, TC, ABS, mappa motore, bias, retarder...), quando il gioco lo
-dice con certezza: iRacing, RaceRoom, ACC, Assetto Corsa (ERS), BeamNG,
-Euro Truck e American Truck (retarder). In Modifica > Schermata… puoi
-scegliere "Mostrali spenti" o "Mostrali sempre". In Modifica si vedono tutti.
+Per ogni veicolo i tasti dei comandi che quel mezzo non ha (DRS, ERS, TC,
+ABS, mappa motore, bias, retarder...) restano al loro posto ma spenti in
+grigio, ognuno secondo il suo tipo di tasto. Vale quando il gioco lo dice
+con certezza: iRacing, RaceRoom, ACC, Assetto Corsa (ERS), BeamNG, Euro
+Truck e American Truck (retarder).
+Tocca un tasto grigio per dargli un'altra funzione che il veicolo ha
+(cerca per nome): solo per questo veicolo, oppure per tutti i veicoli che
+non hanno quel comando. Sui veicoli che il comando ce l'hanno, il tasto
+resta com'era. Per tornare indietro: in Modifica, Proprietà del tasto, "Togli le funzioni sostituite".
+In Modifica > Schermata… puoi anche scegliere "Nascondili".
 
 PULSANTI DEL VOLANTE
 SimDash vede volanti, pulsantiere e controller collegati al PC (Thrustmaster
