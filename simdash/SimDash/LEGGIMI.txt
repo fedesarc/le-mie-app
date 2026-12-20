@@ -164,6 +164,17 @@ dal menu in alto. Lo stile si cambia anche su qualsiasi schermata da
 come ogni altro elemento (giri, velocità, carburante, temperature, turbo,
 aria freni).
 
+AGGIORNAMENTI AUTOMATICI
+SimDash si aggiorna da solo dalla pagina GitHub: controlla all'avvio e poi
+ogni 3 ore. Se c'è una versione nuova la scarica, la installa e si
+riavvia; vicino all'orologio compare "SimDash aggiornato" e i tablet e
+telefoni collegati si ricaricano da soli.
+- Non aggiorna mai mentre un gioco è aperto: aspetta che lo chiudi.
+- Le tue schermate (config.json) e le registrazioni restano com'erano.
+- I file sostituiti vengono copiati in _versione_precedente.
+- Per spegnere gli aggiornamenti: in config.json metti
+  "aggiornamentiAutomatici": false
+
 COMANDI LETTI DAL GIOCO
 SimDash legge i comandi che hai impostato nel gioco, sul PC dove giochi:
   Euro Truck Simulator 2 e American Truck Simulator  (controls.sii del profilo)

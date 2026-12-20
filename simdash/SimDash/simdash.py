@@ -303,6 +303,7 @@ def reader_loop():
         frame["demo"] = DEMO["on"]
         frame["ts"] = time.time()
         frame["cfgVer"] = CONFIG_VERSION[0]
+        frame["appVer"] = APP_VERSION
         with clients_lock:
             frame["clients"] = len(CLIENTS)
         with state_lock:
@@ -738,9 +739,71 @@ def message_box(text):
         print(text)
 
 
+UPDATE = {"pending": False}
+APP_VERSION = ""
+try:
+    with open(os.path.join(BASE_DIR, "VERSIONE.txt"), encoding="utf-8") as _fh:
+        APP_VERSION = _fh.read().strip()
+except OSError:
+    pass
+
+
+def restart_after_update():
+    """Avvia la nuova versione e chiude questa. La nuova aspetta che la porta si liberi."""
+    import subprocess
+    args = [a for a in sys.argv[1:] if a not in ("--mostra", "--aggiornato")] + ["--aggiornato"]
+    flags = 0x00000008 | 0x00000200 if IS_WIN else 0   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    subprocess.Popen([sys.executable, os.path.join(BASE_DIR, "simdash.py")] + args, cwd=BASE_DIR,
+                     creationflags=flags, close_fds=True)
+    if APP.get("request_quit"):
+        APP["request_quit"]()       # la finestra chiude icona e registrazione e termina
+        time.sleep(10)
+    LOGGER.stop()
+    os._exit(0)
+
+
+def updater_loop():
+    """Controlla gli aggiornamenti all'avvio e ogni 3 ore; aggiorna senza chiedere."""
+    import aggiornamento
+    if CONFIG.get("aggiornamentiAutomatici", True) is False or DEMO["on"]:
+        return
+    if aggiornamento.in_sviluppo(BASE_DIR) and "--prova-aggiornamento" not in sys.argv:
+        return
+    if not IS_WIN and "--prova-aggiornamento" not in sys.argv:
+        return
+    sito = os.environ.get("SIMDASH_SITO") or aggiornamento.SITO
+    time.sleep(15)
+    while True:
+        try:
+            v = aggiornamento.nuova_versione(BASE_DIR, sito)
+            if v:
+                UPDATE["pending"] = True
+                while STATE.get("gameId") and STATE.get("gameId") != "demo":
+                    time.sleep(60)          # mai durante la guida
+                n = aggiornamento.installa(BASE_DIR, v, sito)
+                print("Aggiornato alla versione", v, "-", n, "file")
+                restart_after_update()
+        except Exception as e:
+            print("Controllo aggiornamenti non riuscito:", e)
+        time.sleep(3 * 3600)
+
+
+def wait_old_instance(port):
+    """Dopo un aggiornamento: aspetta che la versione vecchia si chiuda."""
+    import urllib.request
+    for _ in range(60):
+        try:
+            urllib.request.urlopen("http://127.0.0.1:%d/indirizzi" % port, timeout=1).read()
+        except Exception:
+            return
+        time.sleep(0.5)
+
+
 def main():
     port = int(CONFIG.get("port", 8800))
-    if already_running(port):
+    if "--aggiornato" in sys.argv:
+        wait_old_instance(port)
+    elif already_running(port):
         return  # c'era già: abbiamo solo riaperto la sua finestra
     try:
         server = DualServer(("0.0.0.0", port), Handler)
@@ -752,6 +815,7 @@ def main():
     setup_tls()
     threading.Thread(target=reader_loop, daemon=True).start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=updater_loop, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv

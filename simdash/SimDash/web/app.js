@@ -757,6 +757,7 @@ function onState(st){
   if(cfgVer===null) cfgVer=S.cfgVer;
   if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
   { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
+  if(S.appVer!==undefined){ if(window._appVer===undefined) window._appVer=S.appVer; else if(S.appVer!==window._appVer && !editing) location.reload(); }
   if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
   while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();
   $("dot").classList.toggle("on",!!S.connected);

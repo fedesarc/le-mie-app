@@ -214,10 +214,15 @@ class Window:
             except Exception as e:
                 print("Icona vicino all'orologio non disponibile:", e)
         app["show_hook"] = lambda: self.events.put("open")
+        app["request_quit"] = lambda: self.events.put("quit")
         if self.tray and not app.get("show_at_start"):
             root.withdraw()
-            self.root.after(1500, lambda: self.tray.notify(
-                "SimDash è attivo", "Apri sull'iPad: " + self.app["urls"]()[0] + "\nClic sull'icona per il codice QR."))
+            if "--aggiornato" in sys.argv:
+                self.root.after(1500, lambda: self.tray.notify(
+                    "SimDash aggiornato", "C'è la versione nuova. I tablet e telefoni collegati si ricaricano da soli."))
+            else:
+                self.root.after(1500, lambda: self.tray.notify(
+                    "SimDash è attivo", "Apri sull'iPad: " + self.app["urls"]()[0] + "\nClic sull'icona per il codice QR."))
         self._center()
         self.root.after(300, self._tick)
 
