@@ -50,18 +50,24 @@ def steam_libraries():
         roots += [r"C:\Program Files (x86)\Steam", r"C:\Program Files\Steam"]
     if os.environ.get("SIMDASH_STEAM"):
         roots.insert(0, os.environ["SIMDASH_STEAM"])
-    libs = []
+    libs, seen = [], set()
+
+    def add(p):
+        k = os.path.normcase(os.path.normpath(p))
+        if k not in seen:
+            seen.add(k)
+            libs.append(os.path.normpath(p))
     for r in roots:
         r = os.path.normpath(r)
-        if os.path.isdir(os.path.join(r, "steamapps")) and r not in libs:
-            libs.append(r)
+        if os.path.isdir(os.path.join(r, "steamapps")):
+            add(r)
         vdf = os.path.join(r, "steamapps", "libraryfolders.vdf")
         try:
             with open(vdf, encoding="utf-8", errors="replace") as fh:
                 for p in re.findall(r'"path"\s+"([^"]+)"', fh.read()):
                     p = os.path.normpath(p.replace("\\\\", "\\"))
-                    if os.path.isdir(os.path.join(p, "steamapps")) and p not in libs:
-                        libs.append(p)
+                    if os.path.isdir(os.path.join(p, "steamapps")):
+                        add(p)
         except OSError:
             pass
     return libs
@@ -90,9 +96,17 @@ def trova(max_eta=600):
                 found.append(p)
         found += [p for p in other if os.path.isdir(p)]
         if gid == "beamng":
-            p = os.path.join(comandi.local_appdata(), "BeamNG.drive")
-            if os.path.isdir(p):
-                found.append(p)
+            for p in (os.path.join(comandi.local_appdata(), "BeamNG.drive"),
+                      os.path.join(comandi.local_appdata(), "BeamNG", "BeamNG.drive")):
+                if os.path.isdir(p):
+                    found.append(p)
+        uniq, keys = [], set()
+        for p in found:                       # la stessa cartella scritta con maiuscole diverse
+            k = os.path.normcase(os.path.normpath(p))
+            if k not in keys:
+                keys.add(k)
+                uniq.append(p)
+        found = uniq
         if found:
             out.append({"id": gid, "name": name, "dirs": found, "comandi": gid in comandi.SUPPORTED})
     _cache.update(t=time.time(), v=out)
@@ -126,7 +140,11 @@ def raccogli_comandi(dest_dir):
                     for f in files:
                         full = os.path.join(root, f)
                         ext = os.path.splitext(f)[1].lower()
-                        if ext not in EST_OK or not (NOME_OK.search(f) or NOME_OK.search(root)):
+                        in_ctrl_dir = re.search(r"control|input|bind", os.path.relpath(root, root_dir), re.I)
+                        if not in_ctrl_dir and (ext not in EST_OK or not (NOME_OK.search(f) or NOME_OK.search(root))):
+                            continue
+                        if g["id"] == "beamng" and "steamapps" in root_dir.lower() and not re.match(
+                                r"keyboard\.json$|[0-9a-f]{8}\.json$", f, re.I):
                             continue
                         try:
                             size = os.path.getsize(full)
@@ -141,6 +159,32 @@ def raccogli_comandi(dest_dir):
                         total += size
                         if n >= 400:
                             break
+        # per i giochi di cui SimDash non legge ancora i comandi: elenco delle cartelle (solo nomi)
+        for g in giochi:
+            if g["comandi"]:
+                continue
+            lines = []
+            for root_dir in g["dirs"]:
+                steam = "steamapps" in root_dir.lower()
+                base_depth = root_dir.rstrip("\\/").count(os.sep)
+                for root, dirs, files in os.walk(root_dir):
+                    depth = root.count(os.sep) - base_depth
+                    if depth >= (3 if steam else 5):
+                        dirs[:] = []
+                    dirs[:] = [d for d in dirs if not re.search(r"cache|shader|replay|screenshot|movie|music|sound|audio|vehicles|tracks?$|cars?$|content", d, re.I)]
+                    rel = os.path.relpath(root, root_dir)
+                    for f in files:
+                        try:
+                            size = os.path.getsize(os.path.join(root, f))
+                        except OSError:
+                            size = -1
+                        lines.append("%s\\%s  (%d)" % (rel, f, size))
+                        if len(lines) > 4000:
+                            break
+                    if len(lines) > 4000:
+                        break
+                lines.insert(0, "== " + root_dir)
+            z.writestr("elenco-cartelle-%s.txt" % g["id"], "\r\n".join(lines))
         if not giochi:
             info.append("Nessun simulatore trovato.")
         z.writestr("LEGGIMI.txt", "\r\n".join(info))

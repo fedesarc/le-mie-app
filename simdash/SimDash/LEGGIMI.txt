@@ -180,7 +180,13 @@ SimDash legge i comandi che hai impostato nel gioco, sul PC dove giochi:
   Euro Truck Simulator 2 e American Truck Simulator  (controls.sii del profilo)
   Assetto Corsa                                      (cfg\controls.ini)
   Assetto Corsa Competizione                         (Config\controls.json)
-  BeamNG.drive                                       (solo lettura)
+  rFactor 2 e Le Mans Ultimate                       (UserData\player\Controller.JSON)
+  BeamNG.drive                                       (comandi del gioco e tue modifiche)
+"Aggiungi al gioco" (un tasto della tastiera in più su un comando che è solo
+sul volante) funziona con Euro Truck, American Truck e Assetto Corsa.
+In rFactor 2 e Le Mans Ultimate ogni comando ha una sola assegnazione: se è
+sul volante, per usarlo anche dall'app assegnagli nel gioco un tasto della
+tastiera al posto del pulsante (o usa un comando diverso).
 I tasti dell'app rimasti "predefinito" usano da soli il tasto che hai
 impostato nel gioco: sotto il nome compare "dal gioco".
 Per gli altri giochi valgono i tasti predefiniti (o quelli che imposti tu).

@@ -850,6 +850,30 @@ def capabilities(f):
     return has
 
 
+def bindings_setup():
+    """Prepara la lettura dei comandi: codici dei tasti, tasti predefiniti dei giochi
+    (dalle schermate di quel gioco) e volanti collegati (per BeamNG)."""
+    comandi.set_scancodes(SCANCODES)
+    icon_role = lambda w: (w.get("icon") or "")[4:] if (w.get("icon") or "").startswith("lib:") else ""
+    for game, m in (CONFIG.get("gameScreens") or {}).items():
+        roles = {}
+        for sid in m.values():
+            for w in (CONFIG.get("screens", {}).get(sid) or {}).get("widgets", []):
+                r = icon_role(w)
+                lab = (w.get("label") or "").strip()
+                if r in ("retarder", "engine-brake", "tc", "abs"):
+                    r += "-up" if lab.endswith("+") else "-down" if lab.endswith(("−", "-")) else ""
+                if r and w.get("type") == "button" and w.get("key") and r not in roles:
+                    roles[r] = [w["key"], w.get("mods") or []]
+        comandi.set_defaults(game, roles)
+    while True:
+        try:
+            comandi.CONNECTED[:] = [(d["vid"], d["pid"]) for d in volanti.devices()]
+        except Exception:
+            pass
+        time.sleep(30)
+
+
 def main():
     port = int(CONFIG.get("port", 8800))
     if "--aggiornato" in sys.argv:
@@ -867,6 +891,7 @@ def main():
     threading.Thread(target=reader_loop, daemon=True).start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=updater_loop, daemon=True).start()
+    threading.Thread(target=bindings_setup, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv

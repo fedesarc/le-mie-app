@@ -68,12 +68,12 @@ def newest(paths):
 # --------------------------------------------------------------------------
 ROLE_RULES = [
     ("high-beam", r"hblight|highbeam|headlightshigh|abbagl"),
-    ("flash", r"flash|lighthorn|passing"),
+    ("hazard", r"hazard|flasher4way|4way|fourway"),
+    ("flash", r"flash|lighthorn|passing|headlightspulse"),
     ("rain-light", r"rainlight"),
     ("signal-left", r"lblinker|leftindicator|indicatorleft|turnsignalleft|turnleft|leftsignal|signalleft|blinkerleft|leftturn"),
     ("signal-right", r"rblinker|rightindicator|indicatorright|turnsignalright|turnright|rightsignal|signalright|blinkerright|rightturn"),
-    ("hazard", r"hazard"),
-    ("low-beam", r"^light$|^lights$|headlight|lightcycle|togglelights|^lighton$|lightswitch"),
+    ("low-beam", r"^light$|^lights$|headlight|lightcycle|carlight|lightstage|togglelights|^lighton$|lightswitch"),
     ("wiper", r"wiper"),
     ("horn", r"^horn$|^actionhorn$|^horn"),
     ("handbrake", r"handbrake"),
@@ -93,8 +93,8 @@ ROLE_RULES = [
     ("bias-down", r"(balance|bias).*(dn|down|dec|decrease|rear|back|minus)"),
     ("map-up", r"(enginemap|engmap|^map|mix).*(up|inc|increase|plus|next)"),
     ("map-down", r"(enginemap|engmap|^map|mix).*(dn|down|dec|decrease|minus|prev)"),
-    ("ers-up", r"(ers|mguk|kers).*(up|inc|increase|plus|next)"),
-    ("ers-down", r"(ers|mguk|kers).*(dn|down|dec|decrease|minus|prev)"),
+    ("ers-up", r"(^ers|ers$|mguk|^kers|kers$|deploy).*(up|inc|increase|plus|next)"),
+    ("ers-down", r"(^ers|ers$|mguk|^kers|kers$|deploy).*(dn|down|dec|decrease|minus|prev)"),
     ("boost", r"^kers$|overtake|pushtopass|boost"),
     ("engine-brake-up", r"(motorbrake|enginebrake|engbrake).*(up|inc|increase|plus)"),
     ("engine-brake-down", r"(motorbrake|enginebrake|engbrake).*(dn|down|dec|decrease|minus)"),
@@ -410,14 +410,14 @@ def read_ac():
             continue
         keys, other = [], []
         try:
-            vk = int(kv.get("KEY", "-1") or -1)
+            vk = int(kv.get("KEY", "-1").split(";")[0].strip() or "-1", 0)   # 0x4C oppure 76
         except ValueError:
             vk = -1
         if vk in VK_BACK:
             mods = []
             for mk in ("KEY_MODIFICATOR", "KEY_MODIFIER"):
                 try:
-                    mv = int(kv.get(mk, "-1") or -1)
+                    mv = int(kv.get(mk, "-1").split(";")[0].strip() or "-1", 0)
                 except ValueError:
                     mv = -1
                 mods += {16: ["shift"], 160: ["shift"], 161: ["shift"], 17: ["ctrl"], 162: ["ctrl"],
@@ -430,12 +430,28 @@ def read_ac():
         jl = []
         if btn >= 0:
             other.append("Volante/controller %d: pulsante %d" % (joy + 1 if joy >= 0 else 1, btn + 1))
-            vid, pid = _guid_dev(ctl.get("PGUID%d" % max(joy, 0), ""))
+            vid, pid = _ac_dev(path, ctl.get("PGUID%d" % max(joy, 0), ""))
             jl.append({"vid": vid, "pid": pid, "btn": btn + 1})
         if not keys and not other and not role_of(sec):
             continue
         actions.append(_action(sec, keys, other, writable=not keys, joy=jl))
     return {"file": path, "actions": actions}, ""
+
+
+def _ac_dev(controls_path, guid):
+    """AC: PGUIDn è il GUID del dispositivo; VID e PID sono in cfg/controllers/<guid>.ini (PRODUCT=)."""
+    vid, pid = _guid_dev(guid)
+    if vid or not guid:
+        return vid, pid
+    f = os.path.join(os.path.dirname(controls_path), "controllers", guid.strip("{}").lower() + ".ini")
+    try:
+        with open(f, encoding="utf-8", errors="replace") as fh:
+            m = re.search(r"PRODUCT\s*=\s*([0-9a-fA-F]{4})([0-9a-fA-F]{4})-", fh.read())
+        if m:
+            return m.group(2).lower(), m.group(1).lower()
+    except OSError:
+        pass
+    return "", ""
 
 
 def add_key_ac(aid, key):
@@ -450,15 +466,15 @@ def add_key_ac(aid, key):
         m = re.match(r"^\s*\[([^\]]+)\]", line)
         if m:
             if cur == aid and not done:      # sezione senza riga KEY: la aggiungo in fondo
-                out.append("KEY=%d" % vk)
+                out.append("KEY=0x%02X ; %s" % (vk, key))
                 done = True
             cur = m.group(1)
         elif cur == aid and re.match(r"^\s*KEY\s*=", line, re.I) and not done:
-            line = "KEY=%d" % vk
+            line = "KEY=0x%02X ; %s" % (vk, key)
             done = has_key = True
         out.append(line)
     if cur == aid and not done:
-        out.append("KEY=%d" % vk)
+        out.append("KEY=0x%02X ; %s" % (vk, key))
         done = True
     if not done:
         raise ValueError("comando non trovato nel file")
@@ -473,7 +489,13 @@ def acc_file():
     return newest([os.path.join(documents_dir(), "Assetto Corsa Competizione", "Config", "controls.json")])
 
 
+POV_DIR = {0: "su", 9000: "destra", 18000: "giù", 27000: "sinistra"}
+
+
 def read_acc():
+    """ACC: per ogni dispositivo (volante, cambio, ...) i pulsanti con l'azione a pressione breve
+    (instantActionCode) e lunga (extendedActionCode). I tasti della tastiera, se non cambiati,
+    sono quelli predefiniti del gioco (vedi DEFAULTS)."""
     path = acc_file()
     if not path:
         return None, "Non trovo Documenti\\Assetto Corsa Competizione\\Config\\controls.json."
@@ -483,26 +505,42 @@ def read_acc():
     except ValueError:
         return None, "Non riesco a leggere controls.json di ACC."
     by = {}
-    for lst in ("raceCommandButtonList", "uICommandButtonList"):
-        for e in data.get(lst) or []:
-            aid = e.get("actionType")
-            if not aid:
-                continue
-            a = by.setdefault(aid, {"keys": [], "other": [], "free": False, "joy": []})
-            k = (e.get("key") or {})
-            name = k.get("key") or "None"
-            if name == "None":
-                a["free"] = True
-            elif name in UE_KEYS:
-                a["keys"].append([UE_KEYS[name], [m for m, f in (("shift", "bShift"), ("ctrl", "bCtrl"), ("alt", "bAlt")) if k.get(f)]])
-            else:
-                a["other"].append(("Volante/controller: " + name.replace("_", " ")))
-                m = re.search(r"Button_?(\d+)$", name)
-                if m:
-                    a["joy"].append({"vid": "", "pid": "", "btn": int(m.group(1)) + 1})
-    actions = [_action(aid, v["keys"], v["other"], writable=v["free"] and not v["keys"],
-                       note="" if v["free"] or v["keys"] else "entrambe le assegnazioni sono già usate", joy=v["joy"])
-               for aid, v in by.items()]
+
+    def act(aid):
+        return by.setdefault(aid, {"keys": [], "other": [], "joy": []})
+
+    def add_list(entries, dev_name, vid, pid, keyboard=False):
+        for e in entries or []:
+            for code, long_press in ((e.get("instantActionCode"), False), (e.get("extendedActionCode"), True)):
+                if not code or code == "None":
+                    continue
+                a = act(code)
+                extra = " (pressione lunga)" if long_press else ""
+                kn = e.get("keyName") or "None"
+                if keyboard and kn != "None" and kn in UE_KEYS:
+                    a["keys"].append([UE_KEYS[kn], [m for m, f in (("shift", "bShift"), ("ctrl", "bCtrl"), ("alt", "bAlt")) if e.get(f)]])
+                elif int(e.get("buttonIndex", -1)) >= 0:
+                    n = int(e["buttonIndex"]) + 1
+                    a["other"].append("%s: pulsante %d%s" % (dev_name, n, extra))
+                    if not long_press:
+                        a["joy"].append({"vid": vid, "pid": pid, "btn": n})
+                elif int(e.get("powIndex", -1)) >= 0:
+                    a["other"].append("%s: croce %s%s" % (dev_name, POV_DIR.get(int(e.get("powValue", 0)), ""), extra))
+
+    for dev in data.get("commandDevices") or []:
+        vid = pid = ""
+        try:
+            n = int(str(dev.get("productId", "")).split("-")[0])
+            pid, vid = "%04x" % (n >> 16 & 0xFFFF), "%04x" % (n & 0xFFFF)
+        except ValueError:
+            pass
+        name = dev.get("productName") or "Volante/controller"
+        add_list(dev.get("raceCommandButtonList"), name, vid, pid)
+        add_list(dev.get("uICommandButtonList"), name, vid, pid)
+    for k in ("keyboardSettings", "gamepadSettings"):
+        sect = data.get(k) or {}
+        add_list(sect.get("raceCommandButtonList"), "Tastiera" if k.startswith("key") else "Pad", "", "", keyboard=k.startswith("key"))
+    actions = [_action(aid, v["keys"], v["other"], writable=False, joy=v["joy"]) for aid, v in by.items()]
     return {"file": path, "actions": actions}, ""
 
 
@@ -523,36 +561,132 @@ def add_key_acc(aid, key):
 
 
 # --------------------------------------------------------------------------
+# rFactor 2 e Le Mans Ultimate: UserData/player/Controller.JSON
+# "Input": {"Control - Headlights": [dispositivo, codice]}
+#   dispositivo 0 = tastiera, codice = codice DirectInput del tasto (89 = nessuno)
+#   dispositivo N = "Device Name N" in "Controllers"; codici 16-19 croce, da 32 in su pulsanti
+# Ogni comando ha UNA sola assegnazione: se è sul volante non ha anche un tasto.
+# --------------------------------------------------------------------------
+RF_DIRS = {"rf2": "rFactor 2", "lmu": "Le Mans Ultimate"}
+DIK_NAMES = {}
+
+
+def set_scancodes(table):
+    """Dal server: nome tasto SimDash -> scancode (0xE0xx per i tasti estesi)."""
+    for name, sc in table.items():
+        DIK_NAMES[(sc & 0xFF) | (0x80 if sc > 0xFF else 0)] = name
+
+
+def rf_file(game):
+    from .installati import steam_libraries
+    return newest([os.path.join(lib, "steamapps", "common", RF_DIRS[game], "UserData", "player", "Controller.JSON")
+                   for lib in steam_libraries()])
+
+
+def read_rf(game):
+    path = rf_file(game)
+    if not path:
+        return None, "Non trovo UserData\\player\\Controller.JSON di %s." % RF_DIRS[game]
+    text, _ = _read_text(path)
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None, "Non riesco a leggere Controller.JSON."
+    devs = {}
+    for k, v in (data.get("Controllers") or {}).items():
+        m = re.match(r"Device Name (\d+)$", k)
+        if m and v:
+            name, _, rest = str(v).partition("=#")
+            ids = rest.split("#")[0]
+            vid, pid = (ids[:4].lower(), ids[4:8].lower()) if len(ids) >= 8 else ("", "")
+            devs[int(m.group(1))] = (name.strip(), vid, pid)
+    actions = []
+    for k, v in (data.get("Input") or {}).items():
+        if not k.strip().startswith("Control - ") or not isinstance(v, list) or len(v) < 2:
+            continue
+        aid = k.strip()[len("Control - "):]
+        dev, code = int(v[0]), int(v[1])
+        keys, other, joy = [], [], []
+        if dev == 0:
+            if code != 89 and code in DIK_NAMES:
+                keys.append([DIK_NAMES[code], []])
+        else:
+            name, vid, pid = devs.get(dev, ("Volante/controller %d" % dev, "", ""))
+            if code >= 32:
+                other.append("%s: pulsante %d" % (name, code - 31))
+                joy.append({"vid": vid, "pid": pid, "btn": code - 31})
+            elif 16 <= code <= 19:
+                other.append("%s: croce %s" % (name, ["su", "destra", "giù", "sinistra"][code - 16]))
+            else:
+                continue          # assi (sterzo, pedali)
+        if not keys and not other:
+            continue
+        actions.append(_action(aid, keys, other, writable=False, joy=joy,
+                               note="" if keys else "in questo gioco ogni comando ha una sola assegnazione"))
+    return {"file": path, "actions": actions}, ""
+
+
+# --------------------------------------------------------------------------
 # BeamNG.drive (solo lettura: le modifiche si fanno dal gioco)
 # --------------------------------------------------------------------------
 def bng_files():
+    """Modifiche dell'utente (*.diff) della versione più recente."""
     la = local_appdata()
     pats = [os.path.join(la, "BeamNG.drive", "*", "settings", "inputmaps", "*.diff"),
-            os.path.join(la, "BeamNG", "BeamNG.drive", "current", "settings", "inputmaps", "*.diff")]
+            os.path.join(la, "BeamNG", "BeamNG.drive", "current", "settings", "inputmaps", "*.diff"),
+            os.path.join(la, "BeamNG", "BeamNG.drive", "*", "settings", "inputmaps", "*.diff")]
     files = [f for p in pats for f in glob.glob(p)]
     if not files:
         return []
-    # solo la versione più recente
     newest_dir = os.path.dirname(max(files, key=os.path.getmtime))
     return [f for f in files if os.path.dirname(f) == newest_dir]
 
 
-def read_beamng():
-    files = bng_files()
-    if not files:
-        return None, "Non trovo i comandi personalizzati di BeamNG (valgono quelli predefiniti)."
+def bng_base_dir():
+    from .installati import steam_libraries
+    for lib in steam_libraries():
+        p = os.path.join(lib, "steamapps", "common", "BeamNG.drive", "settings", "inputmaps")
+        if os.path.isdir(p):
+            return p
+    return None
+
+
+def _bng_load(path):
+    text, _ = _read_text(path)
+    text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
+    try:
+        return json.loads(text)
+    except ValueError:
+        return {}
+
+
+def read_beamng(connected=None):
+    """connected: [(vid, pid)] dei volanti collegati, per leggere solo i loro comandi di base."""
+    base = bng_base_dir()
+    diffs = bng_files()
+    if not base and not diffs:
+        return None, "Non trovo i comandi di BeamNG."
+    maps = {}     # nome file senza estensione -> lista bindings
+    if base:
+        names = ["keyboard"] + ["%s%s" % (p, v) for v, p in (connected or [])]
+        for n in names:
+            f = os.path.join(base, n + ".json")
+            if os.path.isfile(f):
+                maps[n] = list(_bng_load(f).get("bindings") or [])
+    for f in diffs:
+        n = os.path.splitext(os.path.basename(f))[0].lower()
+        d = _bng_load(f)
+        cur = maps.setdefault(n, [])
+        rem = {(r.get("control"), r.get("action")) for r in d.get("removed") or [] if isinstance(r, dict)}
+        cur[:] = [b for b in cur if (b.get("control"), b.get("action")) not in rem] + list(d.get("bindings") or [])
     by = {}
-    for path in files:
-        fm = re.match(r"([0-9a-f]{4})([0-9a-f]{4})", os.path.basename(path).lower())
+    for n, bindings in maps.items():
+        kb = n.startswith("keyboard")
+        if kb and n != "keyboard":
+            continue        # mappe dell'editor, ecc.
+        fm = re.match(r"([0-9a-f]{4})([0-9a-f]{4})$", n)
         fvid, fpid = (fm.group(2), fm.group(1)) if fm else ("", "")
-        text, _ = _read_text(path)
-        text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
-        try:
-            data = json.loads(text)
-        except ValueError:
-            continue
-        kb = os.path.basename(path).lower().startswith("keyboard")
-        for b in data.get("bindings") or []:
+        for b in bindings:
             aid, ctl = b.get("action"), str(b.get("control") or "")
             if not aid or not ctl:
                 continue
@@ -563,22 +697,30 @@ def read_beamng():
                 main = [p for p in parts if p not in BNG_MODS]
                 if len(main) == 1 and main[0] in BNG_KEYS:
                     a["keys"].append([BNG_KEYS[main[0]], mods])
-                else:
-                    a["other"].append("tastiera: " + ctl)
             else:
                 m = re.match(r"button(\d+)$", ctl)
-                a["other"].append("Volante/controller: " + ("pulsante %d" % (int(m.group(1)) + 1) if m else ctl))
                 if m:
+                    a["other"].append("Volante/controller: pulsante %d" % (int(m.group(1)) + 1))
                     a["joy"].append({"vid": fvid, "pid": fpid, "btn": int(m.group(1)) + 1})
-    actions = [_action(aid, v["keys"], v["other"], writable=False, joy=v["joy"]) for aid, v in by.items()]
-    return {"file": os.path.dirname(files[0]), "actions": actions}, ""
+    actions = [_action(aid, v["keys"], v["other"], writable=False, joy=v["joy"])
+               for aid, v in by.items() if v["keys"] or v["other"]]
+    return {"file": base or os.path.dirname(diffs[0]), "actions": actions}, ""
 
 
 # --------------------------------------------------------------------------
 # Interfaccia per il server
 # --------------------------------------------------------------------------
 SUPPORTED = {"ets2": "Euro Truck Simulator 2", "ats": "American Truck Simulator", "ac": "Assetto Corsa",
-             "acc": "Assetto Corsa Competizione", "beamng": "BeamNG.drive"}
+             "acc": "Assetto Corsa Competizione", "beamng": "BeamNG.drive", "rf2": "rFactor 2",
+             "lmu": "Le Mans Ultimate"}
+EDITABLE = {"ets2", "ats", "ac"}
+DEFAULTS = {}         # gioco -> {funzione: [tasto, mod]}: tasti predefiniti del gioco (dalle schermate SimDash)
+CONNECTED = []        # [(vid, pid)] volanti collegati (dal server)
+
+
+def set_defaults(game, roles):
+    DEFAULTS[game] = dict(roles)
+    _cache.pop(game, None)
 _cache = {}
 
 
@@ -591,9 +733,12 @@ def _source_mtime(game):
             p = ac_file()
         elif game == "acc":
             p = acc_file()
+        elif game in RF_DIRS:
+            p = rf_file(game)
         elif game == "beamng":
             fs = bng_files()
-            return ("|".join(fs), max(map(os.path.getmtime, fs)) if fs else 0)
+            b = bng_base_dir()
+            return ("|".join(fs) + "|" + str(b) + str(CONNECTED), max([os.path.getmtime(f) for f in fs] + [1]))
         else:
             return None, 0
         return p, os.path.getmtime(p) if p else 0
@@ -617,13 +762,22 @@ def read(game):
             res, msg = read_ac()
         elif game == "acc":
             res, msg = read_acc()
+        elif game in RF_DIRS:
+            res, msg = read_rf(game)
         else:
-            res, msg = read_beamng()
+            res, msg = read_beamng(CONNECTED)
     except Exception as e:  # un file strano non deve fermare SimDash
         res, msg = None, "Errore leggendo i comandi: %s" % e
     out = {"game": game, "name": SUPPORTED[game], "ok": bool(res), "msg": msg,
            "file": (res or {}).get("file", ""), "actions": (res or {}).get("actions", []),
-           "editable": game in ("ets2", "ats", "ac", "acc")}
+           "editable": game in EDITABLE}
+    # comandi senza tasto della tastiera nel file: se il gioco ha un tasto predefinito noto, lo uso
+    dflt = DEFAULTS.get(game) or {}
+    if game == "acc":
+        for a in out["actions"]:
+            if not a["keys"] and a["role"] in dflt:
+                a["keys"] = [list(dflt[a["role"]])]
+                a["note"] = "tasto predefinito del gioco"
     out["actions"].sort(key=lambda a: (not a["role"], a["name"].lower()))
     roles, used = {}, set()
     for a in out["actions"]:
