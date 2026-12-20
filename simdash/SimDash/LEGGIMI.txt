@@ -29,10 +29,16 @@ SIMDASH SUL PC
 COLLEGARE TABLET E TELEFONI
 - Inquadra il QR della finestra con la fotocamera del tablet o del
   telefono (stessa rete WiFi del PC), oppure scrivi l'indirizzo nel browser.
-- Mentre SimDash è aperto, lo schermo del tablet o del telefono non si
-  spegne e non si blocca. Su iPhone e iPad, se in ⚙ leggi "tocca lo
-  schermo per attivarlo", basta toccarlo una volta. Con la modalità
-  risparmio energetico attiva iOS potrebbe non permetterlo.
+- L'indirizzo del QR inizia con https: è il collegamento sicuro, che
+  permette di tenere lo schermo del tablet o del telefono sempre acceso
+  finché SimDash è aperto. La prima volta il dispositivo avvisa che "la
+  connessione non è privata": è normale, il certificato l'ha creato
+  SimDash per il tuo PC. Tocca "Avanzate" (su iPhone "Mostra dettagli")
+  e prosegui / "visita questo sito web". Lo chiede una volta sola.
+- L'indirizzo con http (senza la s) funziona senza avviso, ma lo schermo
+  può spegnersi. Se avevi già aggiunto SimDash alla schermata Home con
+  l'indirizzo http, rifallo da quello https.
+- Con il risparmio energetico attivo iOS potrebbe comunque spegnerlo.
 
 INSTALLARLO COME APP (gratis, senza store)
 - iPhone e iPad: apri con Safari > Condividi > "Aggiungi alla schermata Home".
@@ -158,11 +164,37 @@ dal menu in alto. Lo stile si cambia anche su qualsiasi schermata da
 come ogni altro elemento (giri, velocità, carburante, temperature, turbo,
 aria freni).
 
+COMANDI LETTI DAL GIOCO
+SimDash legge i comandi che hai impostato nel gioco, sul PC dove giochi:
+  Euro Truck Simulator 2 e American Truck Simulator  (controls.sii del profilo)
+  Assetto Corsa                                      (cfg\controls.ini)
+  Assetto Corsa Competizione                         (Config\controls.json)
+  BeamNG.drive                                       (solo lettura)
+I tasti dell'app rimasti "predefinito" usano da soli il tasto che hai
+impostato nel gioco: sotto il nome compare "dal gioco".
+Per gli altri giochi valgono i tasti predefiniti (o quelli che imposti tu).
+
+In Modifica > tasto > Proprietà, "Comando del gioco" elenca tutti i comandi
+con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
+- se ha un tasto della tastiera, "Usa…" lo imposta sul tasto dell'app;
+- se è solo sul volante, "Aggiungi al gioco" aggiunge un tasto della
+  tastiera IN PIÙ: il pulsante del volante continua a funzionare.
+  Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
+  salva una copia accanto (nome che finisce con .bak).
+L'app non può premere i pulsanti del volante: per questo serve un tasto
+della tastiera in più sullo stesso comando.
+
 ICONE DEI TASTI
 Ogni tasto può avere un'icona: ce ne sono 50 pronte (luci, frecce,
 quattro frecce, tergicristalli, clacson, freno a mano, DRS, TC, ABS,
 limitatore, retarder, rimorchio, cruise…), oppure un'emoji, un testo
 breve o un'immagine tua. "Icona automatica" la sceglie dal nome.
+
+MARCIA ROSSA VICINO AL LIMITATORE
+Il riquadro della marcia (e la marcia nei quadranti) diventa rosso quando
+i giri superano il 96% dei giri massimi, e lampeggia sul limitatore.
+In Proprietà scegli la percentuale, se usare il punto di cambiata del
+gioco, oppure se illuminare solo il numero invece di tutto il riquadro.
 
 TASTI CHE SI ILLUMINANO
 Se il gioco lo comunica, il tasto si accende quando la funzione è attiva

@@ -6,3 +6,6 @@ simdash/SimDash/config.json
 simdash/SimDash/registrazioni/
 simdash/SimDash/icona*.ok
 simdash/SimDash/simdash.log
+simdash/SimDash/simdash-cert.pem
+simdash/SimDash/simdash-key.pem
+simdash/SimDash/simdash-cert.ip

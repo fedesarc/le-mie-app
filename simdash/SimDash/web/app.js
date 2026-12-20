@@ -50,6 +50,16 @@ const ICON_LAMP = {"high-beam":"highBeam","low-beam":"lights","signal-left":"sig
   "handbrake":"handbrake","parking":"handbrake","limiter":"pitLimiter","drs":"drs","cruise":"cruise","engine-brake":"engineBrake","diff-lock":"diffLock",
   "lift-axle":"liftAxle","beacon":"beacon","rain-light":"rainLights","flash":"flashLights","ignition":"ignition","starter":"engineOn","engine":"engineOn"};
 const BLINK = new Set(["signalL","signalR","hazard"]);
+// frecce: alcuni giochi mandano la luce già intermittente, altri solo "attiva".
+// Tengo la spia attiva per un attimo dopo l'ultimo "acceso" e il ritmo lo do io,
+// così il lampeggio è regolare e non serve un'animazione CSS (su Safari faceva sparire altri elementi).
+const LATCH={};
+function lampState(k){
+  if(!BLINK.has(k)) return S[k]?1:0;
+  const now=Date.now(); if(S[k]) LATCH[k]=now;
+  if(now-(LATCH[k]||0)>800) return 0;
+  return ((now/400|0)%2===0) ? 1 : 2;   // 1 = acceso, 2 = momento spento del lampeggio
+}
 function lampOf(w){ if(w.lamp==="auto") return w.icon && w.icon.startsWith("lib:") ? (ICON_LAMP[w.icon.slice(4)]||"") : ""; return w.lamp||""; }
 
 // ===================== stato =====================
@@ -83,12 +93,25 @@ const LAMP_SETS = {
 const LAMP_COLORS = {signalL:"c-g",signalR:"c-g",hazard:"c-r",highBeam:"c-b",lights:"c-g",handbrake:"c-r",warnOil:"c-r",warnWater:"c-r",warnBattery:"c-r",warnFuel:"c-y",
   absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",cruise:"c-g",engineBrake:"c-b",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g"};
 const P_KEY = (pre,lab) => ({k:pre,label:lab,type:"key"});
+// marcia rossa vicino al limitatore: 0 = no, 1 = soglia superata, 2 = sul limitatore (lampeggia)
+const P_SHIFT = [{k:"shiftMode",label:"Diventa rossa vicino al limitatore",type:"select",opts:[["pct","Sì, alla percentuale qui sotto"],["game","Sì, quando lo dice il gioco"],["off","No"]]},
+  {k:"shiftPct",label:"Soglia in % dei giri massimi (di solito 96)",type:"text",def:"96"}];
+function shiftState(w){
+  const mode=w.shiftMode||"pct"; if(mode==="off"||!S.rpm) return 0;
+  const mx=S.maxRpm||0, pct=Math.min(100,Math.max(50,parseFloat(String(w.shiftPct||"96").replace(",","."))||96));
+  const thr = mode==="game" ? (S.shiftRpm||mx*pct/100) : mx*pct/100;
+  if(!thr || S.rpm<thr) return 0;
+  return (S.revLimiter || (mx && S.rpm>=mx*0.995)) ? 2 : 1;
+}
 const WT = {
   leds:{name:"Luci cambio marcia",size:[24,1],html:()=>`<div class="leds">${'<div class="led"></div>'.repeat(15)}</div>`,bare:true,upd:updLeds},
-  gear:{name:"Marcia",size:[6,8],props:[{k:"showSpeed",label:"Mostra velocità e giri",type:"check",def:true}],
+  gear:{name:"Marcia",size:[6,8],props:[{k:"showSpeed",label:"Mostra velocità e giri",type:"check",def:true},...P_SHIFT,
+      {k:"shiftLook",label:"Cosa si illumina",type:"select",opts:[["box","Tutto il riquadro"],["text","Solo il numero della marcia"]]}],
     html:w=>{ const sp=w.showSpeed!==false; return `<div class="big" data-f="gear" style="font-size:${sp?"min(52cqh,80cqw)":"min(78cqh,90cqw)"}"></div>`+
       (sp?`<div class="big" style="font-size:min(13cqh,16cqw);margin-top:3%"><span data-f="speed"></span> <span style="font-size:.45em;color:var(--dim)">km/h</span></div><div style="text-align:center;color:var(--dim);font-size:min(7cqh,8cqw)"><span data-f="rpm"></span> giri/min</div>`:""); },
-    upd:(el)=>{ const g=el.querySelector('[data-f="gear"]'); if(g) g.style.color=(S.shiftRpm&&S.rpm>=S.shiftRpm)?"var(--red)":""; }},
+    upd:(el,w)=>{ const st=shiftState(w), box=(w.shiftLook||"box")==="box", t=el.querySelector(".tile"), g=el.querySelector('[data-f="gear"]');
+      if(t){ t.classList.toggle("shiftbox",box&&st>0); t.classList.toggle("shiftblink",st===2); }
+      if(g) g.style.color=(!box&&st)?"var(--red)":""; }},
   speed:{name:"Velocità",size:[8,6],html:()=>`<div class="lbl" style="text-align:center">Velocità</div><div class="big" data-f="speed" style="font-size:min(60cqh,38cqw)"></div><div class="lbl" style="text-align:center">km/h</div>`},
   rpmbar:{name:"Barra giri motore",size:[24,2],props:[{k:"eco",label:"Fascia verde di risparmio (camion)",type:"check"}],
     html:w=>`<div class="kv"><span class="lbl">Giri motore</span><b class="mono" data-f="rpm" style="font-size:min(32cqh,6cqw)"></b></div><div class="bar" style="height:max(10px,30cqh);margin-top:2%"><i class="rpmfill"></i>${w.eco?"<s></s>":""}</div>`,
@@ -115,7 +138,7 @@ const WT = {
     upd:(el)=>{ const r=el.querySelector("[data-ret]"); r.textContent=S.retarderMax? S.retarder+" / "+S.retarderMax : "—"; r.classList.toggle("na",!S.retarderMax); }},
   lights:{name:"Spie",size:[6,2],props:[{k:"set",label:"Quali spie",type:"select",opts:[["luci","Luci e frecce"],["motore","Motore e avvisi"],["assistenze","Assistenze e box"],["camion","Camion"]]}],
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
-    upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ const k=i.dataset.lamp; const on=!!S[k]; i.classList.toggle("on",on); i.classList.toggle("blink",on&&BLINK.has(k)); }); }},
+    upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
   value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],
     html:w=>{ const f=FIELDS[w.field]||["?","",0]; return `<div class="lbl">${escapeHtml(w.label||f[0])}</div><div class="big" style="text-align:left;font-size:min(48cqh,${Math.max(14,80/Math.max(3,(f[1]||"").length+4))}cqw)"><span data-v="1"></span><span style="font-size:.4em;color:var(--dim)"> ${escapeHtml(f[1])}</span></div>`; },
     upd:(el,w)=>{ let v=derived(w.field); if(w.abs && typeof v==="number") v=Math.abs(v); const t=fmtField(w.field,v); const s=el.querySelector("[data-v]"); s.textContent=t==null?"—":t; s.classList.toggle("na",t==null); }},
@@ -125,7 +148,7 @@ const WT = {
     upd:(el)=>{ const d=el.querySelector(".gdot"); d.style.left=(50+Math.max(-3,Math.min(3,S.gLat||0))/3*44)+"%"; d.style.top=(50-Math.max(-3,Math.min(3,S.gLon||0))/3*44)+"%"; }},
   label:{name:"Scritta",size:[6,1],props:[{k:"text",label:"Testo",type:"text"}],html:w=>`<div class="big" style="font-size:min(60cqh,12cqw)">${escapeHtml(w.text||"Testo")}</div>`},
   dial:{name:"Quadrante a lancetta",size:[9,9],bare:true,props:[{k:"field",label:"Cosa misura",type:"select",opts:[["rpm","Giri motore (contagiri)"],["speed","Velocità (tachimetro)"],["fuel","Carburante"],["waterTemp","Temperatura acqua"],["oilTemp","Temperatura olio"],["turbo","Turbo"],["airPressure","Aria freni (camion)"]]},
-      {k:"showGear",label:"Marcia al centro",type:"check"},{k:"digital",label:"Valore in cifre al centro",type:"check",def:true},{k:"eco",label:"Fascia verde di risparmio (camion)",type:"check"},{k:"max",label:"Fondo scala (vuoto = automatico)",type:"text"}],
+      {k:"showGear",label:"Marcia al centro",type:"check"},{k:"digital",label:"Valore in cifre al centro",type:"check",def:true},{k:"eco",label:"Fascia verde di risparmio (camion)",type:"check"},{k:"max",label:"Fondo scala (vuoto = automatico)",type:"text"},...P_SHIFT],
     html:()=>`<div class="dialbox"></div>`, upd:updDial},
   button:{name:"Tasto",size:[4,3]},
 };
@@ -173,7 +196,7 @@ function updDial(el,w){
   box._v += (v-box._v)*0.5;  // lancetta morbida
   box._n.setAttribute("transform",`rotate(${ANG((box._v-mn)/(mx-mn)).toFixed(2)} 100 100)`);
   if(box._d){ const t=fmtField(f,S[f]); box._d.textContent = t==null?"—":(f==="fuel"&&!S.fuelPct?t+" L":t); }
-  if(box._g){ box._g.textContent=S.gear||"N"; box._g.classList.toggle("shift",!!(S.shiftRpm&&S.rpm>=S.shiftRpm)); }
+  if(box._g){ box._g.textContent=S.gear||"N"; const st=shiftState(w); box._g.classList.toggle("shift",st>0); box._g.classList.toggle("shiftblink",st===2); }
 }
 function cells(el, arr, lo, hi, dec){ el.querySelectorAll(".cell").forEach((c,i)=>{ const v=arr&&arr[i]; c.textContent = v>0 ? Number(v).toFixed(dec) : "—"; c.style.background = lo ? tempColor(v,lo,hi) : "#1c2129"; }); }
 function updLeds(el){
@@ -188,18 +211,40 @@ function keyLabel(k){ const e=KEYS.find(x=>x.k===k); return e&&e.it ? k+" ("+e.i
 function keyName(key,mods){ if(!key) return ""; return [...(mods||[]).map(m=>m[0].toUpperCase()+m.slice(1)), keyLabel(key)].join(" + "); }
 function buttonHTML(w){
   const ic=iconHTML(w.icon), showLab=w.showLabel!==false || !ic;
-  const kn = w.key ? `<span class="kn${w.def?" ok":""}">${escapeHtml(keyName(w.key,w.mods))}${w.def?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
+  const ek=effKey(w);
+  const kn = ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
   return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
 }
 function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
+// ----- comandi letti dal file del gioco sul PC -----
+let BIND={game:"",roles:{},actions:[]}, bindGame=null, bindTime=0;
+function roleOf(w){
+  if(!w.icon||!w.icon.startsWith("lib:")) return ""; let r=w.icon.slice(4); const l=(w.label||"").trim();
+  if(["retarder","engine-brake","tc","abs"].includes(r)){ if(/\+$/.test(l)) r+="-up"; else if(/[−-]$/.test(l)) r+="-down"; }
+  return r;
+}
+// tasto da premere: quello impostato nel gioco, se il tasto dell'app è rimasto "predefinito" o vuoto
+function effKey(w){
+  const r=roleOf(w), b=r&&BIND.roles&&BIND.roles[r];
+  if(b && (w.def || !w.key)) return {key:b[0],mods:b[1]||[],src:"game"};
+  return {key:w.key,mods:w.mods||[],src:w.def?"def":"own"};
+}
+function loadBind(g){
+  bindGame=g; bindTime=Date.now();
+  if(!g){ if(BIND.game){ BIND={game:"",roles:{},actions:[]}; if(CFG&&!editing) render(); } return Promise.resolve(); }
+  try{ localStorage.setItem("sdLastGame",g); }catch(e){}
+  return fetch("/comandi?game="+encodeURIComponent(g)).then(r=>r.json()).then(j=>{
+    const changed=JSON.stringify(j.roles||{})!==JSON.stringify(BIND.roles||{}); BIND=j; if(changed && CFG && !editing) render(); }).catch(()=>{});
+}
 function pressButton(el,w,down){
   if(down){
-    if(!w.key){ hint("Questo tasto non ha ancora un tasto della tastiera: tocca ✎ Modifica, poi il tasto e Proprietà", 4000); return; }
+    const ek=effKey(w);
+    if(!ek.key){ hint("Questo tasto non ha ancora un tasto della tastiera: tocca ✎ Modifica, poi il tasto e Proprietà", 4000); return; }
     el.querySelector(".btn").classList.add("down");
-    if(w.mode==="hold"){ el._held=true; sendKey("down",w.key,w.mods); } else sendKey("tap",w.key,w.mods);
+    if(w.mode==="hold"){ el._held=ek; sendKey("down",ek.key,ek.mods); } else sendKey("tap",ek.key,ek.mods);
   } else {
     el.querySelector(".btn")?.classList.remove("down");
-    if(el._held){ el._held=false; sendKey("up",w.key,w.mods); }
+    if(el._held){ const ek=el._held; el._held=false; sendKey("up",ek.key,ek.mods); }
   }
 }
 
@@ -272,11 +317,10 @@ function attach(el,w){
 
 // ===================== aggiornamento continuo =====================
 function updateAll(){
-  const blinkPhase=(Date.now()/400|0)%2===0;
   for(const [el,w] of RENDERED){
     if(w.type==="button"){
       const lamp=lampOf(w); const b=el.firstElementChild; if(!lamp){ b.classList.remove("lit"); continue; }
-      const on=!!S[lamp]; b.classList.toggle("lit",on); b.classList.toggle("blinkon",on&&BLINK.has(lamp)); continue;
+      b.classList.toggle("lit",lampState(lamp)===1); continue;
     }
     el.querySelectorAll("[data-f]").forEach(e=>{
       const k=e.dataset.f; let v=derived(k), t=fmtField(k,v);
@@ -367,14 +411,18 @@ function openProps(){
     h+=`<label>Nome</label><input type="text" data-p="label" value="${escapeHtml(w.label)}" maxlength="28">
       <div class="chk"><label><input type="checkbox" data-p="showLabel"${w.showLabel!==false?" checked":""}> Mostra il nome sotto l'icona</label></div>
       <label>Icona</label><div class="row"><button type="button" id="pIcon" class="tbtn" style="display:flex;align-items:center;gap:8px;justify-content:center;min-height:46px"><span id="pIconPrev" style="width:28px;height:28px;display:inline-flex">${iconHTML(w.icon)}</span> Cambia icona</button><button type="button" class="tbtn" id="pIconAuto">Icona automatica</button></div>
+      <label>Comando del gioco</label>
+      <div class="row"><div><select id="pGame"><option value="">Caricamento…</option></select></div></div>
+      <div id="pCmds" class="cmdbox"></div>
       ${keyBlock("","Tasto della tastiera",w.key,w.mods)}
+      <div class="chk"><label><input type="checkbox" data-p="def"${w.def?" checked":""}> Segui il tasto impostato nel gioco (se lo trovo)</label></div>
       <div class="row"><div><label>Funzionamento</label><select data-p="mode"><option value="tap">Premi una volta</option><option value="hold"${w.mode==="hold"?" selected":""}>Tieni premuto</option></select></div>
       <div><label>Colore</label><select data-p="color">${[["","Grigio"],["blu","Blu"],["verde","Verde"],["rosso","Rosso"],["giallo","Giallo"],["arancio","Arancione"],["viola","Viola"]].map(([v,l])=>`<option value="${v}"${(w.color||"")===v?" selected":""}>${l}</option>`).join("")}</select></div></div>
       <label>Si illumina quando</label><select data-p="lamp"><option value="">Mai</option><option value="auto"${w.lamp==="auto"?" selected":""}>Automatico (in base all'icona)</option>${BOOL_FIELDS.map(k=>`<option value="${k}"${w.lamp===k?" selected":""}>${FIELDS[k][0]}${BLINK.has(k)?" (lampeggia)":""}</option>`).join("")}</select>`;
   } else {
     for(const p of (t.props||[])){
       if(p.type==="check") h+=`<div class="chk"><label><input type="checkbox" data-p="${p.k}"${(w[p.k]===undefined?p.def:w[p.k])?" checked":""}> ${p.label}</label></div>`;
-      if(p.type==="text") h+=`<label>${p.label}</label><input type="text" data-p="${p.k}" value="${escapeHtml(w[p.k]||"")}">`;
+      if(p.type==="text") h+=`<label>${p.label}</label><input type="text" data-p="${p.k}" value="${escapeHtml(w[p.k]===undefined?(p.def||""):w[p.k])}">`;
       if(p.type==="select") h+=`<label>${p.label}</label><select data-p="${p.k}">${p.opts.map(([v,l])=>`<option value="${v}"${w[p.k]===v?" selected":""}>${l}</option>`).join("")}</select>`;
       if(p.type==="field") h+=`<label>${p.label}</label><select data-p="${p.k}">${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}"${w[p.k]===k?" selected":""}>${v[0]}${v[1]?" ("+v[1]+")":""}</option>`).join("")}</select>`;
       if(p.type==="key") h+=keyBlock(p.k,p.label,w[p.k+"Key"],w[p.k+"Mods"]);
@@ -387,15 +435,67 @@ function openProps(){
     const d=+b.dataset.d; post("/key",{action:"tap",key,mods,delay:d}); hint(d?"Tra 5 secondi il PC premerà "+keyName(key,mods)+": nel gioco scegli la funzione da assegnare":"Tasto "+keyName(key,mods)+" inviato",d?6000:2000); });
   if($("pIcon")){ $("pIcon").onclick=()=>{ iconTarget=f; openIconPicker(f._icon); };
     $("pIconAuto").onclick=()=>{ f._icon=autoIcon(f.querySelector('[data-p="label"]').value)||f._icon; $("pIconPrev").innerHTML=iconHTML(f._icon); }; }
+  if($("pGame")) setupGameCmds(f,w);
   openM("mProp");
+}
+function guessGame(){
+  if(S.gameId && S.gameId!=="demo") return S.gameId;
+  for(const [g,m] of Object.entries(CFG.gameScreens||{})) if(Object.values(m).includes(screenId)) return g;
+  try{ return localStorage.getItem("sdLastGame")||""; }catch(e){ return ""; }
+}
+function cmdKeysText(a){
+  const p=[...a.keys.map(k=>"tastiera "+keyName(k[0],k[1])), ...a.other];
+  return p.length ? p.join(" · ") : (a.note||"nessuna assegnazione");
+}
+function setupGameCmds(f,w){
+  const gs=$("pGame"), box=$("pCmds");
+  const fill=(key,mods)=>{ f.querySelector('[data-k="Key"]').value=key; f.querySelectorAll('[data-m=""]').forEach(c=>c.checked=(mods||[]).includes(c.value)); };
+  const load=g=>{
+    box.innerHTML='<div class="cmdnote">Leggo i comandi dal PC…</div>';
+    fetch("/comandi?game="+encodeURIComponent(g)).then(r=>r.json()).then(j=>{
+      if(!gs._filled){ gs._filled=true; const sup=j.supported||{};
+        gs.innerHTML='<option value="">— scegli il gioco —</option>'+Object.entries(sup).map(([k,v])=>`<option value="${k}"${k===g?" selected":""}>${escapeHtml(v)}</option>`).join("")+
+          (g&&!sup[g]?`<option value="${escapeHtml(g)}" selected>${escapeHtml((GAMES[g]||{}).name||g)}</option>`:""); }
+      if(!g){ box.innerHTML='<div class="cmdnote">Scegli il gioco per vedere i comandi che hai impostato.</div>'; return; }
+      if(!j.ok){ box.innerHTML=`<div class="cmdnote">${escapeHtml(j.msg||"Comandi non disponibili.")}</div>`; return; }
+      const r=roleOf(w), acts=j.actions;
+      const pre=acts.find(a=>a.role&&a.role===r);
+      box.innerHTML=`<select id="pCmd"><option value="">— scegli un comando (${acts.length}) —</option>${acts.map((a,i)=>`<option value="${i}"${a===pre?" selected":""}>${escapeHtml(a.name)} — ${escapeHtml(cmdKeysText(a))}</option>`).join("")}</select><div id="pCmdInfo" class="cmdnote"></div>`;
+      const info=$("pCmdInfo");
+      const show=()=>{
+        const a=acts[+$("pCmd").value]; if($("pCmd").value===""){ info.innerHTML="Scegli il comando del gioco che questo tasto deve fare."; return; }
+        if(a.keys.length){
+          info.innerHTML=`Nel gioco: <b>${escapeHtml(cmdKeysText(a))}</b><div class="actions"><button type="button" id="pUse">Usa ${escapeHtml(keyName(a.keys[0][0],a.keys[0][1]))}</button></div>`;
+          $("pUse").onclick=()=>{ fill(a.keys[0][0],a.keys[0][1]); hint("Tasto impostato: salva per confermare"); };
+        } else if(j.editable && a.writable){
+          const opts=KEYS.filter(k=>!(j.used||[]).includes(k.k)).map(k=>`<option value="${escapeHtml(k.k)}"${k.k===j.free?" selected":""}>${escapeHtml(keyLabel(k.k))}</option>`).join("");
+          info.innerHTML=`Questo comando ${a.other.length?"è solo su <b>"+escapeHtml(a.other.join(", "))+"</b>":"non ha un tasto della tastiera"}. Posso aggiungere un tasto della tastiera <b>in più</b> nel file del gioco: quello che c'è ora continua a funzionare.
+            <div class="row" style="margin-top:6px"><div><select id="pFree">${opts}</select></div><div><button type="button" id="pAdd" class="tbtn">Aggiungi al gioco</button></div></div>
+            <div style="margin-top:4px">Il gioco deve essere chiuso. Prima della modifica SimDash salva una copia del file.</div>`;
+          $("pAdd").onclick=()=>{ $("pAdd").disabled=true;
+            post("/comandi-aggiungi",{game:g,id:a.id,key:$("pFree").value}).then(res=>{
+              $("pAdd").disabled=false;
+              if(!res.ok){ hint(res.error||"Non riesco a modificare il file",6000); return; }
+              fill(res.key,[]); hint("Fatto: nel gioco il comando ora risponde anche a "+keyName(res.key,[])+". Salva il tasto per confermare.",6000);
+              BIND.roles=null; loadBind(S.gameId||""); load(g);
+            }).catch(()=>{ $("pAdd").disabled=false; hint("Errore di collegamento con il PC"); }); };
+        } else info.innerHTML=escapeHtml(a.note || (j.editable ? "Questo comando non si può modificare da qui: aggiungi un tasto dalle opzioni del gioco." : "In questo gioco aggiungi il tasto dalle opzioni del gioco, poi riapri questa finestra."));
+      };
+      $("pCmd").onchange=show; show();
+    }).catch(()=>{ box.innerHTML='<div class="cmdnote">Non riesco a leggere i comandi dal PC.</div>'; });
+  };
+  gs.onchange=()=>load(gs.value);
+  load(guessGame());
 }
 $("propSave").onclick=()=>{
   const w=selW(); const f=$("propForm"); if(!w) return;
+  w._defWas=!!w.def;
   f.querySelectorAll("[data-p]").forEach(i=>{ w[i.dataset.p] = i.type==="checkbox" ? i.checked : i.value; });
   f.querySelectorAll("[data-k]").forEach(i=>{ const pre=i.dataset.k.slice(0,-3); const mods=[...f.querySelectorAll(`[data-m="${pre}"]`)].filter(c=>c.checked).map(c=>c.value);
     const kk=pre?pre+"Key":"key", mk=pre?pre+"Mods":"mods";
-    if(w.type==="button" && (w[kk]!==i.value || JSON.stringify(w[mk]||[])!==JSON.stringify(mods))) w.def=false;
+    if(w.type==="button" && (w[kk]!==i.value || JSON.stringify(w[mk]||[])!==JSON.stringify(mods)) && f.querySelector('[data-p="def"]')?.checked===w._defWas) w.def=false;
     w[kk]=i.value; w[mk]=mods; });
+  delete w._defWas;
   if(w.type==="button") w.icon=f._icon||"";
   w.bg = $("pBgOn").checked ? $("pBg").value : "";
   closeM("mProp"); render(); saveScreen();
@@ -507,7 +607,10 @@ function applyMode(){ document.querySelectorAll("#devmode button").forEach(b=>b.
 $("devmode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; devMode=b.dataset.m; store("mode",devMode); applyMode(); };
 $("devScr").onchange=()=>{ store("screen",$("devScr").value||null); refreshScreen(true); };
 $("dev").onclick=()=>{ $("devcount").textContent=S.clients?"Dispositivi collegati ora: "+S.clients:"";
-  $("awake").textContent = awakeMode ? "Schermo sempre acceso: attivo finché SimDash è aperto." : "Schermo sempre acceso: tocca lo schermo una volta per attivarlo.";
+  const secUrl="https://"+location.host+location.pathname;
+  $("awake").innerHTML = awakeMode==="lock" ? "Schermo sempre acceso: <b>attivo</b> finché SimDash è aperto."
+    : !window.isSecureContext ? `Schermo sempre acceso: su questo indirizzo il browser non lo permette e lo schermo può spegnersi. <a href="${secUrl}">Apri la versione sicura</a> (la prima volta conferma l'avviso: è il tuo PC).${navigator.standalone||matchMedia("(display-mode: standalone)").matches?" Poi aggiungi di nuovo SimDash alla schermata Home da lì.":""}`
+    : awakeMode ? "Schermo sempre acceso: attivo." : "Schermo sempre acceso: tocca lo schermo una volta per attivarlo.";
   openM("mDev"); };
 const ua=navigator.userAgent, isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), isAndroid=/Android/.test(ua);
 const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches)||navigator.standalone;
@@ -529,14 +632,21 @@ async function wake(){
     awakeVideo=document.createElement("video");
     awakeVideo.src="sveglia.mp4"; awakeVideo.muted=true; awakeVideo.loop=true;
     awakeVideo.setAttribute("playsinline",""); awakeVideo.setAttribute("muted","");
-    awakeVideo.style.cssText="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;bottom:0";
-    document.body.appendChild(awakeVideo);
+    // telefoni e tablet mettono in pausa i video muti che non si vedono: il video sta sullo schermo,
+    // piccolo, nascosto dietro il pallino di stato in alto a sinistra
+    awakeVideo.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;border-radius:50%";
+    awakeVideo.setAttribute("disablepictureinpicture",""); awakeVideo.setAttribute("aria-hidden","true");
+    ($("dot")||document.body).appendChild(awakeVideo);
+    awakeVideo.addEventListener("pause",()=>{ if(document.visibilityState==="visible" && !wl) setTimeout(()=>awakeVideo.play().catch(()=>{}),300); });
   }
   if(awakeVideo.paused) awakeVideo.play().then(()=>awakeMode="video").catch(()=>{});
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+setTimeout(()=>{ if(!window.isSecureContext && location.hostname!=="localhost" && location.hostname!=="127.0.0.1"){
+  let seen=false; try{ seen=sessionStorage.getItem("sdSecHint"); sessionStorage.setItem("sdSecHint","1"); }catch(e){}
+  if(!seen) hint("Lo schermo potrebbe spegnersi: in ⚙ trovi la versione sicura che lo tiene acceso",6000); } },2500);
 document.addEventListener("pointerdown",()=>{ touched=true; wake(); },{capture:true,passive:true});
-setInterval(()=>{ if(!wl && !(awakeVideo && !awakeVideo.paused)) wake(); },15000);
+setInterval(()=>{ if(!wl && !(awakeVideo && !awakeVideo.paused)) wake(); },5000);
 wake();
 document.addEventListener("touchstart",wake,{passive:true});
 document.addEventListener("gesturestart",e=>e.preventDefault());
@@ -547,6 +657,7 @@ function onState(st){
   S=st;
   if(cfgVer===null) cfgVer=S.cfgVer;
   if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
+  { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
   if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
   while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();
   $("dot").classList.toggle("on",!!S.connected);

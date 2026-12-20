@@ -36,7 +36,10 @@
 fetch("/indirizzi").then(r=>r.json()).then(j=>{
   const urls=j.urls||[]; const main=urls[0]||location.origin;
   document.getElementById("url").textContent=main;
-  document.getElementById("alt").textContent=urls.length>1?"Se non funziona prova: "+urls.slice(1).join("   "):"";
+  const plain=urls.filter(u=>u.startsWith("http://"));
+  document.getElementById("alt").textContent = main.startsWith("https://")
+    ? "La prima volta il telefono o tablet avvisa che la connessione non è privata: tocca Avanzate (su iPhone: Mostra dettagli) e prosegui, è il tuo PC. Serve a tenere lo schermo sempre acceso. Indirizzo senza avviso (lo schermo può spegnersi): "+(plain[0]||"")
+    : (urls.length>1?"Se non funziona prova: "+urls.slice(1).join("   "):"");
   document.getElementById("qr").innerHTML='<img src="/qr.svg" alt="codice QR">';
 });
 </script>

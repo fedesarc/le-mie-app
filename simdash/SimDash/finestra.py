@@ -272,6 +272,7 @@ class Window:
         self.url = self._lbl(info, "", 15, bold=True)
         self.url.pack(anchor="w", pady=(6, 2))
         self.alt = self._lbl(info, "", 9, "dim", justify="left")
+        self.alt.configure(wraplength=300)
         self.alt.pack(anchor="w")
         self._lbl(info, "Stessa rete WiFi del PC.", 9, "dim").pack(anchor="w", pady=(8, 0))
         b = tk.Frame(info, bg=COL["card"])
@@ -305,7 +306,13 @@ class Window:
     def _draw_qr(self):
         urls = self.app["urls"]()
         self.url.configure(text=urls[0])
-        self.alt.configure(text=("Se non funziona: " + "  ".join(urls[1:3])) if len(urls) > 1 else "")
+        plain = [u for u in urls if u.startswith("http://")]
+        if urls[0].startswith("https://"):
+            self.alt.configure(text="La prima volta il dispositivo avvisa che la connessione non è privata: "
+                                    "scegli Avanzate › Procedi (è il tuo PC). Serve a tenere lo schermo acceso."
+                                    + ("\nSenza avviso: " + plain[0] if plain else ""))
+        else:
+            self.alt.configure(text=("Se non funziona: " + "  ".join(urls[1:3])) if len(urls) > 1 else "")
         self.qr.delete("all")
         try:
             m = qr.encode(urls[0])

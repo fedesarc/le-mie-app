@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 #app{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0d0f13;border-bottom:1px solid var(--line);flex:0 0 auto;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
 #status{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-#dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:0 0 auto}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:0 0 auto;position:relative}
 #dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
 #carname{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #carname b{color:var(--txt)}
@@ -91,10 +91,17 @@ svg.dial{height:100%;width:100%;max-width:100%;overflow:visible}
 .dtick{stroke:var(--dial-tick);stroke-width:3;stroke-linecap:round}
 .dtick2{stroke:var(--dial-tick);stroke-width:1.4;opacity:.7}
 .dnum{fill:var(--dial-num);font:700 15px var(--dial-font);text-anchor:middle}
+.cmdbox select{width:100%}
+.cmdnote{font-size:13px;color:var(--dim);margin:6px 0 4px;line-height:1.4}
+.cmdnote b{color:var(--fg,#fff)}
 .dnum.d3{font-size:12.5px}
 .dunit{fill:var(--dial-num);opacity:.6;font:600 8.5px var(--dial-font);text-anchor:middle;letter-spacing:.04em}
 .dgear{fill:var(--dial-num);font:800 40px var(--dial-font);text-anchor:middle}
 .dgear.shift{fill:var(--dial-red)}
+.tile.shiftbox{background:var(--red)!important;border-color:var(--red)!important;box-shadow:0 0 24px color-mix(in srgb,var(--red) 70%,transparent)}
+.tile.shiftbox *{color:#fff!important}
+.tile.shiftblink,.dgear.shiftblink{animation:shblink .18s steps(2,start) infinite}
+@keyframes shblink{to{opacity:.25}}
 .ddig{fill:var(--dial-num);font:700 19px var(--dial-font);text-anchor:middle;font-variant-numeric:tabular-nums}
 .dred{fill:none;stroke:var(--dial-red);stroke-width:7}
 .deco{fill:none;stroke:#2fd36b;stroke-width:7}
@@ -189,8 +196,6 @@ img.ic{object-fit:contain}
 .btn.lit.c-verde{box-shadow:0 0 0 2px var(--green),0 0 22px rgba(47,211,107,.5)}.btn.lit.c-verde .ic{color:var(--green)}
 .btn.lit.c-blu{box-shadow:0 0 0 2px var(--blue),0 0 22px rgba(61,139,255,.55)}.btn.lit.c-blu .ic{color:#7fb2ff}
 .btn.lit.c-rosso{box-shadow:0 0 0 2px var(--red),0 0 22px rgba(255,59,59,.5)}.btn.lit.c-rosso .ic{color:var(--red)}
-.btn.lit.blinkon{animation:btnblink .8s steps(1) infinite}
-@keyframes btnblink{50%{box-shadow:none;filter:brightness(.8)}}
 
 /* modifica */
 body.editing .w{cursor:move}
@@ -313,6 +318,7 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
   <p class="note">Ogni tablet o telefono ricorda le sue scelte. Per esempio: il tablet con tutta la schermata, il telefono con "Solo tasti".</p>
   <div class="actions"><button id="fs">⛶ Schermo intero</button></div>
   <p class="note" id="awake" style="color:#9fe0b6"></p>
+    <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}</style>
   <label>Installare come app</label><p class="note" id="howto"></p><p class="note" id="devcount"></p>
   <div class="actions"><button class="pri" onclick="closeM('mDev')">Chiudi</button></div></div></div>
 <div id="hint"></div>

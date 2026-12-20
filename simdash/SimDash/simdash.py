@@ -37,6 +37,7 @@ from giochi.rfactor import LMUReader, RF2Reader
 from giochi.ams2 import AMS2Reader
 from giochi.camion import SCSReader
 from giochi.demo import DemoReader
+from giochi import comandi
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(BASE, "web")
@@ -455,6 +456,13 @@ class Handler(BaseHTTPRequestHandler):
                     "keys": [{"k": k, "it": ITALIAN.get(k)} for k in SCANCODES],
                     "games": {g: {"name": v[0], "hint": v[2]} for g, v in GAMES.items()},
                 })
+        if path == "/comandi":
+            from urllib.parse import parse_qs, urlparse
+            g = (parse_qs(urlparse(self.path).query).get("game") or [""])[0]
+            res = dict(comandi.read(g))
+            res["free"] = comandi.free_key(g) if res.get("ok") else None
+            res["supported"] = comandi.SUPPORTED
+            return self._json(res)
         if path == "/qr.svg":
             import qr
             data = qr.svg(local_urls()[0]).encode("utf-8")
@@ -473,7 +481,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"app": "simdash", "ok": True})
         if path == "/indirizzi":
             port = int(CONFIG.get("port", 8800))
-            return self._json({"urls": ["http://%s:%d" % (ip, port) for ip in local_ips()]})
+            return self._json({"urls": local_urls()})
         if path == "/state":
             with state_lock:
                 return self._json(STATE)
@@ -548,6 +556,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": body.get("key") in SCANCODES})
             ok = key_action(body.get("action", "tap"), body.get("key"), body.get("mods"))
             return self._json({"ok": ok})
+        if path == "/comandi-aggiungi":
+            g, aid, key = body.get("game"), body.get("id"), body.get("key") or None
+            if key and key not in SCANCODES:
+                return self._json({"ok": False, "error": "tasto non valido"})
+            exes = set(GAMES.get(g, ("", ()))[1]) if g in GAMES else set()
+            if g in ("ac",):
+                exes = {"acs.exe", "acs_x86.exe"}
+            if IS_WIN and exes & running_processes():
+                return self._json({"ok": False, "error": "Chiudi prima il gioco: quando si chiude riscrive "
+                                                         "il file dei comandi e la modifica andrebbe persa."})
+            try:
+                used = comandi.add_key(g, aid, key)
+            except Exception as e:
+                return self._json({"ok": False, "error": str(e)})
+            return self._json({"ok": True, "key": used})
         if path == "/profile":
             sid = body.get("profile")
             with cfg_lock:
@@ -636,9 +659,61 @@ def local_ips():
 APP = {}
 
 
+TLS = {"ctx": None, "err": ""}
+
+
 def local_urls():
+    """Indirizzi da aprire sui dispositivi: prima quelli sicuri (https), che permettono
+    di tenere lo schermo acceso; poi quelli normali, come riserva."""
     port = int(CONFIG.get("port", 8800))
-    return ["http://%s:%d" % (ip, port) for ip in local_ips()]
+    ips = local_ips()
+    sec = ["https://%s:%d" % (ip, port) for ip in ips] if TLS["ctx"] else []
+    return sec + ["http://%s:%d" % (ip, port) for ip in ips]
+
+
+def setup_tls():
+    """Prepara https sulla stessa porta (la stessa regola del firewall vale per entrambi)."""
+    if CONFIG.get("https", True) is False:
+        return
+    try:
+        import ssl
+        import certificato
+        ips = sorted(set(local_ips()) | {"127.0.0.1"})
+        cert, key = certificato.ensure(BASE_DIR, ips)
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.load_cert_chain(cert, key)
+        TLS["ctx"] = ctx
+    except Exception as e:
+        TLS["err"] = str(e)
+        print("https non disponibile:", e)
+
+
+class DualServer(ThreadingHTTPServer):
+    """Sulla stessa porta risponde sia in http sia in https: guarda il primo byte."""
+    def finish_request(self, request, client_address):
+        ctx = TLS["ctx"]
+        if ctx:
+            try:
+                request.settimeout(10)
+                first = request.recv(1, socket.MSG_PEEK)
+                if first == b"\x16":  # inizio di una connessione TLS
+                    request = ctx.wrap_socket(request, server_side=True)
+                request.settimeout(None)
+            except Exception:
+                try:
+                    request.close()
+                except Exception:
+                    pass
+                return
+        super().finish_request(request, client_address)
+
+    def handle_error(self, request, client_address):
+        # telefoni che chiudono la pagina o vanno in standby: non è un errore di SimDash
+        import ssl
+        e = sys.exc_info()[1]
+        if isinstance(e, (ConnectionError, ssl.SSLError, TimeoutError, OSError)):
+            return
+        super().handle_error(request, client_address)
 
 
 def already_running(port):
@@ -663,12 +738,13 @@ def main():
     if already_running(port):
         return  # c'era già: abbiamo solo riaperto la sua finestra
     try:
-        server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+        server = DualServer(("0.0.0.0", port), Handler)
     except OSError:
         message_box("La porta %d è usata da un altro programma, quindi SimDash non può partire.\n"
                     "Chiudi quel programma oppure cambia \"port\" nel file config.json." % port)
         return
     server.daemon_threads = True
+    setup_tls()
     threading.Thread(target=reader_loop, daemon=True).start()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
