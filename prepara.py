@@ -38,6 +38,8 @@ APPS = [
         "mic": "Il gioco usa il microfono solo se lo attivi tu.",
         "cam": "La fotocamera serve per creare un lottatore da una foto.",
         "size": [1280, 800],
+        # solo web app: niente versione desktop
+        "desktop": False,
     },
     {
         "dir": "presa-diretta",
@@ -234,6 +236,9 @@ def build(cfg: dict) -> None:
     (web / "sw.js").write_text(SW.format(pkg=cfg["pkg"], version=version), encoding="utf-8")
 
     # ---- desktop (Electron) ----
+    if cfg.get("desktop") is False:
+        print(f"ok  {cfg['name']:<24} web/  (solo web app)")
+        return
     desk = base / "desktop"
     app_dir = desk / "app"
     if app_dir.exists():

@@ -1,4 +1,5 @@
-# Compila le app desktop per macOS, Windows e Linux sui server di GitHub.
+# Compila l'app desktop di Presa diretta per macOS, Windows e Linux sui server di GitHub
+# (Botte in Prima Pagina resta solo web app).
 # Si avvia a mano (scheda Actions > "App desktop" > Run workflow) o con un tag v*.
 name: App desktop
 
@@ -16,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
-        app: [botte-in-prima-pagina, presa-diretta]
+        app: [presa-diretta]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
