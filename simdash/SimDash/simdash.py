@@ -285,6 +285,7 @@ def reader_loop():
             frame["connected"] = True
             auto, why = auto_profile(frame)
             frame["autoProfile"], frame["autoWhy"] = auto, why
+            frame["has"] = capabilities(frame)
             with cfg_lock:
                 frame["carScreen"] = CONFIG.get("carProfiles", {}).get(frame.get("carKey") or "")
             LOGGER.write(frame)
@@ -481,6 +482,9 @@ class Handler(BaseHTTPRequestHandler):
             if (parse_qs(urlparse(self.path).query).get("nuovi") or [""])[0]:
                 volanti.forget()
             return self._json({"devices": volanti.devices(), "windows": IS_WIN})
+        if path == "/giochi-installati":
+            from giochi import installati
+            return self._json({"giochi": installati.trova()})
         if path == "/comandi":
             from urllib.parse import parse_qs, urlparse
             g = (parse_qs(urlparse(self.path).query).get("game") or [""])[0]
@@ -821,6 +825,29 @@ def wait_old_instance(port):
         time.sleep(0.5)
 
 
+# giochi in cui un dato "assente" vuol dire davvero che il veicolo non ha quel comando
+_ABSENT_MEANS_NO = {"iracing", "r3e", "beamng", "acc"}
+
+
+def capabilities(f):
+    """Cosa ha il veicolo guidato: {"drs": False, "tc": True, ...}. Solo ciò che si sa con certezza;
+    i tasti dei comandi che il veicolo non ha possono essere nascosti sui dispositivi."""
+    g, has = f.get("gameId"), {}
+    if g in _ABSENT_MEANS_NO:
+        for k in ("tc", "abs", "engineMap", "brakeBias"):
+            has[k] = f.get(k) is not None
+        has["drs"] = f.get("drsAvail") is not None or f.get("drs") is not None
+    if g == "beamng":
+        has["pitLimiter"] = f.get("pitLimiter") is not None
+        has["drs"] = has["ers"] = False
+    if g in ("ac", "acc"):
+        has["ers"] = f.get("ers") is not None
+    if g in ("ets2", "ats"):
+        has["retarder"] = bool(f.get("retarderMax"))
+        has["drs"] = has["ers"] = has["tc"] = has["abs"] = has["engineMap"] = has["brakeBias"] = False
+    return has
+
+
 def main():
     port = int(CONFIG.get("port", 8800))
     if "--aggiornato" in sys.argv:
@@ -846,6 +873,8 @@ def main():
             import finestra
             APP.update(base=BASE_DIR, port=port, urls=local_urls, log_dir=LOG_DIR,
                        state=lambda: dict(STATE), on_quit=LOGGER.stop,
+                       installed=lambda: __import__("giochi.installati", fromlist=["x"]).trova(),
+                       collect=lambda: __import__("giochi.installati", fromlist=["x"]).raccogli_comandi(BASE_DIR),
                        show_at_start="--mostra" in sys.argv)
             finestra.Window(APP).run()
             return

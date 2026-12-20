@@ -261,6 +261,11 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
 }
 @media (orientation:portrait) and (max-width:700px){ #top{flex-wrap:wrap} #carname{display:none} }
 
+/* comandi che il veicolo non ha */
+.w.nocap{visibility:hidden;pointer-events:none}
+#stage.flow .w.nocap{display:none}
+body[data-caps="dim"] .w.nocap{visibility:visible;opacity:.22}
+body[data-caps="dim"] #stage.flow .w.nocap{display:block}
 /* ===== sfondo del cruscotto ===== */
 #wall{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:384px;pointer-events:none}
 #wall.cover{background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -383,6 +388,8 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
   <p class="note" id="sGameNote"></p>
   <label>Stile</label><select id="tStyle"></select>
   <p class="note">Lo stile cambia l'aspetto di riquadri, tasti e quadranti. Scegliendolo vengono proposti anche colori e carattere adatti: poi puoi cambiarli.</p>
+  <label>Comandi che il veicolo non ha</label>
+  <select id="tCaps"><option value="hide">Nascondili (DRS, ERS, TC, ABS, retarder… se il veicolo non li ha)</option><option value="dim">Mostrali spenti</option><option value="show">Mostrali sempre</option></select>
   <label>Sfondo del cruscotto</label>
   <div class="row"><div><select id="tWall"></select><input type="file" id="tWallFile" accept="image/*" hidden></div><div><label style="margin-top:0">Scurisci lo sfondo</label><input type="range" id="tDim" min="0" max="85"></div></div>
   <div class="row"><div><label>Riquadri</label><select id="tTiles"><option value="pieni">Pieni</option><option value="semi">Semitrasparenti</option><option value="vetro">Vetro (sfocato)</option><option value="trasparenti">Trasparenti</option></select></div>

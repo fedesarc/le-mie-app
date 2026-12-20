@@ -300,7 +300,7 @@ function visibleWidgets(s){
   return ws;
 }
 function render(){
-  const s=scr(); const st=$("stage"); st.innerHTML=""; RENDERED=[];
+  const s=scr(); const st=$("stage"); st.innerHTML=""; RENDERED=[]; capKey="";
   if(!s) return;
   applyTheme(s.theme);
   let ws=visibleWidgets(s);
@@ -341,7 +341,23 @@ function attach(el,w){
 }
 
 // ===================== aggiornamento continuo =====================
+// comandi che il veicolo non ha: nascosti (o spenti) sui dispositivi
+const CAP_OF_ROLE={drs:"drs",tc:"tc","tc-up":"tc","tc-down":"tc",abs:"abs","abs-up":"abs","abs-down":"abs","map-up":"engineMap","map-down":"engineMap",
+  "bias-up":"brakeBias","bias-down":"brakeBias","ers-up":"ers","ers-down":"ers",boost:"ers",limiter:"pitLimiter","retarder-up":"retarder","retarder-down":"retarder"};
+const CAP_OF_WIDGET={bias:"brakeBias",drs:"drs"};
+var capKey="";
+function applyCaps(){
+  const mode=(scr()||{}).caps||"hide", has=S.has||{};
+  const key=JSON.stringify(has)+mode+editing+RENDERED.length+":"+(RENDERED[0]?RENDERED[0][0].dataset.id:"");
+  if(key===capKey) return; capKey=key;
+  document.body.dataset.caps=mode;
+  for(const [el,w] of RENDERED){
+    const cap = w.type==="button" ? CAP_OF_ROLE[roleOf(w)] : CAP_OF_WIDGET[w.type];
+    el.classList.toggle("nocap", !!cap && has[cap]===false && mode!=="show" && !editing);
+  }
+}
 function updateAll(){
+  applyCaps();
   for(const [el,w] of RENDERED){
     if(w.type==="button"){
       const lamp=lampOf(w); const b=el.firstElementChild; if(!lamp){ b.classList.remove("lit"); continue; }
@@ -614,7 +630,7 @@ function openScreenSettings(){
   $("tWall").innerHTML='<option value="">Nessuno (tinta unita)</option>'+[["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
   $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : WALL_IDS.has(t.wall) ? t.wall : "";
   $("tWall")._img = t.wallImg||""; $("tDim").value=t.wallDim!=null?t.wallDim:35;
-  $("tTiles").value=t.tiles||"pieni";
+  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"hide";
   $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=t.btn||"";
   openM("mScr");
 }
@@ -622,7 +638,8 @@ $("sSave").onclick=async()=>{
   const s=scr(); s.name=$("sName").value.trim()||s.name; s.type=$("sType").value; s.game=$("sGame").value;
   s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,style:$("tStyle").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0,
     wall:$("tWall").value, wallDim:+$("tDim").value, tiles:$("tTiles").value, btn:$("tBtnType").value};
-  if(s.theme.wall==="mia") s.theme.wallImg=$("tWall")._img; 
+  if(s.theme.wall==="mia") s.theme.wallImg=$("tWall")._img;
+  s.caps=$("tCaps").value; capKey=""; 
   await saveScreen(true);
   if(s.type && s.game) await post("/game-screen",{game:s.game,type:s.type,id:screenId});
   closeM("mScr"); render(); buildScreenSelect();

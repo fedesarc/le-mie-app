@@ -290,6 +290,19 @@ class Window:
         self.s_game = self._stat(stats, "GIOCO", "—")
         self.s_rec = self._stat(stats, "REGISTRAZIONE", "spenta")
 
+        gm = tk.Frame(outer, bg=COL["card"], highlightthickness=1, highlightbackground=COL["line"], padx=12, pady=8)
+        gm.pack(fill="x", pady=(0, 10))
+        self._lbl(gm, "SIMULATORI SU QUESTO PC", 8, "dim", bold=True).pack(anchor="w")
+        self.s_inst = self._lbl(gm, "Cerco…", 10, justify="left")
+        self.s_inst.configure(wraplength=560)
+        self.s_inst.pack(anchor="w")
+        gb = tk.Frame(gm, bg=COL["card"])
+        gb.pack(anchor="w", pady=(6, 0))
+        self._btn(gb, "Prepara i comandi per Claude", lambda: self.events.put("collect")).pack(side="left")
+        self.s_coll = self._lbl(gb, "", 9, "dim")
+        self.s_coll.pack(side="left", padx=10)
+        self._inst_t = 0
+
         acts = tk.Frame(outer, bg=COL["bg"])
         acts.pack(fill="x")
         self._btn(acts, "Apri nel browser", lambda: self.events.put("browser")).pack(side="left")
@@ -386,9 +399,17 @@ class Window:
                     os.startfile(d)
                 else:
                     subprocess.Popen(["xdg-open", d])
+            elif ev == "collect":
+                self.s_coll.configure(text="Raccolgo i file dei comandi…")
+                threading.Thread(target=self._collect, daemon=True).start()
+            elif isinstance(ev, tuple) and ev[0] == "collected":
+                self.s_coll.configure(text=ev[1])
             elif ev == "quit":
                 self.quit()
                 return
+        if time.time() - self._inst_t > 30 and self.app.get("installed"):
+            self._inst_t = time.time()
+            threading.Thread(target=self._installed, daemon=True).start()
         s = self.app["state"]()
         on = bool(s.get("connected"))
         self.dot.itemconfigure(self.dot_id, fill=COL["green"] if on else COL["red"])
@@ -401,6 +422,34 @@ class Window:
             n = s.get("clients", 0)
             self.tray.set_tip("SimDash · " + (s.get("game") if on else "in attesa") + " · %d dispositiv%s" % (n, "o" if n == 1 else "i"))
         self.root.after(500, self._tick)
+
+    def _installed(self):
+        try:
+            gs = self.app["installed"]()
+        except Exception as e:
+            gs, err = [], str(e)
+        if not gs:
+            txt = "Non ho trovato simulatori installati."
+        else:
+            ok = [g["name"] for g in gs if g["comandi"]]
+            no = [g["name"] for g in gs if not g["comandi"]]
+            txt = ""
+            if ok:
+                txt += "Tasti letti dal gioco: " + ", ".join(ok) + "."
+            if no:
+                txt += ("\n" if txt else "") + "Tasti predefiniti: " + ", ".join(no) + \
+                       ". Con \"Prepara i comandi per Claude\" mandi i loro file a Claude per insegnare a SimDash a leggerli."
+        self.root.after(0, lambda: self.s_inst.configure(text=txt))
+
+    def _collect(self):
+        try:
+            path, n = self.app["collect"]()
+            msg = "Fatto: %d file in %s. Allegalo nella chat con Claude." % (n, os.path.basename(path))
+            if IS_WIN:
+                subprocess.Popen(["explorer", "/select,", path])
+        except Exception as e:
+            msg = "Non riuscito: %s" % e
+        self.events.put(("collected", msg))
 
     def run(self):
         self.root.mainloop()

@@ -192,6 +192,22 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
+SIMULATORI SU QUESTO PC
+Nella finestra di SimDash sul PC, "Simulatori su questo PC" elenca i giochi
+trovati (librerie di Steam su tutti i dischi e cartella Documenti) e dice
+per quali SimDash legge i tasti dal gioco.
+Per gli altri, "Prepara i comandi per Claude" crea nella cartella di
+SimDash uno zip con i soli file dei comandi (tasti, volante, controller)
+dei giochi installati. Allegalo nella chat con Claude: servirà a insegnare
+a SimDash a leggere anche quei giochi.
+
+COMANDI CHE IL VEICOLO NON HA
+Per ogni veicolo SimDash nasconde i tasti dei comandi che quel mezzo non ha
+(DRS, ERS, TC, ABS, mappa motore, bias, retarder...), quando il gioco lo
+dice con certezza: iRacing, RaceRoom, ACC, Assetto Corsa (ERS), BeamNG,
+Euro Truck e American Truck (retarder). In Modifica > Schermata… puoi
+scegliere "Mostrali spenti" o "Mostrali sempre". In Modifica si vedono tutti.
+
 PULSANTI DEL VOLANTE
 SimDash vede volanti, pulsantiere e controller collegati al PC (Thrustmaster
 T300 e gli altri Thrustmaster, Logitech, Fanatec, Moza, Simucube, Simagic,
