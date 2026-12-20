@@ -303,6 +303,16 @@ class Window:
         self.s_coll.pack(side="left", padx=10)
         self._inst_t = 0
 
+        up = tk.Frame(outer, bg=COL["card"], highlightthickness=1, highlightbackground=COL["line"], padx=12, pady=8)
+        up.pack(fill="x", pady=(0, 10))
+        upl = tk.Frame(up, bg=COL["card"])
+        upl.pack(side="left", fill="x", expand=True)
+        self._lbl(upl, "VERSIONE E AGGIORNAMENTI", 8, "dim", bold=True).pack(anchor="w")
+        self.s_upd = self._lbl(upl, "", 10, justify="left")
+        self.s_upd.configure(wraplength=420)
+        self.s_upd.pack(anchor="w")
+        self._btn(up, "Aggiorna ora", lambda: self.events.put("update")).pack(side="right")
+
         acts = tk.Frame(outer, bg=COL["bg"])
         acts.pack(fill="x")
         self._btn(acts, "Apri nel browser", lambda: self.events.put("browser")).pack(side="left")
@@ -399,6 +409,10 @@ class Window:
                     os.startfile(d)
                 else:
                     subprocess.Popen(["xdg-open", d])
+            elif ev == "update":
+                if self.app.get("update_now"):
+                    self.app["update_now"]()
+                    self.s_upd.configure(text="Controllo in corso…")
             elif ev == "collect":
                 self.s_coll.configure(text="Raccolgo i file dei comandi…")
                 threading.Thread(target=self._collect, daemon=True).start()
@@ -410,6 +424,15 @@ class Window:
         if time.time() - self._inst_t > 30 and self.app.get("installed"):
             self._inst_t = time.time()
             threading.Thread(target=self._installed, daemon=True).start()
+        if self.app.get("update_info"):
+            u = self.app["update_info"]()
+            if u.get("temp"):
+                t = "Attenzione: SimDash è avviato da dentro lo zip. Estrai lo zip (tasto destro › Estrai tutto) e lancia INSTALLA.bat."
+            else:
+                t = "Versione %s · %s%s" % (u.get("versione"), u.get("stato") or "aggiornamento automatico attivo",
+                                           (" (" + u["quando"] + ")") if u.get("quando") else "")
+            if self.s_upd.cget("text") != t:
+                self.s_upd.configure(text=t, fg=COL["red"] if u.get("temp") or "non riuscito" in t else COL["text"])
         s = self.app["state"]()
         on = bool(s.get("connected"))
         self.dot.itemconfigure(self.dot_id, fill=COL["green"] if on else COL["red"])

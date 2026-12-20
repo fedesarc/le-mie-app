@@ -21,6 +21,32 @@ TIENI_FILE = {"config.json", "simdash.log", "simdash-cert.pem", "simdash-key.pem
 TIENI_CARTELLE = {"registrazioni", "_versione_precedente", "__pycache__"}
 
 
+class NonAncoraPronto(Exception):
+    """Il sito annuncia una versione ma lo zip scaricato è ancora quello vecchio."""
+
+
+# file che possono restare vecchi senza danni se Windows li tiene bloccati
+NON_ESSENZIALI = {".ico", ".png", ".jpg", ".jpeg", ".mp4", ".txt", ".md", ".webmanifest"}
+
+
+def _sostituisci(src, dst):
+    import time
+    tmpdst = dst + ".nuovo"
+    for i in range(4):
+        try:
+            shutil.copy2(src, tmpdst)
+            os.replace(tmpdst, dst)
+            return
+        except PermissionError:
+            if i == 3:
+                try:
+                    os.remove(tmpdst)
+                except OSError:
+                    pass
+                raise
+            time.sleep(1.5)
+
+
 def versione_locale(base):
     try:
         with open(os.path.join(base, "VERSIONE.txt"), encoding="utf-8") as fh:
@@ -83,10 +109,12 @@ def installa(base, versione, sito=SITO):
             if "simdash.py" in files:
                 src = root
                 break
-        if not src or versione_locale(src) != versione:
-            raise ValueError("lo zip scaricato non contiene la versione attesa")
+        if not src:
+            raise ValueError("lo zip scaricato non contiene SimDash")
+        if versione_locale(src) != versione:
+            raise NonAncoraPronto("lo zip sul sito è ancora quello vecchio")
         prev = os.path.join(base, "_versione_precedente")
-        n = 0
+        n, saltati, errori = 0, [], []
         for root, _dirs, files in os.walk(src):
             for f in files:
                 full = os.path.join(root, f)
@@ -102,12 +130,15 @@ def installa(base, versione, sito=SITO):
                     bk = os.path.join(prev, rel)
                     os.makedirs(os.path.dirname(bk), exist_ok=True)
                     shutil.copy2(dst, bk)
-                tmpdst = dst + ".nuovo"
-                shutil.copy2(full, tmpdst)
-                os.replace(tmpdst, dst)
-                n += 1
+                try:
+                    _sostituisci(full, dst)
+                    n += 1
+                except OSError as e:
+                    (saltati if os.path.splitext(f)[1].lower() in NON_ESSENZIALI else errori).append(rel)
+        if errori:   # non segno la versione nuova: al prossimo giro riprova
+            raise ValueError("Windows tiene bloccati alcuni file: " + ", ".join(errori[:5]))
         # VERSIONE.txt per ultimo: se qualcosa va storto, al prossimo giro si riprova
         shutil.copy2(os.path.join(src, "VERSIONE.txt"), os.path.join(base, "VERSIONE.txt"))
-        return n
+        return n, saltati
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

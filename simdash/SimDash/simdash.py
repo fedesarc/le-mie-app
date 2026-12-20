@@ -482,6 +482,11 @@ class Handler(BaseHTTPRequestHandler):
             if (parse_qs(urlparse(self.path).query).get("nuovi") or [""])[0]:
                 volanti.forget()
             return self._json({"devices": volanti.devices(), "windows": IS_WIN})
+        if path == "/aggiorna-ora":
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                return self._json({"ok": False}, 403)
+            UPDATE_NOW.set()
+            return self._json({"ok": True})
         if path == "/giochi-installati":
             from giochi import installati
             return self._json({"giochi": installati.trova()})
@@ -765,7 +770,57 @@ def message_box(text):
         print(text)
 
 
-UPDATE = {"pending": False}
+UPDATE = {"pending": False, "stato": "", "quando": ""}
+UPDATE_NOW = threading.Event()
+
+
+def fixed_dir():
+    """Cartella fissa dove INSTALLA.bat mette SimDash."""
+    return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "SimDash")
+
+
+def in_temp_folder():
+    """Avviato da dentro lo zip (Windows lo estrae in una cartella temporanea che poi cancella)."""
+    import tempfile
+    t = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
+    return os.path.normcase(os.path.realpath(BASE_DIR)).startswith(t)
+
+
+def ensure_shortcuts():
+    """Collegamenti sul desktop e nel menu Start: li crea se mancano o se puntano a un file
+    che non esiste più. Se SimDash è nella cartella fissa, li fa sempre puntare qui."""
+    if not IS_WIN or in_temp_folder():
+        return
+    import subprocess
+    force = os.path.normcase(os.path.realpath(BASE_DIR)) == os.path.normcase(os.path.realpath(fixed_dir()))
+    script = r"""
+$ws = New-Object -ComObject WScript.Shell
+$bat = $env:SD_BAT; $dir = $env:SD_DIR; $force = $env:SD_FORCE -eq '1'
+foreach ($p in @([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk', [Environment]::GetFolderPath('Programs') + '\SimDash.lnk')) {
+  $ok = $false
+  if (Test-Path -LiteralPath $p) {
+    $t = $ws.CreateShortcut($p).TargetPath
+    if ($t -and (Test-Path -LiteralPath $t)) { $ok = $true }
+    if ($force -and ($t -ne $bat)) { $ok = $false }
+  }
+  if (-not $ok) {
+    $s = $ws.CreateShortcut($p); $s.TargetPath = $bat; $s.WorkingDirectory = $dir
+    $s.IconLocation = $dir + '\simdash.ico,0'; $s.WindowStyle = 7
+    $s.Description = 'SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save()
+    Write-Output ('ricreato ' + $p)
+  }
+}
+"""
+    env = dict(os.environ, SD_BAT=os.path.join(BASE_DIR, "AVVIA.bat"), SD_DIR=BASE_DIR, SD_FORCE="1" if force else "0")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+                           env=env, capture_output=True, text=True, timeout=60, creationflags=0x08000000)
+        if r.stdout.strip():
+            print("Collegamenti:", r.stdout.strip())
+        if r.returncode:
+            print("Collegamenti non riusciti:", r.stderr.strip()[:300])
+    except Exception as e:
+        print("Collegamenti non riusciti:", e)
 APP_VERSION = ""
 try:
     with open(os.path.join(BASE_DIR, "VERSIONE.txt"), encoding="utf-8") as _fh:
@@ -798,20 +853,40 @@ def updater_loop():
     if not IS_WIN and "--prova-aggiornamento" not in sys.argv:
         return
     sito = os.environ.get("SIMDASH_SITO") or aggiornamento.SITO
-    time.sleep(15)
+    if in_temp_folder():
+        UPDATE["stato"] = "SimDash è avviato da dentro lo zip: estrai lo zip e lancia INSTALLA.bat"
+        return
+    UPDATE_NOW.wait(15)
+    tentativi = 0
     while True:
+        UPDATE_NOW.clear()
+        attesa = 3 * 3600
         try:
+            UPDATE["stato"] = "controllo in corso…"
             v = aggiornamento.nuova_versione(BASE_DIR, sito)
             if v:
                 UPDATE["pending"] = True
+                UPDATE["stato"] = "versione nuova trovata: la installo appena chiudi il gioco"
                 while STATE.get("gameId") and STATE.get("gameId") != "demo":
                     time.sleep(60)          # mai durante la guida
-                n = aggiornamento.installa(BASE_DIR, v, sito)
-                print("Aggiornato alla versione", v, "-", n, "file")
+                UPDATE["stato"] = "installo la versione nuova…"
+                n, saltati = aggiornamento.installa(BASE_DIR, v, sito)
+                print("Aggiornato alla versione", v, "-", n, "file", ("; non sostituiti: " + ", ".join(saltati)) if saltati else "")
                 restart_after_update()
+            else:
+                UPDATE["stato"] = "aggiornato"
+                tentativi = 0
+        except aggiornamento.NonAncoraPronto as e:
+            tentativi += 1                   # il sito non ha ancora lo zip nuovo: riprovo tra poco
+            UPDATE["stato"] = "il sito si sta aggiornando, riprovo tra qualche minuto"
+            print("Aggiornamento rimandato:", e)
+            attesa = 300 if tentativi < 8 else 3 * 3600
         except Exception as e:
-            print("Controllo aggiornamenti non riuscito:", e)
-        time.sleep(3 * 3600)
+            UPDATE["stato"] = "non riuscito: %s" % e
+            print("Controllo aggiornamenti non riuscito:", repr(e))
+            attesa = 1800
+        UPDATE["quando"] = time.strftime("%H:%M")
+        UPDATE_NOW.wait(attesa)
 
 
 def wait_old_instance(port):
@@ -892,6 +967,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     threading.Thread(target=updater_loop, daemon=True).start()
     threading.Thread(target=bindings_setup, daemon=True).start()
+    threading.Thread(target=ensure_shortcuts, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
@@ -902,6 +978,8 @@ def main():
                        state=lambda: dict(STATE), on_quit=LOGGER.stop,
                        installed=lambda: __import__("giochi.installati", fromlist=["x"]).trova(),
                        collect=lambda: __import__("giochi.installati", fromlist=["x"]).raccogli_comandi(BASE_DIR),
+                       update_info=lambda: dict(UPDATE, versione=APP_VERSION or "sviluppo", temp=in_temp_folder()),
+                       update_now=UPDATE_NOW.set,
                        show_at_start="--mostra" in sys.argv)
             finestra.Window(APP).run()
             return

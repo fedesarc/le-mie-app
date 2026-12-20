@@ -113,8 +113,8 @@ def trova(max_eta=600):
     return out
 
 
-NOME_OK = re.compile(r"control|input|bind|keymap|mapping|joy|wheel|button|ffb|keyboard", re.I)
-EST_OK = {".json", ".ini", ".xml", ".cfg", ".sii", ".diff", ".txt", ".yaml", ".yml", ".csv", ".dat", ".bin", ".con"}
+NOME_OK = re.compile(r"control|input|bind|keymap|mapping|joy|wheel|button|ffb|keyboard|controller", re.I)
+EST_OK = {".json", ".ini", ".xml", ".cfg", ".sii", ".diff", ".txt", ".yaml", ".yml", ".csv", ".dat", ".bin", ".con", ".rcs", ".sav"}
 SALTA = re.compile(r"replay|screenshot|cache|shader|log|crash|telemetry|setup|livery|skin|track|car[s]?$|content|mods?$|music|video",
                    re.I)
 

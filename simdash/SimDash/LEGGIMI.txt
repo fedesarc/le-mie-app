@@ -7,14 +7,18 @@ I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
 
 1) LA PRIMA VOLTA
 -----------------
-- Estrai la cartella dallo zip (tasto destro > Estrai tutto).
+- Estrai la cartella dallo zip (tasto destro > Estrai tutto). Non lanciare
+  INSTALLA.bat da dentro lo zip: Windows lo mette in una cartella
+  temporanea che poi cancella.
 - Doppio clic su INSTALLA.bat e conferma il permesso di amministratore.
-  Installa Python da solo se manca, imposta il firewall di Windows
-  e crea il collegamento "SimDash" sul desktop.
+  Installa Python da solo se manca, imposta il firewall di Windows,
+  copia SimDash nella sua cartella fissa (AppData\Local\SimDash) tenendo
+  le tue schermate, e crea il collegamento "SimDash" sul desktop e nel
+  menu Start. Poi la cartella estratta si può cancellare.
 - Se Windows dice "Windows ha protetto il PC": "Ulteriori informazioni"
   > "Esegui comunque".
-- Da quel momento basta il collegamento "SimDash" sul desktop
-  (oppure AVVIA.bat nella cartella).
+- Da quel momento basta il collegamento "SimDash". Se manca o non funziona
+  più, SimDash lo ricrea da solo al primo avvio.
 
 SIMDASH SUL PC
 - Parte senza finestre: la sua icona compare in basso a destra, vicino
@@ -166,7 +170,8 @@ aria freni).
 
 AGGIORNAMENTI AUTOMATICI
 SimDash si aggiorna da solo dalla pagina GitHub: controlla all'avvio e poi
-ogni 3 ore. Se c'è una versione nuova la scarica, la installa e si
+ogni 3 ore (o subito, con "Aggiorna ora" nella finestra di SimDash, dove
+vedi anche la versione e com'è andato l'ultimo controllo). Se c'è una versione nuova la scarica, la installa e si
 riavvia; vicino all'orologio compare "SimDash aggiornato" e i tablet e
 telefoni collegati si ricaricano da soli.
 - Non aggiorna mai mentre un gioco è aperto: aspetta che lo chiudi.
@@ -181,10 +186,11 @@ SimDash legge i comandi che hai impostato nel gioco, sul PC dove giochi:
   Assetto Corsa                                      (cfg\controls.ini)
   Assetto Corsa Competizione                         (Config\controls.json)
   rFactor 2 e Le Mans Ultimate                       (UserData\player\Controller.JSON)
+  RaceRoom                                           (UserData\ControlSet\*.rcs)
   BeamNG.drive                                       (comandi del gioco e tue modifiche)
 "Aggiungi al gioco" (un tasto della tastiera in più su un comando che è solo
 sul volante) funziona con Euro Truck, American Truck e Assetto Corsa.
-In rFactor 2 e Le Mans Ultimate ogni comando ha una sola assegnazione: se è
+In rFactor 2, Le Mans Ultimate e RaceRoom ogni comando ha una sola assegnazione: se è
 sul volante, per usarlo anche dall'app assegnagli nel gioco un tasto della
 tastiera al posto del pulsante (o usa un comando diverso).
 I tasti dell'app rimasti "predefinito" usano da soli il tasto che hai

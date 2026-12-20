@@ -627,6 +627,50 @@ def read_rf(game):
 
 
 # --------------------------------------------------------------------------
+# RaceRoom: Documenti\My Games\SimBin\RaceRoom Racing Experience\UserData\ControlSet\*.rcs
+# Control - Headlights="(tipo, codice, dispositivo, genere)"
+#   tipo 0 = tastiera (codice DirectInput, 89 = nessuno), tipo 1 = volante/controller
+#   pulsanti dal codice 13 (13 = pulsante 1), croce 141-144; genere 8 = pulsante
+# --------------------------------------------------------------------------
+def r3e_file():
+    base = os.path.join(documents_dir(), "My Games", "SimBin", "RaceRoom Racing Experience", "UserData", "ControlSet")
+    return newest(glob.glob(os.path.join(base, "*.rcs")))
+
+
+def read_r3e():
+    path = r3e_file()
+    if not path:
+        return None, "Non trovo i comandi di RaceRoom (UserData\\ControlSet)."
+    text, _ = _read_text(path)
+    devs = {}
+    for m in re.finditer(r'DeviceName\[(\d+)\]="([^"]*)"', text):
+        devs.setdefault(int(m.group(1)), [m.group(2), "", ""])[0] = m.group(2)
+    for m in re.finditer(r'DeviceId\[(\d+)\]="\((\d+)', text):
+        n = int(m.group(2))
+        d = devs.setdefault(int(m.group(1)), ["Volante/controller", "", ""])
+        d[1], d[2] = "%04x" % (n & 0xFFFF), "%04x" % (n >> 16 & 0xFFFF)
+    actions = []
+    for m in re.finditer(r'^Control - ([^=]+)="\((-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\)"', text, re.M):
+        aid, typ, code, dev, kind = m.group(1).strip(), int(m.group(2)), int(m.group(3)), int(m.group(4)), int(m.group(5))
+        keys, other, joy = [], [], []
+        if typ == 0:
+            if code != 89 and code in DIK_NAMES:
+                keys.append([DIK_NAMES[code], []])
+        elif typ == 1 and kind == 8:
+            name, vid, pid = devs.get(dev, ["Volante/controller %d" % (dev + 1), "", ""])
+            if 141 <= code <= 144:
+                other.append("%s: croce %s" % (name, ["su", "destra", "giù", "sinistra"][code - 141]))
+            elif code >= 13:
+                other.append("%s: pulsante %d" % (name, code - 12))
+                joy.append({"vid": vid, "pid": pid, "btn": code - 12})
+        if not keys and not other:
+            continue
+        actions.append(_action(aid, keys, other, writable=False, joy=joy,
+                               note="" if keys else "in questo gioco ogni comando ha una sola assegnazione"))
+    return {"file": path, "actions": actions}, ""
+
+
+# --------------------------------------------------------------------------
 # BeamNG.drive (solo lettura: le modifiche si fanno dal gioco)
 # --------------------------------------------------------------------------
 def bng_files():
@@ -712,7 +756,7 @@ def read_beamng(connected=None):
 # --------------------------------------------------------------------------
 SUPPORTED = {"ets2": "Euro Truck Simulator 2", "ats": "American Truck Simulator", "ac": "Assetto Corsa",
              "acc": "Assetto Corsa Competizione", "beamng": "BeamNG.drive", "rf2": "rFactor 2",
-             "lmu": "Le Mans Ultimate"}
+             "lmu": "Le Mans Ultimate", "r3e": "RaceRoom"}
 EDITABLE = {"ets2", "ats", "ac"}
 DEFAULTS = {}         # gioco -> {funzione: [tasto, mod]}: tasti predefiniti del gioco (dalle schermate SimDash)
 CONNECTED = []        # [(vid, pid)] volanti collegati (dal server)
@@ -735,6 +779,8 @@ def _source_mtime(game):
             p = acc_file()
         elif game in RF_DIRS:
             p = rf_file(game)
+        elif game == "r3e":
+            p = r3e_file()
         elif game == "beamng":
             fs = bng_files()
             b = bng_base_dir()
@@ -764,6 +810,8 @@ def read(game):
             res, msg = read_acc()
         elif game in RF_DIRS:
             res, msg = read_rf(game)
+        elif game == "r3e":
+            res, msg = read_r3e()
         else:
             res, msg = read_beamng(CONNECTED)
     except Exception as e:  # un file strano non deve fermare SimDash
