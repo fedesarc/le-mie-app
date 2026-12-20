@@ -6,6 +6,9 @@ const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLoc
   'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
 
 app.setPath('userData', path.join(app.getPath('appData'), "Presa diretta 2"));
+// motore audio nativo: tutti gli ingressi delle schede audio
+const audio = require('./audio-nativo');
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
@@ -16,8 +19,9 @@ function createWindow() {
     backgroundColor: '#2a343a',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false },
+    webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
+  audio.attach(win);
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // i link esterni si aprono nel browser di sistema
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -41,6 +45,7 @@ app.whenReady().then(() => {
       .then(src => cb(src.length ? { video: src[0], audio: process.platform === 'win32' ? 'loopback' : undefined } : {}))
       .catch(() => cb({}));
   }, { useSystemPicker: true });
+  audio.setup(() => win);
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });

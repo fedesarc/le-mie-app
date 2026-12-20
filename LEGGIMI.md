@@ -56,6 +56,10 @@ Con l'indirizzo https pubblicato, [PWABuilder](https://www.pwabuilder.com) crea 
 
 Ogni cartella `desktop/` è un progetto Electron pronto. Il microfono, la fotocamera, il MIDI (Presa diretta) e la condivisione schermo sono già abilitati.
 
+**Motore audio nativo (Presa diretta):** l'app desktop apre le schede audio direttamente (Core Audio su Mac, ASIO e WASAPI su Windows, PulseAudio/ALSA su Linux) con la libreria `audify`, così si vedono **tutti gli ingressi**; il browser ne passa al massimo 2. Il motore gira in un processo separato (`motore-audio.js`), collegato alla pagina da `audio-nativo.js` e `preload.js`: se un driver si blocca, l'app resta aperta e riapre le schede. Questi tre file stanno in `presa-diretta/desktop/` e `prepara.py` non li tocca. Per provarlo senza scheda: `MOTORE_FINTO=16 npm start` simula una scheda con 16 ingressi.
+
+**Nuova versione con gli installer:** aumenta `version` in `presa-diretta/desktop/package.json` (o in quello di Botte), fai push e poi un tag uguale, per esempio `git tag v2.1.0 && git push origin v2.1.0`: GitHub crea la *Release* con i file .dmg (Mac Apple Silicon e Intel), .exe e .AppImage.
+
 **Su GitHub (consigliato, crea tutte e tre le piattaforme):** nel repository vai su *Actions → App desktop → Run workflow*. Alla fine scarichi da quella pagina i file `.dmg` (Mac, Intel e Apple Silicon), `.exe` (Windows: installer e versione portable) e `.AppImage` (Linux). Se fai push di un tag `v1.0.0` crea anche una *Release* con i file allegati.
 
 **Sul tuo computer:** serve [Node.js](https://nodejs.org) (versione LTS). Poi, nella cartella `desktop` di un'app:

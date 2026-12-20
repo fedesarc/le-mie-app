@@ -58,8 +58,16 @@ APPS = [
         "size": [1440, 900],
         # cartella con le IA gratuite (modelli e motori), da tenere accanto all'HTML originale
         "extra": ["ia"],
+        # motore audio nativo nell'app desktop: tutti gli ingressi delle schede audio (il browser ne passa 2)
+        "native_audio": True,
+        # Mac: due installer separati (Apple Silicon e Intel); Windows: solo x64 (la libreria audio non c'è per arm64)
+        "mac_arch": ["arm64", "x64"],
+        "win_arch": ["x64"],
     },
 ]
+
+# file del motore audio nativo (restano nella cartella desktop/, prepara.py non li tocca)
+NATIVE_FILES = ["audio-nativo.js", "motore-audio.js", "preload.js"]
 
 HEAD_SNIPPET = """
 <link rel="manifest" href="manifest.webmanifest">
@@ -120,7 +128,7 @@ const path = require('path');
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
   'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
 
-{userdata}if (!app.requestSingleInstanceLock()) app.quit();
+{userdata}{native_req}if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
 function createWindow() {{
@@ -130,9 +138,9 @@ function createWindow() {{
     backgroundColor: '{bg}',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
-    webPreferences: {{ contextIsolation: true, sandbox: true, backgroundThrottling: false }},
+    webPreferences: {{ contextIsolation: true, sandbox: true, backgroundThrottling: false{preload} }},
   }});
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+{native_attach}  win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // i link esterni si aprono nel browser di sistema
   win.webContents.setWindowOpenHandler(({{ url }}) => {{
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -155,7 +163,7 @@ app.whenReady().then(() => {{
       .then(src => cb(src.length ? {{ video: src[0], audio: process.platform === 'win32' ? 'loopback' : undefined }} : {{}}))
       .catch(() => cb({{}}));
   }}, {{ useSystemPicker: true }});
-  createWindow();
+{native_setup}  createWindow();
   app.on('activate', () => {{ if (BrowserWindow.getAllWindows().length === 0) createWindow(); }});
 }});
 
@@ -234,7 +242,12 @@ def build(cfg: dict) -> None:
     (desk / "build").mkdir(parents=True, exist_ok=True)
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
     userdata = (f"app.setPath('userData', path.join(app.getPath('appData'), {json.dumps(cfg['data_dir'])}));\n" if cfg.get("data_dir") else "")
-    (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata, 
+    nat = cfg.get("native_audio")
+    (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata,
+        native_req="// motore audio nativo: tutti gli ingressi delle schede audio\nconst audio = require('./audio-nativo');\n\n" if nat else "",
+        preload=", preload: path.join(__dirname, 'preload.js')" if nat else "",
+        native_attach="  audio.attach(win);\n" if nat else "",
+        native_setup="  audio.setup(() => win);\n" if nat else "",
         w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")
 
     pkg_path = desk / "package.json"
@@ -256,21 +269,23 @@ def build(cfg: dict) -> None:
             "dist:linux": "electron-builder --linux",
         },
         "devDependencies": old.get("devDependencies", {"electron": "latest", "electron-builder": "latest"}),
+        **({"dependencies": {"audify": "^1.10.1"}} if nat else {}),
         "build": {
             "appId": cfg["app_id"],
             "productName": cfg["name"],
             "artifactName": cfg["pkg"] + "-${version}-${os}-${arch}.${ext}",
             "directories": {"output": "dist", "buildResources": "build"},
-            "files": ["main.js", "app/**/*"],
+            **({"asarUnpack": ["node_modules/audify/**"]} if nat else {}),
+            "files": ["main.js", "app/**/*"] + (NATIVE_FILES if nat else []),
             "mac": {
                 "category": cfg["mac_category"],
-                "target": [{"target": "dmg", "arch": ["universal"]}],
+                "target": [{"target": "dmg", "arch": cfg.get("mac_arch", ["universal"])}],
                 "extendInfo": {
                     "NSMicrophoneUsageDescription": cfg["mic"],
                     "NSCameraUsageDescription": cfg["cam"],
                 },
             },
-            "win": {"target": [{"target": "nsis", "arch": ["x64", "arm64"]}, {"target": "portable", "arch": ["x64"]}]},
+            "win": {"target": [{"target": "nsis", "arch": cfg.get("win_arch", ["x64", "arm64"])}, {"target": "portable", "arch": ["x64"]}]},
             "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"]},
             "linux": {"target": [{"target": "AppImage", "arch": ["x64", "arm64"]}], "category": cfg["linux_category"]},
         },
