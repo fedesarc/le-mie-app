@@ -54,7 +54,8 @@ if %errorlevel%==0 (echo       Fatto.) else (echo       Non riuscito: alla prima
 
 rem --- 3) collegamento sul desktop ---
 echo [3/3] Creo il collegamento "SimDash" sul desktop...
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'); $s.TargetPath='%~dp0AVVIA.bat'; $s.WorkingDirectory='%~dp0'; $s.Save()" >nul 2>&1
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'); $s.TargetPath='%~dp0AVVIA.bat'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0simdash.ico,0'; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save()" >nul 2>&1
+echo dati > "%~dp0icona.ok"
 
 echo.
 echo  Tutto pronto. Da ora basta il collegamento "SimDash" sul desktop.
