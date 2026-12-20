@@ -124,8 +124,57 @@ const WT = {
   gforce:{name:"Forze G",size:[4,5],html:()=>`<div style="position:relative;width:min(100%,100cqh);aspect-ratio:1;margin:auto"><div class="gring"></div><div class="gring" style="inset:28%"></div><div class="gdot"></div></div>`,
     upd:(el)=>{ const d=el.querySelector(".gdot"); d.style.left=(50+Math.max(-3,Math.min(3,S.gLat||0))/3*44)+"%"; d.style.top=(50-Math.max(-3,Math.min(3,S.gLon||0))/3*44)+"%"; }},
   label:{name:"Scritta",size:[6,1],props:[{k:"text",label:"Testo",type:"text"}],html:w=>`<div class="big" style="font-size:min(60cqh,12cqw)">${escapeHtml(w.text||"Testo")}</div>`},
+  dial:{name:"Quadrante a lancetta",size:[9,9],bare:true,props:[{k:"field",label:"Cosa misura",type:"select",opts:[["rpm","Giri motore (contagiri)"],["speed","Velocità (tachimetro)"],["fuel","Carburante"],["waterTemp","Temperatura acqua"],["oilTemp","Temperatura olio"],["turbo","Turbo"],["airPressure","Aria freni (camion)"]]},
+      {k:"showGear",label:"Marcia al centro",type:"check"},{k:"digital",label:"Valore in cifre al centro",type:"check",def:true},{k:"eco",label:"Fascia verde di risparmio (camion)",type:"check"},{k:"max",label:"Fondo scala (vuoto = automatico)",type:"text"}],
+    html:()=>`<div class="dialbox"></div>`, upd:updDial},
   button:{name:"Tasto",size:[4,3]},
 };
+// ----- quadranti a lancetta (SVG) -----
+const DIALS={rpm:{unit:"×1000 giri/min",min:0,scale:1000},speed:{unit:"km/h",min:0},fuel:{unit:"carburante",min:0,ef:true},
+  waterTemp:{unit:"acqua °C",min:40,max:140},oilTemp:{unit:"olio °C",min:40,max:160},turbo:{unit:"turbo bar",min:0,max:3},airPressure:{unit:"aria freni psi",min:0,max:150}};
+function dialRange(w){
+  const f=w.field||"rpm", d=DIALS[f]||DIALS.rpm, typ=(scr()&&scr().type)||S.autoProfile;
+  if(+w.max>0) return [d.min, +w.max];
+  if(f==="rpm") return [0, Math.max(3000, Math.ceil(((S.maxRpm||0) || (typ==="camion"?2500:8000))/1000)*1000)];
+  if(f==="speed") return [0, typ==="camion"?140:typ==="stradale"?240:typ==="formula"?360:300];
+  if(f==="fuel") return [0, S.fuelMax||100];
+  return [d.min, d.max];
+}
+const P2=(r,deg)=>{ const a=deg*Math.PI/180; return [100+r*Math.cos(a),100+r*Math.sin(a)]; };
+const ANG=f=>135+270*Math.max(0,Math.min(1,f));
+function arc(r,f0,f1,cls){ const [x0,y0]=P2(r,ANG(f0)), [x1,y1]=P2(r,ANG(f1)); return `<path class="${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${(f1-f0)*270>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`; }
+function dialSVG(w,mn,mx){
+  const f=w.field||"rpm", d=DIALS[f]||DIALS.rpm, span=mx-mn, gid="g"+w.id;
+  let step = f==="rpm"?(mx>14000?2000:1000) : f==="speed"?(mx>200?40:mx>100?20:10) : span/4;
+  const major=[]; for(let v=mn; v<=mx+1e-6; v+=step) major.push(v);
+  const minorN = f==="speed" ? (step>=40?4:2) : (f==="rpm"?(step>1000?4:2):2);
+  let h=`<svg viewBox="0 0 200 200" class="dial"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dr1"/><stop offset="1" class="dr2"/></linearGradient></defs>
+    <circle cx="100" cy="100" r="95" class="dbezel" stroke="url(#${gid})"/><circle cx="100" cy="100" r="88" class="dface"/>`;
+  if(f==="rpm"){ const red=(S.shiftRpm||mx*0.9)/mx; h+=arc(80,Math.min(red,0.97),1,"dred"); if(w.eco) h+=arc(80,1000/mx,1600/mx,"deco"); }
+  if(f==="waterTemp"||f==="oilTemp") h+=arc(80,((f==="waterTemp"?115:135)-mn)/span,1,"dred");
+  if(f==="fuel") h+=arc(80,0,0.12,"dred");
+  major.forEach((v,i)=>{ const fr=(v-mn)/span, [x0,y0]=P2(84,ANG(fr)), [x1,y1]=P2(70,ANG(fr));
+    h+=`<line class="dtick" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}"/>`;
+    if(i<major.length-1) for(let k=1;k<minorN;k++){ const fm=fr+(step/span)*k/minorN, [a,b]=P2(84,ANG(fm)), [c,e]=P2(77,ANG(fm)); h+=`<line class="dtick2" x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${e.toFixed(1)}"/>`; }
+    let lab = d.scale ? Math.round(v/d.scale) : Math.round(v*10)/10;
+    if(d.ef) lab = i===0?"E":i===major.length-1?"F":i===2?"½":"";
+    if(lab!==""){ const [tx,ty]=P2(57,ANG(fr)); h+=`<text class="dnum${String(lab).length>2?" d3":""}" x="${tx.toFixed(1)}" y="${(ty+5).toFixed(1)}">${lab}</text>`; } });
+  h+=`<text class="dunit" x="100" y="80">${d.unit}</text>`;
+  const both = w.showGear && w.digital!==false;
+  if(w.showGear) h+=`<text class="dgear" x="100" y="${both?150:160}" data-dg="1"${both?' style="font-size:30px"':""}>N</text>`;
+  if(w.digital!==false) h+=`<text class="ddig" x="100" y="${both?175:155}" data-dd="1"${both?' style="font-size:15px"':""}>0</text>`;
+  h+=`<g data-needle="1" transform="rotate(135 100 100)"><line class="dneedle" x1="86" y1="100" x2="178" y2="100"/></g><circle cx="100" cy="100" r="9" class="dhub"/></svg>`;
+  return h;
+}
+function updDial(el,w){
+  const box=el.querySelector(".dialbox"); const [mn,mx]=dialRange(w); const key=mn+"|"+mx+"|"+(S.shiftRpm|0);
+  if(box._k!==key){ box.innerHTML=dialSVG(w,mn,mx); box._k=key; box._n=box.querySelector("[data-needle]"); box._d=box.querySelector("[data-dd]"); box._g=box.querySelector("[data-dg]"); box._v=mn; }
+  const f=w.field||"rpm"; let v=S[f]; if(v==null||isNaN(v)) v=mn;
+  box._v += (v-box._v)*0.5;  // lancetta morbida
+  box._n.setAttribute("transform",`rotate(${ANG((box._v-mn)/(mx-mn)).toFixed(2)} 100 100)`);
+  if(box._d){ const t=fmtField(f,S[f]); box._d.textContent = t==null?"—":(f==="fuel"&&!S.fuelPct?t+" L":t); }
+  if(box._g){ box._g.textContent=S.gear||"N"; box._g.classList.toggle("shift",!!(S.shiftRpm&&S.rpm>=S.shiftRpm)); }
+}
 function cells(el, arr, lo, hi, dec){ el.querySelectorAll(".cell").forEach((c,i)=>{ const v=arr&&arr[i]; c.textContent = v>0 ? Number(v).toFixed(dec) : "—"; c.style.background = lo ? tempColor(v,lo,hi) : "#1c2129"; }); }
 function updLeds(el){
   const leds=el.querySelectorAll(".led"), shift=S.shiftRpm||(S.maxRpm||0)*0.96, rpm=S.rpm||0;
@@ -156,13 +205,23 @@ function pressButton(el,w,down){
 
 // ===================== disegno della schermata =====================
 let RENDERED=[];
+const STYLES={
+  tecnico:{name:"Tecnico (quello di sempre)",bg:"#07080a",tile:"#111419",text:"#e9edf2",accent:"#2fd36b",button:"#181c23",font:"system",radius:14,gap:8},
+  sportivo:{name:"Sportivo (auto da corsa e GT)",bg:"#0a0a0a",tile:"#121212",text:"#f2f2f2",accent:"#ff2a2a",button:"#161616",font:"condensed",radius:6,gap:6},
+  lusso:{name:"Lusso (berlina di alta gamma)",bg:"#05070c",tile:"#0c1220",text:"#e8eef8",accent:"#4aa3ff",button:"#111a2b",font:"elegante",radius:22,gap:10},
+  camion:{name:"Camion (strumenti da cabina)",bg:"#050505",tile:"#0e0e0e",text:"#f4f1ea",accent:"#ff9d1c",button:"#1c1c1c",font:"din",radius:10,gap:6},
+  classico:{name:"Classico (auto d'epoca)",bg:"#1b120c",tile:"#24180f",text:"#f3e9d2",accent:"#d9a441",button:"#2c1d12",font:"classico",radius:12,gap:8},
+  elettrica:{name:"Elettrica (schermo moderno chiaro)",bg:"#e6e9ee",tile:"#ffffff",text:"#14171c",accent:"#1e7cf2",button:"#ffffff",font:"system",radius:20,gap:10},
+};
 function applyTheme(t){
   t=t||{}; const r=document.documentElement.style;
   r.setProperty("--bg",t.bg||"#07080a"); r.setProperty("--tile",t.tile||"#111419"); r.setProperty("--txt",t.text||"#e9edf2"); r.setProperty("--accent",t.accent||"#2fd36b"); r.setProperty("--panel2",t.button||"#181c23");
   r.setProperty("--radius",(t.radius!=null?t.radius:14)+"px"); r.setProperty("--gap",(t.gap!=null?t.gap:8)+"px");
   const fonts={system:'-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif',condensed:'"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif',
     din:'"DIN Alternate","DIN Condensed","Bahnschrift","D-DIN",sans-serif',mono:'"SF Mono",Menlo,"Roboto Mono",Consolas,monospace',round:'"SF Pro Rounded","Arial Rounded MT Bold","Varela Round",sans-serif'};
+  fonts.elegante='"Avenir Next","Helvetica Neue","Segoe UI Light","Segoe UI",sans-serif'; fonts.classico='Georgia,"Times New Roman",serif';
   r.setProperty("--font",fonts[t.font]||fonts.system);
+  document.body.dataset.style = STYLES[t.style] ? t.style : "tecnico";
 }
 function visibleWidgets(s){
   let ws=s.widgets;
@@ -368,12 +427,13 @@ function openScreenSettings(){
   const used=[]; for(const [g,m] of Object.entries(CFG.gameScreens)) for(const [ty,id] of Object.entries(m)) if(id===screenId) used.push((GAMES[g]?GAMES[g].name:g)+" ("+(TYPES[ty]||ty)+")");
   $("sGameNote").textContent = used.length ? "Usata in automatico per: "+used.join(", ") : (s.type && !s.game ? "Usata in automatico per i veicoli "+TYPES[s.type]+" quando un gioco non ha una schermata sua." : "");
   $("tBg").value=t.bg||"#07080a"; $("tTile").value=t.tile||"#111419"; $("tText").value=t.text||"#e9edf2"; $("tAcc").value=t.accent||"#2fd36b"; $("tBtn").value=t.button||"#181c23";
+  $("tStyle").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${(t.style||"tecnico")===k?" selected":""}>${v.name}</option>`).join("");
   $("tFont").value=t.font||"system"; $("tRad").value=t.radius!=null?t.radius:14; $("tGap").value=t.gap!=null?t.gap:8;
   openM("mScr");
 }
 $("sSave").onclick=async()=>{
   const s=scr(); s.name=$("sName").value.trim()||s.name; s.type=$("sType").value; s.game=$("sGame").value;
-  s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0};
+  s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,style:$("tStyle").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0};
   await saveScreen(true);
   if(s.type && s.game) await post("/game-screen",{game:s.game,type:s.type,id:screenId});
   closeM("mScr"); render(); buildScreenSelect();
@@ -386,6 +446,8 @@ async function newScreen(copy){
   await post("/screen",{id,screen:s}); await post("/profile",{profile:id}); S.manualScreen=id;
   closeM("mScr"); render(); buildScreenSelect(); hint("Creata \""+s.name+"\". Ora puoi modificarla.");
 }
+$("tStyle").onchange=()=>{ const p=STYLES[$("tStyle").value]; if(!p) return;
+  $("tBg").value=p.bg; $("tTile").value=p.tile; $("tText").value=p.text; $("tAcc").value=p.accent; $("tBtn").value=p.button; $("tFont").value=p.font; $("tRad").value=p.radius; $("tGap").value=p.gap; };
 $("sDup").onclick=()=>newScreen(true); $("sNew").onclick=()=>newScreen(false);
 $("sDel").onclick=async()=>{ if(!confirm("Eliminare la schermata \""+scr().name+"\"?")) return; await post("/screen-delete",{id:screenId}); delete CFG.screens[screenId]; screenId=null; closeM("mScr"); setEditing(false); };
 $("sReset").onclick=async()=>{ if(!confirm("Rimettere questa schermata com'era all'inizio?")) return; const r=await post("/screen-reset",{id:screenId}); if(!r.ok){ hint("Questa schermata l'hai creata tu: non ha un originale"); return; } closeM("mScr"); await loadConfig(); render(); };

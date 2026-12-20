@@ -81,6 +81,94 @@ body.editing #stage{background-image:linear-gradient(to right,rgba(255,255,255,.
 .gdot{position:absolute;width:10%;aspect-ratio:1;border-radius:50%;background:var(--yellow);transform:translate(-50%,-50%)}
 .gring{position:absolute;inset:6%;border:1px solid var(--line);border-radius:50%}
 
+/* ===== quadranti a lancetta ===== */
+.dialbox{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+svg.dial{height:100%;width:100%;max-width:100%;overflow:visible}
+:root{--dial-face:#0d1015;--dr1:#2a313c;--dr2:#2a313c;--dial-tick:#c9d1db;--dial-num:#e9edf2;--dial-red:#ff3b3b;--needle:#ff8a1e;--dial-hub:#2a313c;--dial-font:var(--font)}
+.dbezel{fill:none;stroke-width:7}
+.dface{fill:var(--dial-face)}
+.dr1{stop-color:var(--dr1)}.dr2{stop-color:var(--dr2)}
+.dtick{stroke:var(--dial-tick);stroke-width:3;stroke-linecap:round}
+.dtick2{stroke:var(--dial-tick);stroke-width:1.4;opacity:.7}
+.dnum{fill:var(--dial-num);font:700 15px var(--dial-font);text-anchor:middle}
+.dnum.d3{font-size:12.5px}
+.dunit{fill:var(--dial-num);opacity:.6;font:600 8.5px var(--dial-font);text-anchor:middle;letter-spacing:.04em}
+.dgear{fill:var(--dial-num);font:800 40px var(--dial-font);text-anchor:middle}
+.dgear.shift{fill:var(--dial-red)}
+.ddig{fill:var(--dial-num);font:700 19px var(--dial-font);text-anchor:middle;font-variant-numeric:tabular-nums}
+.dred{fill:none;stroke:var(--dial-red);stroke-width:7}
+.deco{fill:none;stroke:#2fd36b;stroke-width:7}
+.dneedle{stroke:var(--needle);stroke-width:4.5;stroke-linecap:round;filter:drop-shadow(0 0 3px var(--needle))}
+.dhub{fill:var(--dial-hub);stroke:var(--needle);stroke-width:2}
+
+/* ===== STILE SPORTIVO: fibra di carbonio, rosso, caratteri stretti ===== */
+body[data-style="sportivo"] #main{background:repeating-linear-gradient(45deg,#0b0b0b 0 4px,#141414 4px 8px)}
+body[data-style="sportivo"] .tile{background:linear-gradient(180deg,#171717,#0c0c0c);border:1px solid #2b2b2b;border-top:2px solid var(--accent)}
+body[data-style="sportivo"] .lbl,body[data-style="sportivo"] .kvs .kv span{font-style:italic;color:#9a9a9a}
+body[data-style="sportivo"] .big{font-style:italic}
+body[data-style="sportivo"] .btn{background:linear-gradient(180deg,#1d1d1d,#0f0f0f) !important;border:1px solid #333 !important;text-transform:uppercase;font-style:italic}
+body[data-style="sportivo"] .btn .ic{color:#ddd}
+body[data-style="sportivo"] .btn.lit{box-shadow:0 0 0 2px var(--accent),0 0 22px rgba(255,42,42,.55) !important}
+body[data-style="sportivo"] .btn.lit .ic{color:#ff5a5a !important}
+body[data-style="sportivo"]{--dial-face:radial-gradient(#000,#000);--dial-face:#050505;--dr1:#3a3a3a;--dr2:#111;--dial-tick:#ffffff;--dial-num:#ffffff;--dial-red:#ff1e1e;--needle:#ff2a2a;--dial-hub:#111}
+body[data-style="sportivo"] .rpmfill{background:linear-gradient(90deg,#fff,#ffcc00 70%,#ff1e1e) !important}
+
+/* ===== STILE LUSSO: blu notte, cromature, luce ambiente, caratteri sottili ===== */
+body[data-style="lusso"] #main{background:radial-gradient(ellipse at 50% 120%,rgba(74,163,255,.18),transparent 60%),linear-gradient(180deg,#070a12,#03050a)}
+body[data-style="lusso"] .tile{background:linear-gradient(180deg,rgba(26,36,56,.85),rgba(10,15,26,.9));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+body[data-style="lusso"] .big,body[data-style="lusso"] .kvs .kv b{font-weight:300}
+body[data-style="lusso"] .lbl{letter-spacing:.18em;font-weight:500;color:#8ea2c0}
+body[data-style="lusso"] .btn{background:linear-gradient(180deg,#18233a,#0c1322) !important;border:1px solid rgba(255,255,255,.12) !important;font-weight:400}
+body[data-style="lusso"] .btn .lab{font-weight:500;letter-spacing:.04em}
+body[data-style="lusso"] .btn.lit{box-shadow:0 0 0 1px #7cc0ff,0 0 26px rgba(74,163,255,.6) !important}
+body[data-style="lusso"] .btn.lit .ic{color:#9fd0ff !important}
+body[data-style="lusso"]{--dial-face:#060a12;--dr1:#e9eef5;--dr2:#5c6675;--dial-tick:#dfe8f5;--dial-num:#e8eef8;--dial-red:#ff6a3d;--needle:#ffffff;--dial-hub:#1a2335}
+body[data-style="lusso"] .dneedle{filter:drop-shadow(0 0 4px #4aa3ff)}
+body[data-style="lusso"] .dnum,body[data-style="lusso"] .ddig,body[data-style="lusso"] .dgear{font-weight:300}
+
+/* ===== STILE CAMION: strumenti da cabina, arancio ambra, interruttori a bilanciere ===== */
+body[data-style="camion"] #main{background:linear-gradient(180deg,#0a0a0a,#000)}
+body[data-style="camion"] .tile{background:#0b0b0b;border:2px solid #262626;box-shadow:inset 0 0 0 1px #000,inset 0 2px 8px rgba(0,0,0,.9)}
+body[data-style="camion"] .lbl,body[data-style="camion"] .kvs .kv span{color:var(--accent)}
+body[data-style="camion"] .btn{background:linear-gradient(180deg,#2b2b2b 0%,#1c1c1c 48%,#141414 52%,#0e0e0e 100%) !important;border:1px solid #000 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 #000,0 2px 4px rgba(0,0,0,.6);border-radius:8px}
+body[data-style="camion"] .btn::before{content:"";position:absolute;top:7%;left:30%;right:30%;height:5%;min-height:3px;border-radius:2px;background:#2a1a05}
+body[data-style="camion"] .btn.lit::before{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+body[data-style="camion"] .btn.lit{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 0 #000 !important}
+body[data-style="camion"] .btn .ic{color:#e8e2d4}
+body[data-style="camion"] .btn.lit .ic{color:var(--accent) !important}
+body[data-style="camion"] .lamps .ic.on{color:var(--accent)}
+body[data-style="camion"]{--dial-face:#060606;--dr1:#d9d9d9;--dr2:#5a5a5a;--dial-tick:#f4f1ea;--dial-num:#f4f1ea;--dial-red:#e53b2b;--needle:#ff9d1c;--dial-hub:#222}
+
+/* ===== STILE CLASSICO: quadranti color avorio, cornici cromate, legno ===== */
+body[data-style="classico"] #main{background:linear-gradient(180deg,#2a1a10,#160d07)}
+body[data-style="classico"] .tile{background:linear-gradient(180deg,#2d1f14,#1f140b);border:2px solid #8a7356;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+body[data-style="classico"] .lbl,body[data-style="classico"] .kvs .kv span{color:#c9b48f;letter-spacing:.1em}
+body[data-style="classico"] .btn{background:radial-gradient(circle at 50% 35%,#3a2a1d,#140c06) !important;border:2px solid #9c8a70 !important;border-radius:999px !important}
+body[data-style="classico"] .btn .ic{color:#f3e9d2}
+body[data-style="classico"] .btn.lit{box-shadow:0 0 0 2px #e8c36a,0 0 20px rgba(232,195,106,.5) !important}
+body[data-style="classico"] .btn.lit .ic{color:#ffd77a !important}
+body[data-style="classico"]{--dial-face:#f1e6cc;--dr1:#f5f5f5;--dr2:#7e7e7e;--dial-tick:#1d1d1d;--dial-num:#1d1d1d;--dial-red:#b3261e;--needle:#c0392b;--dial-hub:#222}
+body[data-style="classico"] .dneedle{filter:none}
+
+/* ===== STILE ELETTRICA: schermo chiaro, essenziale ===== */
+body[data-style="elettrica"] #main{background:var(--bg)}
+body[data-style="elettrica"] .tile{border:none;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+body[data-style="elettrica"] .lbl,body[data-style="elettrica"] .kvs .kv span{color:#7a828f}
+body[data-style="elettrica"] .na{color:#c3c8cf !important}
+body[data-style="elettrica"] .bar,body[data-style="elettrica"] .pill,body[data-style="elettrica"] .pedal{background:#e8ebf0}
+body[data-style="elettrica"] .cell{color:#fff}
+body[data-style="elettrica"] .big{font-weight:300}
+body[data-style="elettrica"] .led{background:#dfe3e9}
+body[data-style="elettrica"] .btn{border:none !important;box-shadow:0 2px 10px rgba(20,30,50,.10);background:#fff !important;color:#14171c}
+body[data-style="elettrica"] .btn .ic{color:#2a3240}
+body[data-style="elettrica"] .btn .kn{color:#8a929e}
+body[data-style="elettrica"] .btn.lit{background:var(--accent) !important;color:#fff;box-shadow:0 4px 16px rgba(30,124,242,.4) !important}
+body[data-style="elettrica"] .btn.lit .ic{color:#fff !important}
+body[data-style="elettrica"] .lamps .ic{opacity:.12}
+body[data-style="elettrica"]{--dial-face:#ffffff;--dr1:#e3e7ed;--dr2:#e3e7ed;--dial-tick:#9aa3af;--dial-num:#14171c;--dial-red:#ff5a4e;--needle:#1e7cf2;--dial-hub:#fff}
+body[data-style="elettrica"] .dneedle{filter:none}
+body[data-style="elettrica"] .dbezel{stroke-width:3}
 /* tasti */
 .btn{width:100%;height:100%;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;container-type:size;position:relative;overflow:hidden;font-family:inherit}
 .btn .ic{width:min(42cqh,40cqw);height:min(42cqh,40cqw);flex:0 0 auto}
@@ -210,9 +298,11 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
   <label>Nome</label><input type="text" id="sName" maxlength="40">
   <div class="row"><div><label>Usala in automatico per</label><select id="sType"></select></div><div><label>Gioco</label><select id="sGame"></select></div></div>
   <p class="note" id="sGameNote"></p>
+  <label>Stile</label><select id="tStyle"></select>
+  <p class="note">Lo stile cambia l'aspetto di riquadri, tasti e quadranti. Scegliendolo vengono proposti anche colori e carattere adatti: poi puoi cambiarli.</p>
   <label>Aspetto</label>
   <div class="row"><div><label>Sfondo</label><input type="color" id="tBg"></div><div><label>Riquadri</label><input type="color" id="tTile"></div><div><label>Testo</label><input type="color" id="tText"></div><div><label>Colore principale</label><input type="color" id="tAcc"></div><div><label>Tasti</label><input type="color" id="tBtn"></div></div>
-  <div class="row"><div><label>Carattere</label><select id="tFont"><option value="system">Sistema</option><option value="condensed">Stretto</option><option value="din">DIN (strumenti)</option><option value="mono">Monospazio</option><option value="round">Arrotondato</option></select></div>
+  <div class="row"><div><label>Carattere</label><select id="tFont"><option value="system">Sistema</option><option value="condensed">Stretto</option><option value="din">DIN (strumenti)</option><option value="mono">Monospazio</option><option value="round">Arrotondato</option><option value="elegante">Elegante</option><option value="classico">Classico</option></select></div>
     <div><label>Angoli (px)</label><input type="number" id="tRad" min="0" max="40"></div><div><label>Spazio tra elementi</label><input type="number" id="tGap" min="0" max="30"></div></div>
   <div class="actions"><button id="sDup">Duplica schermata</button><button id="sNew">Nuova vuota</button><button id="sReset">Ripristina originale</button><button class="del" id="sDel">Elimina</button></div>
   <div class="actions"><button onclick="closeM('mScr')">Annulla</button><button class="pri" id="sSave">Salva</button></div></div></div>

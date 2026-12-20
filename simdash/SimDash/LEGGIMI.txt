@@ -143,6 +143,21 @@ CREARE E MODIFICARE UNA SCHERMATA (✎ Modifica)
   veicolo e quale gioco usarla in automatico.
 - Le modifiche si salvano da sole e arrivano subito su tutti i dispositivi.
 
+STILI
+Oltre allo stile "Tecnico" (quello di partenza) ci sono stili ispirati
+ai cruscotti veri, con contagiri e tachimetro a lancetta:
+  Sportivo   fibra di carbonio, lancette rosse, scritte inclinate
+  Lusso      blu notte, cornici cromate, luce ambiente, caratteri sottili
+  Camion     strumenti da cabina, spie ambra, interruttori a bilanciere
+  Classico   quadranti color avorio, cornici cromate, legno
+  Elettrica  schermo chiaro ed essenziale, numeri grandi
+Ci sono già pronte le schermate "Sportiva · quadranti", "Lusso · berlina",
+"Camion · cabina", "Classica · d'epoca" ed "Elettrica · moderna": le scegli
+dal menu in alto. Lo stile si cambia anche su qualsiasi schermata da
+✎ Modifica > Schermata… > Stile, e il "Quadrante a lancetta" si aggiunge
+come ogni altro elemento (giri, velocità, carburante, temperature, turbo,
+aria freni).
+
 ICONE DEI TASTI
 Ogni tasto può avere un'icona: ce ne sono 50 pronte (luci, frecce,
 quattro frecce, tergicristalli, clacson, freno a mano, DRS, TC, ABS,
