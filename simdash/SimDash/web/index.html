@@ -259,9 +259,86 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
   #top{gap:5px;padding:4px 6px} .seg button,.tbtn,select.tsel{font-size:12px;padding:6px 7px} #carname{font-size:11px} select.tsel{max-width:150px}
 }
 @media (orientation:portrait) and (max-width:700px){ #top{flex-wrap:wrap} #carname{display:none} }
+
+/* ===== sfondo del cruscotto ===== */
+#wall{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:384px;pointer-events:none}
+#wall.cover{background-size:cover;background-position:center;background-repeat:no-repeat}
+#wall::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 90% at 50% 45%,rgba(0,0,0,calc(var(--dim,.35)*.55)) 0,rgba(0,0,0,min(.95,calc(var(--dim,.35) + .3))) 100%)}
+#wall.none::after{display:none}
+body:has(#wall:not(.none)){background:transparent}
+/* ===== riquadri trasparenti ===== */
+body[data-tiles="semi"] #stage .tile,body[data-tiles="semi"] #stage .btn:not([data-bt]){background:color-mix(in srgb,var(--tile) 55%,transparent)!important}
+body[data-tiles="vetro"] #stage .tile,body[data-tiles="vetro"] #stage .btn:not([data-bt]){background:color-mix(in srgb,var(--tile) 26%,transparent)!important;border-color:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+body[data-tiles="trasparenti"] #stage .tile,body[data-tiles="trasparenti"] #stage .btn:not([data-bt]){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body[data-tiles="trasparenti"] #stage .tile *,body[data-tiles="vetro"] #stage .tile *{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--red)!important}
+/* ===== tipi di tasti ispirati a quelli veri ===== */
+.btn{--bc:var(--accent)}
+.btn.c-blu{--bc:#3d8bff}.btn.c-verde{--bc:#2fd36b}.btn.c-rosso{--bc:#ff3b3b}.btn.c-giallo{--bc:#ffc928}.btn.c-arancio{--bc:#ff8a1f}.btn.c-viola{--bc:#a070ff}
+#stage .btn[data-bt]::before,#stage .btn[data-bt]::after{content:none}
+#stage .btn[data-bt]{filter:none}
+#stage .btn[data-bt].down{transform:scale(.95);filter:none}
+/* auto moderna: soft-touch nero con barretta led */
+#stage .btn[data-bt="auto"]{background:linear-gradient(180deg,#2c2f35 0%,#1a1c20 55%,#131417 100%)!important;border:1px solid #050506!important;border-radius:12px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -2px 4px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.6)!important;color:#d6dae0!important;padding-bottom:12%}
+#stage .btn[data-bt="auto"] .ic{color:#e8ebef}
+#stage .btn[data-bt="auto"]::after{content:"";position:absolute;bottom:8%;left:34%;right:34%;height:max(3px,3cqh);border-radius:3px;background:#3b3e44}
+#stage .btn[data-bt="auto"].lit::after{background:var(--bc);box-shadow:0 0 8px var(--bc),0 0 2px var(--bc)}
+#stage .btn[data-bt="auto"].lit .ic{color:#fff;filter:drop-shadow(0 0 4px var(--bc))}
+#stage .btn[data-bt="auto"].down{background:linear-gradient(180deg,#141518,#1d1f23)!important}
+/* volante: pulsanti gommati con simbolo stampato */
+#stage .btn[data-bt="volante"]{background:radial-gradient(ellipse at 50% 20%,#26272a 0,#141516 70%)!important;border:1px solid #000!important;border-radius:28%/40%!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.06),inset 0 -3px 5px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.05)!important;color:#b9bdc3!important}
+#stage .btn[data-bt="volante"] .ic{color:#c9cdd2}
+#stage .btn[data-bt="volante"] .lab{text-transform:uppercase;letter-spacing:.06em;font-size:min(12cqh,9cqw);color:#c9cdd2}
+#stage .btn[data-bt="volante"].lit .ic,#stage .btn[data-bt="volante"].lit .lab{color:var(--bc);text-shadow:0 0 6px var(--bc)}
+#stage .btn[data-bt="volante"].lit .ic{filter:drop-shadow(0 0 4px var(--bc))}
+/* gara: tondi colorati con ghiera, come le pulsantiere delle auto da corsa */
+#stage .btn[data-bt="gara"],#stage .btn[data-bt="cromato"]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;justify-content:flex-end;padding-bottom:3%}
+#stage .btn[data-bt="gara"]::before,#stage .btn[data-bt="cromato"]::before{content:"";position:absolute;left:50%;top:5cqh;transform:translateX(-50%);width:min(62cqh,78cqw);aspect-ratio:1;border-radius:50%}
+#stage .btn[data-bt="gara"]::before{background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--bc) 38%,#000) 0,color-mix(in srgb,var(--bc) 22%,#000) 60%,color-mix(in srgb,var(--bc) 10%,#000) 100%);
+  box-shadow:0 0 0 max(3px,1.6cqh) #18191b,0 0 0 max(4px,2.3cqh) #4a4c50,0 4px 10px rgba(0,0,0,.8),inset 0 2px 3px rgba(255,255,255,.18)}
+#stage .btn[data-bt="gara"].lit::before{background:radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--bc) 60%,#fff) 0,var(--bc) 45%,color-mix(in srgb,var(--bc) 70%,#000) 100%);
+  box-shadow:0 0 0 max(3px,1.6cqh) #18191b,0 0 0 max(4px,2.3cqh) #5a5c60,0 0 22px var(--bc),inset 0 2px 3px rgba(255,255,255,.3)}
+#stage .btn[data-bt="gara"] .ic{color:color-mix(in srgb,var(--bc) 45%,#fff)}
+#stage .btn[data-bt="gara"].lit .ic{color:#fff}
+#stage .btn[data-bt] .hold{z-index:2;top:3%;right:5%}
+#stage .btn[data-bt="gara"] .ic,#stage .btn[data-bt="cromato"] .ic{position:absolute;left:50%;top:calc(5cqh + min(31cqh,39cqw));transform:translate(-50%,-50%);width:min(30cqh,38cqw);height:min(30cqh,38cqw);z-index:1}
+#stage .btn[data-bt="gara"] .lab,#stage .btn[data-bt="cromato"] .lab{font-size:min(11cqh,9cqw);position:relative;z-index:1}
+#stage .btn[data-bt="gara"] .kn,#stage .btn[data-bt="cromato"] .kn{font-size:min(8cqh,7cqw)}
+#stage .btn[data-bt="gara"].down::before,#stage .btn[data-bt="cromato"].down::before{transform:translateX(-50%) scale(.94)}
+#stage .btn[data-bt="gara"].iconly::before,#stage .btn[data-bt="cromato"].iconly::before{width:min(80cqh,80cqw);top:max(2cqh,calc(50cqh - 40cqw))}
+#stage .btn[data-bt="gara"].iconly .ic,#stage .btn[data-bt="cromato"].iconly .ic{top:50%}
+/* cromati d'epoca: ghiera cromata e cappuccio nero, spia ambra */
+#stage .btn[data-bt="cromato"]::before{background:radial-gradient(circle at 50% 45%,#1b1b1b 0,#0b0b0b 54%,transparent 55%),conic-gradient(from 210deg,#f4f4f4,#8b8f95,#e9eaec,#5f6368,#f4f4f4,#9aa0a6,#f4f4f4);
+  box-shadow:0 3px 8px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.5)}
+#stage .btn[data-bt="cromato"] .ic{color:#efe6cf}
+#stage .btn[data-bt="cromato"] .lab{font-family:Georgia,"Times New Roman",serif;font-weight:600;color:#efe6cf}
+#stage .btn[data-bt="cromato"].lit .ic{color:#ffb84a;filter:drop-shadow(0 0 5px #ff9a1f)}
+/* levetta con coperchio di sicurezza (aerei e auto da corsa) */
+#stage .btn[data-bt="levetta"]{background:linear-gradient(180deg,#25272b,#17181b)!important;border:1px solid #000!important;border-radius:8px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;justify-content:flex-start;padding:4% 4% 0;gap:1cqh}
+#stage .btn[data-bt="levetta"] .ic{width:min(18cqh,18cqw);height:min(18cqh,18cqw);color:#cfd3d8}
+#stage .btn[data-bt="levetta"] .lab{font-size:min(10cqh,9cqw);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+#stage .btn[data-bt="levetta"] .kn{position:absolute;bottom:2%;left:0;right:0;font-size:min(7cqh,7cqw)}
+#stage .btn[data-bt="levetta"]::after{content:"";position:absolute;left:50%;top:66%;width:max(6px,6cqw);height:max(10px,16cqh);transform:translate(-50%,0);border-radius:40% 40% 50% 50%;
+  background:linear-gradient(90deg,#6c7076,#f3f4f6 45%,#8d9197);box-shadow:0 2px 3px rgba(0,0,0,.7);transition:transform .12s}
+#stage .btn[data-bt="levetta"].lit::after{transform:translate(-50%,-100%)}
+#stage .btn[data-bt="levetta"]::before{content:"";position:absolute;left:50%;top:48%;width:min(30cqw,36cqh);height:min(40cqh,34cqw);transform:translateX(-50%);border-radius:6px;
+  background:color-mix(in srgb,var(--bc) 45%,transparent);border:2px solid color-mix(in srgb,var(--bc) 85%,#000);box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:1;transform-origin:50% 0;transition:transform .15s,opacity .15s}
+#stage .btn[data-bt="levetta"]:not(.c-blu):not(.c-verde):not(.c-giallo):not(.c-arancio):not(.c-viola){--bc:#e02020}
+#stage .btn[data-bt="levetta"].lit::before{transform:translateX(-50%) perspective(80px) rotateX(70deg);opacity:.55}
+#stage .btn[data-bt="levetta"].lit .lab{color:#7dff9f}
+/* bilanciere da camion: interruttore a bilanciere con finestrella illuminata */
+#stage .btn[data-bt="bilanciere"]{background:linear-gradient(180deg,#3a3c40 0%,#2a2c30 47%,#1b1c1f 53%,#111214 100%)!important;border:2px solid #050505!important;border-radius:7px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 2px #2b2d31,0 3px 6px rgba(0,0,0,.7)!important;color:#d0d3d7!important}
+#stage .btn[data-bt="bilanciere"] .ic{color:#9aa0a7;background:#0d0e10;border-radius:4px;padding:3%;box-shadow:inset 0 1px 3px rgba(0,0,0,.9)}
+#stage .btn[data-bt="bilanciere"]:not(.c-blu):not(.c-verde):not(.c-rosso):not(.c-viola){--bc:#ffad1f}
+#stage .btn[data-bt="bilanciere"].lit .ic{color:var(--bc);filter:drop-shadow(0 0 5px var(--bc))}
+#stage .btn[data-bt="bilanciere"].down{background:linear-gradient(0deg,#3a3c40 0%,#2a2c30 47%,#1b1c1f 53%,#111214 100%)!important}
 </style>
 </head>
 <body>
+<div id="wall" class="none"></div>
 <div id="app">
   <div id="top">
     <div id="status"><div id="dot"></div><div id="carname">Connessione…</div></div>
@@ -305,8 +382,12 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
   <p class="note" id="sGameNote"></p>
   <label>Stile</label><select id="tStyle"></select>
   <p class="note">Lo stile cambia l'aspetto di riquadri, tasti e quadranti. Scegliendolo vengono proposti anche colori e carattere adatti: poi puoi cambiarli.</p>
+  <label>Sfondo del cruscotto</label>
+  <div class="row"><div><select id="tWall"></select><input type="file" id="tWallFile" accept="image/*" hidden></div><div><label style="margin-top:0">Scurisci lo sfondo</label><input type="range" id="tDim" min="0" max="85"></div></div>
+  <div class="row"><div><label>Riquadri</label><select id="tTiles"><option value="pieni">Pieni</option><option value="semi">Semitrasparenti</option><option value="vetro">Vetro (sfocato)</option><option value="trasparenti">Trasparenti</option></select></div>
+    <div><label>Tipo di tasti</label><select id="tBtnType"></select></div></div>
   <label>Aspetto</label>
-  <div class="row"><div><label>Sfondo</label><input type="color" id="tBg"></div><div><label>Riquadri</label><input type="color" id="tTile"></div><div><label>Testo</label><input type="color" id="tText"></div><div><label>Colore principale</label><input type="color" id="tAcc"></div><div><label>Tasti</label><input type="color" id="tBtn"></div></div>
+  <div class="row"><div><label>Colore di fondo</label><input type="color" id="tBg"></div><div><label>Riquadri</label><input type="color" id="tTile"></div><div><label>Testo</label><input type="color" id="tText"></div><div><label>Colore principale</label><input type="color" id="tAcc"></div><div><label>Tasti</label><input type="color" id="tBtn"></div></div>
   <div class="row"><div><label>Carattere</label><select id="tFont"><option value="system">Sistema</option><option value="condensed">Stretto</option><option value="din">DIN (strumenti)</option><option value="mono">Monospazio</option><option value="round">Arrotondato</option><option value="elegante">Elegante</option><option value="classico">Classico</option></select></div>
     <div><label>Angoli (px)</label><input type="number" id="tRad" min="0" max="40"></div><div><label>Spazio tra elementi</label><input type="number" id="tGap" min="0" max="30"></div></div>
   <div class="actions"><button id="sDup">Duplica schermata</button><button id="sNew">Nuova vuota</button><button id="sReset">Ripristina originale</button><button class="del" id="sDel">Elimina</button></div>

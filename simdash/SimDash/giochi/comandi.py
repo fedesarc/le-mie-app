@@ -229,9 +229,19 @@ def pretty(action_id):
     return (NICE[r] + " · " + raw) if r else raw
 
 
-def _action(aid, keys, other, writable=True, note=""):
+def _action(aid, keys, other, writable=True, note="", joy=None):
+    """joy: pulsanti di volanti/controller [{"vid","pid","btn"}] (btn da 1, come in Windows)"""
     return {"id": aid, "name": pretty(aid), "role": role_of(aid), "keys": keys, "other": other,
-            "writable": writable, "note": note}
+            "writable": writable, "note": note, "joy": joy or []}
+
+
+_PGUID = re.compile(r"\{([0-9A-Fa-f]{4})([0-9A-Fa-f]{4})-0000-0000-0000-504944564944\}")
+
+
+def _guid_dev(text):
+    """Il GUID di prodotto di DirectInput contiene PID e VID del dispositivo."""
+    m = _PGUID.search(text or "")
+    return (m.group(2).lower(), m.group(1).lower()) if m else ("", "")
 
 
 def _read_text(path):
@@ -275,8 +285,8 @@ def scs_file(game):
                   glob.glob(os.path.join(base, "steam_profiles", "*", "controls.sii")))
 
 
-def _scs_parse_expr(expr):
-    keys, other, semantic = [], [], False
+def _scs_parse_expr(expr, devs=None):
+    keys, other, semantic, joy = [], [], False, []
     for alt in expr.split("|"):
         alt = alt.strip()
         if not alt:
@@ -304,13 +314,15 @@ def _scs_parse_expr(expr):
                 m = re.match(r"b(\d+)$", name)
                 if m:
                     other.append("Volante/controller %s: pulsante %s" % (n, m.group(1)))
+                    vid, pid = (devs or {}).get(dev, ("", ""))
+                    joy.append({"vid": vid, "pid": pid, "btn": int(m.group(1)), "dev": dev})
                 elif name.startswith("pov"):
                     other.append("Volante/controller %s: croce %s" % (n, name[3:].replace("_", " ")))
                 else:
                     other.append("Volante/controller %s: %s" % (n, name))
             elif dev == "mouse":
                 other.append("mouse: " + name)
-    return keys, other, semantic
+    return keys, other, semantic, joy
 
 
 def read_scs(game):
@@ -320,7 +332,9 @@ def read_scs(game):
     text, _ = _read_text(path)
     if text.startswith("ScsC") or "config_lines" not in text:
         return None, "Il file dei comandi è cifrato: nel gioco apri Opzioni > Comandi e salva, oppure imposta g_save_format a 2 in config.cfg."
-    actions, seen = [], set()
+    actions, seen, devs = [], set(), {}
+    for m in re.finditer(r'device (joy\d*) `([^`]*)`', text):
+        devs[m.group(1)] = _guid_dev(m.group(2))
     for line in text.splitlines():
         m = SCS_LINE.match(line)
         if not m:
@@ -328,11 +342,11 @@ def read_scs(game):
         aid, expr = m.group(2), m.group(3)
         if aid in seen:
             continue
-        keys, other, semantic = _scs_parse_expr(expr)
+        keys, other, semantic, joy = _scs_parse_expr(expr, devs)
         if not keys and not other and not semantic:
             continue
         seen.add(aid)
-        a = _action(aid, keys, other, note="tasto predefinito del gioco" if semantic and not keys else "")
+        a = _action(aid, keys, other, note="tasto predefinito del gioco" if semantic and not keys else "", joy=joy)
         actions.append(a)
     return {"file": path, "actions": actions}, ""
 
@@ -389,7 +403,9 @@ def read_ac():
         return None, "Non trovo Documenti\\Assetto Corsa\\cfg\\controls.ini."
     text, _ = _read_text(path)
     actions = []
-    for sec, kv in _ini_sections(text).items():
+    secs = _ini_sections(text)
+    ctl = secs.get("CONTROLLERS", {})
+    for sec, kv in secs.items():
         if sec.upper() in AC_SKIP or ("KEY" not in kv and "BUTTON" not in kv):
             continue
         keys, other = [], []
@@ -411,11 +427,14 @@ def read_ac():
             btn, joy = int(kv.get("BUTTON", "-1") or -1), int(kv.get("JOY", "-1") or -1)
         except ValueError:
             btn, joy = -1, -1
+        jl = []
         if btn >= 0:
             other.append("Volante/controller %d: pulsante %d" % (joy + 1 if joy >= 0 else 1, btn + 1))
+            vid, pid = _guid_dev(ctl.get("PGUID%d" % max(joy, 0), ""))
+            jl.append({"vid": vid, "pid": pid, "btn": btn + 1})
         if not keys and not other and not role_of(sec):
             continue
-        actions.append(_action(sec, keys, other, writable=not keys))
+        actions.append(_action(sec, keys, other, writable=not keys, joy=jl))
     return {"file": path, "actions": actions}, ""
 
 
@@ -469,7 +488,7 @@ def read_acc():
             aid = e.get("actionType")
             if not aid:
                 continue
-            a = by.setdefault(aid, {"keys": [], "other": [], "free": False})
+            a = by.setdefault(aid, {"keys": [], "other": [], "free": False, "joy": []})
             k = (e.get("key") or {})
             name = k.get("key") or "None"
             if name == "None":
@@ -478,8 +497,11 @@ def read_acc():
                 a["keys"].append([UE_KEYS[name], [m for m, f in (("shift", "bShift"), ("ctrl", "bCtrl"), ("alt", "bAlt")) if k.get(f)]])
             else:
                 a["other"].append(("Volante/controller: " + name.replace("_", " ")))
+                m = re.search(r"Button_?(\d+)$", name)
+                if m:
+                    a["joy"].append({"vid": "", "pid": "", "btn": int(m.group(1)) + 1})
     actions = [_action(aid, v["keys"], v["other"], writable=v["free"] and not v["keys"],
-                       note="" if v["free"] or v["keys"] else "entrambe le assegnazioni sono già usate")
+                       note="" if v["free"] or v["keys"] else "entrambe le assegnazioni sono già usate", joy=v["joy"])
                for aid, v in by.items()]
     return {"file": path, "actions": actions}, ""
 
@@ -521,6 +543,8 @@ def read_beamng():
         return None, "Non trovo i comandi personalizzati di BeamNG (valgono quelli predefiniti)."
     by = {}
     for path in files:
+        fm = re.match(r"([0-9a-f]{4})([0-9a-f]{4})", os.path.basename(path).lower())
+        fvid, fpid = (fm.group(2), fm.group(1)) if fm else ("", "")
         text, _ = _read_text(path)
         text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
         try:
@@ -532,7 +556,7 @@ def read_beamng():
             aid, ctl = b.get("action"), str(b.get("control") or "")
             if not aid or not ctl:
                 continue
-            a = by.setdefault(aid, {"keys": [], "other": []})
+            a = by.setdefault(aid, {"keys": [], "other": [], "joy": []})
             if kb:
                 parts = re.split(r"[\s\-+]+", ctl.lower().strip())
                 mods = sorted({BNG_MODS[p] for p in parts if p in BNG_MODS})
@@ -544,7 +568,9 @@ def read_beamng():
             else:
                 m = re.match(r"button(\d+)$", ctl)
                 a["other"].append("Volante/controller: " + ("pulsante %d" % (int(m.group(1)) + 1) if m else ctl))
-    actions = [_action(aid, v["keys"], v["other"], writable=False) for aid, v in by.items()]
+                if m:
+                    a["joy"].append({"vid": fvid, "pid": fpid, "btn": int(m.group(1)) + 1})
+    actions = [_action(aid, v["keys"], v["other"], writable=False, joy=v["joy"]) for aid, v in by.items()]
     return {"file": os.path.dirname(files[0]), "actions": actions}, ""
 
 

@@ -37,7 +37,7 @@ from giochi.rfactor import LMUReader, RF2Reader
 from giochi.ams2 import AMS2Reader
 from giochi.camion import SCSReader
 from giochi.demo import DemoReader
-from giochi import comandi
+from giochi import comandi, volanti
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(BASE, "web")
@@ -456,6 +456,11 @@ class Handler(BaseHTTPRequestHandler):
                     "keys": [{"k": k, "it": ITALIAN.get(k)} for k in SCANCODES],
                     "games": {g: {"name": v[0], "hint": v[2]} for g, v in GAMES.items()},
                 })
+        if path == "/volanti":
+            from urllib.parse import parse_qs, urlparse
+            if (parse_qs(urlparse(self.path).query).get("nuovi") or [""])[0]:
+                volanti.forget()
+            return self._json({"devices": volanti.devices(), "windows": IS_WIN})
         if path == "/comandi":
             from urllib.parse import parse_qs, urlparse
             g = (parse_qs(urlparse(self.path).query).get("game") or [""])[0]

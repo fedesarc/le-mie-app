@@ -212,8 +212,12 @@ function keyName(key,mods){ if(!key) return ""; return [...(mods||[]).map(m=>m[0
 function buttonHTML(w){
   const ic=iconHTML(w.icon), showLab=w.showLabel!==false || !ic;
   const ek=effKey(w);
-  const kn = ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
-  return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
+  const jn = w.joy ? "Volante "+w.joy.btn : "";
+  const kn = ek.src==="wheel" ? `<span class="kn ok">${jn} → ${escapeHtml(keyName(ek.key,ek.mods))}</span>`
+    : ek.src==="wheelmiss" ? `<span class="kn todo">${jn} · non trovato nel gioco</span>`
+    : ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
+  const bt = w.bt || ((scr()||{}).theme||{}).btn || "";
+  return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${bt?` data-bt="${bt}"`:""}${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
 }
 function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
 // ----- comandi letti dal file del gioco sul PC -----
@@ -224,7 +228,13 @@ function roleOf(w){
   return r;
 }
 // tasto da premere: quello impostato nel gioco, se il tasto dell'app è rimasto "predefinito" o vuoto
+function joyMatch(a,J){ return (a.joy||[]).some(x=>x.btn===J.btn && (!x.vid||!J.vid||(x.vid===J.vid&&x.pid===J.pid))); }
 function effKey(w){
+  if(w.joy){   // pulsante del volante: premo il tasto della tastiera che nel gioco fa lo stesso comando
+    const a=(BIND.actions||[]).find(a=>a.keys.length&&joyMatch(a,w.joy));
+    if(a) return {key:a.keys[0][0],mods:a.keys[0][1]||[],src:"wheel"};
+    return {key:w.key||"",mods:w.mods||[],src:w.key?"own":"wheelmiss"};
+  }
   const r=roleOf(w), b=r&&BIND.roles&&BIND.roles[r];
   if(b && (w.def || !w.key)) return {key:b[0],mods:b[1]||[],src:"game"};
   return {key:w.key,mods:w.mods||[],src:w.def?"def":"own"};
@@ -258,6 +268,13 @@ const STYLES={
   classico:{name:"Classico (auto d'epoca)",bg:"#1b120c",tile:"#24180f",text:"#f3e9d2",accent:"#d9a441",button:"#2c1d12",font:"classico",radius:12,gap:8},
   elettrica:{name:"Elettrica (schermo moderno chiaro)",bg:"#e6e9ee",tile:"#ffffff",text:"#14171c",accent:"#1e7cf2",button:"#ffffff",font:"system",radius:20,gap:10},
 };
+// sfondi del cruscotto (texture in web/sfondi) e tipi di tasti
+const WALLS={auto:[["pelle","Pelle nera"],["alluminio","Alluminio spazzolato"],["radica","Radica di legno"],["softtouch","Plastica soft-touch"]],
+  gara:[["carbonio","Fibra di carbonio"],["alcantara","Alcantara"],["nidoape","Nido d'ape"],["forato","Alluminio forato"]],
+  camion:[["mandorlata","Lamiera mandorlata"],["goffrata","Plastica goffrata"],["cabina","Plastica cabina"],["tessuto","Tessuto sedili"]]};
+const WALL_IDS=new Set(Object.values(WALLS).flat().map(x=>x[0]));
+const BTN_TYPES=[["","Dello stile"],["auto","Auto moderna (soft-touch con led)"],["volante","Volante (gommati)"],["gara","Gara (tondi colorati)"],
+  ["levetta","Levetta con coperchio"],["bilanciere","Bilanciere da camion"],["cromato","Cromati d'epoca"]];
 function applyTheme(t){
   t=t||{}; const r=document.documentElement.style;
   r.setProperty("--bg",t.bg||"#07080a"); r.setProperty("--tile",t.tile||"#111419"); r.setProperty("--txt",t.text||"#e9edf2"); r.setProperty("--accent",t.accent||"#2fd36b"); r.setProperty("--panel2",t.button||"#181c23");
@@ -267,6 +284,14 @@ function applyTheme(t){
   fonts.elegante='"Avenir Next","Helvetica Neue","Segoe UI Light","Segoe UI",sans-serif'; fonts.classico='Georgia,"Times New Roman",serif';
   r.setProperty("--font",fonts[t.font]||fonts.system);
   document.body.dataset.style = STYLES[t.style] ? t.style : "tecnico";
+  document.body.dataset.tiles = t.tiles||"pieni";
+  const wl=$("wall");
+  if(wl){
+    const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(t.wall) ? "sfondi/"+t.wall+".jpg" : "";
+    wl.style.backgroundImage = img ? `url("${img}")` : "none";
+    wl.className = !img ? "none" : t.wall==="mia" ? "cover" : "";
+    r.setProperty("--dim", ((t.wallDim!=null?+t.wallDim:35)/100).toFixed(2));
+  }
 }
 function visibleWidgets(s){
   let ws=s.widgets;
@@ -414,9 +439,12 @@ function openProps(){
       <label>Comando del gioco</label>
       <div class="row"><div><select id="pGame"><option value="">Caricamento…</option></select></div></div>
       <div id="pCmds" class="cmdbox"></div>
+      <label>Pulsante del volante</label>
+      <div id="pJoy" class="cmdbox"></div>
       ${keyBlock("","Tasto della tastiera",w.key,w.mods)}
       <div class="chk"><label><input type="checkbox" data-p="def"${w.def?" checked":""}> Segui il tasto impostato nel gioco (se lo trovo)</label></div>
       <div class="row"><div><label>Funzionamento</label><select data-p="mode"><option value="tap">Premi una volta</option><option value="hold"${w.mode==="hold"?" selected":""}>Tieni premuto</option></select></div>
+      <div><label>Tipo di tasto</label><select data-p="bt">${[["","Come la schermata"],...BTN_TYPES.slice(1)].map(([v,l])=>`<option value="${v}"${(w.bt||"")===v?" selected":""}>${l}</option>`).join("")}</select></div>
       <div><label>Colore</label><select data-p="color">${[["","Grigio"],["blu","Blu"],["verde","Verde"],["rosso","Rosso"],["giallo","Giallo"],["arancio","Arancione"],["viola","Viola"]].map(([v,l])=>`<option value="${v}"${(w.color||"")===v?" selected":""}>${l}</option>`).join("")}</select></div></div>
       <label>Si illumina quando</label><select data-p="lamp"><option value="">Mai</option><option value="auto"${w.lamp==="auto"?" selected":""}>Automatico (in base all'icona)</option>${BOOL_FIELDS.map(k=>`<option value="${k}"${w.lamp===k?" selected":""}>${FIELDS[k][0]}${BLINK.has(k)?" (lampeggia)":""}</option>`).join("")}</select>`;
   } else {
@@ -436,7 +464,58 @@ function openProps(){
   if($("pIcon")){ $("pIcon").onclick=()=>{ iconTarget=f; openIconPicker(f._icon); };
     $("pIconAuto").onclick=()=>{ f._icon=autoIcon(f.querySelector('[data-p="label"]').value)||f._icon; $("pIconPrev").innerHTML=iconHTML(f._icon); }; }
   if($("pGame")) setupGameCmds(f,w);
+  if($("pJoy")) setupJoy(f,w);
   openM("mProp");
+}
+// ----- pulsanti del volante -----
+let joyPoll=null;
+function setupJoy(f,w){
+  const box=$("pJoy"); f._joy = w.joy ? {...w.joy} : null;
+  const intro='<div class="cmdnote">Premi il pulsante sul volante: SimDash trova il comando del gioco collegato a quel pulsante e lo fa anche da qui, in ogni gioco di cui legge i comandi.</div>';
+  const show=(msg)=>{
+    const J=f._joy;
+    box.innerHTML = (J ? `<div class="cmdnote">Collegato a <b>${escapeHtml(J.name||"volante")}: pulsante ${J.btn}</b></div>` : intro) + (msg||"") +
+      `<div class="actions" style="justify-content:flex-start"><button type="button" id="pJoyGo">${J?"Riconosci di nuovo":"Riconosci un pulsante del volante"}</button>${J?'<button type="button" id="pJoyDel">Togli</button>':""}</div>`;
+    $("pJoyGo").onclick=detect;
+    if($("pJoyDel")) $("pJoyDel").onclick=()=>{ f._joy=null; show(); };
+  };
+  const result=(J)=>{
+    const c=f._cmds; f._joy=J;
+    if(!c||!c.j||!c.j.ok){ show(`<div class="cmdnote">${c&&c.g?"Per questo gioco non leggo i comandi: il pulsante resta collegato e funzionerà nei giochi supportati.":"Scegli sopra il gioco per vedere quale comando fa questo pulsante."}</div>`); return; }
+    const m=c.j.actions.filter(a=>joyMatch(a,J));
+    if(!m.length){ show(`<div class="cmdnote">In ${escapeHtml(c.j.name)} il pulsante ${J.btn} non è collegato a nessun comando. Collegalo nel gioco oppure scegli sopra un comando.</div>`); return; }
+    const withKey=m.filter(a=>a.keys.length);
+    if(withKey.length){ show(`<div class="cmdnote">In ${escapeHtml(c.j.name)} fa: <b>${withKey.map(a=>escapeHtml(a.name)).join(", ")}</b>. Dall'app premo ${escapeHtml(keyName(withKey[0].keys[0][0],withKey[0].keys[0][1]))}, che nel gioco fa la stessa cosa. Salva per confermare.</div>`); return; }
+    const a=m[0];
+    if(c.j.editable && a.writable){
+      show(`<div class="cmdnote">In ${escapeHtml(c.j.name)} fa: <b>${escapeHtml(a.name)}</b>, ma solo dal volante. Aggiungo un tasto della tastiera in più (il volante continua a funzionare)? Il gioco deve essere chiuso.</div><div class="actions" style="justify-content:flex-start"><button type="button" class="pri" id="pJoyAdd">Aggiungi ${escapeHtml(keyLabel(c.j.free||""))} al gioco</button></div>`);
+      $("pJoyAdd").onclick=()=>post("/comandi-aggiungi",{game:c.g,id:a.id,key:c.j.free}).then(res=>{
+        if(!res.ok){ hint(res.error||"Non riesco a modificare il file",6000); return; }
+        hint("Fatto: nel gioco "+a.name+" risponde anche a "+keyName(res.key,[]),5000);
+        fetch("/comandi?game="+encodeURIComponent(c.g)).then(r=>r.json()).then(j=>{ c.j=j; result(J); if(S.gameId===c.g){ BIND=j; } });
+      });
+    } else show(`<div class="cmdnote">In ${escapeHtml(c.j.name)} fa: <b>${escapeHtml(a.name)}</b>, solo dal volante. In questo gioco aggiungi un tasto della tastiera allo stesso comando dalle opzioni del gioco.</div>`);
+  };
+  function detect(){
+    clearInterval(joyPoll); let base=null, t0=Date.now();
+    box.innerHTML='<div class="cmdnote"><b>Premi ora il pulsante sul volante…</b></div><div class="actions" style="justify-content:flex-start"><button type="button" id="pJoyStop">Annulla</button></div>';
+    $("pJoyStop").onclick=()=>{ clearInterval(joyPoll); show(); };
+    joyPoll=setInterval(()=>{
+      if(!$("pJoy")||!$("mProp").classList.contains("on")){ clearInterval(joyPoll); return; }
+      if(Date.now()-t0>25000){ clearInterval(joyPoll); show('<div class="cmdnote">Non ho sentito nessun pulsante. Riprova.</div>'); return; }
+      fetch("/volanti"+(base?"":"?nuovi=1")).then(r=>r.json()).then(j=>{
+        const ds=j.devices||[];
+        if(!ds.length){ clearInterval(joyPoll); show(`<div class="cmdnote">${j.windows===false?"Il riconoscimento del volante funziona con SimDash avviato su Windows.":"Non vedo volanti o controller collegati al PC. Collegalo e riprova."}</div>`); return; }
+        if(!base){ base={}; ds.forEach(d=>base[d.id]=new Set(d.pressed)); return; }
+        for(const d of ds){
+          const nb=d.pressed.find(b=>!(base[d.id]||new Set()).has(b));
+          if(nb){ clearInterval(joyPoll); result({name:d.name,vid:d.vid,pid:d.pid,btn:nb}); return; }
+          base[d.id]=new Set(d.pressed);
+        }
+      }).catch(()=>{});
+    },120);
+  }
+  show();
 }
 function guessGame(){
   if(S.gameId && S.gameId!=="demo") return S.gameId;
@@ -456,8 +535,10 @@ function setupGameCmds(f,w){
       if(!gs._filled){ gs._filled=true; const sup=j.supported||{};
         gs.innerHTML='<option value="">— scegli il gioco —</option>'+Object.entries(sup).map(([k,v])=>`<option value="${k}"${k===g?" selected":""}>${escapeHtml(v)}</option>`).join("")+
           (g&&!sup[g]?`<option value="${escapeHtml(g)}" selected>${escapeHtml((GAMES[g]||{}).name||g)}</option>`:""); }
+      f._cmds={g,j};
       if(!g){ box.innerHTML='<div class="cmdnote">Scegli il gioco per vedere i comandi che hai impostato.</div>'; return; }
       if(!j.ok){ box.innerHTML=`<div class="cmdnote">${escapeHtml(j.msg||"Comandi non disponibili.")}</div>`; return; }
+      f._cmds={g,j};
       const r=roleOf(w), acts=j.actions;
       const pre=acts.find(a=>a.role&&a.role===r);
       box.innerHTML=`<select id="pCmd"><option value="">— scegli un comando (${acts.length}) —</option>${acts.map((a,i)=>`<option value="${i}"${a===pre?" selected":""}>${escapeHtml(a.name)} — ${escapeHtml(cmdKeysText(a))}</option>`).join("")}</select><div id="pCmdInfo" class="cmdnote"></div>`;
@@ -496,6 +577,7 @@ $("propSave").onclick=()=>{
     if(w.type==="button" && (w[kk]!==i.value || JSON.stringify(w[mk]||[])!==JSON.stringify(mods)) && f.querySelector('[data-p="def"]')?.checked===w._defWas) w.def=false;
     w[kk]=i.value; w[mk]=mods; });
   delete w._defWas;
+  if(w.type==="button"){ clearInterval(joyPoll); if(f._joy) w.joy=f._joy; else delete w.joy; }
   if(w.type==="button") w.icon=f._icon||"";
   w.bg = $("pBgOn").checked ? $("pBg").value : "";
   closeM("mProp"); render(); saveScreen();
@@ -529,11 +611,18 @@ function openScreenSettings(){
   $("tBg").value=t.bg||"#07080a"; $("tTile").value=t.tile||"#111419"; $("tText").value=t.text||"#e9edf2"; $("tAcc").value=t.accent||"#2fd36b"; $("tBtn").value=t.button||"#181c23";
   $("tStyle").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${(t.style||"tecnico")===k?" selected":""}>${v.name}</option>`).join("");
   $("tFont").value=t.font||"system"; $("tRad").value=t.radius!=null?t.radius:14; $("tGap").value=t.gap!=null?t.gap:8;
+  $("tWall").innerHTML='<option value="">Nessuno (tinta unita)</option>'+[["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
+  $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : WALL_IDS.has(t.wall) ? t.wall : "";
+  $("tWall")._img = t.wallImg||""; $("tDim").value=t.wallDim!=null?t.wallDim:35;
+  $("tTiles").value=t.tiles||"pieni";
+  $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=t.btn||"";
   openM("mScr");
 }
 $("sSave").onclick=async()=>{
   const s=scr(); s.name=$("sName").value.trim()||s.name; s.type=$("sType").value; s.game=$("sGame").value;
-  s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,style:$("tStyle").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0};
+  s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,style:$("tStyle").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0,
+    wall:$("tWall").value, wallDim:+$("tDim").value, tiles:$("tTiles").value, btn:$("tBtnType").value};
+  if(s.theme.wall==="mia") s.theme.wallImg=$("tWall")._img; 
   await saveScreen(true);
   if(s.type && s.game) await post("/game-screen",{game:s.game,type:s.type,id:screenId});
   closeM("mScr"); render(); buildScreenSelect();
@@ -546,6 +635,16 @@ async function newScreen(copy){
   await post("/screen",{id,screen:s}); await post("/profile",{profile:id}); S.manualScreen=id;
   closeM("mScr"); render(); buildScreenSelect(); hint("Creata \""+s.name+"\". Ora puoi modificarla.");
 }
+// anteprima dal vivo delle scelte di aspetto
+function themePreview(){ const t={...(scr().theme||{}), wall:$("tWall").value, wallImg:$("tWall")._img, wallDim:+$("tDim").value, tiles:$("tTiles").value, btn:$("tBtnType").value, style:$("tStyle").value};
+  applyTheme(t); const keep=scr().theme; scr().theme=t; render(); scr().theme=keep; applyTheme(t); }
+$("tWall").onchange=()=>{ if($("tWall").value==="mia" && !$("tWall")._img){ $("tWallFile").click(); return; } themePreview(); };
+$("tWallFile").onchange=e=>{ const file=e.target.files[0]; if(!file) return;
+  const img=new Image(); img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement("canvas");
+    c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    $("tWall")._img=c.toDataURL("image/jpeg",0.8); $("tWall").value="mia"; URL.revokeObjectURL(img.src); themePreview(); };
+  img.src=URL.createObjectURL(file); e.target.value=""; };
+["tDim","tTiles","tBtnType"].forEach(id=>$(id).addEventListener("input",themePreview));
 $("tStyle").onchange=()=>{ const p=STYLES[$("tStyle").value]; if(!p) return;
   $("tBg").value=p.bg; $("tTile").value=p.tile; $("tText").value=p.text; $("tAcc").value=p.accent; $("tBtn").value=p.button; $("tFont").value=p.font; $("tRad").value=p.radius; $("tGap").value=p.gap; };
 $("sDup").onclick=()=>newScreen(true); $("sNew").onclick=()=>newScreen(false);

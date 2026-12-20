@@ -181,8 +181,33 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
-L'app non può premere i pulsanti del volante: per questo serve un tasto
-della tastiera in più sullo stesso comando.
+PULSANTI DEL VOLANTE
+SimDash vede volanti, pulsantiere e controller collegati al PC (Thrustmaster
+T300 e gli altri Thrustmaster, Logitech, Fanatec, Moza, Simucube, Simagic,
+pulsantiere fatte in casa, pad...). Nelle Proprietà del tasto:
+"Riconosci un pulsante del volante", poi premi il pulsante sul volante.
+SimDash trova nel file del gioco il comando collegato a quel pulsante e,
+quando tocchi il tasto nell'app, preme il tasto della tastiera che nel
+gioco fa la stessa cosa. Sotto il nome compare per esempio
+"Volante 7 → Num*". Funziona in ogni gioco di cui legge i comandi:
+lo stesso tasto dell'app segue quello che il pulsante fa in quel gioco.
+Se nel gioco quel comando è solo sul volante, SimDash propone di
+aggiungere un tasto della tastiera in più (il volante continua a funzionare).
+L'app da sola non può "premere" un pulsante fisico del volante: per questo
+serve quel tasto della tastiera sullo stesso comando.
+
+SFONDI, RIQUADRI TRASPARENTI E TIPI DI TASTI
+In Modifica > Schermata… trovi:
+- Sfondo del cruscotto: Auto (pelle, alluminio spazzolato, radica, plastica
+  soft-touch), Auto da gara (fibra di carbonio, alcantara, nido d'ape,
+  alluminio forato), Camion (lamiera mandorlata, plastica goffrata,
+  plastica cabina, tessuto sedili), oppure "La tua immagine…".
+  "Scurisci lo sfondo" lo rende più scuro, per leggere meglio.
+- Riquadri: pieni, semitrasparenti, vetro (sfocato) o trasparenti.
+- Tipo di tasti: Auto moderna (soft-touch con led), Volante (gommati),
+  Gara (tondi colorati con ghiera), Levetta con coperchio, Bilanciere da
+  camion, Cromati d'epoca. Il colore del tasto decide il colore della luce.
+Nelle Proprietà di ogni tasto puoi dare a quel tasto un tipo diverso.
 
 ICONE DEI TASTI
 Ogni tasto può avere un'icona: ce ne sono 50 pronte (luci, frecce,
