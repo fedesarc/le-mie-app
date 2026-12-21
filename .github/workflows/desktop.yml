@@ -24,7 +24,7 @@ jobs:
       tag: ${{ steps.v.outputs.tag }}
       go: ${{ steps.v.outputs.go }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: v
         run: |
           T="v$(node -p "require('./presa-diretta/desktop/package.json').version")"; GO=true
@@ -46,15 +46,15 @@ jobs:
       run:
         working-directory: ${{ matrix.app }}/desktop
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
       - run: npm install
       - run: npx electron-builder --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: ${{ matrix.app }}-${{ runner.os }}
           path: |
@@ -63,12 +63,14 @@ jobs:
             ${{ matrix.app }}/desktop/dist/*.AppImage
           if-no-files-found: error
 
+  # La Release esce anche se un sistema non è riuscito (es. server Mac di GitHub tutti occupati):
+  # rilanciando poi solo il job mancante ("Re-run failed jobs"), questo job riparte e aggiunge gli installer che mancavano.
   release:
     needs: [check, build]
-    if: needs.check.outputs.go == 'true' && github.event_name != 'workflow_dispatch'
+    if: always() && needs.check.outputs.go == 'true' && github.event_name != 'workflow_dispatch' && (needs.build.result == 'success' || needs.build.result == 'failure')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: out
           merge-multiple: true
