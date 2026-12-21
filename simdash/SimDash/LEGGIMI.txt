@@ -190,8 +190,8 @@ AGGIORNAMENTI AUTOMATICI
 SimDash si aggiorna da solo dalla pagina GitHub: controlla all'avvio e poi
 ogni 3 ore (o subito, con "Aggiorna ora" nella finestra di SimDash, dove
 vedi anche la versione e com'è andato l'ultimo controllo). Se c'è una versione nuova la scarica, la installa e si
-riavvia; vicino all'orologio compare "SimDash aggiornato" e i tablet e
-telefoni collegati si ricaricano da soli.
+riavvia mostrando la sua finestra; vicino all'orologio compare "SimDash
+aggiornato" e i tablet e telefoni collegati si ricaricano da soli.
 - Non aggiorna mai mentre un gioco è aperto: aspetta che lo chiudi.
 - Le tue schermate (config.json) e le registrazioni restano com'erano.
 - I file sostituiti vengono copiati in _versione_precedente.

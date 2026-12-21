@@ -1117,7 +1117,8 @@ def main():
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
     flag = os.path.join(BASE_DIR, "mostra-finestra.flag")       # lasciato da INSTALLA.bat
-    show_first = "--mostra" in sys.argv or os.path.isfile(flag)
+    # dopo un aggiornamento la finestra si apre da sola (gli aggiornamenti arrivano solo a gioco chiuso)
+    show_first = "--mostra" in sys.argv or "--aggiornato" in sys.argv or os.path.isfile(flag)
     try:
         os.remove(flag)
     except OSError:
