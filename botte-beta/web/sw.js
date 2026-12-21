@@ -1,0 +1,49 @@
+// Service worker della beta - versione c3b5fd0a45
+const CACHE = 'botte-beta-c3b5fd0a45';
+const CORE = [
+  "./",
+  "index.html",
+  "js/art.js",
+  "js/audio.js",
+  "js/chars.js",
+  "js/core.js",
+  "js/faces.js",
+  "js/input.js",
+  "js/moves.js",
+  "js/net.js",
+  "js/photo.js",
+  "js/sim.js",
+  "js/stages.js",
+  "js/themes.js",
+  "js/ui.js",
+  "js/view.js",
+  "vendor/face-api.js",
+  "vendor/models.js",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "icons/favicon-32.png"
+];
+const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k.startsWith('botte-beta-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+// prima la rete, cosi' pagina e script sono sempre della stessa versione; la cache serve senza connessione
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const same = new URL(req.url).origin === location.origin;
+  if (!same && !CDN.some(p => req.url.startsWith(p))) return;
+  e.respondWith(fetch(req, same ? { cache: 'no-cache' } : undefined).then(r => {
+    if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return r;
+  }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+});

@@ -79,6 +79,10 @@ Le app non sono firmate digitalmente (la firma costa: Apple Developer 99 $/anno,
 - **Windows**: SmartScreen → *Ulteriori informazioni* → *Esegui comunque*.
 - **Linux**: rendi eseguibile l'AppImage (`chmod +x`) e aprila.
 
+## Botte! (BetaTest)
+
+`botte-beta/web/` è la versione di prova di Botte in Prima Pagina, pubblicata in `.../botte-beta/`. Non passa da `prepara.py`: i file si modificano direttamente. `window.BPP_CANALE = 'beta'` in `index.html` tiene separati i lottatori salvati e le stanze online dalla versione normale.
+
 ## SimDash (programma per Windows)
 
 `simdash/` contiene **SimDash**, il cruscotto e pulsantiera per simulatori di guida:
