@@ -64,6 +64,8 @@ APPS = [
         "native_audio": True,
         # l'app per computer si apre a tutto schermo (si esce con il tasto verde sul Mac o F11 su Windows)
         "fullscreen": True,
+        # la pagina dell'app per computer si aggiorna da sola da GitHub Pages (aggiorna.js); il motore nativo con l'installer
+        "auto_update": {"sito": "https://fedesarc.github.io/le-mie-app/presa-diretta/", "releases": "https://github.com/fedesarc/le-mie-app/releases/latest"},
         # Mac: due installer separati (Apple Silicon e Intel); Windows: solo x64 (la libreria audio non c'è per arm64)
         "mac_arch": ["arm64", "x64"],
         "win_arch": ["x64"],
@@ -132,7 +134,7 @@ const path = require('path');
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
   'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
 
-{userdata}{native_req}if (!app.requestSingleInstanceLock()) app.quit();
+{userdata}{native_req}{upd_req}if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
 function createWindow() {{
@@ -144,7 +146,7 @@ function createWindow() {{
     autoHideMenuBar: true,
     webPreferences: {{ contextIsolation: true, sandbox: true, backgroundThrottling: false{preload} }},
   }});
-{native_attach}  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+{native_attach}{load}
   // i link esterni si aprono nel browser di sistema
   win.webContents.setWindowOpenHandler(({{ url }}) => {{
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -202,6 +204,12 @@ def build(cfg: dict) -> None:
         raise SystemExit(f"Mancano le icone in {icons}")
     desc = description(src)
     page = inject(src, cfg)
+    pkg_ver = None
+    if cfg.get("desktop") is not False and (base / "desktop" / "package.json").exists():
+        pkg_ver = json.loads((base / "desktop" / "package.json").read_text()).get("version")
+    if pkg_ver:
+        # numero di versione mostrato in piccolo nell'app
+        page = page.replace('<link rel="manifest"', f'<meta name="app-version" content="{pkg_ver}">\n<link rel="manifest"', 1)
     version = hashlib.sha256(page.encode()).hexdigest()[:10]
 
     (web / "index.html").write_text(page, encoding="utf-8")
@@ -236,6 +244,19 @@ def build(cfg: dict) -> None:
     }
     (web / "manifest.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (web / "sw.js").write_text(SW.format(pkg=cfg["pkg"], version=version), encoding="utf-8")
+    if cfg.get("auto_update") and pkg_ver:
+        # versione.json: l'app per computer lo legge da GitHub Pages e scarica solo i file cambiati.
+        # "nativo" = impronta del motore nativo: se cambia, la pagina nuova vuole il nuovo installer.
+        h = hashlib.sha256()
+        for n in ["preload.js", "audio-nativo.js", "motore-audio.js"]:
+            f = base / "desktop" / n
+            h.update(n.encode() + b"\0" + (f.read_bytes() if f.exists() else b""))
+        files = {}
+        for f in sorted(web.rglob("*")):
+            rel = f.relative_to(web).as_posix()
+            if f.is_file() and rel not in ("sw.js", "manifest.webmanifest", "versione.json"):
+                files[rel] = [hashlib.sha256(f.read_bytes()).hexdigest(), f.stat().st_size]
+        (web / "versione.json").write_text(json.dumps({"versione": pkg_ver, "nativo": h.hexdigest()[:16], "file": files}, ensure_ascii=False), encoding="utf-8")
 
     # ---- desktop (Electron) ----
     if cfg.get("desktop") is False:
@@ -250,10 +271,13 @@ def build(cfg: dict) -> None:
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
     userdata = (f"app.setPath('userData', path.join(app.getPath('appData'), {json.dumps(cfg['data_dir'])}));\n" if cfg.get("data_dir") else "")
     nat = cfg.get("native_audio")
+    au = cfg.get("auto_update")
     (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata,
         native_req="// motore audio nativo: tutti gli ingressi delle schede audio\nconst audio = require('./audio-nativo');\n\n" if nat else "",
         preload=", preload: path.join(__dirname, 'preload.js')" if nat else "",
         fullscreen=" fullscreen: true," if cfg.get("fullscreen") else "",
+        upd_req=(f"// aggiornamento automatico e discreto della pagina\nconst upd = require('./aggiorna').create({{ sito: {json.dumps(au['sito'])}, bundled: path.join(__dirname, 'app'), releases: {json.dumps(au['releases'])} }});\n\n" if au else ""),
+        load=("  upd.load(win);\n  upd.attach(win);\n" if au else "  win.loadFile(path.join(__dirname, 'app', 'index.html'));\n"),
         native_attach="  audio.attach(win);\n" if nat else "",
         native_setup="  audio.setup(() => win);\n" if nat else "",
         w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")
@@ -284,7 +308,7 @@ def build(cfg: dict) -> None:
             "artifactName": cfg["pkg"] + "-${version}-${os}-${arch}.${ext}",
             "directories": {"output": "dist", "buildResources": "build"},
             **({"asarUnpack": ["node_modules/audify/**"]} if nat else {}),
-            "files": ["main.js", "app/**/*"] + (NATIVE_FILES if nat else []),
+            "files": ["main.js", "app/**/*"] + (NATIVE_FILES if nat else []) + (["aggiorna.js"] if au else []),
             "mac": {
                 "category": cfg["mac_category"],
                 "target": [{"target": "dmg", "arch": cfg.get("mac_arch", ["universal"])}],

@@ -1,5 +1,5 @@
-// Service worker generato da prepara.py - versione 9135daae03
-const CACHE = 'presa-diretta-9135daae03';
+// Service worker generato da prepara.py - versione 7b3f11a6f0
+const CACHE = 'presa-diretta-7b3f11a6f0';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png'];

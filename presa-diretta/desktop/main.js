@@ -9,6 +9,9 @@ app.setPath('userData', path.join(app.getPath('appData'), "Presa diretta 2"));
 // motore audio nativo: tutti gli ingressi delle schede audio
 const audio = require('./audio-nativo');
 
+// aggiornamento automatico e discreto della pagina
+const upd = require('./aggiorna').create({ sito: "https://fedesarc.github.io/le-mie-app/presa-diretta/", bundled: path.join(__dirname, 'app'), releases: "https://github.com/fedesarc/le-mie-app/releases/latest" });
+
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
@@ -22,7 +25,9 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
   audio.attach(win);
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  upd.load(win);
+  upd.attach(win);
+
   // i link esterni si aprono nel browser di sistema
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url);

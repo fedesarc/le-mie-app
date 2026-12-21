@@ -23,4 +23,9 @@ contextBridge.exposeInMainWorld('studio', {
   askAccess: () => ipcRenderer.invoke('audio:access'),
   onPcm: fn => { onPcm = fn; },
   onEngineExit: fn => { onExit = fn; },
+  // aggiornamento automatico della pagina (vedi aggiorna.js)
+  versione: () => ipcRenderer.invoke('app:versione'),
+  onAggiornamento: fn => ipcRenderer.on('app:agg', (_e, s) => fn(s)),
+  ricarica: () => ipcRenderer.invoke('app:ricarica'),
+  installer: () => ipcRenderer.invoke('app:installer'),
 });
