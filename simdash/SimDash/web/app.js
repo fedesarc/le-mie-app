@@ -303,7 +303,7 @@ function render(){
   const s=scr(); const st=$("stage"); st.innerHTML=""; RENDERED=[]; capKey="";
   if(!s) return;
   applyTheme(s.theme);
-  let ws=visibleWidgets(s);
+  let ws=visibleWidgets(autoLayoutOn() ? {...s, widgets:autoLayout(s.widgets.map(withAlt))} : s);
   // telefono in verticale: elementi impilati in colonna, si scorre col dito
   const flow = !editing && innerHeight>innerWidth && innerWidth<700;
   st.classList.toggle("flow", flow);
@@ -355,9 +355,101 @@ function withAlt(w){
 }
 let altKey="";
 function checkAltRender(){
-  const k=(S.carKey||"")+"|"+JSON.stringify(S.has||{});
+  const k=(S.carKey||"")+"|"+JSON.stringify(S.has||{})+"|"+(S.gameId||"")+"|"+(S.autoProfile||"")+"|"+!!S.connected+"|"+JSON.stringify(BIND.roles||{});
   if(k===altKey) return; const first=!altKey; altKey=k;
-  if(!first && !editing && (scr()?.widgets||[]).some(w=>w.alt)) render();
+  if(!first && !editing && ((scr()?.widgets||[]).some(w=>w.alt) || autoLayoutOn())) render();
+}
+
+// ===================== tasti disposti in automatico per il veicolo =====================
+// Per ogni veicolo: solo i comandi utili a quel tipo di mezzo, che il veicolo ha e che hanno un tasto
+// che funziona (letto dal gioco o predefinito), raggruppati (luci, frecce, motore, assistenze, freni...).
+// I riquadri dei dati restano dove sono. In Modifica si vede sempre la schermata salvata.
+const ROLE_GROUPS=[
+  ["low-beam","high-beam","flash","rain-light","beacon"],
+  ["signal-left","hazard","signal-right"],
+  ["ignition","starter","engine","limiter"],
+  ["tc-down","tc","tc-up","abs-down","abs","abs-up"],
+  ["bias-up","bias-down","engine-brake-down","engine-brake","engine-brake-up","retarder-down","retarder-up","parking","handbrake"],
+  ["map-down","map-up","ers-down","ers-up","boost","drs"],
+  ["cruise","trailer","diff-lock","lift-axle","gearbox"],
+  ["wiper","horn","pit","radio","camera","reset"]];
+// comandi utili per tipo di veicolo, dal più importante (se lo spazio non basta, restano i primi)
+const PROFILE_ROLES={
+  formula:["bias-up","bias-down","drs","limiter","map-up","map-down","ers-up","ers-down","boost","tc-up","tc-down","pit","radio","starter","ignition"],
+  gara:["bias-up","bias-down","tc-up","tc-down","abs-up","abs-down","limiter","map-up","map-down","low-beam","flash","wiper","rain-light","ignition","starter","pit","signal-left","hazard","signal-right","drs","ers-up","ers-down","boost","horn"],
+  rally:["bias-up","bias-down","low-beam","high-beam","wiper","map-up","map-down","tc-up","tc-down","reset","handbrake","ignition","starter","horn","boost"],
+  stradale:["low-beam","high-beam","signal-left","hazard","signal-right","flash","wiper","horn","ignition","starter","engine","parking","handbrake","cruise","limiter","camera","reset"],
+  camion:["low-beam","high-beam","signal-left","hazard","signal-right","flash","wiper","horn","engine","ignition","parking","engine-brake","engine-brake-down","engine-brake-up","retarder-down","retarder-up","cruise","trailer","diff-lock","lift-axle","beacon","gearbox"]};
+const ROLE_LABEL={"low-beam":"Luci","high-beam":"Abbaglianti","flash":"Lampeggio","rain-light":"Luce pioggia","beacon":"Lampeggianti",
+  "signal-left":"Freccia sx","hazard":"Quattro frecce","signal-right":"Freccia dx","ignition":"Accensione","starter":"Avviamento","engine":"Motore",
+  "limiter":"Limitatore box","tc-down":"TC −","tc":"TC","tc-up":"TC +","abs-down":"ABS −","abs":"ABS","abs-up":"ABS +","bias-up":"Bias avanti",
+  "bias-down":"Bias dietro","engine-brake-down":"Freno motore −","engine-brake":"Freno motore","engine-brake-up":"Freno motore +",
+  "retarder-down":"Retarder −","retarder-up":"Retarder +","parking":"Freno stazionamento","handbrake":"Freno a mano","map-down":"Mappa −",
+  "map-up":"Mappa +","ers-down":"ERS −","ers-up":"ERS +","boost":"Overtake","drs":"DRS","cruise":"Cruise control","trailer":"Rimorchio",
+  "diff-lock":"Blocco differenziale","lift-axle":"Asse sollevabile","gearbox":"Modalità cambio","wiper":"Tergicristalli","horn":"Clacson",
+  "pit":"Richiesta box","radio":"Radio box","camera":"Telecamera","reset":"Rimetti in strada"};
+const ROLE_ICON=r=>({"engine-brake-down":"engine-brake","engine-brake-up":"engine-brake","retarder-down":"retarder","retarder-up":"retarder"}[r]||r);
+const HOLD_ROLES=new Set(["horn","flash"]);
+function autoLayoutOn(){ const s=scr(); return !!(s && s.autoLayout!==false && !editing && S.connected && S.gameId); }
+function defaultKeyFor(role){
+  if(BIND.roles && BIND.roles[role]) return BIND.roles[role];
+  const ids=Object.values((CFG.gameScreens||{})[S.gameId]||{}).concat([screenId]);
+  for(const id of ids) for(const b of ((CFG.screens[id]||{}).widgets||[]))
+    if(b.type==="button" && b.key && roleOf(b)===role) return [b.key,b.mods||[]];
+  return null;
+}
+function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
+function autoLayout(ws){
+  const btns=ws.filter(w=>w.type==="button"); if(!btns.length) return ws;
+  const data=ws.filter(w=>w.type!=="button");
+  const prof=PROFILE_ROLES[S.autoProfile] ? S.autoProfile : (PROFILE_ROLES[(scr()||{}).type] ? scr().type : "stradale");
+  // zona dei tasti e misura di un tasto (quella più usata nella schermata)
+  const by0=Math.min(...btns.map(b=>b.y)), bx0=Math.min(...btns.map(b=>b.x)), bx1=Math.max(...btns.map(b=>b.x+b.w));
+  const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];
+  const cw=med(btns.map(b=>b.w)), ch=med(btns.map(b=>b.h));
+  const occ=new Set(); for(const d of data) for(let x=d.x;x<d.x+d.w;x++) for(let y=d.y;y<d.y+d.h;y++) occ.add(x+","+y);
+  const free=(x,y)=>{ for(let i=x;i<x+cw;i++) for(let j=y;j<y+ch;j++) if(occ.has(i+","+j)) return false; return true; };
+  const rows=[]; for(let y=by0;y+ch<=ROWS;y+=ch){ const r=[]; for(let x=bx0;x+cw<=bx1;x+=cw) if(free(x,y)) r.push([x,y]); if(r.length) rows.push(r); }
+  const cap=rows.reduce((n,r)=>n+r.length,0);
+  // candidati: i tasti della schermata che funzionano + i comandi utili per il veicolo che mancano
+  const roleOfW=new Map(), items=[], seen=new Set();
+  const usable=w=>{ const k=effKey(w); return !!(k.key) && k.src!=="wheelmiss"; };
+  const prio=PROFILE_ROLES[prof];
+  for(const b of btns){
+    const r=roleOf(b);
+    if(r && (capOff(r) || seen.has(r))) continue;           // il veicolo non ce l'ha, o è un doppione
+    if(!usable(b)) continue;                                  // nessun tasto che funzioni
+    if(r) seen.add(r);
+    const p = r && prio.includes(r) ? prio.indexOf(r) : (r ? 50 : 30);   // i tuoi tasti personali restano in mezzo
+    items.push({w:b, role:r, p});
+  }
+  for(const r of prio){
+    if(seen.has(r) || capOff(r)) continue;
+    const k=defaultKeyFor(r); if(!k) continue;
+    seen.add(r);
+    items.push({role:r, p:prio.indexOf(r), w:{type:"button", id:"auto-"+r, label:ROLE_LABEL[r]||r, icon:"lib:"+ROLE_ICON(r), key:k[0], mods:k[1]||[],
+      def:true, mode:HOLD_ROLES.has(r)?"hold":"tap", lamp:"auto"}});
+  }
+  // se non c'è spazio restano i più importanti
+  items.sort((a,b)=>a.p-b.p); const kept=items.slice(0,cap);
+  // ordine per gruppi, poi per la posizione nel gruppo
+  const gi=r=>{ for(let i=0;i<ROLE_GROUPS.length;i++){ const j=ROLE_GROUPS[i].indexOf(r); if(j>=0) return [i,j]; } return [ROLE_GROUPS.length,0]; };
+  kept.sort((a,b)=>{ const A=gi(a.role),B=gi(b.role); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
+  const groups=[]; for(const it of kept){ const g=gi(it.role)[0]; if(!groups.length||groups[groups.length-1].g!==g||g===ROLE_GROUPS.length) groups.push({g,items:[it]}); else groups[groups.length-1].items.push(it); }
+  // un gruppo non si spezza tra due righe se sta intero nella successiva (e lo spazio basta comunque)
+  const out=[...data]; let ri=0, si=0, left=kept.length;
+  const slotsFrom=(r,i)=>rows.slice(r).reduce((n,row,k)=>n+row.length-(k?0:i),0);
+  for(const grp of groups){
+    const rem=rows[ri] ? rows[ri].length-si : 0;
+    if(rows[ri] && si>0 && grp.items.length>rem && rows[ri+1] && grp.items.length<=rows[ri+1].length && slotsFrom(ri+1,0)>=left){ ri++; si=0; }
+    for(const it of grp.items){
+      while(rows[ri] && si>=rows[ri].length){ ri++; si=0; }
+      if(!rows[ri]) break;
+      const [x,y]=rows[ri][si++]; left--;
+      out.push({...it.w, x, y, w:cw, h:ch, _auto:true});
+    }
+  }
+  return out;
 }
 function swapOptions(w){
   const has=S.has||{}, seen=new Set(), out=[];
@@ -694,7 +786,7 @@ function openScreenSettings(){
   $("tWall").innerHTML='<option value="">Nessuno (tinta unita)</option>'+[["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
   $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : WALL_IDS.has(t.wall) ? t.wall : "";
   $("tWall")._img = t.wallImg||""; $("tDim").value=t.wallDim!=null?t.wallDim:35;
-  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"dim";
+  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"dim"; $("tAuto").checked=scr().autoLayout!==false;
   $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=t.btn||"";
   openM("mScr");
 }
@@ -703,7 +795,7 @@ $("sSave").onclick=async()=>{
   s.theme={bg:$("tBg").value,tile:$("tTile").value,text:$("tText").value,accent:$("tAcc").value,button:$("tBtn").value,style:$("tStyle").value,font:$("tFont").value,radius:+$("tRad").value||0,gap:+$("tGap").value||0,
     wall:$("tWall").value, wallDim:+$("tDim").value, tiles:$("tTiles").value, btn:$("tBtnType").value};
   if(s.theme.wall==="mia") s.theme.wallImg=$("tWall")._img;
-  s.caps=$("tCaps").value; capKey=""; 
+  s.caps=$("tCaps").value; capKey=""; s.autoLayout=$("tAuto").checked; 
   await saveScreen(true);
   if(s.type && s.game) await post("/game-screen",{game:s.game,type:s.type,id:screenId});
   closeM("mScr"); render(); buildScreenSelect();

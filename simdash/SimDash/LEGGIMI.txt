@@ -215,6 +215,19 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
+TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
+Mentre guidi, SimDash sistema da solo i tasti per il veicolo:
+- mette solo i comandi utili per quel tipo di mezzo (formula, gara, rally,
+  auto stradale, camion), che il veicolo ha e che hanno un tasto che
+  funziona (letto dal gioco o predefinito); toglie gli altri;
+- li raggruppa: luci, frecce (freccia sx, quattro frecce, freccia dx
+  vicine), motore, TC e ABS, freni (bias, freno motore, retarder), potenza
+  (mappa, ERS, DRS), funzioni del camion, varie;
+- se lo spazio non basta, restano i comandi più importanti per quel mezzo.
+I riquadri dei dati non si spostano. In Modifica vedi sempre la schermata
+salvata. Per spegnerlo su una schermata: Modifica > Schermata… > togli
+la spunta "Disponi i tasti in automatico per il veicolo".
+
 SIMULATORI SU QUESTO PC
 Nella finestra di SimDash sul PC, "Simulatori su questo PC" elenca i giochi
 trovati (librerie di Steam su tutti i dischi e cartella Documenti) e dice
