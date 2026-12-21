@@ -63,11 +63,11 @@ jobs:
             ${{ matrix.app }}/desktop/dist/*.AppImage
           if-no-files-found: error
 
-  # La Release esce anche se un sistema non è riuscito (es. server Mac di GitHub tutti occupati):
+  # La Release esce anche se un sistema non è riuscito o è stato annullato (es. server Mac di GitHub tutti occupati):
   # rilanciando poi solo il job mancante ("Re-run failed jobs"), questo job riparte e aggiunge gli installer che mancavano.
   release:
     needs: [check, build]
-    if: always() && needs.check.outputs.go == 'true' && github.event_name != 'workflow_dispatch' && (needs.build.result == 'success' || needs.build.result == 'failure')
+    if: always() && needs.check.outputs.go == 'true' && github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
