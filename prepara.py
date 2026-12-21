@@ -62,6 +62,8 @@ APPS = [
         "extra": ["ia"],
         # motore audio nativo nell'app desktop: tutti gli ingressi delle schede audio (il browser ne passa 2)
         "native_audio": True,
+        # l'app per computer si apre a tutto schermo (si esce con il tasto verde sul Mac o F11 su Windows)
+        "fullscreen": True,
         # Mac: due installer separati (Apple Silicon e Intel); Windows: solo x64 (la libreria audio non c'è per arm64)
         "mac_arch": ["arm64", "x64"],
         "win_arch": ["x64"],
@@ -135,7 +137,7 @@ const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLoc
 let win;
 function createWindow() {{
   win = new BrowserWindow({{
-    width: {w}, height: {h}, minWidth: 800, minHeight: 500,
+    width: {w}, height: {h}, minWidth: 800, minHeight: 500,{fullscreen}
     title: {title},
     backgroundColor: '{bg}',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
@@ -251,6 +253,7 @@ def build(cfg: dict) -> None:
     (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata,
         native_req="// motore audio nativo: tutti gli ingressi delle schede audio\nconst audio = require('./audio-nativo');\n\n" if nat else "",
         preload=", preload: path.join(__dirname, 'preload.js')" if nat else "",
+        fullscreen=" fullscreen: true," if cfg.get("fullscreen") else "",
         native_attach="  audio.attach(win);\n" if nat else "",
         native_setup="  audio.setup(() => win);\n" if nat else "",
         w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")

@@ -14,7 +14,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let win;
 function createWindow() {
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 800, minHeight: 500,
+    width: 1440, height: 900, minWidth: 800, minHeight: 500, fullscreen: true,
     title: "Presa diretta",
     backgroundColor: '#2a343a',
     icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
