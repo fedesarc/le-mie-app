@@ -14,7 +14,7 @@ I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
   Installa Python da solo se manca, imposta il firewall di Windows,
   copia SimDash nella sua cartella fissa (AppData\Local\SimDash) tenendo
   le tue schermate, e crea il collegamento "SimDash" sul desktop e nel
-  menu Start. Poi la cartella estratta si può cancellare.
+  menu Start, poi avvia SimDash da solo. La cartella estratta si può cancellare.
 - Se Windows dice "Windows ha protetto il PC": "Ulteriori informazioni"
   > "Esegui comunque".
 - Da quel momento basta il collegamento "SimDash". Se manca o non funziona
@@ -37,6 +37,8 @@ SIMDASH SUL PC
 - Clic destro sull'icona: apri, pagina nel browser, cartella delle
   registrazioni, esci.
 - Chiudere la finestra non spegne SimDash: per spegnerlo usa "Esci da SimDash".
+- "Avvia SimDash all'avvio di Windows": con la spunta, SimDash parte da solo
+  quando accendi il PC, nascosto con la sua icona vicino all'orologio.
 - Se riapri SimDash mentre è già acceso, si apre la sua finestra.
 
 COLLEGARE TABLET E TELEFONI

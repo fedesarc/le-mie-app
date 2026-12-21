@@ -313,6 +313,16 @@ class Window:
         self.s_upd.pack(anchor="w")
         self._btn(up, "Aggiorna ora", lambda: self.events.put("update")).pack(side="right")
 
+        if self.app.get("autostart_get"):
+            ast = tk.Frame(outer, bg=COL["bg"])
+            ast.pack(fill="x", pady=(0, 10))
+            self.v_auto = tk.BooleanVar(value=bool(self.app["autostart_get"]()))
+            tk.Checkbutton(ast, text="Avvia SimDash all'avvio di Windows (parte nascosto, vicino all'orologio)",
+                           variable=self.v_auto, command=lambda: self.events.put("autostart"),
+                           bg=COL["bg"], fg=COL["text"], selectcolor="#1c2129", activebackground=COL["bg"],
+                           activeforeground=COL["text"], font=(self.font, 10), bd=0, highlightthickness=0,
+                           cursor="hand2").pack(anchor="w")
+
         acts = tk.Frame(outer, bg=COL["bg"])
         acts.pack(fill="x")
         self._btn(acts, "Apri nel browser", lambda: self.events.put("browser")).pack(side="left")
@@ -409,6 +419,9 @@ class Window:
                     os.startfile(d)
                 else:
                     subprocess.Popen(["xdg-open", d])
+            elif ev == "autostart":
+                on = bool(self.v_auto.get())
+                threading.Thread(target=lambda: self.app["autostart_set"](on), daemon=True).start()
             elif ev == "update":
                 if self.app.get("update_now"):
                     self.app["update_now"]()

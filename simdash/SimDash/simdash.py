@@ -793,6 +793,8 @@ def ensure_shortcuts():
     che non esiste più. Se SimDash è nella cartella fissa, li fa sempre puntare qui."""
     if not IS_WIN or in_temp_folder():
         return
+    if CONFIG.get("avvioAutomatico") and in_fixed_dir():
+        autostart_set(True)
     import subprocess
     force = os.path.normcase(os.path.realpath(BASE_DIR)) == os.path.normcase(os.path.realpath(fixed_dir()))
     script = r"""
@@ -894,6 +896,42 @@ def stop_other_copies():
             time.sleep(1.5)
     except Exception as e:
         print("Controllo altre copie non riuscito:", e)
+
+
+def startup_lnk():
+    return os.path.join(os.environ.get("APPDATA") or "", "Microsoft", "Windows", "Start Menu", "Programs",
+                        "Startup", "SimDash.lnk")
+
+
+def autostart_get():
+    return IS_WIN and os.path.isfile(startup_lnk())
+
+
+def autostart_set(on):
+    """Avvio automatico all'accensione di Windows: collegamento nella cartella Esecuzione automatica.
+    SimDash parte nascosto, con la sua icona vicino all'orologio."""
+    CONFIG["avvioAutomatico"] = bool(on)
+    save_config(CONFIG)
+    if not IS_WIN:
+        return
+    lnk = startup_lnk()
+    if not on:
+        try:
+            os.remove(lnk)
+        except OSError:
+            pass
+        return
+    import subprocess
+    base = BASE_DIR if in_fixed_dir() or not os.path.isfile(os.path.join(fixed_dir(), "AVVIA.bat")) else fixed_dir()
+    script = ("$ws=New-Object -ComObject WScript.Shell; $s=$ws.CreateShortcut($env:SD_LNK); $s.TargetPath=$env:SD_DIR+'\\AVVIA.bat'; "
+              "$s.WorkingDirectory=$env:SD_DIR; $s.IconLocation=$env:SD_DIR+'\\simdash.ico,0'; $s.WindowStyle=7; "
+              "$s.Description='SimDash'; $s.Save()")
+    try:
+        os.makedirs(os.path.dirname(lnk), exist_ok=True)
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                       env=dict(os.environ, SD_LNK=lnk, SD_DIR=base), timeout=40, creationflags=0x08000000)
+    except Exception as e:
+        print("Avvio automatico non impostato:", e)
 
 
 def diagnosi():
@@ -1063,6 +1101,12 @@ def main():
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
+    flag = os.path.join(BASE_DIR, "mostra-finestra.flag")       # lasciato da INSTALLA.bat
+    show_first = "--mostra" in sys.argv or os.path.isfile(flag)
+    try:
+        os.remove(flag)
+    except OSError:
+        pass
     if use_window:
         try:
             import finestra
@@ -1073,7 +1117,8 @@ def main():
                            BASE_DIR, extra={"diagnosi-simdash.txt": diagnosi(), "simdash.log": os.path.join(BASE_DIR, "simdash.log")}),
                        update_info=lambda: dict(UPDATE, versione=version_label(), cartella=BASE_DIR, temp=in_temp_folder()),
                        update_now=UPDATE_NOW.set,
-                       show_at_start="--mostra" in sys.argv)
+                       show_at_start=show_first,
+                       autostart_get=autostart_get, autostart_set=autostart_set)
             finestra.Window(APP).run()
             return
         except Exception as e:  # senza tkinter si torna alla finestra di testo

@@ -92,7 +92,7 @@ powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; foreach
 echo ok > "%DEST%\icona2.ok"
 
 echo.
-echo  Tutto pronto. Da ora basta il collegamento "SimDash" sul desktop.
+echo  Tutto pronto: avvio SimDash. Da ora basta il collegamento "SimDash" sul desktop.
 echo  SimDash parte senza finestre: la sua icona compare vicino all'orologio.
 echo  Si aggiorna da solo: non serve piu' scaricare lo zip.
 echo  La cartella da cui hai lanciato l'installazione ora si puo' cancellare.
@@ -100,8 +100,10 @@ echo.
 echo  Nota: se l'iPad non si collega, in Impostazioni ^> Rete e Internet
 echo  imposta la tua rete WiFi come "Rete privata".
 echo.
-choice /c SN /m "Avvio SimDash adesso"
-if %errorlevel%==1 call "%DEST%\AVVIA.bat" --mostra
+rem avvia SimDash subito, come utente normale (non da amministratore), mostrando la sua finestra
+echo ok > "%DEST%\mostra-finestra.flag"
+explorer.exe "%DEST%\AVVIA.bat"
+timeout /t 4 >nul
 exit /b 0
 
 :trova_python
