@@ -439,6 +439,12 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
   <p class="note">Ogni tablet o telefono ricorda le sue scelte. Per esempio: il tablet con tutta la schermata, il telefono con "Solo tasti".</p>
   <div class="actions"><button id="fs">⛶ Schermo intero</button></div>
   <p class="note" id="awake" style="color:#9fe0b6"></p>
+  <label>Schermo sempre acceso</label>
+  <select id="wakeSel" onchange="try{localStorage.setItem('sdWake',this.value)}catch(e){}; wake();">
+    <option value="auto">Automatico</option>
+    <option value="forte">Forte (sempre acceso, può mettere in pausa la musica di altre app)</option>
+    <option value="sistema">Solo il sistema del browser</option>
+  </select>
   <p class="note" id="verinfo"></p>
     <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}</style>
   <label>Installare come app</label><p class="note" id="howto"></p><p class="note" id="devcount"></p>

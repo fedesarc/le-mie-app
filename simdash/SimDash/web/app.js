@@ -880,7 +880,9 @@ $("devmode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; dev
 $("devScr").onchange=()=>{ store("screen",$("devScr").value||null); refreshScreen(true); };
 $("dev").onclick=()=>{ $("devcount").textContent=S.clients?"Dispositivi collegati ora: "+S.clients:"";
   const secUrl="https://"+location.host+location.pathname;
-  $("awake").innerHTML = awakeMode==="lock" ? "Schermo sempre acceso: <b>attivo</b> finché SimDash è aperto."
+  if($("wakeSel")) $("wakeSel").value=wakePref();
+  if(useStrong()){ $("awake").innerHTML = awakeMode.includes("forte") ? "Schermo sempre acceso: <b>attivo</b> (metodo forte)." : "Schermo sempre acceso: tocca lo schermo una volta per attivarlo."; }
+  else $("awake").innerHTML = awakeMode==="lock" ? "Schermo sempre acceso: <b>attivo</b> finché SimDash è aperto."
     : !window.isSecureContext ? `Schermo sempre acceso: su questo indirizzo il browser non lo permette e lo schermo può spegnersi. <a href="${secUrl}">Apri la versione sicura</a> (la prima volta conferma l'avviso: è il tuo PC).${navigator.standalone||matchMedia("(display-mode: standalone)").matches?" Poi aggiungi di nuovo SimDash alla schermata Home da lì.":""}`
     : awakeMode ? "Schermo sempre acceso: attivo." : "Schermo sempre acceso: tocca lo schermo una volta per attivarlo.";
   openM("mDev"); };
@@ -893,27 +895,47 @@ $("fs").onclick=()=>{ const d=document; if(d.fullscreenElement||d.webkitFullscre
 // 1) Wake Lock del browser; 2) se manca o non funziona (iPhone/iPad meno recenti), un video
 // invisibile e muto in loop, che tiene sveglio il dispositivo. Si spegne da solo quando esci dall'app.
 let wl=null, awakeVideo=null, awakeMode="", touched=false;
+// Schermo sempre acceso:
+// 1) il sistema del browser (Wake Lock), che funziona solo sulle pagine https;
+// 2) metodo "forte": un video con audio silenzioso in riproduzione. iPhone e Android non vanno
+//    in blocco mentre un video con audio sta suonando (i video muti invece non bastano più).
+//    Serve quando il sistema del browser non c'è (indirizzo http) o non funziona (alcune versioni
+//    di iOS per le app aggiunte alla schermata Home). Può mettere in pausa la musica di altre app.
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const IS_STANDALONE=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+const IS_MOBILE=IS_IOS||/Android|Mobile/i.test(navigator.userAgent);
+function wakePref(){ try{ return localStorage.getItem("sdWake")||"auto"; }catch(e){ return "auto"; } }
+function useStrong(){
+  const p=wakePref(); if(p==="forte") return true; if(p==="sistema") return false;
+  return IS_MOBILE && (!("wakeLock" in navigator) || !window.isSecureContext || (IS_IOS && IS_STANDALONE));
+}
 async function wake(){
   if(document.visibilityState!=="visible") return;
-  if("wakeLock" in navigator){
-    try{ if(!wl){ wl=await navigator.wakeLock.request("screen"); awakeMode="lock"; wl.addEventListener("release",()=>{ wl=null; awakeMode=""; setTimeout(wake,1000); }); } return; }
-    catch(e){ /* non concesso: si passa al video */ }
+  if("wakeLock" in navigator && window.isSecureContext){
+    try{ if(!wl){ wl=await navigator.wakeLock.request("screen"); awakeMode="lock"; wl.addEventListener("release",()=>{ wl=null; awakeMode=""; setTimeout(wake,1000); }); } }
+    catch(e){ /* non concesso */ }
   }
+  const strong=useStrong();
+  if(wl && !strong) return;
   if(!touched) return;  // il video può partire solo dopo un tocco
+  const src = strong ? "sveglia-audio.mp4" : "sveglia.mp4";
+  if(awakeVideo && awakeVideo.dataset.src!==src){ awakeVideo.pause(); awakeVideo.remove(); awakeVideo=null; }
   if(!awakeVideo){
     awakeVideo=document.createElement("video");
-    awakeVideo.src="sveglia.mp4"; awakeVideo.muted=true; awakeVideo.loop=true;
-    awakeVideo.setAttribute("playsinline",""); awakeVideo.setAttribute("muted","");
-    // telefoni e tablet mettono in pausa i video muti che non si vedono: il video sta sullo schermo,
+    awakeVideo.dataset.src=src; awakeVideo.src=src; awakeVideo.loop=true;
+    awakeVideo.muted=!strong; if(!strong) awakeVideo.setAttribute("muted","");
+    awakeVideo.setAttribute("playsinline",""); awakeVideo.setAttribute("webkit-playsinline","");
+    // il video sta sullo schermo (i telefoni fermano i video che non si vedono),
     // piccolo, nascosto dietro il pallino di stato in alto a sinistra
     awakeVideo.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;border-radius:50%";
     awakeVideo.setAttribute("disablepictureinpicture",""); awakeVideo.setAttribute("aria-hidden","true");
     ($("dot")||document.body).appendChild(awakeVideo);
-    awakeVideo.addEventListener("pause",()=>{ if(document.visibilityState==="visible" && !wl) setTimeout(()=>awakeVideo.play().catch(()=>{}),300); });
+    awakeVideo.addEventListener("pause",()=>{ if(document.visibilityState==="visible") setTimeout(()=>awakeVideo&&awakeVideo.play().catch(()=>{}),300); });
   }
-  if(awakeVideo.paused) awakeVideo.play().then(()=>awakeMode="video").catch(()=>{});
+  if(awakeVideo.paused) awakeVideo.play().then(()=>{ awakeMode = strong ? (wl?"lock+forte":"forte") : (wl?"lock":"video"); }).catch(()=>{});
 }
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ wake();
+  setTimeout(()=>{ if(useStrong() && touched && awakeVideo && awakeVideo.paused) hint("Tocca lo schermo per tenerlo sempre acceso",4000); },1500); } });
 setTimeout(()=>{ if(!window.isSecureContext && location.hostname!=="localhost" && location.hostname!=="127.0.0.1"){
   let seen=false; try{ seen=sessionStorage.getItem("sdSecHint"); sessionStorage.setItem("sdSecHint","1"); }catch(e){}
   if(!seen) hint("Lo schermo potrebbe spegnersi: in ⚙ trovi la versione sicura che lo tiene acceso",6000); } },2500);

@@ -17,7 +17,8 @@ I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
   menu Start, poi avvia SimDash da solo. La cartella estratta si può cancellare.
 - Se Windows dice "Windows ha protetto il PC": "Ulteriori informazioni"
   > "Esegui comunque".
-- Da quel momento basta il collegamento "SimDash". Se manca o non funziona
+- Da quel momento basta il collegamento "SimDash": il doppio clic apre
+  la finestra di SimDash (anche se è già acceso). Se manca o non funziona
   più, SimDash lo ricrea da solo al primo avvio.
 - Se avvii SimDash da un'altra cartella (dentro lo zip, Download, ...),
   si copia da solo nella sua cartella fissa, tenendo le tue schermate,
@@ -54,6 +55,12 @@ COLLEGARE TABLET E TELEFONI
   può spegnersi. Se avevi già aggiunto SimDash alla schermata Home con
   l'indirizzo http, rifallo da quello https.
 - Con il risparmio energetico attivo iOS potrebbe comunque spegnerlo.
+- Dove il sistema del browser non basta (indirizzo http, o SimDash aperto
+  dall'icona sulla schermata Home dell'iPhone) SimDash usa il metodo
+  "forte": un video con audio silenzioso, che tiene lo schermo acceso ma
+  può mettere in pausa la musica di altre app. Si sceglie in ⚙ > Schermo
+  sempre acceso (Automatico / Forte / Solo il sistema del browser).
+  Dopo essere tornato a SimDash da un'altra app, tocca lo schermo una volta.
 
 INSTALLARLO COME APP (gratis, senza store)
 - iPhone e iPad: apri con Safari > Condividi > "Aggiungi alla schermata Home".

@@ -193,14 +193,19 @@ class Window:
         root.configure(bg=COL["bg"])
         root.resizable(False, False)
         ico = os.path.join(app["base"], "simdash.ico")
+        win_icon = False
         if IS_WIN and os.path.exists(ico):
             try:
+                # stessa icona del collegamento (simdash.ico ha anche le versioni piccole per la barra)
+                root.iconbitmap(ico)
                 root.iconbitmap(default=ico)
+                win_icon = True
             except Exception:
                 pass
         try:
             self.logo = tk.PhotoImage(file=os.path.join(app["base"], "web", "icon-192.png")).subsample(3 if root.winfo_fpixels("1i") < 120 else 2)
-            root.iconphoto(True, tk.PhotoImage(file=os.path.join(app["base"], "web", "icon-192.png")))
+            if not win_icon:
+                root.iconphoto(True, tk.PhotoImage(file=os.path.join(app["base"], "web", "icon-192.png")))
         except Exception:
             self.logo = None
         self.font = "Segoe UI" if IS_WIN else "DejaVu Sans"

@@ -806,9 +806,10 @@ foreach ($p in @(([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk'), ([E
     $t = $ws.CreateShortcut($p).TargetPath
     if ($t -and (Test-Path -LiteralPath $t)) { $ok = $true }
     if ($force -and ($t -ne $bat)) { $ok = $false }
+    if ($ws.CreateShortcut($p).Arguments -ne '--mostra') { $ok = $false }
   }
   if (-not $ok) {
-    $s = $ws.CreateShortcut($p); $s.TargetPath = $bat; $s.WorkingDirectory = $dir
+    $s = $ws.CreateShortcut($p); $s.TargetPath = $bat; $s.Arguments = '--mostra'; $s.WorkingDirectory = $dir
     $s.IconLocation = $dir + '\simdash.ico,0'; $s.WindowStyle = 7
     $s.Description = 'SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save()
     Write-Output ('ricreato ' + $p)
