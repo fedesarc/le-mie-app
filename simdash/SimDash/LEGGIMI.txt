@@ -19,6 +19,15 @@ I tasti che tocchi sull'iPad vengono premuti sulla tastiera del PC.
   > "Esegui comunque".
 - Da quel momento basta il collegamento "SimDash". Se manca o non funziona
   più, SimDash lo ricrea da solo al primo avvio.
+- Se avvii SimDash da un'altra cartella (dentro lo zip, Download, ...),
+  si copia da solo nella sua cartella fissa, tenendo le tue schermate,
+  e riparte da lì. Eventuali copie vecchie aperte vengono chiuse.
+- La versione installata è scritta in piccolo in alto nell'app (per
+  esempio "v 21.12.2026 15:30"), nel ⚙ e nella finestra sul PC, insieme
+  alla cartella da cui gira SimDash.
+- Se l'installazione o l'aggiornamento non vanno, "Prepara i comandi per
+  Claude" mette nello zip anche il registro di SimDash e un riepilogo:
+  mandalo a Claude.
 
 SIMDASH SUL PC
 - Parte senza finestre: la sua icona compare in basso a destra, vicino

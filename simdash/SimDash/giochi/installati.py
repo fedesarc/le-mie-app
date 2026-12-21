@@ -119,7 +119,7 @@ SALTA = re.compile(r"replay|screenshot|cache|shader|log|crash|telemetry|setup|li
                    re.I)
 
 
-def raccogli_comandi(dest_dir):
+def raccogli_comandi(dest_dir, extra=None):
     """Crea uno zip con i file dei comandi dei giochi installati. Ritorna (percorso, numero file)."""
     giochi = trova(0)
     stamp = time.strftime("%Y%m%d-%H%M")
@@ -188,4 +188,12 @@ def raccogli_comandi(dest_dir):
         if not giochi:
             info.append("Nessun simulatore trovato.")
         z.writestr("LEGGIMI.txt", "\r\n".join(info))
+        for name, val in (extra or {}).items():     # diagnosi di SimDash (testo o percorso di un file)
+            try:
+                if isinstance(val, str) and os.path.isfile(val):
+                    z.write(val, "simdash/" + name)
+                elif isinstance(val, str):
+                    z.writestr("simdash/" + name, val)
+            except Exception:
+                pass
     return path, n

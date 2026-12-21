@@ -305,6 +305,8 @@ def reader_loop():
         frame["ts"] = time.time()
         frame["cfgVer"] = CONFIG_VERSION[0]
         frame["appVer"] = APP_VERSION
+        frame["appLabel"] = version_label()
+        frame["appDir"] = BASE_DIR
         with clients_lock:
             frame["clients"] = len(CLIENTS)
         with state_lock:
@@ -821,12 +823,99 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk', [Envi
             print("Collegamenti non riusciti:", r.stderr.strip()[:300])
     except Exception as e:
         print("Collegamenti non riusciti:", e)
-APP_VERSION = ""
+APP_VERSION, APP_DATE = "", ""
 try:
     with open(os.path.join(BASE_DIR, "VERSIONE.txt"), encoding="utf-8") as _fh:
-        APP_VERSION = _fh.read().strip()
+        _v = _fh.read().split("\n")
+        APP_VERSION = _v[0].strip()
+        APP_DATE = _v[1].strip() if len(_v) > 1 else ""
 except OSError:
     pass
+
+
+def version_label():
+    if APP_DATE:
+        return "v " + APP_DATE
+    return ("v " + APP_VERSION[:7]) if APP_VERSION else "versione di sviluppo"
+
+
+def in_fixed_dir():
+    return os.path.normcase(os.path.realpath(BASE_DIR)) == os.path.normcase(os.path.realpath(fixed_dir()))
+
+
+def relocate():
+    """Se SimDash parte da una cartella diversa dalla sua (dentro lo zip, Download, ...),
+    si copia nella cartella fissa (tenendo le tue schermate) e riparte da lì.
+    Ritorna True se ha avviato la copia nella cartella fissa (questa istanza deve uscire)."""
+    import aggiornamento
+    import shutil
+    import subprocess
+    prova = "--prova-sposta" in sys.argv
+    if (not IS_WIN and not prova) or in_fixed_dir() or "--qui" in sys.argv:
+        return False
+    if aggiornamento.in_sviluppo(BASE_DIR) and not prova:
+        return False
+    dest = fixed_dir()
+    try:
+        if not os.path.isfile(os.path.join(dest, "simdash.py")):
+            print("Copio SimDash nella sua cartella:", dest)
+            skip = shutil.ignore_patterns("config.json", "simdash.log", "simdash-cert.*", "simdash-key.pem",
+                                          "registrazioni", "_versione_precedente", "__pycache__", "*.nuovo")
+            shutil.copytree(BASE_DIR, dest, ignore=skip, dirs_exist_ok=True)
+        src_cfg, dst_cfg = os.path.join(BASE_DIR, "config.json"), os.path.join(dest, "config.json")
+        if os.path.isfile(src_cfg) and not os.path.isfile(dst_cfg):
+            shutil.copy2(src_cfg, dst_cfg)       # le tue schermate vengono con te
+        args = [a for a in sys.argv[1:] if a not in ("--aggiornato",)]
+        flags = 0x00000008 | 0x00000200 if IS_WIN else 0
+        subprocess.Popen([sys.executable, os.path.join(dest, "simdash.py")] + args, cwd=dest,
+                         creationflags=flags, close_fds=True)
+        print("SimDash riparte dalla sua cartella:", dest)
+        return True
+    except Exception as e:
+        print("Non riesco a spostare SimDash nella sua cartella:", e)
+        return False
+
+
+def stop_other_copies():
+    """Nella cartella fissa: chiude le copie di SimDash avviate da altre cartelle
+    (per esempio una vecchia rimasta in Download o dentro lo zip)."""
+    if not IS_WIN or not in_fixed_dir():
+        return
+    import subprocess
+    script = ("$me=$env:SD_ME; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*simdash.py*' "
+              "-and $_.ProcessId -ne $PID -and $_.ProcessId -ne [int]$env:SD_PID -and $_.CommandLine -notlike ('*' + $me + '*') } "
+              "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force; Write-Output $_.CommandLine }")
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                           env=dict(os.environ, SD_ME=os.path.join(BASE_DIR, "simdash.py"), SD_PID=str(os.getpid())),
+                           capture_output=True, text=True, timeout=40, creationflags=0x08000000)
+        if r.stdout.strip():
+            print("Chiuse altre copie di SimDash:", r.stdout.strip()[:400])
+            time.sleep(1.5)
+    except Exception as e:
+        print("Controllo altre copie non riuscito:", e)
+
+
+def diagnosi():
+    """Riepilogo per capire problemi di installazione e aggiornamento."""
+    import tempfile
+    righe = ["SimDash " + version_label() + " (" + (APP_VERSION or "-") + ")",
+             "Cartella: " + BASE_DIR, "Cartella fissa: " + fixed_dir(), "Nella cartella fissa: %s" % in_fixed_dir(),
+             "Cartella temporanea di Windows: " + tempfile.gettempdir(), "Avviato dalla cartella temporanea: %s" % in_temp_folder(),
+             "Python: " + sys.executable + " " + sys.version.split()[0], "Argomenti: " + " ".join(sys.argv[1:]),
+             "Aggiornamento: %s %s" % (UPDATE.get("stato"), UPDATE.get("quando"))]
+    if IS_WIN:
+        import subprocess
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                                "$ws=New-Object -ComObject WScript.Shell; foreach($p in @([Environment]::GetFolderPath('Desktop')+'\\SimDash.lnk',"
+                                "[Environment]::GetFolderPath('Programs')+'\\SimDash.lnk')){ if(Test-Path -LiteralPath $p){ $p + ' -> ' + $ws.CreateShortcut($p).TargetPath } else { $p + ' -> (manca)' } };"
+                                "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*simdash.py*' } | ForEach-Object { 'processo: ' + $_.CommandLine }"],
+                               capture_output=True, text=True, timeout=40, creationflags=0x08000000)
+            righe += ["", r.stdout.strip()]
+        except Exception as e:
+            righe.append("collegamenti: errore " + str(e))
+    return "\r\n".join(righe)
 
 
 def restart_after_update():
@@ -951,6 +1040,9 @@ def bindings_setup():
 
 def main():
     port = int(CONFIG.get("port", 8800))
+    if relocate():
+        return                # riparte dalla cartella fissa
+    stop_other_copies()
     if "--aggiornato" in sys.argv:
         wait_old_instance(port)
     elif already_running(port):
@@ -977,8 +1069,9 @@ def main():
             APP.update(base=BASE_DIR, port=port, urls=local_urls, log_dir=LOG_DIR,
                        state=lambda: dict(STATE), on_quit=LOGGER.stop,
                        installed=lambda: __import__("giochi.installati", fromlist=["x"]).trova(),
-                       collect=lambda: __import__("giochi.installati", fromlist=["x"]).raccogli_comandi(BASE_DIR),
-                       update_info=lambda: dict(UPDATE, versione=APP_VERSION or "sviluppo", temp=in_temp_folder()),
+                       collect=lambda: __import__("giochi.installati", fromlist=["x"]).raccogli_comandi(
+                           BASE_DIR, extra={"diagnosi-simdash.txt": diagnosi(), "simdash.log": os.path.join(BASE_DIR, "simdash.log")}),
+                       update_info=lambda: dict(UPDATE, versione=version_label(), cartella=BASE_DIR, temp=in_temp_folder()),
                        update_now=UPDATE_NOW.set,
                        show_at_start="--mostra" in sys.argv)
             finestra.Window(APP).run()

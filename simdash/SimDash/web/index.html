@@ -261,6 +261,8 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
 }
 @media (orientation:portrait) and (max-width:700px){ #top{flex-wrap:wrap} #carname{display:none} }
 
+#ver{font-size:10px;opacity:.5;white-space:nowrap;margin-left:6px;align-self:center}
+@media (max-width:600px){#ver{display:none}}
 /* comandi che il veicolo non ha */
 body[data-caps="hide"] .w.nocap{visibility:hidden;pointer-events:none}
 body[data-caps="hide"] #stage.flow .w.nocap{display:none}
@@ -371,7 +373,7 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
 <div id="wall" class="none"></div>
 <div id="app">
   <div id="top">
-    <div id="status"><div id="dot"></div><div id="carname">Connessione…</div></div>
+    <div id="status"><div id="dot"></div><div id="carname">Connessione…</div><div id="ver"></div></div>
     <select id="scrSel" class="tsel" title="Schermata"></select>
     <button class="tbtn" id="pin">📌 Ricorda</button>
     <div class="seg" id="views"><button data-v="dash" class="on">Cruscotto</button><button data-v="tele">Telemetria</button><button data-v="data">Dati</button></div>
@@ -436,6 +438,7 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
   <p class="note">Ogni tablet o telefono ricorda le sue scelte. Per esempio: il tablet con tutta la schermata, il telefono con "Solo tasti".</p>
   <div class="actions"><button id="fs">⛶ Schermo intero</button></div>
   <p class="note" id="awake" style="color:#9fe0b6"></p>
+  <p class="note" id="verinfo"></p>
     <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}</style>
   <label>Installare come app</label><p class="note" id="howto"></p><p class="note" id="devcount"></p>
   <div class="actions"><button class="pri" onclick="closeM('mDev')">Chiudi</button></div></div></div>

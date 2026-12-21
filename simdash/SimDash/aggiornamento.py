@@ -50,7 +50,7 @@ def _sostituisci(src, dst):
 def versione_locale(base):
     try:
         with open(os.path.join(base, "VERSIONE.txt"), encoding="utf-8") as fh:
-            return fh.read().strip()
+            return (fh.read().strip().split("\n") or [""])[0].strip()
     except OSError:
         return ""
 

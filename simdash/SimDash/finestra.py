@@ -429,8 +429,8 @@ class Window:
             if u.get("temp"):
                 t = "Attenzione: SimDash è avviato da dentro lo zip. Estrai lo zip (tasto destro › Estrai tutto) e lancia INSTALLA.bat."
             else:
-                t = "Versione %s · %s%s" % (u.get("versione"), u.get("stato") or "aggiornamento automatico attivo",
-                                           (" (" + u["quando"] + ")") if u.get("quando") else "")
+                t = "%s · %s%s\nCartella: %s" % (u.get("versione"), u.get("stato") or "aggiornamento automatico attivo",
+                                                 (" (" + u["quando"] + ")") if u.get("quando") else "", u.get("cartella"))
             if self.s_upd.cget("text") != t:
                 self.s_upd.configure(text=t, fg=COL["red"] if u.get("temp") or "non riuscito" in t else COL["text"])
         s = self.app["state"]()

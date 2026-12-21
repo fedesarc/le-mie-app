@@ -35,9 +35,10 @@ jobs:
           # versione = impronta dei file di SimDash: cambia solo quando cambia SimDash.
           # SimDash sul PC la confronta con la sua e, se è diversa, si aggiorna da solo.
           VER=$(cd simdash && find SimDash -type f ! -path '*/__pycache__/*' ! -name config.json ! -name VERSIONE.txt -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)
-          echo "$VER" > simdash/SimDash/VERSIONE.txt
+          DATA=$(TZ=Europe/Rome date '+%d.%m.%Y %H:%M')
+          printf '%s\n%s\n' "$VER" "$DATA" > simdash/SimDash/VERSIONE.txt
           (cd simdash && zip -r -X ../site/simdash/SimDash.zip SimDash -x '*/__pycache__/*' '*/config.json' '*/registrazioni/*')
-          printf '{"version":"%s"}\n' "$VER" > site/simdash/versione.json
+          printf '{"version":"%s","date":"%s"}\n' "$VER" "$DATA" > site/simdash/versione.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
