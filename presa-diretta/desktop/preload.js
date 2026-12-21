@@ -28,4 +28,7 @@ contextBridge.exposeInMainWorld('studio', {
   onAggiornamento: fn => ipcRenderer.on('app:agg', (_e, s) => fn(s)),
   ricarica: () => ipcRenderer.invoke('app:ricarica'),
   installer: () => ipcRenderer.invoke('app:installer'),
+  // comandi della finestra (vedi finestra.js)
+  finestra: cmd => ipcRenderer.invoke('win:cmd', cmd),
+  onFinestra: fn => ipcRenderer.on('win:stato', (_e, s) => fn(s)),
 });

@@ -277,7 +277,7 @@ def build(cfg: dict) -> None:
         preload=", preload: path.join(__dirname, 'preload.js')" if nat else "",
         fullscreen=" fullscreen: true," if cfg.get("fullscreen") else "",
         upd_req=(f"// aggiornamento automatico e discreto della pagina\nconst upd = require('./aggiorna').create({{ sito: {json.dumps(au['sito'])}, bundled: path.join(__dirname, 'app'), releases: {json.dumps(au['releases'])} }});\n\n" if au else ""),
-        load=("  upd.load(win);\n  upd.attach(win);\n" if au else "  win.loadFile(path.join(__dirname, 'app', 'index.html'));\n"),
+        load=(("  require('./finestra').attach(win);\n" if cfg.get("fullscreen") else "") + "  upd.load(win);\n  upd.attach(win);\n" if au else "  win.loadFile(path.join(__dirname, 'app', 'index.html'));\n"),
         native_attach="  audio.attach(win);\n" if nat else "",
         native_setup="  audio.setup(() => win);\n" if nat else "",
         w=cfg["size"][0], h=cfg["size"][1], title=json.dumps(cfg["name"]), bg=cfg["bg"]), encoding="utf-8")
@@ -308,7 +308,7 @@ def build(cfg: dict) -> None:
             "artifactName": cfg["pkg"] + "-${version}-${os}-${arch}.${ext}",
             "directories": {"output": "dist", "buildResources": "build"},
             **({"asarUnpack": ["node_modules/audify/**"]} if nat else {}),
-            "files": ["main.js", "app/**/*"] + (NATIVE_FILES if nat else []) + (["aggiorna.js"] if au else []),
+            "files": ["main.js", "app/**/*"] + (NATIVE_FILES if nat else []) + (["aggiorna.js"] if au else []) + (["finestra.js"] if au and cfg.get("fullscreen") else []),
             "mac": {
                 "category": cfg["mac_category"],
                 "target": [{"target": "dmg", "arch": cfg.get("mac_arch", ["universal"])}],

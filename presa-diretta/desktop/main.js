@@ -25,6 +25,7 @@ function createWindow() {
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
   audio.attach(win);
+  require('./finestra').attach(win);
   upd.load(win);
   upd.attach(win);
 
