@@ -1,5 +1,5 @@
-// Service worker della beta - versione 75c767ad5d
-const CACHE = 'botte-beta-75c767ad5d';
+// Service worker della beta - versione e4ba3d2c44
+const CACHE = 'botte-beta-e4ba3d2c44';
 const CORE = [
   "./",
   "index.html",
@@ -12,6 +12,7 @@ const CORE = [
   "js/input.js",
   "js/moves.js",
   "js/net.js",
+  "js/phone.js",
   "js/photo.js",
   "js/sim.js",
   "js/stages.js",
@@ -20,6 +21,7 @@ const CORE = [
   "js/view.js",
   "vendor/face-api.js",
   "vendor/models.js",
+  "vendor/qrcode.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

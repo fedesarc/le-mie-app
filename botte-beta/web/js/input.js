@@ -9,6 +9,13 @@ const PADS=[
  {re:/xbox|045e|xinput|microsoft|360|xpad/i,n:'Xbox',l:['X','Y','A','B','RB','LB']},
  {re:/8bitdo|2dc8/i,n:'8BitDo',l:['Y','X','B','A','R','L']}];
 const ACTS=[['LP','Pugno veloce'],['HP','Pugno forte'],['LK','Calcio veloce'],['HK','Calcio forte'],['SP','Speciale'],['SU','Super']];
+// Volanti, pedaliere, freni a mano, cambi e pulsantiere da guida: il gioco li ignora
+const GUIDA=[
+ [/pedal/i,'Pedaliera'],[/hand ?brake|e-?brake|freno/i,'Freno a mano'],[/shifter|gear ?(stick|box)|\bth8|sequential|cambio/i,'Cambio'],
+ [/wheel|volante|steering|driving force|racing|sim ?rac(e|ing)|button ?box|\bg(25|27|29|920|923)\b|\bmomo\b|\bt(80|100|128|150|248|300|500|598|818)(rs|x|p)?\b|\bt-?gt|\btmx\b|\bts-(pc|xw)|\bt-?lcm|\bt3pa|fanatec|clubsport|\bcsl\b|podium|\bmoza\b|simucube|simagic|simjack|heusinkveld|cammus|asetek|simsonn|conspit|cube controls|\bpxn\b/i,'Volante'],
+ [/(0eb7|346e|2433)-|vendor: ?(0eb7|346e|2433)/i,'Volante'],
+ [/046d.{0,12}(c294|c295|c298|c299|c29a|c29b|c24f|c260|c261|c262|c266|c267|c268|c269|c26d|c26e|c272|ca03)/i,'Volante'],
+ [/044f.{0,12}(b65d|b65e|b664|b65f|b66d|b66e|b66f|b677|b67f|b689|b692|b696)/i,'Volante']];
 const Input={
  // tasti a schermo nascosti quando si gioca con controller o tastiera, di nuovo visibili al primo tocco
  ext(on){if(on===this.extOn)return;this.extOn=on;document.body.classList.toggle('ext',on)},keys:new Set(),touch:0,pads:{},lastPad:{},hasTouch:false,maps:store.get('maps',{}),last:'kb1',
@@ -16,11 +23,17 @@ const Input={
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=='Escape')return;if(!e.repeat)this.keys.add(e.code);if(UI.inGame&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
    this.last=KB.kb2[e.code]?'kb2':'kb1';if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))this.ext(true);this.sawKb=true;if(!e.repeat||e.code.startsWith('Arrow'))UI.key(e)});
   addEventListener('keyup',e=>this.keys.delete(e.code));addEventListener('blur',()=>{this.keys.clear();this.touch=0});
-  addEventListener('gamepadconnected',e=>{this.scan();this.ext(true);UI.toast(`${this.padType(e.gamepad).n} collegato: comandi pronti`);UI.devs()});
-  addEventListener('gamepaddisconnected',e=>{delete this.pads[e.gamepad.index];if(!this.raw().length)this.ext(false);UI.toast('Controller scollegato');UI.padLost('pad'+e.gamepad.index);UI.devs()});
+  addEventListener('gamepadconnected',e=>{if(this.skip(e.gamepad)){UI.devs();return}this.scan();this.ext(true);UI.toast(`${this.padType(e.gamepad).n} collegato: comandi pronti`);UI.devs()});
+  addEventListener('gamepaddisconnected',e=>{if(this.skip(e.gamepad)){UI.devs();return}delete this.pads[e.gamepad.index];if(!this.raw().length)this.ext(false);UI.toast('Controller scollegato');UI.padLost('pad'+e.gamepad.index);UI.devs()});
   const t=()=>{if(!this.hasTouch){this.hasTouch=true;document.body.classList.add('touch');UI.devs()}};
   if(matchMedia('(pointer:coarse)').matches)t();addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){t();if(!e.target.closest?.('#tc'))this.ext(false)}Snd.init()},true);addEventListener('keydown',()=>Snd.init(),true);this.touchUI()},
- raw(){try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected)}catch{return[]}},
+ all(){try{return[...(navigator.getGamepads?.()||[])].filter(p=>p&&p.connected)}catch{return[]}},
+ raw(){return this.all().filter(p=>!this.skip(p))},
+ // '' se si può usare, altrimenti il motivo per cui viene ignorato. La scelta a mano vince sempre
+ ov:store.get('periferiche',{}),sk:{},
+ skip(p){const o=this.ov[p.id];if(o===1)return'';if(o===0)return'Escluso da te';const k=p.id+'|'+p.buttons.length+p.mapping;if(k in this.sk)return this.sk[k];const g=GUIDA.find(x=>x[0].test(p.id));
+  return this.sk[k]=g?g[1]:p.mapping!=='standard'&&p.buttons.length<6?'Pochi tasti per giocare':''},
+ allow(id,v){this.ov[id]=v;store.set('periferiche',this.ov);this.pads={};this.scan();UI.devs()},
  scan(){for(const p of this.raw())if(!this.pads[p.index]){this.pads[p.index]={id:p.id,t:this.padType(p)};UI.devs()}},
  padType(p){return PADS.find(x=>x.re.test(p.id))||{n:'Controller',l:p.mapping==='standard'?['X','Y','A','B','RB','LB']:['1','4','2','3','6','5']}},
  padBits(p){const b=i=>p.buttons[i]&&(p.buttons[i].pressed||p.buttons[i].value>.5);let r=0;const x=p.axes[0]||0,y=p.axes[1]||0;
@@ -29,15 +42,16 @@ const Input={
   const m=this.maps[p.id]||(p.mapping==='standard'?[2,3,0,1,5,4,9]:[0,3,1,2,5,4,9]);
   if(b(m[0]))r|=B.LP;if(b(m[1]))r|=B.HP;if(b(m[2]))r|=B.LK;if(b(m[3]))r|=B.HK;if(b(m[4])||(!this.maps[p.id]&&b(7)))r|=B.SP;if(b(m[5])||(!this.maps[p.id]&&b(6)))r|=B.SP|B.HP;if(b(m[6]??9))r|=B.START;return r},
  bits(d){let r=0;if(d==='any'){for(const x of this.ids())r|=this.bits(x);return r}
-  if(KB[d]){for(const k of this.keys)r|=KB[d][k]||0;if(d==='kb2'&&this.keys.has('Enter'))r|=B.START;return r}if(d==='touch')return this.touch;
+  if(KB[d]){for(const k of this.keys)r|=KB[d][k]||0;if(d==='kb2'&&this.keys.has('Enter'))r|=B.START;return r}if(d==='touch')return this.touch;if(d?.startsWith('tel'))return Phones.bits(d);
   if(d?.startsWith('pad')){const p=this.raw().find(p=>'pad'+p.index===d);return p?this.padBits(p):0}return 0},
- ids(){const a=['kb1','kb2'];if(this.hasTouch)a.push('touch');for(const p of this.raw())a.push('pad'+p.index);return a},
- name(d){return d==='any'?'Tutti i comandi':d==='kb1'?'Tastiera sinistra':d==='kb2'?'Tastiera destra':d==='touch'?'Schermo tattile':(()=>{const p=this.raw().find(p=>'pad'+p.index===d);return p?`${this.padType(p).n} ${p.index+1}`:'Controller'})()},
- labels(d){if(d==='kb1')return['F','G','V','B','Spazio','H'];if(d==='kb2')return['K / 4','L / 5',', / 1','. / 2','- / 0','P'];if(d==='touch')return['P','PP','C','CC','S','SUPER'];const p=this.raw().find(p=>'pad'+p.index===d);return p?this.padType(p).l:[]},
- rumble(h){for(const p of this.raw())p.vibrationActuator?.playEffect?.('dual-rumble',{duration:70+h*60,strongMagnitude:.3+h*.3,weakMagnitude:.4}).catch(()=>{})},
- touchUI(){const pad=$('tpad'),knob=$('tknob');let id=null;const mv=e=>{const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;let b=0;if(Math.hypot(x,y)>.26){const a=Math.atan2(y,x);if(Math.cos(a)>.38)b|=B.R;if(Math.cos(a)<-.38)b|=B.L;if(Math.sin(a)<-.5)b|=B.U;if(Math.sin(a)>.42)b|=B.D}this.touch=this.touch&~15|b;knob.style.transform=`translate(${clamp(x,-1,1)*34}px,${clamp(y,-1,1)*34}px)`};
-  pad.addEventListener('pointerdown',e=>{id=e.pointerId;try{pad.setPointerCapture(id)}catch{}mv(e);e.preventDefault()});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=e=>{if(e.pointerId===id){id=null;this.touch&=~15;knob.style.transform=''}};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
-  for(const b of document.querySelectorAll('#tbtn button')){const v=+b.dataset.b;let t0=0,down=0;const on=e=>{down=1;t0=performance.now();this.touch|=v;b.classList.add('on');e.preventDefault()},off=()=>{if(!down)return;down=0;const w=90-(performance.now()-t0),clr=()=>{if(!down){this.touch&=~v;b.classList.remove('on')}};w>0?setTimeout(clr,w):clr()};b.addEventListener('pointerdown',on);for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault())}}
+ ids(){const a=['kb1','kb2'];if(this.hasTouch)a.push('touch');for(const p of this.raw())a.push('pad'+p.index);return a.concat(Phones.ids())},
+ name(d){return d==='any'?'Tutti i comandi':d==='kb1'?'Tastiera sinistra':d==='kb2'?'Tastiera destra':d==='touch'?'Schermo tattile':d.startsWith('tel')?'Telefono '+(+d.slice(3)+1):(()=>{const p=this.raw().find(p=>'pad'+p.index===d);return p?`${this.padType(p).n} ${p.index+1}`:'Controller'})()},
+ labels(d){if(d==='kb1')return['F','G','V','B','Spazio','H'];if(d==='kb2')return['K / 4','L / 5',', / 1','. / 2','- / 0','P'];if(d==='touch'||d.startsWith('tel'))return['P','PP','C','CC','S','SUPER'];const p=this.raw().find(p=>'pad'+p.index===d);return p?this.padType(p).l:[]},
+ rumble(h){Phones.rumble(h);for(const p of this.raw())p.vibrationActuator?.playEffect?.('dual-rumble',{duration:70+h*60,strongMagnitude:.3+h*.3,weakMagnitude:.4}).catch(()=>{})},
+ touchUI(){this.bind(this,$('tpad'),$('tknob'),'#tbtn button');this.bind(Tel,$('ppad'),$('pknob'),'#pbtn button,#pstart',()=>Tel.push())},
+ bind(o,pad,knob,sel,ch=()=>{}){let id=null;const mv=e=>{const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;let b=0;if(Math.hypot(x,y)>.26){const a=Math.atan2(y,x);if(Math.cos(a)>.38)b|=B.R;if(Math.cos(a)<-.38)b|=B.L;if(Math.sin(a)<-.5)b|=B.U;if(Math.sin(a)>.42)b|=B.D}o.touch=o.touch&~15|b;knob.style.transform=`translate(${clamp(x,-1,1)*r.width*.24}px,${clamp(y,-1,1)*r.height*.24}px)`;ch()};
+  pad.addEventListener('pointerdown',e=>{id=e.pointerId;try{pad.setPointerCapture(id)}catch{}mv(e);e.preventDefault()});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=e=>{if(e.pointerId===id){id=null;o.touch&=~15;knob.style.transform='';ch()}};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+  for(const b of document.querySelectorAll(sel)){const v=+b.dataset.b;let t0=0,down=0;const on=e=>{down=1;t0=performance.now();o.touch|=v;b.classList.add('on');ch();e.preventDefault()},off=()=>{if(!down)return;down=0;const w=90-(performance.now()-t0),clr=()=>{if(!down){o.touch&=~v;b.classList.remove('on');ch()}};w>0?setTimeout(clr,w):clr()};b.addEventListener('pointerdown',on);for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault())}}
 };
 // ---------- Schermi esterni ----------
 const Displays={list:[],wireless:null,
