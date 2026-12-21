@@ -2,18 +2,18 @@
 class View{
  constructor(m,stage){this.m=m;this.stage=stage;this.cam=(STAGE_W-VW)/2;this.time=0;this.px=[];this.txt=[];this.seen=0;this.sh=0;this.reset();this.lag=m.fs.map(()=>1000);this.fl=0;this.sup=null;this.msg=null;this.names={};this.koShot=null;m.fs.forEach((f,i)=>{if(f.c.photo)'nbahkw'.split('').forEach((k,j)=>setTimeout(()=>{try{exprImg(f.c,k)}catch{}},120+i*400+j*70))})}
  events(){for(const[s,k,x,y,v,w]of this.m.evs){if(s<=this.seen)continue;this.seen=s;const sx=x,sy=y+GROUND;
-  if(k==='hit'){const heavy=w&3,combo=w>>6,team=w>>2&1,att=this.m.fs[w>>3&7];if(att?.c.fx)this.fxBurst(att.c.fx,sx,sy,heavy?14:7);Snd.play('hit'+heavy);this.sh=Math.max(this.sh,[2,7,12][heavy]);this.star(sx,sy,[34,52,74][heavy],heavy?'#ffd400':'#fff',heavy?'#e0182d':'#ffb300');for(let i=0;i<[4,8,14][heavy];i++)this.px.push({x:sx,y:sy,vx:(Math.random()-.5)*16,vy:-Math.random()*12,l:18+Math.random()*14,c:pick(['#fff','#ffd400','#e0182d','#f3efe4']),r:3+Math.random()*6,g:.6});
-   if(heavy>=1)this.txt.push({x:sx,y:sy-50,l:26,s:pick(['SBAM!','TONF!','CIAK!','PAF!','SCOOP!','STONK!']),c:heavy>1?'#e0182d':'#17130f',a:(Math.random()-.5)*.4});
-   if(combo>1)this.combo={team,n:combo,l:80};if(heavy&&navigator.vibrate)try{navigator.vibrate(heavy*18)}catch{}Input.rumble(heavy)}
+  if(k==='hit'){const heavy=w&3,combo=w>>6,team=w>>2&1,att=this.m.fs[w>>3&7];Snd.play('hit'+heavy);this.sh=Math.max(this.sh,[2,7,12][heavy]);this.impact(att,sx,sy,heavy);for(let i=0;i<[4,8,14][heavy];i++)this.px.push({x:sx,y:sy,vx:(Math.random()-.5)*16,vy:-Math.random()*12,l:18+Math.random()*14,c:pick(['#fff','#ffd400','#e0182d','#f3efe4']),r:3+Math.random()*6,g:.6});
+   if(heavy>=1)this.txt.push({x:sx,y:sy-50,l:26,s:heavy>1&&att?.c.fx?.w||pick(['SBAM!','TONF!','CIAK!','PAF!','SCOOP!','STONK!']),c:heavy>1?'#e0182d':'#17130f',a:(Math.random()-.5)*.4});
+   if(combo>1)this.combo={team,n:combo,l:80};if(!this.mute){if(heavy&&navigator.vibrate)try{navigator.vibrate(heavy*18)}catch{}Input.rumble(heavy)}}
   else if(k==='block'){Snd.play('block');this.star(sx,sy,30,'#bff3ff','#1d6fb8')}
   else if(k==='boom'){Snd.play('boom');this.star(sx,sy,60,'#ffe07a','#f08c1f');this.sh=6}
-  else if(k==='super'){Snd.play('super');this.sup={i:v,l:46};this.fl=8}
-  else if(k==='special'){Snd.play('special');const f=this.m.fs[v];if(f)this.txt.push({x:sx,y:sy-110,l:46,s:f.c.sp[w].name,c:'#fff',b:1,a:0})}
+  else if(k==='super'){Snd.play('super');this.sup={i:v,l:46};this.fl=8;const f=this.m.fs[v],fx=f&&fxOf(f.c);if(fx){this.fxAdd('onda',f.x,GROUND+f.y-150,210,26,fx);this.fxBurst(fx,f.x,GROUND+f.y-150,24,1.5)}}
+  else if(k==='special'){Snd.play('special');const f=this.m.fs[v];if(f)this.txt.push({x:sx,y:sy-110,l:46,s:f.c.sp[w].name,c:'#fff',b:1,a:0});const fx=f&&fxOf(f.c);if(fx){this.fxAdd('onda',f.x,GROUND+f.y-6,120,16,fx,{flat:.22});this.fxBurst(fx,f.x,GROUND+f.y-130,9)}}
   else if(k==='dash'){Snd.play('swing');this.dust(sx,7);const f=this.m.fs.find(o=>Math.abs(o.x-x)<30);for(let i=0;i<6;i++)this.px.push({x:sx-v*30,y:GROUND-40-Math.random()*200,vx:-v*6,vy:0,l:10,c:pick(['#fff','#ffd400']),r:4,g:0,line:1,dir:v})}
   else if(k==='thud'){Snd.play('thud');this.sh=8;this.dust(sx,14)}else if(k==='land'){Snd.play('land');this.dust(sx,5)}else if(k==='jump'){Snd.play('jump');this.dust(sx,4)}else if(k==='shoot')Snd.play('shoot');
   else if(k==='round'){this.msg={k:'round',v};if(v>1)this.reset()}
   else if(k==='fight'){Snd.play('bell');this.msg={k:'fight',l:50}}
-  else if(k==='ko'){Snd.play('ko');this.sh=20;this.fl=10;this.msg={k:w?'perfect':'ko',l:120};this.wantShot=9}else if(k==='time'){Snd.play('bell');this.msg={k:'time',l:120};this.wantShot=9}
+  else if(k==='ko'){const w8=this.m.fs.find(f=>f.hp>0&&f.c.fx);if(w8)this.fxBurst(fxOf(w8.c),sx,sy,34,1.6);Snd.play('ko');this.sh=20;this.fl=10;this.msg={k:w?'perfect':'ko',l:120};this.wantShot=9}else if(k==='time'){Snd.play('bell');this.msg={k:'time',l:120};this.wantShot=9}
  }}
  reset(){this.an=this.m.fs.map((f,i)=>({v:Array(15).fill(0),ph:i*.3,x:f.x,face:f.dir,sq:0,sqv:0,sw:0,swv:0,air:0,hs:0}));this.pose=this.m.fs.map(f=>idlePose(f,0))}
  // Muscoli: ogni articolazione insegue la posa come una molla, con slancio e assestamento
@@ -62,7 +62,7 @@ class View{
   this.cam=lerp(this.cam,clamp(mid-VW/2,0,STAGE_W-VW),1-.88**adv);const lift=clamp(Math.min(...m.fs.map(f=>f.y))*-.12,0,24);
   g.save();if(this.sh>.4){g.translate((Math.random()-.5)*this.sh,(Math.random()-.5)*this.sh);this.sh*=.86}g.translate(0,lift);
   drawStage(g,this.stage,this.cam,T);if(lift){g.fillStyle='#17130f';g.fillRect(0,-30,VW,30)}
-  if(m.freeze>0||this.sup){g.fillStyle='rgba(23,10,40,.72)';g.fillRect(-20,-40,VW+40,VH+60)}
+  if(m.freeze>0||this.sup){g.fillStyle='rgba(23,10,40,.72)';g.fillRect(-20,-40,VW+40,VH+60);if(this.sup)this.superBg(g)}
   g.translate(-this.cam,0);
   for(const f of m.fs){g.fillStyle='rgba(23,19,15,.38)';g.beginPath();g.ellipse(f.x,GROUND+4,62*f.c.size*(1+f.y/900),11,0,0,TAU);g.fill()}
   const ord=[...m.fs].sort((a,b)=>(a.st==='atk'||a.st==='win'?1:0)-(b.st==='atk'||b.st==='win'?1:0)||(a.hp>0)-(b.hp>0));
@@ -70,14 +70,14 @@ class View{
    let flip=Math.abs(A.face)<.3?.3*Math.sign(A.face||1):A.face;const s=f.mv==='sup'?f.c.sup:f.c.sp[+f.mv[2]||0];if(f.st==='atk'&&/^sp/.test(f.mv)&&s.k==='spin'&&f.t>6&&f.t<38){const c=Math.cos(f.t*.62);flip=f.dir*(Math.abs(c)<.25?.25*Math.sign(c||1):c)}
    g.save();g.translate(f.x+(f.hs>0&&(f.st==='hit'||f.st==='launch')?(T%2?5:-5):0),GROUND+f.y);
    if(f.inv>0&&f.st!=='atk'&&T%4<2)g.globalAlpha=.55;
-   const fx=f.c.fx,spc=f.st==='atk'&&/^s[pu]/.test(f.mv);
-   if(fx&&(spc&&f.t<60||f.st==='dash'||f.st==='win')){if(spc||f.st==='dash'){const gr=g.createRadialGradient(f.x,GROUND+f.y-150,10,f.x,GROUND+f.y-150,175);gr.addColorStop(0,fx.c+'cc');gr.addColorStop(1,fx.c+'00');g.fillStyle=gr;g.fillRect(f.x-180,GROUND+f.y-330,360,360)}if(T%(f.st==='win'?7:2)<1)this.fxP(fx,f.x+(Math.random()-.5)*110,GROUND+f.y-30-Math.random()*240,-f.dir*(spc?2:1)+(Math.random()-.5)*2,-1-Math.random()*2)}
+   const fx=fxOf(f.c),spc=f.st==='atk'&&/^s[pu]/.test(f.mv);
+   if(fx){const on=spc&&f.t<60||f.st==='dash'||f.st==='win',full=!on&&f.mp>=100&&f.hp>0&&m.phase==='fight',w=A.au=lerp(A.au||0,on?1:full?.36:0,.16*Math.min(2,adv));if(w>.03)this.aura(g,fx,T,w,f.c.size||1,i*3);if(on?Math.random()<.32*(fx.q||2)*Math.min(1.5,adv):full&&Math.random()<.05*(fx.q||2))this.fxP(fx,f.x+(Math.random()-.5)*120,GROUND+f.y-20-Math.random()*250,-f.dir*(spc?2:.6)+(Math.random()-.5)*2,-1-Math.random()*2,30)}
    else if(spc&&f.t<40&&T%3===0)for(let q=0;q<2;q++)this.px.push({x:f.x-f.dir*30,y:GROUND+f.y-60-Math.random()*170,vx:-f.dir*3,vy:0,l:12,c:pick(['#ffd400','#fff','#22c1c3']),r:4,g:0,line:1,dir:f.dir});
    this.trail(f,A,flip,adv);
    g.scale(1-A.sq*.7,1+A.sq);SWAY=A.sw;drawLit(g,f.c,this.pose[i],{flip,ex:exprOf(f),time:T,hands:handsOf(f),sq:A.hq||0,rim:RIM[this.stage]});SWAY=0;g.restore();
    if(m.fs.length>2||this.names[i]){if(f.hp>0){g.font='700 22px Testo';g.textAlign='center';const y=GROUND+f.y-330*f.c.size,n=this.names[i]||f.c.name,w=g.measureText(n).width/2+10;g.fillStyle=f.team?'#1d6fb8':'#e0182d';g.fillRect(f.x-w,y-20,w*2,27);g.fillStyle='#fff';g.fillText(n,f.x,y)}}}
   for(const f of m.fs)this.trailDraw(g,f,this.an[f.i]);
-  for(const p of m.pj)drawProj(g,{...p,y:p.y+GROUND});
+  for(const p of m.pj)this.projFx(g,p),drawProj(g,{...p,y:p.y+GROUND});
   this.px=this.px.filter(p=>p.l>0);for(const p of this.px){p.l-=adv;if(p.star){const k=p.l/p.m,r=p.r*(1.35-k*.6);for(const[c,q]of[[INK,1.14],[p.d,1],[p.c,.62]]){g.fillStyle=c;g.beginPath();for(let i=0;i<18;i++){const a=p.a+i/18*TAU,z=(i%2?.5:1)*r*q;g.lineTo(p.x+Math.cos(a)*z,p.y+Math.sin(a)*z)}g.fill()}continue}
    p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;if(p.shape){this.fxDraw(g,p);continue}g.globalAlpha=p.dust?p.l/28:1;g.fillStyle=p.c;if(p.line)g.fillRect(p.x,p.y,-p.dir*(34),5);else{g.beginPath();g.arc(p.x,p.y,p.r*(p.l/30+.3),0,TAU);g.fill()}g.globalAlpha=1}
   this.txt=this.txt.filter(t=>t.l>0);for(const t of this.txt){t.l-=adv;g.save();g.translate(t.x,t.y-(t.b?0:(26-t.l)*1.2));g.rotate(t.a);g.textAlign='center';g.font=t.b?'700 26px Testo':'40px Titolo';if(t.b){const w=g.measureText(t.s).width/2+12;g.fillStyle=INK;g.fillRect(-w,-25,w*2,34);g.fillStyle='#ffd400';g.fillText(t.s,0,0)}else{g.lineWidth=10;g.strokeStyle='#fff';g.lineJoin='round';g.strokeText(t.s,0,0);g.fillStyle=t.c;g.fillText(t.s,0,0)}g.restore()}

@@ -100,7 +100,7 @@ const CUSTOM_SP={
 };
 // Oggetti delle mosse ed effetti visivi per i personaggi da foto
 const ARTS={stella:'Stelle',cuore:'Cuori',pallone:'Palloni',telefono:'Telefoni',faccina:'Faccine',nota:'Note musicali',fiamma:'Palle di fuoco',bolla:'Bolle',ghiaccio:'Cristalli di ghiaccio',asso:'Carte da gioco',cornice:'Cornici',microfono:'Microfoni',mestolo:'Mestoli',manubrio:'Manubri',padella:'Padelle',petardo:'Petardi',fulmine:'Fulmini',vinile:'Dischi',carte:'Scartoffie',rosa:'Rose',timbro:'Timbri',giornale:'Giornali'};
-const FX={fiamme:'Fiamme',fulmini:'Fulmini',stelle:'Stelle',coriandoli:'Coriandoli',bolle:'Bolle',cuori:'Cuori',glitch:'Glitch',note:'Note'};
+const FX={fiamme:'Fiamme',fulmini:'Fulmini',stelle:'Stelle',coriandoli:'Coriandoli',bolle:'Bolle',cuori:'Cuori',glitch:'Glitch',note:'Note musicali',neve:'Fiocchi di neve',petali:'Petali',fumo:'Fumo',scintille:'Scintille',pixel:'Pixel',banconote:'Banconote',inchiostro:'Gocce di inchiostro',foglie:'Foglie',no:'Nessuna'};
 const FXC=['#ff7a1f','#22c1c3','#ffd400','#ff5fa2','#7ad13b','#7a3ea1','#e0182d','#5a7fd8'];
 function styleMoves(c){const st=CUSTOM_SP[c.style]||CUSTOM_SP.spettacolo,o=ARTS[c.obj]?c.obj:null,a=s=>o&&s.art?{...s,art:o}:s;return{sp:st.sp.map(a),sup:a(st.sup),spd:st.spd,pow:st.pow,def:st.def}}
 const TV={id:'tv',name:'Il Televisore',role:'Bonus',size:1,bulk:1.6,dummy:1,skin:'#888888',hair:{s:'bald',c:'#000000'},out:{t:'tv',c1:'#b5552b',pants:'#333333',shoes:'#333333'},sp:ROSTER[0].sp,sup:ROSTER[0].sup,spd:0,pow:0,def:1,win:['...']};
