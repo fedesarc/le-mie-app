@@ -88,7 +88,7 @@ if %errorlevel%==0 (echo       Fatto.) else (echo       Non riuscito: alla prima
 
 rem --- 4) collegamenti sul desktop e nel menu Start ---
 echo [4/4] Creo il collegamento "SimDash" sul desktop e nel menu Start...
-powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; foreach($p in @([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk',[Environment]::GetFolderPath('Programs')+'\SimDash.lnk')){ $s=$ws.CreateShortcut($p); $s.TargetPath=$env:DEST+'\AVVIA.bat'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\simdash.ico,0'; $s.WindowStyle=7; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save() }" >nul 2>&1
+powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; foreach($p in @(([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'),([Environment]::GetFolderPath('Programs')+'\SimDash.lnk'))){ $s=$ws.CreateShortcut($p); $s.TargetPath=$env:DEST+'\AVVIA.bat'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\simdash.ico,0'; $s.WindowStyle=7; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save() }" >nul 2>&1
 echo ok > "%DEST%\icona2.ok"
 
 echo.

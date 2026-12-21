@@ -800,7 +800,7 @@ def ensure_shortcuts():
     script = r"""
 $ws = New-Object -ComObject WScript.Shell
 $bat = $env:SD_BAT; $dir = $env:SD_DIR; $force = $env:SD_FORCE -eq '1'
-foreach ($p in @([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk', [Environment]::GetFolderPath('Programs') + '\SimDash.lnk')) {
+foreach ($p in @(([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk'), ([Environment]::GetFolderPath('Programs') + '\SimDash.lnk'))) {
   $ok = $false
   if (Test-Path -LiteralPath $p) {
     $t = $ws.CreateShortcut($p).TargetPath
@@ -859,8 +859,16 @@ def relocate():
         return False
     dest = fixed_dir()
     try:
-        if not os.path.isfile(os.path.join(dest, "simdash.py")):
-            print("Copio SimDash nella sua cartella:", dest)
+        mia, sua = aggiornamento.versione_locale(BASE_DIR), aggiornamento.versione_locale(dest)
+        if not os.path.isfile(os.path.join(dest, "simdash.py")) or (mia and mia != sua):
+            # cartella fissa assente, oppure con una versione diversa: la sostituisco con questa
+            print("Copio SimDash (%s) nella sua cartella: %s" % (mia or "?", dest))
+            if IS_WIN and os.path.isdir(dest):
+                subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                                "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like ('*' + $env:SD_DEST + '*simdash.py*') } "
+                                "| ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"],
+                               env=dict(os.environ, SD_DEST=dest), timeout=40, creationflags=0x08000000)
+                time.sleep(1.5)
             skip = shutil.ignore_patterns("config.json", "simdash.log", "simdash-cert.*", "simdash-key.pem",
                                           "registrazioni", "_versione_precedente", "__pycache__", "*.nuovo")
             shutil.copytree(BASE_DIR, dest, ignore=skip, dirs_exist_ok=True)
@@ -946,8 +954,8 @@ def diagnosi():
         import subprocess
         try:
             r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
-                                "$ws=New-Object -ComObject WScript.Shell; foreach($p in @([Environment]::GetFolderPath('Desktop')+'\\SimDash.lnk',"
-                                "[Environment]::GetFolderPath('Programs')+'\\SimDash.lnk')){ if(Test-Path -LiteralPath $p){ $p + ' -> ' + $ws.CreateShortcut($p).TargetPath } else { $p + ' -> (manca)' } };"
+                                "$ws=New-Object -ComObject WScript.Shell; foreach($p in @(([Environment]::GetFolderPath('Desktop')+'\\SimDash.lnk'),"
+                                "([Environment]::GetFolderPath('Programs')+'\\SimDash.lnk'))){ if(Test-Path -LiteralPath $p){ $p + ' -> ' + $ws.CreateShortcut($p).TargetPath } else { $p + ' -> (manca)' } };"
                                 "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*simdash.py*' } | ForEach-Object { 'processo: ' + $_.CommandLine }"],
                                capture_output=True, text=True, timeout=40, creationflags=0x08000000)
             righe += ["", r.stdout.strip()]
@@ -973,11 +981,17 @@ def restart_after_update():
 def updater_loop():
     """Controlla gli aggiornamenti all'avvio e ogni 3 ore; aggiorna senza chiedere."""
     import aggiornamento
-    if CONFIG.get("aggiornamentiAutomatici", True) is False or DEMO["on"]:
+    if CONFIG.get("aggiornamentiAutomatici", True) is False:
+        UPDATE["stato"] = "spento in config.json (aggiornamentiAutomatici)"
+        return
+    if DEMO["on"]:
+        UPDATE["stato"] = "non attivo in modalità prova"
         return
     if aggiornamento.in_sviluppo(BASE_DIR) and "--prova-aggiornamento" not in sys.argv:
+        UPDATE["stato"] = "copia di sviluppo: non si aggiorna"
         return
     if not IS_WIN and "--prova-aggiornamento" not in sys.argv:
+        UPDATE["stato"] = "solo su Windows"
         return
     sito = os.environ.get("SIMDASH_SITO") or aggiornamento.SITO
     if in_temp_folder():

@@ -56,13 +56,10 @@ def versione_locale(base):
 
 
 def in_sviluppo(base):
-    """Copia di lavoro (con git): non si aggiorna da sola."""
-    p = os.path.abspath(base)
-    for _ in range(4):
-        if os.path.isdir(os.path.join(p, ".git")):
-            return True
-        p = os.path.dirname(p)
-    return False
+    """Copia di lavoro (da git): non ha VERSIONE.txt, che c'è solo nello zip pubblicato.
+    (Prima cercava una cartella .git anche sopra la cartella di SimDash, e la trovava
+    nella cartella utente di chi ne ha una: così l'aggiornamento non partiva mai.)"""
+    return not os.path.isfile(os.path.join(base, "VERSIONE.txt"))
 
 
 def _get(url, timeout=20):
