@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<meta name="app-version" content="2.1.9">
+<meta name="app-version" content="2.1.10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -999,19 +999,19 @@ async function restoreVersion(v){ if(S.rec){ toast('Ferma la registrazione prima
 async function deleteVersion(v){ const L=(await readVers()).filter(x=>x.id!==v.id); await writeVers(L); }
 // Scegli cartella: il progetto aperto si copia nella cartella scelta (con file e salvataggi) e da lì continua a salvarsi.
 // L'originale resta dov'era. Con un progetto ancora vuoto, la cartella vale per le prossime registrazioni.
-async function saveTo(){ if(S.rec){ toast('Ferma la registrazione prima.'); return; } const st0=store, k0=storeKey(), d0=S.folder, sup0=set.support;
-  try{ await reSyn.flush(); if(d0)await saveProject().catch(()=>{}); await pickFolder(); }catch(e){ if(e.name!=='AbortError')toast('Cartella non scelta: '+(e.message||e)); return; }
+async function saveTo(o={}){ if(S.rec){ toast('Ferma la registrazione prima.'); return; } const st0=store, k0=storeKey(), d0=S.folder, sup0=set.support, pick=o.pick!==false, nm=o.name||set.name;
+  try{ await reSyn.flush(); if(d0)await saveProject().catch(()=>{}); if(pick)await pickFolder(); }catch(e){ if(e.name!=='AbortError')toast('Cartella non scelta: '+(e.message||e)); return; }
   const where=store.label.replace(/^Cartella: /,'');
   if(!d0){ await updateFree(); ui.settings(); closeBubble(); toast(`Da ora il progetto si salva in “${where}”.`); return; }
-  if(store===st0){ toast('È la stessa cartella di prima.'); return; }
+  if(store===st0&&!o.name){ toast('È la stessa cartella di prima.'); return; }
   const back=()=>{ store=st0; set.support=sup0; saveSet(); };
   try{ const p=await readProject(st0,d0), V=await readVers(st0,d0), F=[...new Set([...mediaOf(p),...V.flatMap(v=>mediaOf(v.p))])], B=[];
     for(const f of F)try{ B.push([f,await (await st0.open(d0,f)).blob()]); }catch{}
     const all=B.reduce((a,[,b])=>a+b.size,0)||1, fr=await store.free?.().catch(()=>null); if(fr!=null&&all>fr)throw new Error('non c’è abbastanza spazio nella cartella scelta');
-    const dir=await freeName(safe(set.name)); let n=0;
+    const dir=await freeName(safe(nm)); let n=0;
     for(const [f,b] of B){ const w=await store.create(dir,f); for(let o=0;o<b.size;o+=8e6){ const u=new Uint8Array(await b.slice(o,o+8e6).arrayBuffer()); await w.write(u); busy('Copio il progetto',(n+=u.length)/all); } await w.close(); }
-    p.name=set.name; await store.json(dir,p); if(V.length)await writeVers(V,store,dir); busy(null);
-    S.folder=null; dirty=false; await openProject(dir,storeKey(),{quiet:true}); ui.rec(); ui.saved(); closeBubble(); toast(`Progetto copiato in “${where}”: da ora si salva lì. L’originale resta dov’era.`);
+    p.name=nm; await store.json(dir,p); if(V.length)await writeVers(V,store,dir); busy(null);
+    S.folder=null; dirty=false; await openProject(dir,storeKey(),{quiet:true}); ui.rec(); ui.saved(); closeBubble(); toast(o.name?`Salvato come “${set.name}”${store!==st0?` in “${where}”`:''}: ora lavori su questa copia. L’originale resta com’era.`:`Progetto copiato in “${where}”: da ora si salva lì. L’originale resta dov’era.`);
   }catch(e){ busy(null); back(); S.folder=d0; toast('Progetto non copiato: '+(e.message||e)); } }
 async function deleteProject(x){ if(x.dir===S.folder&&x.s===store)await clearProject(); await x.s.remove(x.dir); updateFree(); }
 
@@ -1407,8 +1407,14 @@ const ui={
  saved(){ this.takes(); const b=$('#savb'); if(!b)return; const ok=!!S.folder&&!dirty; if(b.textContent!=='Salva')b.textContent='Salva'; b.classList.toggle('ok',ok); b.classList.toggle('dirty',!!S.folder&&dirty); b.setAttribute('aria-label',ok?'Salva (tutto salvato)':'Salva (modifiche non salvate)'); b.disabled=!S.folder; b.title=S.folder?'Salva il progetto (Ctrl+S)':'Il progetto si salva alla prima registrazione'; },
  nameField(){ return h('input',{type:'text',id:'f-name',value:set.name,maxLength:60,'aria-label':'Nome del progetto',disabled:!!S.rec,onchange:e=>{ set.name=e.target.value.trim()||'Nuovo progetto'; e.target.value=set.name; saveSet(); $('#pname').textContent=set.name; if(S.folder)saveProject().then(()=>this._lp?.isConnected&&this.listPrj(this._lp,$('#prjb'))).catch(e=>toast('Nome non salvato: '+(e?.message||e))); }}); },
  openProjects(a){ if(S.rec){ toast('Ferma la registrazione prima di aprire un altro progetto.'); return; } const L=h('div',{},h('p',{class:'note'},'Leggo i progetti…')), folder='webkitdirectory' in HTMLInputElement.prototype&&!MOBILE, real=N||('showDirectoryPicker' in window&&!PREVIEW);
-   const el=bubble(a,[h('div',{},h('h2',{},'Progetti salvati'),L),h('div',{},h('h2',{},'Apri da un file o da una cartella'),h('div',{class:'rw'},h('button',{class:'btn',onclick:()=>pickProject(false)},'File di progetto'),real?h('button',{class:'btn',onclick:async()=>{ try{ const before=store; await saveProject().catch(()=>{}); await pickFolder(); if(store!==before){ await clearProject(); } const l=await store.list(); if(l.length===1)await openProject(l[0]); else { closeBubble(); ui.openProjects(a); if(!l.length)toast('In questa cartella non ci sono progetti. Da ora le registrazioni finiscono qui.'); } }catch(e){ if(e.name!=='AbortError')toast('Cartella non aperta: '+e.message); } }},'Cartella'):folder?h('button',{class:'btn',onclick:()=>pickProject(true)},'Cartella'):null),h('p',{class:'note'},'Il file .zip contiene tracce, video, mix e montaggio. Puoi anche trascinarlo in questa finestra.')),
-     h('div',{},h('h2',{},'Progetto in uso'),this.nameField(),h('div',{class:'rw',style:'margin-top:8px'},h('button',{class:'btn main',disabled:!S.folder,onclick:()=>saveNow()},'Salva'),real?h('button',{class:'btn',title:'Scegli la cartella o il disco dove salvare questo progetto',onclick:()=>saveTo()},ic('folder'),'Scegli cartella'):null,h('button',{class:'btn',onclick:newProject},'Nuovo progetto')),h('p',{class:'note'},'Si salva in: '+store.label.replace(/^Cartella: /,'cartella ')+(S.folder?' · '+S.folder:'')+'.')),this.versBox()],{kind:'prj',label:'Progetti'}); if(!el)return; el.classList.add('wide'); place(); $('#toast').hidden=true; this._lp=L; this.listPrj(L,a); },
+   const sv=h('div',{class:'rw',style:'margin-top:8px'});
+   const el=bubble(a,[h('div',{},h('h2',{},'Progetti salvati'),L,h('div',{class:'rw',style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>pickProject(false)},'File di progetto'),real?h('button',{class:'btn',onclick:async()=>{ try{ const before=store; await saveProject().catch(()=>{}); await pickFolder(); if(store!==before){ await clearProject(); } const l=await store.list(); if(l.length===1)await openProject(l[0]); else { closeBubble(); ui.openProjects(a); if(!l.length)toast('In questa cartella non ci sono progetti. Da ora le registrazioni finiscono qui.'); } }catch(e){ if(e.name!=='AbortError')toast('Cartella non aperta: '+e.message); } }},'Cartella'):folder?h('button',{class:'btn',onclick:()=>pickProject(true)},'Cartella'):null),h('p',{class:'note'},'Apri un progetto da un file .zip o da una cartella. Puoi anche trascinare il file .zip in questa finestra.')),
+     h('div',{},h('h2',{},'Progetto in uso'),this.nameField(),sv,h('p',{class:'note'},'Si salva in: '+store.label.replace(/^Cartella: /,'cartella ')+(S.folder?' · '+S.folder:'')+'.'))],{kind:'prj',label:'Progetti'}); if(!el)return;
+   // Salva · Salva con nome (copia con un nome nuovo, qui o in un'altra cartella) · Nuovo progetto
+   const row=()=>sv.replaceChildren(h('button',{class:'btn main',disabled:!S.folder,onclick:()=>saveNow()},'Salva'),h('button',{class:'btn',disabled:!S.folder,onclick:asForm},'Salva con nome'),h('button',{class:'btn',onclick:newProject},'Nuovo progetto'));
+   const asForm=()=>{ const nm=h('input',{type:'text',maxlength:80,value:set.name+' copia','aria-label':'Nome della copia',onkeydown:e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(false); } if(e.key==='Escape'){ e.stopPropagation(); row(); } }}), ok=pick=>{ const n=nm.value.trim(); if(!n){ nm.focus(); return; } saveTo({name:n,pick}); };
+     sv.replaceChildren(nm,h('button',{class:'btn main',onclick:()=>ok(false)},'Salva'),real?h('button',{class:'btn',title:'Salva la copia in un’altra cartella o disco',onclick:()=>ok(true)},ic('folder'),'In un’altra cartella'):null,h('button',{class:'btn',onclick:row},'Annulla')); nm.focus(); nm.select(); };
+   row(); el.classList.add('wide'); place(); $('#toast').hidden=true; this._lp=L; this.listPrj(L,a); },
  // Salvataggi del progetto in uso: li crea l'utente nei punti importanti e ci si può tornare quando si vuole.
  versBox(){ const box=h('div',{}), ul=h('div',{}), nm=h('input',{type:'text',maxlength:80,placeholder:'Nome, per esempio “Prima del mix”','aria-label':'Nome del salvataggio',disabled:!S.folder,onkeydown:e=>{ if(e.key==='Enter'){ e.preventDefault(); go1(); } }}), btn=h('button',{class:'btn main',disabled:!S.folder,onclick:()=>go1()},'Salva qui');
    const go1=async()=>{ btn.disabled=true; if(await saveVersion(nm.value))nm.value=''; btn.disabled=!S.folder; fill(); };
