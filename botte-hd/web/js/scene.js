@@ -87,8 +87,13 @@ function cuoci(id,R){const A=aria(id),strati=[],luce=Rilievo.pronto();gente();
   const ge={};if(Object.keys(st.gente).length)st.at=genteTinta(st.k<.8?A.neb[0]:'#0a0612',clamp(f*1.1+(st.k<1?.10:0),0,.6));return{k:st.k,segs,gente:st.gente,at:st.at,R:R*q}})}
 const hexA=a=>Math.round(clamp(a,0,1)*255).toString(16).padStart(2,'0');
 const _scena={};
-stageLayers=function(id){if(_scena[id])return _scena[id];for(const k in _scena)delete _scena[k];return _scena[id]=cuoci(id,QUAL.r>1.2?1.5:1)};
-function strato(g,l,cam,t){const ox=-cam*l.k;for(let i=0;i<Math.max(l.segs.length,1);i++){for(const p of l.gente[i]||[]){const x=p.x+ox;if(x<-60||x>VW+60)continue;const e=FOGA,f=.07+p.ph*.05,a=t*f*(1+e*1.4)+p.ph*40,su=e>.18+p.ph*.6||Math.sin(t*.011+p.ph*70)>.93,q=su?(Math.sin(a*2)>0?1:2):0,y=p.y-Math.abs(Math.sin(a))*(2+e*20*(.4+p.ph))*p.s,s=p.s*1.12;const c=l.at[p.i][q];g.drawImage(c,x-48*s+Math.sin(a*.5)*2,y+4-88*s,GENTE.W*s,GENTE.H*s)}
+stageLayers=function(id){if(_scena[id])return _scena[id];for(const k in _scena)delete _scena[k];return _scena[id]=cuoci(id,scalaScena())};
+const scalaScena=()=>QUAL.r>1.2?1.5:QUAL.r<.9?.8:1;
+// A inizio incontro gli strati si rifanno se la grafica è cambiata, così pesano il giusto
+function scenaGiusta(id){const q=_scena[id];if(q&&q.scala!==scalaScena())delete _scena[id];const l=stageLayers(id);l.scala=scalaScena()}
+// Pubblico fermo: strato e persone fusi in un'immagine sola
+function fuso(l){if(l.fus)return l.fus;const W=Math.max(...l.segs.filter(Boolean).map(s=>s.x+s.w),VW),R=Math.min(1,l.R),c=mk(W*R,VH*R),g=c.getContext('2d');g.scale(R,R);for(let i=0;i<Math.max(l.segs.length,1);i++){for(const p of l.gente[i]||[]){const s=p.s*1.12;g.drawImage(l.at[p.i][p.ph>.8?1:0],p.x-48*s,p.y+4-88*s,GENTE.W*s,GENTE.H*s)}const S=l.segs[i];if(S)g.drawImage(S.c,S.x,S.y,S.w,S.h)}return l.fus={c,W}}
+function strato(g,l,cam,t){const ox=-cam*l.k;if(!QUAL.folla&&l.at){const f=fuso(l);g.drawImage(f.c,ox,0,f.W,VH);return}for(let i=0;i<Math.max(l.segs.length,1);i++){for(const p of l.gente[i]||[]){const x=p.x+ox;if(x<-60||x>VW+60)continue;const e=FOGA,f=.07+p.ph*.05,a=t*f*(1+e*1.4)+p.ph*40,su=e>.18+p.ph*.6||Math.sin(t*.011+p.ph*70)>.93,q=su?(Math.sin(a*2)>0?1:2):0,y=p.y-Math.abs(Math.sin(a))*(2+e*20*(.4+p.ph))*p.s,s=p.s*1.12;const c=l.at[p.i][q];g.drawImage(c,x-48*s+Math.sin(a*.5)*2,y+4-88*s,GENTE.W*s,GENTE.H*s)}
   const S=l.segs[i];if(S&&S.x+ox<VW&&S.x+S.w+ox>0)g.drawImage(S.c,S.x+ox,S.y,S.w,S.h)}}
 // --- atmosfera ---
 const add=(g,f)=>{const o=g.globalCompositeOperation,a=g.globalAlpha;g.globalCompositeOperation='lighter';f();g.globalCompositeOperation=o;g.globalAlpha=a};
@@ -148,7 +153,7 @@ function primo(id){const A=aria(id),k=A.fp;if(_fp[k])return _fp[k];const S=.25,W
  const o=mk(W*S,VH*S),h=o.getContext('2d');for(const[x,y]of[[-1.6,0],[1.6,0],[0,-1.6],[0,1.6],[0,0]]){h.globalAlpha=.42;h.drawImage(c,x,y)}return _fp[k]={c:o,W}}
 function primoPiano(g,id,cam,t){const p=primo(id),x=-cam*1.62-Math.sin(t*.01)*3,y=['teste','fotografi','bandiere'].includes(aria(id).fp)?18-Math.abs(Math.sin(t*.07))*(3+FOGA*20):0;g.globalAlpha=.86;g.drawImage(p.c,x,y,p.W,VH);g.globalAlpha=1}
 drawStage=function(g,id,cam,t){const A=aria(id),v=VIVE[id],ls=stageLayers(id),X=(x,k)=>x-cam*k;ORA.lampo=(ORA.lampo||0)*.8;
- const dopo={metro:1,galeone:1,lunapark:2,cantiere:1,giungla:2,vulcano:1,luna:1,fondale:2,cimitero:2}[id]??ls.length;ls.forEach((l,i)=>{if(i===dopo&&v){g.save();v(g,X,t);g.restore()}strato(g,l,cam,t);if(!i)cielo(g,A,cam,t);if(i===Math.min(1,ls.length-3)){g.save();raggiL(g,A,t);g.restore()}if(i===ls.length-3){g.save();extra(g,id,A,cam,t);g.restore()}});if(dopo>=ls.length&&v){g.save();v(g,X,t);g.restore()}
- g.save();fariL(g,A,t);g.restore();if(ORA.lampo>.01){g.fillStyle=`rgba(215,228,255,${ORA.lampo})`;g.fillRect(0,0,VW,VH)}};
-miniArena=function(id){if(MINI[id])return MINI[id];const o=mk(320,180),x=fine(o.getContext('2d')),q=_scena[id];if(!q){for(const k in _scena)if(_scena[k].mini)delete _scena[k];_scena[id]=cuoci(id,.34);_scena[id].mini=1}x.scale(.25,.25);const L=ORA.lampo;drawStage(x,id,(STAGE_W-VW)/2,40);ORA.lampo=L;if(!q)delete _scena[id];return MINI[id]=o};
+ const dopo={metro:1,galeone:1,lunapark:2,cantiere:1,giungla:2,vulcano:1,luna:1,fondale:2,cimitero:2}[id]??ls.length;ls.forEach((l,i)=>{if(i===dopo&&v){g.save();v(g,X,t);g.restore()}strato(g,l,cam,t);if(!i&&QUAL.aria)cielo(g,A,cam,t);if(i===Math.min(1,ls.length-3)){if(QUAL.aria>1){g.save();raggiL(g,A,t);g.restore()}}if(i===ls.length-3){if(QUAL.aria){g.save();extra(g,id,A,cam,t);g.restore()}}});if(dopo>=ls.length&&v){g.save();v(g,X,t);g.restore()}
+ if(QUAL.aria>1){g.save();fariL(g,A,t);g.restore()}if(ORA.lampo>.01){g.fillStyle=`rgba(215,228,255,${ORA.lampo})`;g.fillRect(0,0,VW,VH)}};
+miniArena=function(id){if(MINI[id])return MINI[id];const o=mk(320,180),x=fine(o.getContext('2d')),q=_scena[id];if(!q){for(const k in _scena)if(_scena[k].mini)delete _scena[k];_scena[id]=cuoci(id,.34);_scena[id].mini=1}x.scale(.25,.25);const L=ORA.lampo,q0={...QUAL};Object.assign(QUAL,{aria:2,folla:1});drawStage(x,id,(STAGE_W-VW)/2,40);ORA.lampo=L;Object.assign(QUAL,q0);if(!q)delete _scena[id];return MINI[id]=o};
 for(const k in ARIA)RIM[k]=ARIA[k].l.rc;

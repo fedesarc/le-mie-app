@@ -99,7 +99,7 @@ const Rilievo={ok:null,
  tele:{},due(W,H,bg){const k=W+'x'+H+(bg?'b':'');let t=this.tele[k];if(!t){const q=bg?Object.keys(this.tele).filter(z=>z.endsWith('b')):Object.keys(this.tele).filter(z=>!z.endsWith('b')&&!this.tele[z].fisso);if(q.length>3)delete this.tele[q[0]];const c=mk(W,H),n=mk(W,H);t=this.tele[k]={c,n,gc:fine(c.getContext('2d')),gn:mappa(n.getContext('2d'),bg)}}return t},
  figura(W,H,sc,ox,oy,f,o={}){const w=Math.round(W*sc),h=Math.round(H*sc),t=this.due(w,h,o.bg);for(const g of[t.gc,t.gn]){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.save();g.scale(sc,sc);g.translate(ox,oy);_nid=0;try{f(g)}finally{g.restore();MATF=null}}return this.rendi(t.c,t.n,sc,o)}};
 // Lottatore illuminato, pronto da posare sul palco
-let QUAL={r:1,sc:1,post:1,rifl:1,n:2};
+let QUAL={r:1,sc:1,post:1,rifl:1,n:2,aria:2,folla:1,ombra:1,eco:1};
 drawLit=function(g,c,p,o={}){const L=LIT;if(!L.on||!Rilievo.pronto()){drawFighter(fine(g),c,p,o);return null}
  const sc=QUAL.sc,cv=Rilievo.figura(L.w,L.h,sc,L.x,L.y,q=>drawFighter(q,c,p,o),{dir:Math.sign(o.flip||1),luce:o.luce,punti:o.punti,fl:o.fl,flc:o.flc});g.drawImage(cv,-L.x,-L.y,L.w,L.h);return cv};
 Object.assign(LIT,{w:840,h:720,x:420,y:600});
