@@ -1,5 +1,5 @@
-// Service worker della beta - versione 403ffa51cc
-const CACHE = 'botte-beta-403ffa51cc';
+// Service worker della beta - versione 0c6da57be9
+const CACHE = 'botte-beta-0c6da57be9';
 const CORE = [
   "./",
   "index.html",
@@ -11,7 +11,6 @@ const CORE = [
   "js/core.js",
   "js/extra.js",
   "js/faces.js",
-  "js/figura.js",
   "js/fx.js",
   "js/fx2.js",
   "js/input.js",
@@ -21,11 +20,8 @@ const CORE = [
   "js/phone.js",
   "js/photo.js",
   "js/restyling.js",
-  "js/rilievo.js",
-  "js/scene.js",
   "js/sim.js",
   "js/specie.js",
-  "js/spettacolo.js",
   "js/stages.js",
   "js/stili.js",
   "js/themes.js",

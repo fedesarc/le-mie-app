@@ -1,0 +1,42 @@
+{
+  "name": "Botte! HD",
+  "short_name": "Botte! HD",
+  "description": "Botte in Prima Pagina in alta definizione: lottatori realistici, arene animate ed effetti spettacolari.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "orientation": "any",
+  "lang": "it",
+  "dir": "ltr",
+  "theme_color": "#0c090e",
+  "background_color": "#0c090e",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

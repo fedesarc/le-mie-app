@@ -1,0 +1,47 @@
+// ---------- Restyling: tutti i lottatori della casa usano capelli, vestiti, accessori, oggetti ed effetti nuovi ----------
+// Nomi, battute, statistiche e tipo di mosse restano quelli di sempre.
+{const E=(k,c,c2,aura,scia,imp,w='',q=2)=>({k,c,c2,aura,scia,imp,q,w});
+const R={
+ bruno:{hair:{s:'mosso',c:'#4a2a18'},acc:['bandoliera'],accC:'#6b4a2f',out:{glove:'#8f2f1e'},art:{0:'petardo'},fx:E('fiamme','#ff5a1f','#ffd400','fiammata','fuoco','scoppio','CIAK!',3)},
+ poltroni:{hair:{s:'frate',c:'#8d8a86'},beard:{s:'basettoni',c:'#8d8a86'},acc:['fascia','pin'],accC:'#2f9e44',fx:E('banconote','#4fae5a','#ffd400','dorata','doppia','pugnone','AGLI ATTI!')},
+ fulvia:{hair:{s:'mosso',c:'#6a2b86'},lash:4,acc:['ali','earring','necklace'],accC:'#f0b92c',fx:E('petali','#e0182d','#f0b92c','petali','nastro','fiore','BRAVA!')},
+ kevin:{hair:{s:'undercut',c:'#ff5fa2'},glasses:'pixel',acc:['headphones'],accC:'#22c1c3',fx:E('glitch','#7ad13b','#ff3f7f','retino','pixel','retino','VIRALE!')},
+ furio:{beard:{s:'tricheco',c:'#b4451c'},acc:['polsini'],accC:'#e0182d',art:{0:'pizza'},spn:{0:'Pizza Volante'},fx:E('fiamme','#ff7a1f','#ffffff','fiammata','fuoco','schizzo','FUORI!',3)},
+ nives:{hair:{s:'afro',c:'#231512'},lash:2,acc:['fascia'],accC:'#1d6fb8',fx:E('fulmini','#ffe32e','#5ad1ff','elettrica','elettrica','saette','TUONO!',3)},
+ rombo:{hair:{s:'dreads',c:'#1a1210'},beard:{s:'contorno',c:'#1a1210'},glasses:'esagono',acc:['polsini','chain'],accC:'#ffd400',fx:E('note','#e0182d','#ffd400','onde','arcobaleno','onda','YEAH!')},
+ ada:{hair:{s:'frangia',c:'#d8d6d2'},lash:1,acc:['cravatta','earring'],accC:'#a82b3b',fx:E('inchiostro','#187a5b','#e0182d','retino','inchiostro','bersaglio','DECRETO!')},
+ tonino:{hair:{s:'mohawk',c:'#1a1210'},beard:{s:'sottili',c:'#1a1210'},acc:['polsini'],accC:'#ffd400',fx:E('coriandoli','#1d6fb8','#ffffff','raggi','doppia','bersaglio','GOOOL!')},
+ cavillo:{beard:{s:'mosca',c:'#2a2622'},acc:['zaino','pin'],accC:'#6b4a2f',fx:E('inchiostro','#7a3ea1','#ffd400','ombra','inchiostro','esclama','OBIEZIONE')},
+ lola:{hair:{s:'codini',c:'#f2c94c'},lash:3,acc:['ali','earring'],accC:'#22c1c3',fx:E('cuori','#ff5fa2','#22c1c3','anelli','cuori','cuore','LALALÀ!')},
+ teresa:{out:{t:'cardigan'},glasses:'farfalla',lash:1,art:{0:'teiera'},spn:{0:'Tè delle Cinque'},fx:E('petali','#ff8fb8','#f3e2b8','petali','doppia','nuvola','MANGIA!')},
+ ercole:{hair:{s:'undercut',c:'#2b1a12'},out:{t:'lucha',c2:'#ffd400'},beard:{s:'contorno',c:'#2b1a12'},acc:['cintura'],accC:'#17130f',fx:E('scintille','#ff7a1f','#fff4c2','elettrica','fuoco','pugnone','ANCORA!',3)},
+ max:{beard:{s:'sottili',c:'#c9a24a'},acc:['bowtie'],accC:'#ffd400',supArt:'stella',fx:E('coriandoli','#ffd400','#7a3ea1','dorata','stelline','girandola','ESATTO!',3)},
+ pixel:{hair:{s:'frangia',c:'#22c1c3'},lash:2,glasses:'laser',acc:['zaino','headphones'],accC:'#ff5fa2',fx:E('pixel','#22c1c3','#ff5fa2','retino','pixel','retino','GG!')},
+ bislacco:{beard:{s:'forcuta',c:'#3a2618'},fx:E('fumo','#a88be0','#e0182d','ombra','eco','girandola','PUF!',3)},
+ ringo:{hair:{s:'leonino',c:'#3a2618'},beard:{s:'handlebar',c:'#3a2618'},acc:['chitarra','chain'],accC:'#e0182d',fx:E('note','#e0182d','#ffd400','onde','fuoco','esclama','ROCK!',3)},
+ galassia:{hat:{s:'aureola',c:'#ffd400'},beard:{s:'lunga',c:'#b9b6c9'},acc:['medal'],fx:E('stelle','#7f8bff','#ffd400','orbite','stelline','bersaglio','ASTRI!')},
+ gelida:{hair:{s:'treccia',c:'#f0eeea'},lash:4,fx:E('neve','#bfefff','#8f7bff','cristalli','ghiaccio','spuntoni','BRR!')},
+ direttore:{beard:{s:'tricheco',c:'#f0eeea'},acc:['bandoliera'],accC:'#6b4a2f',fx:E('inchiostro','#e0182d','#ffd400','ombra','inchiostro','esclama','EXTRA!',3)},
+ gino:{beard:{s:'tricheco',c:'#8d8a86'},acc:['cintura'],accC:'#f0b92c',fx:E('scintille','#e0182d','#f0b92c','raggi','eco','pugnone','DING!')},
+ mattonella:{hair:{s:'samurai',c:'#17130f'},lash:1,fx:E('foglie','#e0182d','#f0b92c','petali','nastro','crepa','KIAI!')},
+ olaf:{beard:{s:'trecce',c:'#b4451c'},hair:{s:'treccia',c:'#b4451c'},out:{t:'armatura',c1:'#8d939c',c2:'#c9a24a'},fx:E('fulmini','#5ad1ff','#ffffff','elettrica','elettrica','crepa','ODINO!',3)},
+ katia:{out:{t:'salopette',c1:'#3f5f8a',c2:'#ff7a1f'},glasses:'saldatore',lash:1,hair:{s:'codini',c:'#6a4023'},fx:E('scintille','#ffb300','#ffffff','fumo','doppia','crepa','CANTIERE!')},
+ nevio:{hat:{s:'casco',c:'#e0182d'},acc:['zaino'],accC:'#ffd400',fx:E('neve','#5affc8','#8f7bff','boreale','ghiaccio','vetro','PISTA!')},
+ cerotti:{hair:{s:'afro',c:'#231512'},lash:2,acc:['bandoliera','necklace'],accC:'#e0182d',fx:E('bolle','#22c1c3','#ffffff','anelli','doppia','cuore','AHIA!')},
+ tex:{hair:{s:'mosso',c:'#6a4023'},out:{t:'poncho',c1:'#7a4a26',c2:'#ffd400',c3:'#e0182d'},acc:['bandoliera'],fx:E('fumo','#c9a878','#fff3d0','fumo','doppia','nuvola','BANG!')},
+ wanda:{hair:{s:'leonino',c:'#c2300f'},lash:3,acc:['ghirlanda','earring'],accC:'#ff5fa2',fx:E('stelle','#ffd400','#0f7d7a','raggi','nastro','fiore','OLÉ!',3)},
+ ciro:{glasses:'thick',beard:{s:'stubble',c:'#231512'},acc:['bandoliera'],accC:'#6b4a2f',fx:E('inchiostro','#2b2b45','#e0182d','retino','inchiostro','esclama','SCOOP!')},
+ greta:{hair:{s:'emo',c:'#17130f'},glasses:'tred',lash:4,fx:E('fumo','#a3123f','#f0b92c','alone','eco','vetro','BOCCIATO!')},
+ remo:{beard:{s:'lunga',c:'#e9e6e0'},hat:{s:'marinaio',c:'#1d3a5a'},acc:['pappagallo'],fx:E('bolle','#22c1c3','#1d6fb8','vortice','veleno','onda','ABBOCCA!')},
+ zoe:{hair:{s:'dreads',c:'#ff5fa2'},lash:2,glasses:'fiore',acc:['polsini','headphones'],accC:'#ffd400',fx:E('note','#b06bff','#22c1c3','onde','arcobaleno','girandola','DROP!',3)},
+ lavastov:{acc:['cintura'],accC:'#ffd400',fx:E('bolle','#22c1c3','#ffffff','vortice','eco','schizzo','CLANG!')},
+ zorp:{acc:['zaino'],accC:'#22c1c3',fx:E('stelle','#8fd16a','#7a3ea1','orbite','stelline','bersaglio','ZORP!')},
+ mascella:{acc:['bandoliera','chain'],accC:'#e0182d',fx:E('scintille','#e8963e','#17130f','ombra','eco','vetro','MIAO!')},
+ mannaggia:{acc:['polsini'],accC:'#a3123f',fx:E('fumo','#8f7bff','#5affc8','boreale','eco','pugnone','AUUUH!',3)},
+ costola:{acc:['ghirlanda'],accC:'#ff7a1f',fx:E('petali','#ff7a1f','#ff5fa2','petali','veleno','fiore','CRIC CROC')},
+ piumino:{fx:E('neve','#ffffff','#5a9fe0','cristalli','ghiaccio','spuntoni','GROAR!',3)},
+ brace:{acc:['polsini'],accC:'#e0182d',lash:3,fx:E('fiamme','#7ad13b','#ffd400','fiammata','fuoco','scoppio','SFRIGGE!',3)},
+ tentacoli:{fx:E('inchiostro','#c2567f','#22c1c3','fumo','veleno','schizzo','BLUB!',3)}
+};
+for(const[id,r]of Object.entries(R)){const c=ROSTER.find(q=>q.id===id);if(!c)continue;for(const k of['hair','beard','hat','glasses','lash','acc','accC','fx'])if(r[k]!==undefined)c[k]=r[k];if(r.out)Object.assign(c.out,r.out);
+ for(const i in r.art||{})c.sp[i].art=r.art[i];for(const i in r.spn||{})c.sp[i].name=r.spn[i]}}
