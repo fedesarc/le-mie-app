@@ -26,7 +26,7 @@ const Phones={on:false,code:'',sl:[],err:'',
 };
 // Lato telefono
 const Tel={touch:0,last:-1,q:0,
- async start(code){code=telCode(code);if(!code){UI.toast('Scrivi il codice che vedi sul gioco');return}this.stop();this.code=code;this.live=1;this.id=store.get('tel','')||Math.random().toString(36).slice(2,14);store.set('tel',this.id);UI.show('phone');Snd.music('');this.say('Mi collego…');this.wake();this.iv=setInterval(()=>this.tick(),40);this.connect()},
+ async start(code){code=telCode(code);if(!code){UI.toast('Scrivi il codice che vedi sul gioco');return}this.stop();this.code=code;this.live=1;this.id=store.get('tel','')||Math.random().toString(36).slice(2,14);store.set('tel',this.id);document.activeElement?.blur?.();UI.show('phone');Snd.music('');this.say('Mi collego…');this.wake();this.iv=setInterval(()=>this.tick(),40);this.connect()},
  stop(){this.live=0;clearInterval(this.iv);clearTimeout(this.rt);try{this.p?.destroy()}catch{}try{this.off?.();this.nr?.leave()}catch{}this.p=this.c=this.nr=this.off=null;this.slot=-1;this.touch=0;try{this.lock?.release()}catch{}this.lock=null},
  say(s,i=-1){$('telst').textContent=s;$('phone').style.setProperty('--tc',i>=0?TEL_COL[i]:'#17130f');$('phone').classList.toggle('live',i>=0)},
  ok(i){if(this.slot!==i)try{navigator.vibrate?.(40)}catch{}this.slot=i;this.say('Telefono '+(i+1)+' collegato',i)},

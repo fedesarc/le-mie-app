@@ -48,10 +48,21 @@ const Input={
  name(d){return d==='any'?'Tutti i comandi':d==='kb1'?'Tastiera sinistra':d==='kb2'?'Tastiera destra':d==='touch'?'Schermo tattile':d.startsWith('tel')?'Telefono '+(+d.slice(3)+1):(()=>{const p=this.raw().find(p=>'pad'+p.index===d);return p?`${this.padType(p).n} ${p.index+1}`:'Controller'})()},
  labels(d){if(d==='kb1')return['F','G','V','B','Spazio','H'];if(d==='kb2')return['K / 4','L / 5',', / 1','. / 2','- / 0','P'];if(d==='touch'||d.startsWith('tel'))return['P','PP','C','CC','S','SUPER'];const p=this.raw().find(p=>'pad'+p.index===d);return p?this.padType(p).l:[]},
  rumble(h){Phones.rumble(h);for(const p of this.raw())p.vibrationActuator?.playEffect?.('dual-rumble',{duration:70+h*60,strongMagnitude:.3+h*.3,weakMagnitude:.4}).catch(()=>{})},
- touchUI(){this.bind(this,$('tpad'),$('tknob'),'#tbtn button');this.bind(Tel,$('ppad'),$('pknob'),'#pbtn button,#pstart',()=>Tel.push())},
+ touchUI(){NoZoom.init();this.bind(this,$('tpad'),$('tknob'),'#tbtn button');this.bind(Tel,$('ppad'),$('pknob'),'#pbtn button,#pstart',()=>Tel.push())},
  bind(o,pad,knob,sel,ch=()=>{}){let id=null;const mv=e=>{const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;let b=0;if(Math.hypot(x,y)>.26){const a=Math.atan2(y,x);if(Math.cos(a)>.38)b|=B.R;if(Math.cos(a)<-.38)b|=B.L;if(Math.sin(a)<-.5)b|=B.U;if(Math.sin(a)>.42)b|=B.D}o.touch=o.touch&~15|b;knob.style.transform=`translate(${clamp(x,-1,1)*r.width*.24}px,${clamp(y,-1,1)*r.height*.24}px)`;ch()};
   pad.addEventListener('pointerdown',e=>{id=e.pointerId;try{pad.setPointerCapture(id)}catch{}mv(e);e.preventDefault()});pad.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});const up=e=>{if(e.pointerId===id){id=null;o.touch&=~15;knob.style.transform='';ch()}};pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
   for(const b of document.querySelectorAll(sel)){const v=+b.dataset.b;let t0=0,down=0;const on=e=>{down=1;t0=performance.now();o.touch|=v;b.classList.add('on');ch();e.preventDefault()},off=()=>{if(!down)return;down=0;const w=90-(performance.now()-t0),clr=()=>{if(!down){o.touch&=~v;b.classList.remove('on');ch()}};w>0?setTimeout(clr,w):clr()};b.addEventListener('pointerdown',on);for(const k of['pointerup','pointercancel','pointerleave'])b.addEventListener(k,off);b.addEventListener('contextmenu',e=>e.preventDefault())}}
+};
+// ---------- Niente zoom mentre si gioca col tocco ----------
+// Safari su iPhone ignora «user-scalable=no»: pizzico e doppio tocco vanno fermati a mano. Se la pagina resta comunque ingrandita, la schermata si adatta alla parte visibile.
+const NoZoom={on(){return UI.scr==='phone'||UI.scr==='game'},
+ init(){const o={passive:false,capture:true},stop=e=>{if(this.on()&&e.cancelable)e.preventDefault()};
+  for(const k of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(k,stop,o);
+  document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest?.('.modal'))stop(e)},o);
+  // I pulsanti normali (Esci, Pausa, finestre) devono ancora ricevere il clic
+  for(const k of['touchstart','touchend'])document.addEventListener(k,e=>{if(!e.target.closest?.('.modal,#pexit,#pz'))stop(e)},o);
+  const v=window.visualViewport;if(v)for(const k of['resize','scroll'])v.addEventListener(k,()=>this.fit());addEventListener('orientationchange',()=>setTimeout(()=>this.fit(),350))},
+ fit(){const v=window.visualViewport;if(!v)return;for(const id of['phone','game']){const s=$(id).style,z=UI.scr===id&&v.scale>1.01;s.transformOrigin=z?'0 0':'';s.transform=z?`translate(${v.offsetLeft}px,${v.offsetTop}px) scale(${1/v.scale})`:''}}
 };
 // ---------- Schermi esterni ----------
 const Displays={list:[],wireless:null,
