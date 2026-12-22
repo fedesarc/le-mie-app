@@ -298,6 +298,6 @@ handsOf=function(f){const c=f.c,m=movOf(c),h=['f','f'],di=s=>{if(s){h[0]=s[0];h[
  else if(['hit','launch','down','ko','lose','air'].includes(f.st))di('oo');
  if(GLOVED(c))h[0]=h[1]='g';return h};
 // Durante le capriole la testa non deve finire sotto il pavimento: quanto alzare il corpo, data l'altezza da terra
-const alzata=(p,alt)=>{const a=p[14];if(!(a>.05))return 0;const c=Math.cos(a),s=Math.sin(a),sx=p[0]+Math.sin(p[2])*96,sy=p[1]-Math.cos(p[2])*96;let m=0;for(const[x,y,r]of[[sx+p[3]+8,sy+p[4]-52,56],[p[0],p[1],26],[p[10],p[11],6],[p[12],p[13],6]])m=Math.max(m,x*s+(y+90)*c-90-24*Math.min(1,a)+r);return Math.max(0,m+alt)};
+let alzata=(p,alt)=>{const a=p[14];if(!(a>.05))return 0;const c=Math.cos(a),s=Math.sin(a),sx=p[0]+Math.sin(p[2])*96,sy=p[1]-Math.cos(p[2])*96;let m=0;for(const[x,y,r]of[[sx+p[3]+8,sy+p[4]-52,56],[p[0],p[1],26],[p[10],p[11],6],[p[12],p[13],6]])m=Math.max(m,x*s+(y+90)*c-90-24*Math.min(1,a)+r);return Math.max(0,m+alt)};
 // Le prove cercano qui eventuali nomi sbagliati nelle tabelle
 const movErrori=()=>{const e=[],T1=(id,r)=>{for(const v of VOCI)for(const x of String(r[v]).split('/'))if(!TAB[v][x])e.push(id+' '+v+' '+x);if(r.h)for(const k in r.h)if(!HITS[r.h[k]])e.push(id+' '+k+' '+r.h[k]);if(r.win&&!WINS[r.win])e.push(id+' win '+r.win)};for(const k in CASA)T1(k,CASA[k]);for(const k in STILE)T1(k,STILE[k]);return e};

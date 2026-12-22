@@ -74,7 +74,7 @@ function poseOf(f,time,ph=0){
 function cap(g,a,b,r1,r2){const d=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.arc(a[0],a[1],r1,d+Math.PI/2,d-Math.PI/2);g.arc(b[0],b[1],r2,d-Math.PI/2,d+Math.PI/2);g.closePath();g.fill()}
 function ik(a,b,l1,l2,bend){let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01;const s=d>(l1+l2)*.985?d/((l1+l2)*.985):1;l1*=s;l2*=s;
  const A=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1))*bend,g=Math.atan2(dy,dx);return[a[0]+Math.cos(g+A)*l1,a[1]+Math.sin(g+A)*l1]}
-const OL=4.5;
+let OL=1.2; // contorno sottile: il volume lo dà la luce (rilievo.js)
 function ell(g,x,y,rx,ry,col,rot=0,ol=0){if(ol){g.fillStyle=INK;g.beginPath();g.ellipse(x,y,rx+ol,ry+ol,rot,0,TAU);g.fill()}g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,TAU);g.fill()}
 function path(g,pts,close=true){g.beginPath();pts.forEach((p,i)=>{if(!i)g.moveTo(p[0],p[1]);else if(p.length===2)g.lineTo(p[0],p[1]);else if(p.length===4)g.quadraticCurveTo(...p);else g.bezierCurveTo(...p)});if(close)g.closePath()}
 function ink(g,col,w=OL){if(col){g.fillStyle=col;g.fill()}g.strokeStyle=INK;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke()}

@@ -12,7 +12,7 @@ const mattonelle=(g,a,b,riga='rgba(23,19,15,.35)')=>{const Y=[550,572,600,636,68
 const terra=(g,c1,c2,macchia,seme=4)=>{g.fillStyle=grad(g,545,VH,c1,c2);g.fillRect(0,550,g.w,VH);const q=rng(seme);for(let i=0;i<110;i++)ell(g,q()*g.w,562+q()*152,4+q()*12,2+q()*3,macchia);g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.moveTo(0,552);for(let x=0;x<g.w;x+=70)g.quadraticCurveTo(x+35,544+q()*8,x+70,552);g.stroke()};
 const folla=(g,y,passo,s,seme,buio=0,salta=()=>false)=>{const r=rng(seme);for(let x=20;x<g.w;x+=passo)if(!salta(x))person(g,x+r()*10,y+r()*14,s,r,buio)};
 const testo=(g,s,x,y,px,c,ombra)=>{g.font=px+'px Titolo';g.textAlign='center';if(ombra){g.fillStyle=ombra;g.fillText(s,x+4,y+5)}g.fillStyle=c;g.fillText(s,x,y)};
-const nuvola=(g,x,y,s,c)=>{for(const[a,b,q]of[[0,0,40],[46,-16,52],[96,-2,40],[50,10,48]])ell(g,x+a*s,y+b*s,q*s,q*s*.66,c)};
+const nuvola=(g,x,y,s,c)=>{if(!String(c).startsWith('rgba')&&typeof ARIA!=='undefined')return;for(const[a,b,q]of[[0,0,40],[46,-16,52],[96,-2,40],[50,10,48]])ell(g,x+a*s,y+b*s,q*s,q*s*.66,c)}; // le nuvole vere le disegna scene.js
 const stelle=(g,n,h,seme=2)=>{const r=rng(seme);g.fillStyle='#fff';for(let i=0;i<n;i++){const s=1+r()*2.6;g.fillRect(r()*g.w,r()*h,s,s)}};
 Object.assign(BUILD,{
  metro(L){let g=L(.4);g.fillStyle='#e9e4d4';g.fillRect(0,0,g.w,VH);g.strokeStyle='#c9c2ae';g.lineWidth=3;for(let y=0;y<420;y+=30){g.beginPath();g.moveTo(0,y);g.lineTo(g.w,y);for(let x=(y/30%2)*30;x<g.w;x+=60){g.moveTo(x,y);g.lineTo(x,y+30)}g.stroke()}rect(g,0,96,g.w,46,'#1d6fb8',5);for(let x=170;x<g.w;x+=520)testo(g,'SCONQUASSO',x+90,132,36,'#fff');rect(g,0,0,g.w,40,'#3a3540',5);for(let x=30;x<g.w;x+=210)rect(g,x,34,130,14,'#fffbe0',4);

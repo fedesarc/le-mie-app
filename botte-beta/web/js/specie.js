@@ -1,6 +1,6 @@
 // ---------- Lottatori non umani ----------
 // Ogni specie disegna testa, muso e coda; vestiti, cappelli e occhiali restano gli stessi
-const eyeS=(g,x,y,rx,ry,ex,o={})=>{g.lineCap='round';
+let eyeS=(g,x,y,rx,ry,ex,o={})=>{g.lineCap='round';
  if(ex==='k'){g.strokeStyle=o.l||INK;g.lineWidth=5.5;g.beginPath();g.moveTo(x-8,y-8);g.lineTo(x+8,y+8);g.moveTo(x+8,y-8);g.lineTo(x-8,y+8);g.stroke();return}
  if(ex==='h'||ex==='b'){g.strokeStyle=o.l||INK;g.lineWidth=5;g.beginPath();if(ex==='h'){g.moveTo(x-9,y-6);g.lineTo(x+6,y);g.lineTo(x-9,y+7)}else{g.moveTo(x-rx*.8,y);g.quadraticCurveTo(x,y+5,x+rx*.8,y)}g.stroke();return}
  ell(g,x,y,rx,ry,o.w||'#fff',0,3.5);if(o.slit){ell(g,x+2,y,rx*.7,ry*.85,o.i||'#7ad13b');ell(g,x+3,y,2.8,ry*.78,INK)}else{ell(g,x+3,y+1,rx*.48,ry*.5,o.i||INK);if(o.i)ell(g,x+3.5,y+1,rx*.26,ry*.28,INK)}ell(g,x+5,y-ry*.3,2.2,2.4,'#fff');
