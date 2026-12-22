@@ -1,5 +1,5 @@
-// Service worker generato da prepara.py - versione 7483957821
-const CACHE = 'botte-in-prima-pagina-7483957821';
+// Service worker generato da prepara.py - versione bb537bdd1d
+const CACHE = 'botte-in-prima-pagina-bb537bdd1d';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png'];

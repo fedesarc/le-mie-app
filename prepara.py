@@ -29,6 +29,7 @@ APPS = [
         "name": "Botte in Prima Pagina",
         "short": "Botte!",
         "pkg": "botte-in-prima-pagina",
+        "web_id": "/le-mie-app/botte/",
         "app_id": "app.botte.primapagina",
         "theme": "#ffd400",
         "bg": "#ffd400",
@@ -229,7 +230,8 @@ def build(cfg: dict) -> None:
         "name": cfg["name"],
         "short_name": cfg["short"],
         "description": desc,
-        "id": "./",
+        # si calcola dalla radice del dominio, non dalla cartella: deve essere diverso per ogni app
+        "id": cfg.get("web_id", "./"),
         "start_url": "./",
         "scope": "./",
         "display": "standalone",

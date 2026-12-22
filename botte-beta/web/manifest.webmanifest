@@ -2,7 +2,7 @@
   "name": "Botte! (BetaTest)",
   "short_name": "Botte! Beta",
   "description": "Versione di prova di Botte in Prima Pagina: lottatori, movimenti e creazione dei personaggi rinnovati.",
-  "id": "./",
+  "id": "/le-mie-app/botte-beta/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

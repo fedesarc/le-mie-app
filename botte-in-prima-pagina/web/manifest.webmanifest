@@ -2,7 +2,7 @@
   "name": "Botte in Prima Pagina",
   "short_name": "Botte!",
   "description": "Picchiaduro a incontri originale in italiano per browser, con caricature di tipi inventati: il politico, la diva, lo chef della tv. Si gioca da soli, in 2 o 4 sullo stesso schermo, oppure online in stanze con password, anche 2 contro 2. Si creano nuovi lottatori da una foto. Grafica a fumetto da giornale scandalistico, gialla, rossa e nera.",
-  "id": "./",
+  "id": "/le-mie-app/botte/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

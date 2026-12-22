@@ -1,5 +1,5 @@
-// Service worker della beta - versione 0c6da57be9
-const CACHE = 'botte-beta-0c6da57be9';
+// Service worker della beta - versione 09a6c6764e
+const CACHE = 'botte-beta-09a6c6764e';
 const CORE = [
   "./",
   "index.html",
