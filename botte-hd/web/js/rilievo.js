@@ -78,6 +78,7 @@ void main(){vec4 c=texture2D(C,v);if(c.a<.01){gl_FragColor=vec4(0.);return;}vec3
  col+=kc*sp*(m==4.?a+.3:vec3(1.));
  float fr=pow(1.-clamp(n.z,0.,1.),2.1);
  if(bg<.5){float bk=clamp(.35+.65*n.y,0.,1.)*(.55+.45*abs(n.x));col+=rc*fr*bk*(m==1.?.75:m==2.?.7:.8)*(1.-s.z*.7);col+=ac*fr*.10;}
+ if(m==5.&&bg<.5)col=mix(col,a*1.04+kc*sp*.6,.72);
  for(int i=0;i<4;i++){if(lc[i].a>0.){vec3 L=vec3(lp[i].xy-u,lp[i].z);float d=length(L);L/=d;float at=lc[i].a/(1.+d*d*.00004);col+=lc[i].rgb*at*(a*.85+.15)*(max(dot(n,L),0.)+pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),20.)*spc*1.5);}}
  col=mix(col,flc,fl);col=max(col,0.);col=col/(1.+max(max(col.r,max(col.g,col.b))-.82,0.)*.75);
  gl_FragColor=vec4(min(col,1.)*c.a,c.a);}`;
