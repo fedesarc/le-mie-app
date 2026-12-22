@@ -248,7 +248,7 @@ def build(cfg: dict) -> None:
         # versione.json: l'app per computer lo legge da GitHub Pages e scarica solo i file cambiati.
         # "nativo" = impronta del motore nativo: se cambia, la pagina nuova vuole il nuovo installer.
         h = hashlib.sha256()
-        for n in ["preload.js", "audio-nativo.js", "motore-audio.js"]:
+        for n in ["preload.js", "audio-nativo.js", "motore-audio.js", "finestra.js"]:
             f = base / "desktop" / n
             h.update(n.encode() + b"\0" + (f.read_bytes() if f.exists() else b""))
         files = {}
