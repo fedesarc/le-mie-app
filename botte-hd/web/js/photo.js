@@ -16,8 +16,9 @@ const Photo={ready:null,cv:null,faces:[],
   for(const[s,t]of[[416,.45],[608,.42],[800,.4]])await run(this.cv,0,0,1,s,t);
   // foto di gruppo: i visi piccoli si vedono meglio ingrandendo la foto a pezzi
   const big=Math.max(0,...all.map(f=>f.box.width))/Math.min(W,H);if(big<.3&&Math.max(W,H)>500){const n=W>H*1.25?[3,2]:H>W*1.25?[2,3]:[2,2],tw=W/n[0]*1.28,th=H/n[1]*1.28;for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const x=clamp(W/n[0]*(i+.5)-tw/2,0,W-tw),y=clamp(H/n[1]*(j+.5)-th/2,0,H-th),k=900/Math.max(tw,th),c=mk(tw*k|0,th*k|0);c.getContext('2d').drawImage(this.cv,x,y,tw,th,0,0,c.width,c.height);await run(c,x,y,k,608,.5)}}
-  const iou=(a,b)=>{const w=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),h=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);return w>0&&h>0?w*h/Math.min(a.width*a.height,b.width*b.height):0},l=[];for(const f of all.sort((a,b)=>b.score-a.score))if(f.box.width>20&&!l.some(e=>iou(e.box,f.box)>.35))l.push(f);const mx=Math.max(0,...l.map(f=>f.box.width));
-  this.faces=l.filter(f=>f.box.width>mx*.22).sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height).slice(0,12).sort((a,b)=>a.box.x-b.box.x);return this.faces},
+  const iou=(a,b)=>{const w=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),h=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);return w>0&&h>0?w*h/Math.min(a.width*a.height,b.width*b.height):0},l=[];for(const f of all.sort((a,b)=>b.score-a.score))if(f.box.width>20&&!l.some(e=>iou(e.box,f.box)>.35))l.push(f);const mx=Math.max(0,...l.map(f=>f.box.width)),ok=l[0];
+  // accanto a un volto sicuro, uno grande ma molto incerto è quasi sempre una pianta o un oggetto
+  this.faces=l.filter(f=>f.box.width>mx*.22&&!(ok.score>.9&&f.score<.62&&f.box.width>ok.box.width*.5)).sort((a,b)=>b.box.width*b.box.height-a.box.width*a.box.height).slice(0,12).sort((a,b)=>a.box.x-b.box.x);return this.faces},
  manual(cx,cy,r){return{pts:MEANFACE.map(([x,y])=>[cx+x*r*2,cy-r*.2+y*r*2]),box:{x:cx-r,y:cy-r,width:2*r,height:2*r},man:1}},
  data(){return this.px||(this.px=this.cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,this.cv.width,this.cv.height))},
  at(x,y){const d=this.data(),X=clamp(x|0,0,d.width-1),Y=clamp(y|0,0,d.height-1),i=(Y*d.width+X)*4;return[d.data[i],d.data[i+1],d.data[i+2]]},

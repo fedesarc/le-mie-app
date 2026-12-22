@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione e13cfe465f
-const CACHE = 'botte-hd-e13cfe465f';
+// Service worker di Botte! HD - versione e744cb61f9
+const CACHE = 'botte-hd-e744cb61f9';
 const CORE = [
   "./",
   "index.html",
@@ -19,6 +19,7 @@ const CORE = [
   "js/movenze.js",
   "js/moves.js",
   "js/net.js",
+  "js/occhio.js",
   "js/phone.js",
   "js/photo.js",
   "js/restyling.js",
@@ -56,6 +57,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // i modelli del riconoscimento sono grandi: li conserva la pagina, una volta sola
+  if (/\/ia\/[^?]*\.(onnx|wasm)$/.test(new URL(req.url).pathname)) return;
   const same = new URL(req.url).origin === location.origin;
   if (!same && !CDN.some(p => req.url.startsWith(p))) return;
   e.respondWith(fetch(req, same ? { cache: 'no-cache' } : undefined).then(r => {
