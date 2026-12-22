@@ -47,6 +47,8 @@ APPS = [
         "name": "Presa diretta",
         # cartella dei dati dell'app desktop: resta quella del vecchio nome, così non si perde niente
         "data_dir": "Presa diretta 2",
+        # nomi usati in passato: i loro collegamenti su Windows vengono tolti all'installazione
+        "old_names": ["Presa diretta 2", "presa-diretta", "Presa Diretta"],
         "short": "Presa diretta",
         "pkg": "presa-diretta",
         "app_id": "app.presadiretta.recorder",
@@ -272,6 +274,14 @@ def build(cfg: dict) -> None:
     shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest"))
     (desk / "build").mkdir(parents=True, exist_ok=True)
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
+    # Windows: collegamento sul desktop con il nome giusto; toglie quelli vecchi con altri nomi
+    old = [n for n in cfg.get("old_names", []) if n != cfg["name"]]
+    (desk / "build" / "installer.nsh").write_text(
+        "!macro customInstall\n"
+        + "".join(f'  Delete "$DESKTOP\\{n}.lnk"\n  Delete "$SMPROGRAMS\\{n}.lnk"\n' for n in old)
+        + f'  Delete "$DESKTOP\\{cfg["name"]}.lnk"\n'
+        + f'  CreateShortCut "$DESKTOP\\{cfg["name"]}.lnk" "$INSTDIR\\${{PRODUCT_FILENAME}}.exe"\n'
+        + "!macroend\n", encoding="utf-8")
     userdata = (f"app.setPath('userData', path.join(app.getPath('appData'), {json.dumps(cfg['data_dir'])}));\n" if cfg.get("data_dir") else "")
     nat = cfg.get("native_audio")
     au = cfg.get("auto_update")
@@ -321,7 +331,8 @@ def build(cfg: dict) -> None:
                 },
             },
             "win": {"target": [{"target": "nsis", "arch": cfg.get("win_arch", ["x64", "arm64"])}, {"target": "portable", "arch": ["x64"]}]},
-            "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"]},
+            "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"],
+                     "createDesktopShortcut": "always", "createStartMenuShortcut": True, "include": "build/installer.nsh"},
             "linux": {"target": [{"target": "AppImage", "arch": ["x64", "arm64"]}], "category": cfg["linux_category"]},
         },
     }
