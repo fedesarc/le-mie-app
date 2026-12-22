@@ -1,3 +1,5 @@
+// Musiche delle arene nuove: seme, velocità, tonalità, accordi, stile
+const BRANI={metro:[81,132,41,[0,5,3,6],'drive'],ring:[83,140,45,[0,3,4,4],'drive'],cucina:[87,142,43,[0,4,5,3],'polka'],castello:[89,96,38,[0,5,6,4],'march'],luna:[97,104,40,[0,6,5,3],'drive'],neve:[101,122,47,[0,3,4,3],'polka'],giungla:[103,126,41,[0,6,0,4],'funk'],galeone:[107,136,43,[0,6,5,4],'polka'],disco:[109,124,45,[0,5,3,4],'drive'],lunapark:[113,144,48,[0,4,3,4],'polka'],cantiere:[127,112,40,[0,3,6,4],'march'],fondale:[131,92,45,[0,5,3,4],'shuffle'],cimitero:[137,100,37,[0,1,5,4],'march'],ufficio:[139,108,43,[0,4,0,3],'shuffle'],vulcano:[149,146,36,[0,1,6,4],'drive'],western:[151,130,40,[0,6,3,4],'shuffle'],stadio:[157,128,46,[0,3,4,0],'march'],super:[163,106,48,[0,5,1,4],'funk']};
 // ---------- Audio sintetizzato: nessun campione esterno ----------
 const Snd={ctx:null,vol:store.get('vol',{m:.5,s:.8}),
  init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const c=this.ctx=new A();this.comp=c.createDynamicsCompressor();this.comp.threshold.value=-14;this.comp.connect(c.destination);this.mg=c.createGain();this.sg=c.createGain();this.mg.connect(this.comp);this.sg.connect(this.comp);this.apply();
@@ -21,8 +23,8 @@ const Snd={ctx:null,vol:store.get('vol',{m:.5,s:.8}),
   case'shutter':this.noise(4200,.05,.6,1);this.noise(2200,.07,.5,1,'bandpass',this.ctx.currentTime+.07);break;case'beep':this.tone(880,880,.12,'sine',.25);break;}},
  // La stessa musica non riparte; quella della home riprende da dove era rimasta
  music(id){if(id===this.want&&this.iv)return;this.want=id;clearInterval(this.iv);this.iv=0;if(!this.ctx||!id)return;
-  const S={menu:[3,112,45,[0,5,3,4],'shuffle'],salotto:[11,124,43,[0,3,4,3],'funk'],aula:[23,104,40,[0,5,6,4],'march'],tappeto:[31,128,45,[0,3,5,4],'funk'],lido:[47,118,48,[0,5,1,4],'shuffle'],piazza:[53,138,45,[0,4,3,4],'polka'],tetti:[67,130,40,[0,5,2,6],'drive'],end:[71,96,48,[0,3,4,0],'shuffle']}[id]||[1,120,45,[0,3,4,0],'funk'];
-  const[seed,bpm,root,ch,sty]=S,r=rng(seed*977),maj=['lido','piazza','salotto','end'].includes(id),sc=maj?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
+  const S={menu:[3,112,45,[0,5,3,4],'shuffle'],salotto:[11,124,43,[0,3,4,3],'funk'],aula:[23,104,40,[0,5,6,4],'march'],tappeto:[31,128,45,[0,3,5,4],'funk'],lido:[47,118,48,[0,5,1,4],'shuffle'],piazza:[53,138,45,[0,4,3,4],'polka'],tetti:[67,130,40,[0,5,2,6],'drive'],end:[71,96,48,[0,3,4,0],'shuffle']}[id]||BRANI[id]||[1,120,45,[0,3,4,0],'funk'];
+  const[seed,bpm,root,ch,sty]=S,r=rng(seed*977),maj=['lido','piazza','salotto','end','neve','lunapark','fondale','stadio','super','ring'].includes(id),sc=maj?[0,2,4,5,7,9,11]:[0,2,3,5,7,8,10];
   const N=d=>root+12*Math.floor(d/7)+sc[((d%7)+7)%7],hz=m=>440*2**((m-69)/12);
   const mel=[...Array(64)].map((_,i)=>r()<(i%4===0?.8:i%2===0?.5:.22)?Math.round(r()*6)+(i%16<8?0:2):null);for(let i=32;i<48;i++)mel[i]=mel[i-32];
   const bass=[...Array(16)].map((_,i)=>sty==='polka'||sty==='march'?(i%4===0?(i%8?4:0):null):i%4===0||r()<.4?(r()<.25?4:r()<.3?7:0):null);

@@ -269,7 +269,7 @@ const lumOf=h=>{const c=hex2rgb(h);return c[0]*.3+c[1]*.59+c[2]*.11};
 function drawFighter(g,c,p,o={}){ // origine ai piedi, guarda a destra
  const z=c.size||1,bk=c.bulk||1,O=c.out,T=O.t,skin=c.skin,time=o.time||0,bn=buildOf(c),b=BUILDS[bn],hk=o.hands||(GLOVED(c)?['g','g']:['f','f']);
  g.save();g.scale(z*(o.flip||1),z);
- if(p[14]){g.translate(0,-24*Math.min(1,Math.abs(p[14])));if(f_spin(p[14])){g.translate(0,-90);g.rotate(p[14]);g.translate(0,90)}else g.rotate(p[14])}
+ if(p[14]){g.translate(0,-(p.up||0)-24*Math.min(1,Math.abs(p[14])));if(f_spin(p[14])){g.translate(0,-90);g.rotate(p[14]);g.translate(0,90)}else g.rotate(p[14])}
  const hip=[p[0],p[1]],L=p[2];
  if(T==='tv'){g.strokeStyle=INK;g.lineWidth=10;g.beginPath();g.moveTo(-30,-90);g.lineTo(-56,0);g.moveTo(30,-90);g.lineTo(56,0);g.stroke();g.translate(p[0]*1.2,-160);g.rotate(L*.5);g.scale(1.3,1.3);drawHead(g,c,o.ex,time);g.restore();return}
  // la corporatura decide la sagoma, il cursore la rifinisce

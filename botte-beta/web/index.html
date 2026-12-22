@@ -175,7 +175,7 @@ p{margin:0}.hid{display:none!important}
 @media(orientation:landscape){body.touch #pz{top:auto;bottom:calc(8px + var(--sb))}}
 @media(orientation:portrait){body.touch #game.on{place-items:start center;padding-top:calc(56px + var(--st))}body.touch #tpad{bottom:calc(60px + var(--sb))}body.touch #tbtn{bottom:calc(56px + var(--sb))}}
 @media(max-width:380px){#tbtn{grid-template-columns:repeat(3,54px);gap:7px}#tbtn button{width:54px;height:54px}#tpad{width:124px;height:124px}#tknob{inset:34px}}
-.modal{position:fixed;inset:0;background:rgba(23,19,15,.72);display:none;place-items:center;padding:16px;overflow:auto;z-index:20}.modal.on{display:grid}.modal .panel{width:min(440px,100%)}
+.modal{position:fixed;inset:0;background:rgba(23,19,15,.72);display:none;place-items:center;padding:16px;overflow:auto;z-index:20}.modal.on{display:grid}.modal .panel{width:min(440px,100%)}#arm .panel{width:min(1080px,100%)}#arg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:max-content;max-height:70vh;max-height:70dvh;overflow:auto;padding:5px;touch-action:pan-y}#arg button{padding:0;display:grid;grid-template-rows:auto 1fr;font-size:15px;overflow:hidden}#arg canvas{width:100%;aspect-ratio:16/9;display:block;background:var(--k)}#arg span{padding:6px 4px;display:grid;place-items:center}#arg [aria-pressed=true]{background:var(--k);color:var(--y)}
 #cover .page{width:min(760px,100%);background:#fff;border:5px solid var(--k);padding:0 0 14px;animation:spin .55s cubic-bezier(.2,.9,.3,1.1)}@keyframes spin{from{transform:rotate(-720deg) scale(.05)}}
 #cover header{background:var(--r);color:#fff;padding:7px 16px;font:400 22px/1.1 Titolo,Impact,sans-serif;display:flex;justify-content:space-between;gap:10px}#cover h2{font-size:clamp(29px,6.4vw,62px);padding:12px 16px 10px;text-transform:uppercase}#cvimg{width:100%;display:block;border-block:4px solid var(--k);max-height:44vh;object-fit:cover}#cover .p2{padding:10px 16px;display:grid;gap:10px}
 #devl span{flex:1 1 100%;order:3}#devl b{flex:1}
@@ -191,6 +191,7 @@ p{margin:0}.hid{display:none!important}
 <section class="scr" id="game"><canvas id="cv" width="1280" height="720"></canvas><button id="pz">Pausa</button>
  <div id="tc"><div id="tpad"><div id="tknob"></div></div><div id="tbtn"><button data-b="16" aria-label="Pugno veloce">Pugno</button><button data-b="32" aria-label="Pugno forte">Pugno forte</button><button data-b="256" class="s" aria-label="Speciale">Spec.</button><button data-b="64" aria-label="Calcio veloce">Calcio</button><button data-b="128" aria-label="Calcio forte">Calcio forte</button><button data-b="288" class="u" aria-label="Super">Super</button></div></div></section>
 <div class="modal" id="telm"><div class="panel" role="dialog" aria-label="Telefono come controller"><h3>Telefono come controller</h3><p id="telmsg" role="status"></p><canvas id="telq" class="hid" aria-label="Codice QR per collegare il telefono"></canvas><p id="telc"></p><p id="teln" style="font-weight:700"></p><div class="row"><button id="telx" class="go">Fatto</button><button id="telre" class="hid">Riprova</button><button id="teloff" class="hid">Scollega tutti</button></div></div></div>
+<div class="modal" id="arm"><div class="panel" role="dialog" aria-label="Scegli l'arena"><div class="row" style="justify-content:space-between;align-items:center"><h3>Scegli l'arena</h3><button id="arx">Chiudi</button></div><div id="arg"></div></div></div>
 <div class="modal" id="pause"><div class="panel"><h3>Pausa</h3><div id="pmoves" style="display:grid;gap:3px"></div><button class="go" id="presume">Riprendi</button><button id="pquit">Esci dall'incontro</button></div></div>
 <div class="modal" id="cover"><article class="page"><header><span>Prima Pagina</span><span id="cved"></span></header><h2 id="cvh"></h2><img id="cvimg" alt="Il momento decisivo dell'incontro"><div class="p2"><p id="cvp"></p><div class="row" id="cvb"></div></div></article></div>
 <div id="toast" role="status"></div>
@@ -203,7 +204,10 @@ p{margin:0}.hid{display:none!important}
 <script src="js/extra.js"></script>
 <script src="js/stili.js"></script>
 <script src="js/specie.js"></script>
+<script src="js/movenze.js"></script>
+<script src="js/restyling.js"></script>
 <script src="js/stages.js"></script>
+<script src="js/arene.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/view.js"></script>
 <script src="js/fx.js"></script>
