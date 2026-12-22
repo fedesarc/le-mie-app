@@ -2,7 +2,7 @@
   "name": "Botte! HD",
   "short_name": "Botte! HD",
   "description": "Botte in Prima Pagina in alta definizione: lottatori realistici, arene animate ed effetti spettacolari.",
-  "id": "./",
+  "id": "/le-mie-app/botte-hd/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
