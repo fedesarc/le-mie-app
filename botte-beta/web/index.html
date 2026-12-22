@@ -68,7 +68,7 @@ p{margin:0}.hid{display:none!important}
   <button data-go="versus"><b>Contro il computer</b><span>1 contro 1, scegli tu chi affrontare</span></button>
   <button data-go="local"><b>Local Multiplayer</b><span>In 2 o in 4 su questo schermo</span></button>
   <button data-go="online"><b>Multiplayer online</b><span>Stanze con password, anche 2 contro 2</span></button>
-  <button data-go="create"><b>Crea da una foto</b><span>Tu e i tuoi amici in caricatura</span></button>
+  <button data-go="create"><b>Crea personaggio</b><span>Da una foto o partendo da zero</span></button>
   <button data-go="train"><b>Allenamento</b><span>Colpi, combo e mosse speciali</span></button>
   <button data-go="opts"><b>Comandi e schermi</b><span id="devsum">Tastiera pronta</span></button>
  </nav>
@@ -76,13 +76,14 @@ p{margin:0}.hid{display:none!important}
 </div></section>
 
 <style>
-.pickwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.pickwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.3fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .side{display:flex;flex-direction:column;gap:8px}.who{border:4px solid var(--k);background:var(--r);position:relative;flex:1;min-height:150px;overflow:hidden}.side.two .who{background:var(--b)}.who canvas{position:absolute;left:0;top:4px;width:100%;height:calc(100% - 74px);object-fit:contain}
 .who p{position:absolute;left:0;right:0;bottom:0;background:var(--k);color:#fff;padding:5px 9px;font-weight:700;line-height:1.15}.who p b{display:block;font:400 20px/1.05 Titolo,Impact,sans-serif;color:var(--y)}.who.ok::after{content:"Pronto";position:absolute;top:8px;right:8px;background:var(--y);border:3px solid var(--k);padding:1px 9px;font-weight:700}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;align-content:start}
+#select .in{max-width:1400px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px;align-content:start}
 #grid button,.cards button{padding:0;position:relative;display:flex;flex-direction:column;background:#fff;overflow:hidden}#grid canvas,.cards canvas{width:100%;display:block;background:#ffe98a}#grid span,.cards span{font-size:15px;line-height:1.05;padding:5px 3px;min-height:38px;display:grid;place-items:center;width:100%}
 #grid button.h0{outline:6px solid var(--r);z-index:2}#grid button.h1{outline:6px solid var(--b);z-index:2}#grid button.h2{outline:6px dashed var(--r);z-index:2}#grid button.h3{outline:6px dashed var(--b);z-index:2}
 .movel{margin-top:12px;background:#fff;border:3px solid var(--k);padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px 20px}
+#grid span{font-size:13.5px;min-height:33px;padding:3px 2px}
 @media(max-width:760px){.pickwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;order:3}.who{min-height:205px}#grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
 </style>
 <section class="scr" id="select"><div class="in">
@@ -136,21 +137,25 @@ p{margin:0}.hid{display:none!important}
 #cnt{position:absolute;font:400 130px/1 Titolo,Impact,sans-serif;color:var(--y);text-shadow:6px 6px 0 var(--k)}#cammsg{padding:22px;text-align:center;max-width:36ch}
 .edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.mine{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));max-height:62vh;overflow:auto;align-content:start}.mine>div{border:3px solid var(--k);background:#fff;display:flex;flex-direction:column}.mine canvas{width:100%;display:block;background:#ffe98a}.mine span{font-weight:700;font-size:15px;padding:4px;text-align:center;line-height:1.05;min-height:34px;display:grid;place-items:center}.mine .bt{display:flex}.mine .bt button{flex:1;border:0;border-top:3px solid var(--k);padding:6px 2px;min-height:40px;font-size:14px}.mine .bt button+button{border-left:3px solid var(--k)}.mine p{grid-column:1/-1;font-size:15px}
 .edit h4,.edit .full{grid-column:1/-1}.edit h4{margin:8px 0 0;font:400 20px/1 Titolo,Impact,sans-serif;border-top:3px solid var(--k);padding-top:8px}.edit .sw{font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{display:flex;align-items:center;gap:6px;border:3px solid var(--k);padding:2px 9px;min-height:40px;cursor:pointer;background:#fff}.chips input{width:20px;height:20px;min-height:0;accent-color:var(--r)}.faces{display:flex;gap:8px;flex-wrap:wrap}.faces button{padding:0}.faces canvas{display:block;width:74px;height:74px;background:#ffe98a}.col{display:flex;gap:6px}.col select{flex:1}
-#edit{display:block}.pane{grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px 10px;padding-top:10px;align-items:end}.tabs{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;border:3px solid var(--k)}.tabs button{border:0;border-left:3px solid var(--k);padding:6px 4px;font-size:16px;background:#fff}.tabs button:first-child{border-left:0}.tabs button[aria-selected=true]{background:var(--k);color:var(--y)}@media(max-width:520px){.tabs{grid-template-columns:1fr 1fr}.tabs button:nth-child(3){border-left:0}.tabs button:nth-child(n+3){border-top:3px solid var(--k)}}
-#fxprev{display:block;width:100%;aspect-ratio:18/11;background:var(--k);border:4px solid var(--k);margin-bottom:8px}#fxbox .row button{flex:1}
-.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}.looks button{padding:0;display:flex;flex-direction:column;background:#fff;color:var(--k)}.looks canvas{width:100%;display:block;background:#ffe98a}.looks span{font-size:14px;line-height:1.05;padding:4px 3px;min-height:36px;display:grid;place-items:center;flex:1}.looks button[aria-pressed=true]{background:var(--k);color:var(--y);box-shadow:0 0 0 4px var(--r)}
-#genbar{display:grid;gap:10px;margin:10px 0}#genbar>label{display:grid;gap:4px;font-weight:700}#genbar p{margin:0 0 6px;font-weight:700}#genbar select{min-height:44px}#prev{width:100%;height:330px;background:var(--b);border:4px solid var(--k);object-fit:contain}
+#edit{display:block}.pane{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px 10px;padding-top:10px;align-items:end}.tabs{display:grid;grid-template-columns:repeat(2,1fr);margin-top:10px;border:3px solid var(--k)}.tabs button{border:0;border-left:3px solid var(--k);padding:6px 4px;font-size:16px;background:#fff}.tabs button:first-child{border-left:0}.tabs button[aria-selected=true]{background:var(--k);color:var(--y)}.tabs button:nth-child(3){border-left:0}.tabs button:nth-child(n+3){border-top:3px solid var(--k)}
+#fxprev{display:block;width:100%;aspect-ratio:18/11;background:var(--k);border:4px solid var(--k);margin-bottom:8px}#fxbox .row button{flex:1;padding-inline:4px}.faces:empty{display:none}
+.looks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.looks button{padding:0;display:flex;flex-direction:column;background:#fff;color:var(--k)}.looks canvas{width:100%;display:block;background:#ffe98a}.looks span{font-size:11.5px;overflow-wrap:anywhere;line-height:1.05;padding:4px 3px;min-height:36px;display:grid;place-items:center;flex:1}.looks button[aria-pressed=true]{background:var(--k);color:var(--y);box-shadow:0 0 0 4px var(--r)}
+#genbar{display:grid;gap:10px;margin:10px 0}#genbar>label{display:grid;gap:4px;font-weight:700}#genbar p{margin:0 0 6px;font-weight:700}#genbar select{min-height:44px}#prev{display:block;width:100%;aspect-ratio:8/9;max-height:62vh;background:var(--b);border:4px solid var(--k);object-fit:contain}
+#create .in{max-width:1400px}.crea{display:grid;gap:16px;justify-content:center;align-items:start;grid-template-columns:minmax(0,370px) minmax(0,390px) minmax(0,480px)}.crea:has(#edp.hid){grid-template-columns:minmax(0,640px)}.crea:has(#edp.hid) #pvp{display:none}#pvp{position:sticky;top:12px}#seen:empty{display:none}
+@media(max-width:1080px){.crea{grid-template-columns:minmax(0,390px) minmax(0,1fr)}.crea>.panel:first-child{grid-column:1/-1}}
+@media(max-width:720px){.crea{grid-template-columns:minmax(0,1fr)}#pvp{position:static;order:2}#edp{order:3}.crea>.panel:first-child{order:1}#prev{max-height:46vh}}
 </style>
 <section class="scr" id="create"><div class="in">
- <div class="top"><button data-back>Indietro</button><h2>Crea da una foto</h2></div>
- <div class="two"><div class="panel"><div id="cammode"><video id="video" playsinline muted class="hid"></video><canvas id="shot" class="hid"></canvas><p id="cammsg">Scatta un selfie o scegli una foto, anche di gruppo. Serve il viso di fronte e ben illuminato. Se si vede anche il busto, copio i vestiti.</p><span id="cnt"></span></div>
+ <div class="top"><button data-back>Indietro</button><h2>Crea personaggio</h2></div>
+ <div class="crea" id="crea"><div class="panel"><div id="cammode"><video id="video" playsinline muted class="hid"></video><canvas id="shot" class="hid"></canvas><p id="cammsg">Scatta un selfie o scegli una foto, anche di gruppo. Serve il viso di fronte e ben illuminato. Se si vede anche il busto, copio i vestiti.</p><span id="cnt"></span></div>
   <label id="camw">Fotocamera<span class="col"><select id="camsel"></select><button type="button" id="camr">Aggiorna</button></span></label><p id="caminfo" style="font-size:15px"></p>
   <div class="row"><button id="camF" class="go">Apri la fotocamera</button><button id="camB">Fotocamera posteriore</button><button id="camS" class="go hid">Scatta</button><button id="camT" class="hid">Autoscatto 3 secondi</button><button id="pickf">Scegli una foto</button><button id="blank">Crea senza foto</button></div>
   <label id="manl" class="hid">Tocca il centro del viso, poi regola la grandezza<input type="range" id="manr" min="4" max="60" value="18"></label><button id="mango" class="hid go">Crea da questo viso</button>
   <p id="cst" role="status" style="font-weight:700"></p><p style="font-size:15px">La foto resta su questo dispositivo. Se giochi online, agli altri arriva solo la caricatura. Usa foto di persone che sono d'accordo.</p>
   <div id="minew"><h3 style="margin:6px 0 8px">I tuoi lottatori <span id="minen" style="font:700 16px Testo,sans-serif"></span></h3><div class="cards mine" id="mine"></div></div>
   <input type="file" id="file" accept="image/*" class="hid"><input type="file" id="filF" accept="image/*" capture="user" class="hid"><input type="file" id="filB" accept="image/*" capture="environment" class="hid"></div>
- <div class="panel hid" id="edp"><div class="faces" id="faces"></div><div id="genbar" class="hid"></div><div class="row"><button id="regen" class="hid">Un altro a caso</button><button id="regen4" class="hid">Altri quattro</button></div><canvas id="prev" width="640" height="560"></canvas><div id="fxbox" class="hid"><canvas id="fxprev" width="720" height="440" aria-label="Anteprima animata degli effetti"></canvas><div class="row" role="group" aria-label="Azione da vedere"><button type="button" data-a="colpo" aria-pressed="true">Colpi</button><button type="button" data-a="speciale" aria-pressed="false">Speciale</button><button type="button" data-a="super" aria-pressed="false">Super</button><button type="button" data-a="vittoria" aria-pressed="false">Vittoria</button></div></div><p id="seen"></p><button id="aib" class="hid">Riconosci meglio vestiti e accessori con Claude</button><div class="edit" id="edit"></div><div class="row"><button id="saveone" class="go">Salva il lottatore</button><button id="saveall">Salva tutti</button></div></div></div>
+ <div class="panel hid" id="edp"><div class="faces" id="faces"></div><div id="genbar" class="hid"></div><div class="row"><button id="regen" class="hid">Un altro a caso</button><button id="regen4" class="hid">Altri quattro</button></div><button id="aib" class="hid">Riconosci meglio vestiti e accessori con Claude</button><div class="edit" id="edit"></div></div>
+ <div class="panel" id="pvp"><canvas id="prev" width="640" height="720" aria-label="Anteprima del lottatore"></canvas><div id="fxbox" class="hid"><canvas id="fxprev" width="720" height="440" aria-label="Anteprima animata degli effetti"></canvas><div class="row" role="group" aria-label="Azione da vedere"><button type="button" data-a="colpo" aria-pressed="true">Colpi</button><button type="button" data-a="speciale" aria-pressed="false">Speciale</button><button type="button" data-a="super" aria-pressed="false">Super</button><button type="button" data-a="vittoria" aria-pressed="false">Vittoria</button></div></div><p id="seen"></p><div class="row"><button id="saveone" class="go">Salva il lottatore</button><button id="saveall">Salva tutti</button></div></div></div>
 </div></section>
 
 <section class="scr" id="opts"><div class="in">
@@ -194,6 +199,7 @@ p{margin:0}.hid{display:none!important}
 <script src="js/sim.js"></script>
 <script src="js/art.js"></script>
 <script src="js/moves.js"></script>
+<script src="js/cast.js"></script>
 <script src="js/stages.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/view.js"></script>

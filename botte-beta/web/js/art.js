@@ -117,7 +117,7 @@ function photoImg(c){const s=c.photo.img;let i=_img[c.id];if(!i||i.srcKey!==s.le
 function drawHead(g,c,ex='n',time=0){ // origine al centro del volto, guarda a destra
  const ph=PH(c),w=ph?ph.w:50;
  if(c.out.t==='tv'){path(g,[[-70,-70],[70,-70],[74,60],[-74,60]]);ink(g,c.out.c1,6);path(g,[[-54,-54],[40,-54],[42,44],[-56,44]]);ink(g,ex==='k'?'#222':'#bff3ff',5);if(ex!=='k'){ell(g,-26,-10,7,12,INK);ell(g,14,-10,7,12,INK);g.lineWidth=5;g.beginPath();ex==='h'?g.arc(-6,30,10,Math.PI,TAU):g.arc(-6,14,14,0,Math.PI);g.stroke()}ell(g,57,-30,8,8,'#ffd400',0,3);ell(g,57,-4,8,8,'#e0182d',0,3);g.lineWidth=6;g.beginPath();g.moveTo(-6,-70);g.lineTo(-44,-120);g.moveTo(-6,-70);g.lineTo(38,-124);g.stroke();return}
- if(c.out.t==='coat'){path(g,[[-w-20,40],[-w-30,-92,6,-96],[w+30,-92,w+14,36],[10,90,-w-20,40]]);ink(g,shade(c.out.c1,-.25))}
+ if(c.out.t==='coat'&&!c.out.nohood){path(g,[[-w-20,40],[-w-30,-92,6,-96],[w+30,-92,w+14,36],[10,90,-w-20,40]]);ink(g,shade(c.out.c1,-.25))}
  hairBack(g,c);
  const er=ph?ph.jaw[0][0]-2:-46,eR=ph?ph.jaw[16][0]+2:0,noEar=ph&&['long','bob'].includes(c.hair.s);if(!noEar)ell(g,er,6,12,16,c.skin,0,OL);g.strokeStyle=shade(c.skin,-.35);g.lineWidth=3;g.beginPath();g.arc(er,6,6,.5,4);if(!noEar)g.stroke();
  if(ph&&!noEar){ell(g,eR,6,11,16,c.skin,0,OL)}
@@ -354,8 +354,8 @@ function drawLit(g,c,p,o={}){if(!LIT.on){drawFighter(g,c,p,o);return}
 function f_spin(a){return a>0}
 function exprOf(f){if(f.st==='hit'||f.st==='launch')return'h';if(f.st==='ko'||f.hp<=0&&f.st==='down')return'k';if(f.st==='down'||f.st==='lose')return'h';if(f.st==='win')return'w';if(f.st==='atk')return'a';return'n'}
 // Ritratto su tela
-function portrait(cv,c,mode='bust',ex='n'){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);g.save();
- if(mode==='full'){const s=h/({toque:404,tophat:438,party:424,viking:400}[c.hat?.s]||(c.hair?.s==='bun'||c.hair?.s==='spiky'?384:366))/(c.size||1);g.translate(w*.46,h*.97);g.scale(s,s);drawFighter(g,c,idlePose({c,i:0},0),{ex})}
+function portrait(cv,c,mode='bust',ex='n',time=0){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);g.save();
+ if(mode==='full'){const s=h/({toque:404,tophat:438,party:424,viking:400}[c.hat?.s]||({quiff:412,bun:400,spiky:400,curly:384}[c.hair?.s]||374))/(c.size||1);g.translate(w*.46,h*.97);g.scale(s,s);drawFighter(g,c,idlePose({c,i:0},time),{ex,time})}
  else{const tall=c.hat?.s==='toque'||c.hair?.s==='bun',s=h/(tall?205:168);g.translate(w*.5,h*(tall?.67:.6));g.scale(s,s);g.save();g.translate(-2,104);const b=c.bulk;path(g,[[-56*b,30],[-54*b,-18,-18,-26],[24,-26],[56*b,-18,58*b,30]]);ink(g,c.out.c1);g.restore();drawHead(g,c,ex)}
  g.restore();if(c.photo){const i=photoImg(c);if(!i.complete)i.addEventListener('load',()=>portrait(cv,c,mode,ex),{once:true})}}
 // --- proiettili ---

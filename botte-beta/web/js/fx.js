@@ -26,7 +26,7 @@ const kitFx=(t,c,c2)=>({k:t.k,c:c||t.c,c2:c2||t.c2,aura:t.aura,scia:t.scia,imp:t
 const fxOf=c=>{const f=c.fx;if(!f)return null;if(f.aura)return f;const t=kitOf(f.k);return{...kitFx(t,f.c),c2:t.c2===f.c?'#ffffff':t.c2,k:f.k}};
 const cleanFx=f=>{if(!f||typeof f!=='object'||!own(FX,f.k))return null;const t=kitOf(f.k),c=okC(f.c,t.c);return{k:f.k,c,c2:okC(f.c2,t.c2===c?'#ffffff':t.c2),aura:own(AURE,f.aura)?f.aura:t.aura,scia:own(SCIE,f.scia)?f.scia:t.scia,imp:own(IMPATTI,f.imp)?f.imp:t.imp,q:Math.round(okN(f.q,1,3,2)),w:String(f.w||'').replace(/[<>&\u0000-\u001f]/g,'').slice(0,10)}};
 // Anche i lottatori della casa hanno i loro
-for(const[id,k]of Object.entries({bruno:'incendio',poltroni:'tesoro',fulvia:'giardino',kevin:'virus',furio:'incendio',nives:'temporale',rombo:'disco',ada:'stampa',tonino:'festa',cavillo:'stampa',lola:'gala',teresa:'amore',ercole:'officina',max:'festa',pixel:'arcade',bislacco:'sipario',ringo:'temporale',galassia:'gala',gelida:'bufera',direttore:'sipario'})){const c=ROSTER.find(r=>r.id===id);if(c)c.fx=kitFx(KITS[k])}
+for(const[id,k]of Object.entries({bruno:'incendio',poltroni:'tesoro',fulvia:'giardino',kevin:'virus',furio:'incendio',nives:'temporale',rombo:'disco',ada:'stampa',tonino:'festa',cavillo:'stampa',lola:'gala',teresa:'amore',ercole:'officina',max:'festa',pixel:'arcade',bislacco:'sipario',ringo:'temporale',galassia:'gala',gelida:'bufera',direttore:'sipario',gino:'officina',mattonella:'autunno',olaf:'temporale',katia:'officina',nevio:'bufera',cerotti:'amore',tex:'autunno',wanda:'gala',ciro:'stampa',greta:'sipario',remo:'mare',zoe:'disco'})){const c=ROSTER.find(r=>r.id===id);if(c)c.fx=kitFx(KITS[k])}
 const SHAPES={fiamme:'flame',fulmini:'bolt',stelle:'star',coriandoli:'conf',bolle:'bubble',cuori:'heart',glitch:'glitch',note:'note',neve:'snow',petali:'petal',fumo:'smoke',scintille:'spark',pixel:'pixel',banconote:'cash',inchiostro:'ink',foglie:'leaf'};
 const RISE={fiamme:-.18,bolle:-.16,fumo:-.09,cuori:-.05,neve:.05,petali:.05,foglie:.07,coriandoli:.22,scintille:.38,pixel:.12,banconote:.09,inchiostro:.42};
 const RAINBOW=['#e0182d','#ff9d1f','#ffe32e','#4fc54a','#2f9be0','#9b5fe0'];
@@ -38,7 +38,7 @@ Object.assign(View.prototype,{
  impact(att,x,y,h){const fx=att&&fxOf(att.c),r=[36,58,84][h];if(!fx){this.star(x,y,r*.92,h?'#ffd400':'#fff',h?'#e0182d':'#ffb300');return}
   if(fx.imp==='scoppio'){this.star(x,y,r,fx.c2,fx.c);if(h)this.fxAdd('onda',x,y,r*1.3,12,fx)}else{this.fxAdd(fx.imp,x,y,r*1.15,h>1?17:12,fx);this.star(x,y,r*.5,'#fff',fx.c)}
   this.fxBurst(fx,x,y,[4,8,17][h],h>1?1.2:.8)},
- fxDraw(g,p){const k=p.l/p.m,S=p.shape;if(!S.startsWith('i_')&&['flame','bolt','star','conf','bubble','heart','glitch','note'].includes(S))return oldFx.call(this,g,p);
+ fxDraw(g,p){if(p.l<=0)return;const k=clamp(p.l/p.m,0,1),S=p.shape;if(!S.startsWith('i_')&&['flame','bolt','star','conf','bubble','heart','glitch','note'].includes(S))return oldFx.call(this,g,p);
   g.save();g.translate(p.x,p.y);g.lineJoin=g.lineCap='round';g.strokeStyle=INK;g.lineWidth=2.5;const r=p.r*(.5+k*.7),R=p.r,u=1-k,o=1-(1-u)**3;
   if(!S.startsWith('i_')){g.rotate(p.rot+=p.vr);g.globalAlpha=Math.min(1,k*1.7);g.fillStyle=p.c;g.beginPath()}
   switch(S){
