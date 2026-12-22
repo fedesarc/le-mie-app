@@ -132,7 +132,9 @@ const {{ app, BrowserWindow, session, shell, desktopCapturer }} = require('elect
 const path = require('path');
 
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
-  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
+  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management',
+  // salvare i progetti nella cartella scelta (showDirectoryPicker): senza questo la scelta falliva
+  'fileSystem']);
 
 {userdata}{native_req}{upd_req}if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -251,6 +253,7 @@ def build(cfg: dict) -> None:
         for n in ["preload.js", "audio-nativo.js", "motore-audio.js", "finestra.js"]:
             f = base / "desktop" / n
             h.update(n.encode() + b"\0" + (f.read_bytes() if f.exists() else b""))
+        h.update(b"main\0" + MAIN_JS.encode())  # anche i permessi del processo principale richiedono il nuovo installer
         files = {}
         for f in sorted(web.rglob("*")):
             rel = f.relative_to(web).as_posix()

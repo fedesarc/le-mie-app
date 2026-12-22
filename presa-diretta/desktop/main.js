@@ -3,7 +3,9 @@ const { app, BrowserWindow, session, shell, desktopCapturer } = require('electro
 const path = require('path');
 
 const ALLOWED = new Set(['media', 'midi', 'midiSysex', 'fullscreen', 'pointerLock',
-  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management']);
+  'clipboard-sanitized-write', 'display-capture', 'speaker-selection', 'window-management',
+  // salvare i progetti nella cartella scelta (showDirectoryPicker): senza questo la scelta falliva
+  'fileSystem']);
 
 app.setPath('userData', path.join(app.getPath('appData'), "Presa diretta 2"));
 // motore audio nativo: tutti gli ingressi delle schede audio
