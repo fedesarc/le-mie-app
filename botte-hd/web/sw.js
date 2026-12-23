@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione ae84bbdf81
-const CACHE = 'botte-hd-ae84bbdf81';
+// Service worker di Botte! HD - versione 1921bf335e
+const CACHE = 'botte-hd-1921bf335e';
 const CORE = [
   "./",
   "index.html",
@@ -41,7 +41,23 @@ const CORE = [
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon.png",
-  "icons/favicon-32.png"
+  "icons/favicon-32.png",
+  "vendor/three.js",
+  "js/tre-base.js",
+  "js/tre-corpo.js",
+  "js/tre-volto.js",
+  "js/tre-cose.js",
+  "js/tre-arene.js",
+  "js/tre-oggetti.js",
+  "js/tre-luoghi.js",
+  "js/tre-luoghi2.js",
+  "js/tre-scena.js",
+  "js/album3.js",
+  "js/unici.js",
+  "js/tre-gara.js",
+  "img/volti.webp",
+  "img/figure.webp",
+  "img/arene.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 

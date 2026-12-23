@@ -97,7 +97,7 @@ function strato(g,l,cam,t){const ox=-cam*l.k;if(!QUAL.folla&&l.at){const f=fuso(
   const S=l.segs[i];if(S&&S.x+ox<VW&&S.x+S.w+ox>0)g.drawImage(S.c,S.x+ox,S.y,S.w,S.h)}}
 // --- atmosfera ---
 const add=(g,f)=>{const o=g.globalCompositeOperation,a=g.globalAlpha;g.globalCompositeOperation='lighter';f();g.globalCompositeOperation=o;g.globalAlpha=a};
-const luceT=(g,x,y,r,col,a=1,ry=r)=>{g.globalAlpha=clamp(a,0,1);CP.drawImage.call(g,blob(col),x-r,y-ry,r*2,ry*2)};
+let luceT=(g,x,y,r,col,a=1,ry=r)=>{g.globalAlpha=clamp(a,0,1);CP.drawImage.call(g,blob(col),x-r,y-ry,r*2,ry*2)};
 let _nube=null;const nubiDi=()=>_nube||(_nube=[1,2,3].map(s=>{const c=mk(420,190),g=c.getContext('2d'),r=rng(s*31);for(let i=0;i<90;i++){const a=r()*TAU,d=Math.sqrt(r()),x=210+Math.cos(a)*d*150,y=112+Math.sin(a)*d*34-(1-d)*26,q=18+r()*46*(1-d*.5);g.globalAlpha=.2;g.drawImage(blob(i%4===0?'#8a90a8':'#ffffff'),x-q,y-q*.72,q*2,q*1.44)}return c}));
 const _tin={};const tinta2=(k,c,col)=>_tin[k+col]||(_tin[k+col]=(()=>{const o=mk(c.width,c.height),g=o.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,o.width,o.height);g.globalCompositeOperation='destination-in';g.drawImage(c,0,0);return o})());
 const cielo=(g,A,cam,t)=>{if(!A.nubi)return;const N=nubiDi();for(let i=0;i<6;i++){const s=.8+caso(i)*1.1,w=420*s,x=((i*331+t*(.16+caso(i+9)*.22))%(VW+w+200))-w-cam*.08,y=(A.nubi[2]??6)+caso(i+4)*(A.nubi[3]??150);g.globalAlpha=Math.min(1,A.nubi[1]*(.8+caso(i+2)*.6));g.drawImage(tinta2('n'+i%3,N[i%3],A.nubi[0]),x,y,w,190*s)}g.globalAlpha=1};

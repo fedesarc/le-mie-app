@@ -68,7 +68,7 @@ p{margin:0}.hid{display:none!important}
   <button data-go="versus"><b>Contro il computer</b><span>1 contro 1, scegli tu chi affrontare</span></button>
   <button data-go="local"><b>Local Multiplayer</b><span>In 2 o in 4 su questo schermo</span></button>
   <button data-go="online"><b>Multiplayer online</b><span>Stanze con password, anche 2 contro 2</span></button>
-  <button data-go="create"><b>Crea personaggio</b><span>Da una foto o partendo da zero</span></button>
+  <button data-go="create"><b>Crea personaggio</b><span>Da una foto o a caso</span></button>
   <button data-go="train"><b>Allenamento</b><span>Colpi, combo e mosse speciali</span></button>
   <button data-go="opts"><b>Comandi e schermi</b><span id="devsum">Tastiera pronta</span></button>
  </nav>
@@ -149,12 +149,12 @@ p{margin:0}.hid{display:none!important}
  <div class="top"><button data-back>Indietro</button><h2>Crea personaggio</h2></div>
  <div class="crea" id="crea"><div class="panel"><div id="cammode"><video id="video" playsinline muted class="hid"></video><canvas id="shot" class="hid"></canvas><p id="cammsg">Scatta un selfie o scegli una foto, anche di gruppo. Serve il viso di fronte e ben illuminato. Se si vede anche il busto, copio i vestiti.</p><span id="cnt"></span></div>
   <label id="camw">Fotocamera<span class="col"><select id="camsel"></select><button type="button" id="camr">Aggiorna</button></span></label><p id="caminfo" style="font-size:15px"></p>
-  <div class="row"><button id="camF" class="go">Apri la fotocamera</button><button id="camB">Fotocamera posteriore</button><button id="camS" class="go hid">Scatta</button><button id="camT" class="hid">Autoscatto 3 secondi</button><button id="pickf">Scegli una foto</button><button id="blank">Crea senza foto</button></div>
+  <div class="row"><button id="camF" class="go">Apri la fotocamera</button><button id="camB">Fotocamera posteriore</button><button id="camS" class="go hid">Scatta</button><button id="camT" class="hid">Autoscatto 3 secondi</button><button id="pickf">Scegli una foto</button></div><div class="row cas"><button id="blank">Crea a caso</button><button id="regen4">Altri quattro</button></div>
   <div id="vers"><p id="versh" class="hid"></p><div class="looks" id="faces"></div><div id="looks"></div></div>
   <label id="manl" class="hid">Tocca il centro del viso, poi regola la grandezza<input type="range" id="manr" min="4" max="60" value="18"></label><button id="mango" class="hid go">Crea da questo viso</button>
   <p id="cst" role="status" style="font-weight:700"></p><p style="font-size:15px">La foto resta su questo dispositivo. Se giochi online, agli altri arriva solo la caricatura. Usa foto di persone che sono d'accordo.</p>
   <input type="file" id="file" accept="image/*" class="hid"><input type="file" id="filF" accept="image/*" capture="user" class="hid"><input type="file" id="filB" accept="image/*" capture="environment" class="hid"></div>
- <div class="panel hid" id="edp"><div id="genbar" class="hid"></div><div class="row"><button id="regen" class="hid">Un altro a caso</button><button id="regen4" class="hid">Altri quattro</button></div><button id="aib" class="hid">Riconosci meglio vestiti e accessori con Claude</button><div class="edit" id="edit"></div></div>
+ <div class="panel hid" id="edp"><div id="genbar" class="hid"></div><button id="aib" class="hid">Riconosci meglio vestiti e accessori con Claude</button><div class="edit" id="edit"></div></div>
  <div class="panel" id="pvp"><div id="pvin"><canvas id="prev" width="640" height="640" aria-label="Anteprima del lottatore"></canvas><div id="fxbox" class="hid"><canvas id="fxprev" width="720" height="440" aria-label="Anteprima animata degli effetti"></canvas><div class="row" role="group" aria-label="Azione da vedere"><button type="button" data-a="colpo" aria-pressed="true">Colpi</button><button type="button" data-a="speciale" aria-pressed="false">Speciale</button><button type="button" data-a="super" aria-pressed="false">Super</button><button type="button" data-a="vittoria" aria-pressed="false">Vittoria</button></div></div><p id="seen"></p><div class="row"><button id="saveone" class="go">Salva il lottatore</button><button id="saveall">Salva tutti</button></div></div><div id="minew"><h3 style="margin:6px 0 8px">I tuoi lottatori <span id="minen" style="font:700 16px Testo,sans-serif"></span></h3><div class="cards mine" id="mine"></div></div></div></div>
 </div></section>
 
@@ -236,6 +236,27 @@ body.pad .heads button:focus{background:linear-gradient(90deg,#fff,rgba(255,255,
 #telq{border-color:#fff}#phone{background:#0c090e}.ptop button{background:#2c2430;color:#fff}#pbtn button{background:#2c2430;color:#fff;border:2px solid #75647f}#pknob{background:#fff}
 #toast{background:#17111a;border:1px solid #ff5560;border-radius:3px}
 </style>
+<style id="misure">
+/* scelta: tutto lo schermo */
+#select.piena.on{display:flex}#select.piena .in{max-width:none;width:100%;flex:1;margin:0;display:flex;flex-direction:column;min-height:0;gap:clamp(8px,1.2vh,18px)}#select.piena .top{margin-bottom:0}#select.piena .top h2{font-size:clamp(34px,5.4vh,84px)}#select.piena .top button{font-size:clamp(16px,1.9vh,28px)}
+#select.piena .pickwrap{flex:1;min-height:0;grid-template-columns:minmax(128px,20vw) minmax(0,1fr) minmax(128px,20vw);grid-template-rows:minmax(0,1fr);gap:clamp(10px,1.1vw,28px)}#select.piena .mid{display:flex;flex-direction:column;min-height:0;min-width:0}#select.piena #grid{flex:1;min-height:0;overflow:auto;justify-content:center;align-content:center;padding:7px}
+#select.piena #grid button{min-height:0;height:100%}#select.piena #grid canvas{flex:1;min-height:0;object-fit:cover;object-position:50% 20%}#select.piena #grid span{font-size:calc(var(--c,90px)*.118);min-height:0;height:calc(var(--c,90px)*.27);padding:0 2px;line-height:1}
+#select.piena .side{min-height:0}#select.piena .who{min-height:0}#select.piena .who canvas{height:calc(100% - clamp(64px,10vh,150px));object-position:50% 100%}#select.piena .who p{font-size:clamp(15px,1.9vh,28px)}#select.piena .who p b{font-size:clamp(22px,3.6vh,58px)}
+#select.piena .movel{font-size:clamp(14px,1.8vh,28px);margin-top:clamp(6px,1vh,14px);flex:none}#select.piena .in>.row{margin-top:0!important;flex:none}#select.piena .in>.row button{font-size:clamp(17px,2.2vh,34px);min-height:clamp(44px,6.4vh,92px)}
+@media(max-height:470px){#select.piena .movel{display:none}#select.piena .who p{font-size:13px;padding:14px 7px 4px}#select.piena .who p b{font-size:18px}#select.piena .who canvas{height:calc(100% - 52px)}#select.piena .top h2{font-size:26px}}
+@media(min-width:1700px) and (min-height:900px){.scr:not(#select):not(#menu):not(#game):not(#phone)>.in{zoom:1.2}}@media(min-width:2200px) and (min-height:1150px){.scr:not(#select):not(#menu):not(#game):not(#phone)>.in{zoom:1.5}}@media(min-width:3300px) and (min-height:1700px){.scr:not(#select):not(#menu):not(#game):not(#phone)>.in{zoom:2.1}}
+/* crea personaggio: pannello centrale compatto */
+#edp{gap:12px;padding:14px}#genbar{margin:0;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--li)}#edp label,#genbar label{font-size:14px;font-weight:600;color:#c9bcc6;gap:3px}.due{display:grid;grid-template-columns:1fr 1fr;gap:10px}.due label{display:grid;font-weight:600}
+#edp select,#edp input[type=text]{min-height:38px;padding:4px 9px;font-size:16px;color:var(--y);width:100%;min-width:0;border-radius:4px}#edp input[type=color]{width:42px;min-height:38px;height:38px;padding:3px;flex:none;border-radius:4px}
+.tieni p{margin:0 0 6px!important;font-size:14px;font-weight:600!important;color:#c9bcc6;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tieni small{font-weight:400;font-size:13px;color:#93869a;text-align:right}.luc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--li);border-radius:5px;overflow:hidden}
+.luc button{border:0;border-radius:0;background:#17121a;color:#a598ac;min-height:54px;padding:6px 0 5px;display:grid;justify-items:center;gap:2px;font-size:12.5px;font-weight:600;position:relative;transform:none!important}.luc button+button{border-left:1px solid var(--li)}.luc svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.luc button:hover{background:#231b28;color:#fff}.luc button[aria-pressed=true]{background:linear-gradient(#d3202e,#96121e);color:#fff}.luc button[aria-pressed=true]::after{content:"";position:absolute;top:5px;right:6px;width:11px;height:11px;background:#fff;clip-path:path("M2 5V3.6a3.5 3.5 0 0 1 7 0V5h1v6H1V5zM3.6 5h3.8V3.6a1.9 1.9 0 0 0-3.8 0z")}
+#edp .tabs{grid-template-columns:repeat(4,1fr);margin:0;border:0;gap:0;border-bottom:1px solid var(--li)}#edp .tabs button,#edp .tabs button:nth-child(n+3){border:0;background:none;border-radius:0;color:#a598ac;font-size:16px;font-weight:700;min-height:38px;padding:4px;border-bottom:3px solid transparent}#edp .tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--r);background:none}
+#edp .pane{grid-template-columns:1fr 1fr;gap:9px 10px;padding-top:12px}#edp .pane label:has(input[type=range]){display:grid;gap:2px}#edp input[type=range]{min-height:24px;height:24px;margin:0;width:100%}#edp .full .row{gap:8px}#edp #e_t0,#edp #e_t1{flex:1;min-height:38px;padding:4px 6px;font-size:15px}#aib{min-height:40px}
+.cas button{flex:1}.cas #blank{background:linear-gradient(#4a3f52,#2f2735)}#vers p#versh{margin:2px 0 0}
+@media(pointer:coarse){#edp select,#edp input[type=text],#edp input[type=color],#edp .tabs button{min-height:44px}#edp input[type=range]{min-height:34px;height:34px}}
+@media(max-width:720px){#edp{padding:12px}.luc button{font-size:11.5px}.tieni small{display:none}}
+</style>
 <section class="scr" id="phone"><div class="ptop"><button id="pexit">Esci</button><b id="telst" role="status"></b><span class="ps"><button data-b="512" id="pstart">Pausa</button></span></div><div id="ppad"><div id="pknob"></div></div><div id="pbtn"><button data-b="16">Pugno</button><button data-b="32">Pugno forte</button><button data-b="256" class="s">Speciale</button><button data-b="64"><span>Calcio<small>OK</small></span></button><button data-b="128"><span>Calcio forte<small>Indietro</small></span></button><button data-b="288" class="u">Super</button></div></section>
 <section class="scr" id="game"><canvas id="cv" width="1280" height="720"></canvas><button id="pz">Pausa</button>
  <div id="tc"><div id="tpad"><div id="tknob"></div></div><div id="tbtn"><button data-b="16" aria-label="Pugno veloce">Pugno</button><button data-b="32" aria-label="Pugno forte">Pugno forte</button><button data-b="256" class="s" aria-label="Speciale">Spec.</button><button data-b="64" aria-label="Calcio veloce">Calcio</button><button data-b="128" aria-label="Calcio forte">Calcio forte</button><button data-b="288" class="u" aria-label="Super">Super</button></div></div></section>
@@ -273,6 +294,19 @@ body.pad .heads button:focus{background:linear-gradient(90deg,#fff,rgba(255,255,
 <script src="js/scene.js"></script>
 <script src="js/spettacolo.js"></script>
 <script src="js/espressioni.js"></script>
+<script src="vendor/three.js"></script>
+<script src="js/tre-base.js"></script>
+<script src="js/tre-corpo.js"></script>
+<script src="js/tre-volto.js"></script>
+<script src="js/tre-cose.js"></script>
+<script src="js/tre-arene.js"></script>
+<script src="js/tre-oggetti.js"></script>
+<script src="js/tre-luoghi.js"></script>
+<script src="js/tre-luoghi2.js"></script>
+<script src="js/tre-scena.js"></script>
+<script src="js/album3.js"></script>
+<script src="js/unici.js"></script>
+<script src="js/tre-gara.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
