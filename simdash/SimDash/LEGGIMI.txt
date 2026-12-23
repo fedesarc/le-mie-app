@@ -179,8 +179,19 @@ ai cruscotti veri, con contagiri e tachimetro a lancetta:
   Camion     strumenti da cabina, spie ambra, interruttori a bilanciere
   Classico   quadranti color avorio, cornici cromate, legno
   Elettrica  schermo chiaro ed essenziale, numeri grandi
+  Rally      nero opaco, cornici in alluminio, levette con coperchio
+  Anni '80   plastica nera, strumenti e scritte ambra
+  Camion americano   cromo, acciaio lavorato, pelle bordeaux
+  Formula moderna    titanio e luce ciano
+  Endurance  kevlar scuro, dettagli oro
+  Drift giapponese   alluminio viola e luci al neon
+  Fuoristrada        verde oliva, gomma e bulloni
+  Supercar   alcantara, carbonio forgiato, cuciture gialle
 Ci sono già pronte le schermate "Sportiva · quadranti", "Lusso · berlina",
-"Camion · cabina", "Classica · d'epoca" ed "Elettrica · moderna": le scegli
+"Camion · cabina", "Classica · d'epoca", "Elettrica · moderna", "Rally ·
+alluminio", "Anni '80", "Camion americano", "Formula · moderna",
+"Endurance · prototipo", "Drift · tuning", "Fuoristrada 4x4" e
+"Supercar": le scegli
 dal menu in alto. Lo stile si cambia anche su qualsiasi schermata da
 ✎ Modifica > Schermata… > Stile, e il "Quadrante a lancetta" si aggiunge
 come ogni altro elemento (giri, velocità, carburante, temperature, turbo,
@@ -284,7 +295,8 @@ In Modifica > Schermata… trovi:
 - Riquadri: pieni, semitrasparenti, vetro (sfocato) o trasparenti.
 - Tipo di tasti: Auto moderna (soft-touch con led), Volante (gommati),
   Gara (tondi colorati con ghiera), Levetta con coperchio, Bilanciere da
-  camion, Cromati d'epoca. Il colore del tasto decide il colore della luce.
+  camion, Cromati d'epoca, Anni '80, Camion americano, Alluminio viola,
+  Fuoristrada, Supercar. Il colore del tasto decide il colore della luce.
 Nelle Proprietà di ogni tasto puoi dare a quel tasto un tipo diverso.
 
 ICONE DEI TASTI

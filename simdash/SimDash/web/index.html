@@ -389,6 +389,30 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
 #stage .btn[data-bt="auto"] .lab{font-size:min(19cqh,10.5cqw)}#stage .btn[data-bt="auto"] .kn{font-size:min(12cqh,7.5cqw)}
 #stage .btn[data-bt="cromato"] .lab,#stage .btn[data-bt="cromato"] .kn,#stage .btn[data-bt="gara"] .lab,#stage .btn[data-bt="gara"] .kn{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
 #stage .btn[data-bt="volante"] .hold{top:9%;right:13%}
+/* ===== stili aggiunti: colori dei quadranti ===== */
+body[data-style="rally"]{--dial-tick:#f1f3f5;--dial-num:#f1f3f5;--dial-red:#ff4a2a;--needle:#ff7a1a;--dial-hub:#141414}
+body[data-style="ottanta"]{--dial-tick:#ffb765;--dial-num:#ffb765;--dial-red:#ff3b2a;--needle:#ff5a1e;--dial-hub:#141414}
+body[data-style="usa"]{--dial-tick:#f6efe6;--dial-num:#f6efe6;--dial-red:#ff3b2e;--needle:#ff4436;--dial-hub:#141414}
+body[data-style="monoposto"]{--dial-tick:#eaf6fa;--dial-num:#eaf6fa;--dial-red:#ff3355;--needle:#35d3ff;--dial-hub:#141414}
+body[data-style="prototipo"]{--dial-tick:#f3efe2;--dial-num:#f3efe2;--dial-red:#e8402c;--needle:#f2c65a;--dial-hub:#141414}
+body[data-style="drift"]{--dial-tick:#f5eefb;--dial-num:#f5eefb;--dial-red:#ff3b6b;--needle:#e05cff;--dial-hub:#141414}
+body[data-style="fuoristrada"]{--dial-tick:#ecebd8;--dial-num:#ecebd8;--dial-red:#e8502c;--needle:#ffb02e;--dial-hub:#141414}
+body[data-style="supercar"]{--dial-tick:#f6f6f2;--dial-num:#f6f6f2;--dial-red:#ff3b2a;--needle:#ffd21f;--dial-hub:#141414}
+/* tasti dedicati ai nuovi stili, con barretta luminosa */
+#stage .btn[data-bt="ottanta"],#stage .btn[data-bt="usa"],#stage .btn[data-bt="drift"],#stage .btn[data-bt="fuoristrada"],#stage .btn[data-bt="supercar"]{background:none!important;border:1px solid transparent!important;box-shadow:none!important;color:#e2e5e8!important;padding-bottom:9px}
+#stage .btn[data-bt="ottanta"]{border-image:url(pezzi/tasto-ottanta.webp) 44 fill/14px stretch!important}
+#stage .btn[data-bt="usa"]{border-image:url(pezzi/tasto-usa.webp) 24 fill/9px stretch!important}
+#stage .btn[data-bt="drift"]{border-image:url(pezzi/tasto-drift.webp) 30 fill/10px stretch!important}
+#stage .btn[data-bt="fuoristrada"]{border-image:url(pezzi/tasto-fuoristrada.webp) 60 fill/17px stretch!important}
+#stage .btn[data-bt="supercar"]{border-image:url(pezzi/tasto-supercar.webp) 56 fill/16px stretch!important}
+#stage .btn[data-bt="ottanta"] .ic,#stage .btn[data-bt="usa"] .ic,#stage .btn[data-bt="drift"] .ic,#stage .btn[data-bt="fuoristrada"] .ic,#stage .btn[data-bt="supercar"] .ic{width:min(42cqh,38cqw);height:min(42cqh,38cqw);color:#eef0f2}
+#stage .btn[data-bt="ottanta"] .lab,#stage .btn[data-bt="usa"] .lab,#stage .btn[data-bt="drift"] .lab,#stage .btn[data-bt="fuoristrada"] .lab,#stage .btn[data-bt="supercar"] .lab{font-size:min(17cqh,10cqw)}
+#stage .btn[data-bt="ottanta"]::after,#stage .btn[data-bt="usa"]::after,#stage .btn[data-bt="drift"]::after,#stage .btn[data-bt="fuoristrada"]::after,#stage .btn[data-bt="supercar"]::after{content:"";position:absolute;bottom:max(9px,11%);left:36%;right:36%;height:max(3px,3cqh);border-radius:3px;background:rgba(0,0,0,.45)}
+#stage .btn[data-bt="ottanta"].lit::after,#stage .btn[data-bt="usa"].lit::after,#stage .btn[data-bt="drift"].lit::after,#stage .btn[data-bt="fuoristrada"].lit::after,#stage .btn[data-bt="supercar"].lit::after{background:var(--bc);box-shadow:0 0 9px var(--bc),0 0 2px var(--bc)}
+#stage .btn[data-bt="ottanta"].lit .ic,#stage .btn[data-bt="usa"].lit .ic,#stage .btn[data-bt="drift"].lit .ic,#stage .btn[data-bt="fuoristrada"].lit .ic,#stage .btn[data-bt="supercar"].lit .ic{color:#fff;filter:drop-shadow(0 0 5px var(--bc))}
+#stage .btn[data-bt="ottanta"].down,#stage .btn[data-bt="usa"].down,#stage .btn[data-bt="drift"].down,#stage .btn[data-bt="fuoristrada"].down,#stage .btn[data-bt="supercar"].down{filter:brightness(.72)}
+#stage .btn[data-bt="ottanta"] .hold,#stage .btn[data-bt="fuoristrada"] .hold,#stage .btn[data-bt="supercar"] .hold{top:13%;right:9%}
+#stage .btn[data-bt="ottanta"] .ic,#stage .btn[data-bt="ottanta"] .lab{color:#ffc078}
 #stage .w.nocap .btn[data-bt]{filter:grayscale(1) brightness(.62)}
 </style>
 </head>

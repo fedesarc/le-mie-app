@@ -267,24 +267,32 @@ const STYLES={
   camion:{name:"Camion (strumenti da cabina)",bg:"#050505",tile:"#0e0e0e",text:"#f4f1ea",accent:"#ff9d1c",button:"#1c1c1c",font:"din",radius:10,gap:6},
   classico:{name:"Classico (auto d'epoca)",bg:"#1b120c",tile:"#24180f",text:"#f3e9d2",accent:"#d9a441",button:"#2c1d12",font:"classico",radius:12,gap:8},
   elettrica:{name:"Elettrica (schermo moderno chiaro)",bg:"#e6e9ee",tile:"#ffffff",text:"#14171c",accent:"#1e7cf2",button:"#ffffff",font:"system",radius:20,gap:10},
+  rally:{name:"Rally (alluminio e nero opaco)",bg:"#0b0b0d",tile:"#101114",text:"#f1f3f5",accent:"#ff7a1a",button:"#17181b",font:"condensed",radius:6,gap:6},
+  ottanta:{name:"Anni '80 (plastica nera e luce ambra)",bg:"#0c0b0a",tile:"#12100e",text:"#ffd9a8",accent:"#ff8a1e",button:"#1a1816",font:"din",radius:3,gap:6},
+  usa:{name:"Camion americano (cromo e bordeaux)",bg:"#0c0807",tile:"#120e0d",text:"#f6efe6",accent:"#e5483a",button:"#1b1514",font:"din",radius:8,gap:7},
+  monoposto:{name:"Formula moderna (titanio e ciano)",bg:"#06090b",tile:"#0b1013",text:"#eaf6fa",accent:"#35d3ff",button:"#10171b",font:"system",radius:8,gap:7},
+  prototipo:{name:"Endurance (kevlar e oro)",bg:"#090907",tile:"#0f0f0c",text:"#f3efe2",accent:"#d8b45a",button:"#181812",font:"condensed",radius:8,gap:7},
+  drift:{name:"Drift giapponese (viola e neon)",bg:"#0a070d",tile:"#120d17",text:"#f5eefb",accent:"#d04bff",button:"#1a1320",font:"condensed",radius:10,gap:7},
+  fuoristrada:{name:"Fuoristrada (verde oliva e gomma)",bg:"#12140e",tile:"#14170f",text:"#f0f1e6",accent:"#ffb02e",button:"#1d2117",font:"din",radius:10,gap:8},
+  supercar:{name:"Supercar (alcantara e giallo)",bg:"#080808",tile:"#0f0f0f",text:"#f6f6f2",accent:"#ffd21f",button:"#171717",font:"elegante",radius:6,gap:8},
 };
 // sfondi del cruscotto (texture in web/sfondi) e tipi di tasti
 const WALLS={auto:[["pelle","Pelle nera"],["alluminio","Alluminio spazzolato"],["radica","Radica di legno"],["softtouch","Plastica soft-touch"]],
   gara:[["carbonio","Fibra di carbonio"],["alcantara","Alcantara"],["nidoape","Nido d'ape"],["forato","Alluminio forato"]],
   camion:[["mandorlata","Lamiera mandorlata"],["goffrata","Plastica goffrata"],["cabina","Plastica cabina"],["tessuto","Tessuto sedili"]]};
-WALLS.plance=[["plancia-tecnico","Prototipo da gara"],["plancia-sportivo","GT: carbonio e cuciture rosse"],["plancia-lusso","Berlina di lusso"],["plancia-camion","Cabina del camion"],["plancia-classico","Auto d'epoca in radica"],["plancia-elettrica","Elettrica chiara"]];
+WALLS.plance=[["plancia-tecnico","Prototipo da gara"],["plancia-sportivo","GT: carbonio e cuciture rosse"],["plancia-lusso","Berlina di lusso"],["plancia-camion","Cabina del camion"],["plancia-classico","Auto d'epoca in radica"],["plancia-elettrica","Elettrica chiara"],["plancia-rally","Rally"],["plancia-ottanta","Anni '80"],["plancia-usa","Camion americano"],["plancia-monoposto","Formula moderna"],["plancia-prototipo","Endurance"],["plancia-drift","Drift giapponese"],["plancia-fuoristrada","Fuoristrada"],["plancia-supercar","Supercar"]];
 const WALL_IDS=new Set(Object.values(WALLS).flat().map(x=>x[0]));
 // aspetto effettivo: quello che non è mai stato scelto lo decide lo stile (plancia, riquadri, tipo di tasti)
-const STYLE_BTN={sportivo:"volante",lusso:"auto",camion:"bilanciere",classico:"cromato"};
-const DIAL_IMG=new Set(["sportivo","lusso","camion","classico"]);
+const STYLE_BTN={sportivo:"volante",lusso:"auto",camion:"bilanciere",classico:"cromato",rally:"levetta",ottanta:"ottanta",usa:"usa",monoposto:"gara",prototipo:"gara",drift:"drift",fuoristrada:"fuoristrada",supercar:"supercar"};
+const DIAL_IMG=new Set(["sportivo","lusso","camion","classico","rally","ottanta","usa","monoposto","prototipo","drift","fuoristrada","supercar"]);
 function look(t){
   t=t||{}; const st=STYLES[t.style]?t.style:"tecnico", isAuto=t.wall===undefined||t.wall==="stile", wall=isAuto?"plancia-"+st:t.wall;
   const chiara=wall==="plancia-elettrica";
-  return {st,wall,isAuto,dim:t.wallDim!=null?+t.wallDim:chiara?0:String(wall).startsWith("plancia-")?10:35,
+  return {st,wall,isAuto,dim:t.wallDim!=null?+t.wallDim:chiara?0:wall==="plancia-fuoristrada"?30:String(wall).startsWith("plancia-")?10:35,
     tiles:t.tiles||(isAuto&&!chiara?"semi":"pieni"), btn:t.btn!==undefined?t.btn:(STYLE_BTN[st]||"")};
 }
 const BTN_TYPES=[["","Dello stile"],["auto","Auto moderna (soft-touch con led)"],["volante","Volante (gommati)"],["gara","Gara (tondi colorati)"],
-  ["levetta","Levetta con coperchio"],["bilanciere","Bilanciere da camion"],["cromato","Cromati d'epoca"]];
+  ["levetta","Levetta con coperchio"],["bilanciere","Bilanciere da camion"],["cromato","Cromati d'epoca"],["ottanta","Anni '80 (squadrati)"],["usa","Camion americano (cornice cromata)"],["drift","Alluminio viola"],["fuoristrada","Fuoristrada (gomma e oliva)"],["supercar","Supercar (carbonio forgiato)"]];
 function applyTheme(t){
   t=t||{}; const r=document.documentElement.style;
   r.setProperty("--bg",t.bg||"#07080a"); r.setProperty("--tile",t.tile||"#111419"); r.setProperty("--txt",t.text||"#e9edf2"); r.setProperty("--accent",t.accent||"#2fd36b"); r.setProperty("--panel2",t.button||"#181c23");
@@ -299,7 +307,8 @@ function applyTheme(t){
   if(wl){
     const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(lk.wall) ? "sfondi/"+lk.wall+".jpg" : "";
     wl.style.backgroundImage = img ? `url("${img}")` : "none";
-    wl.style.backgroundSize = {carbonio:"300px",forato:"300px",nidoape:"320px",mandorlata:"400px"}[lk.wall]||"";
+    wl.style.backgroundSize = {carbonio:"300px",forato:"300px",nidoape:"320px",mandorlata:"400px","plancia-monoposto":"104% 104%"}[lk.wall]||"";
+    wl.style.backgroundPosition = lk.wall==="plancia-monoposto"?"50% 0":"";
     wl.className = !img ? "none" : (t.wall==="mia"||lk.wall.startsWith("plancia-") ? "cover" : "")+(lk.dim>0?"":" chiaro");
     document.body.classList.toggle("haswall",!!img);
     r.setProperty("--dim", (lk.dim/100).toFixed(2));
