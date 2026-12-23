@@ -26,7 +26,7 @@ class NonAncoraPronto(Exception):
 
 
 # file che possono restare vecchi senza danni se Windows li tiene bloccati
-NON_ESSENZIALI = {".ico", ".png", ".jpg", ".jpeg", ".mp4", ".txt", ".md", ".webmanifest"}
+NON_ESSENZIALI = {".ico", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".txt", ".md", ".webmanifest"}
 
 
 def _sostituisci(src, dst):

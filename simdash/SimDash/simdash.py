@@ -426,7 +426,7 @@ def inline_icons(data):
 
 
 MIME = {".mp4": "video/mp4", ".webmanifest": "application/manifest+json", ".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
-        ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
+        ".css": "text/css; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon", ".svg": "image/svg+xml",
         ".json": "application/json"}
 
 

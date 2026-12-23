@@ -273,6 +273,9 @@ serve quel tasto della tastiera sullo stesso comando.
 
 SFONDI, RIQUADRI TRASPARENTI E TIPI DI TASTI
 In Modifica > Schermata… trovi:
+- Plancia dello stile (automatica): ogni stile ha la sua plancia a tutto
+  schermo. Le trovi anche una per una sotto "Plance a tutto schermo".
+  Se una schermata resta a tinta unita, scegli qui la plancia e salva.
 - Sfondo del cruscotto: Auto (pelle, alluminio spazzolato, radica, plastica
   soft-touch), Auto da gara (fibra di carbonio, alcantara, nido d'ape,
   alluminio forato), Camion (lamiera mandorlata, plastica goffrata,

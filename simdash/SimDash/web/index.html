@@ -273,16 +273,9 @@ body[data-caps="hide"] #stage.flow .w.nocap{display:none}
 #stage .w.nocap .btn .lab{color:#6b6f75!important}
 #stage .w.nocap .btn .kn{color:#55595f!important}
 #stage .w.nocap .btn .kn::before{content:"non disponibile · ";}
-#stage .w.nocap .btn[data-bt="auto"]{background:linear-gradient(180deg,#232529,#16171a)!important}
 #stage .w.nocap .btn[data-bt="auto"]::after{background:#2b2d31!important;box-shadow:none!important}
-#stage .w.nocap .btn[data-bt="volante"]{background:#141516!important}
 #stage .w.nocap .btn[data-bt="gara"],#stage .w.nocap .btn[data-bt="cromato"]{border-color:transparent!important;background:transparent!important}
-#stage .w.nocap .btn[data-bt="gara"]::before{background:radial-gradient(circle at 38% 30%,#3b3c3f 0,#26272a 60%,#1b1c1e 100%)!important;box-shadow:0 0 0 max(3px,1.6cqh) #18191b,0 0 0 max(4px,2.3cqh) #333538!important}
 #stage .w.nocap .btn[data-bt="cromato"]::before{opacity:.4}
-#stage .w.nocap .btn[data-bt="levetta"]{background:#1a1b1e!important}
-#stage .w.nocap .btn[data-bt="levetta"]::before{background:rgba(80,82,86,.35)!important;border-color:#45484d!important}
-#stage .w.nocap .btn[data-bt="levetta"]::after{background:linear-gradient(90deg,#3c3e42,#6a6d72 45%,#45474b)!important}
-#stage .w.nocap .btn[data-bt="bilanciere"]{background:linear-gradient(180deg,#2a2b2e 0%,#222326 47%,#18191b 53%,#111214 100%)!important}
 #stage .w.nocap .btn[data-bt="bilanciere"] .ic{background:#0b0b0c!important}
 #stage .w.nocap .tile{opacity:.35}
 body[data-caps="dim"] #stage .w.nocap{cursor:pointer}
@@ -293,10 +286,11 @@ body[data-caps="dim"] #stage .w.nocap{cursor:pointer}
 .swic{width:28px;height:28px;flex:0 0 28px;color:#dfe3e8}.swic svg,.swic img{width:100%;height:100%}
 .swfor label{display:block;margin:4px 0}
 /* ===== sfondo del cruscotto ===== */
-#wall{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:384px;pointer-events:none}
+#wall{position:fixed;inset:0;z-index:-1;background-color:var(--bg);background-repeat:repeat;background-size:512px;pointer-events:none}
 #wall.cover{background-size:cover;background-position:center;background-repeat:no-repeat}
 #wall::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 90% at 50% 45%,rgba(0,0,0,calc(var(--dim,.35)*.55)) 0,rgba(0,0,0,min(.95,calc(var(--dim,.35) + .3))) 100%)}
-#wall.none::after{display:none}
+#wall.none::after,#wall.chiaro::after{display:none}
+body.haswall #main{background:transparent!important}
 body:has(#wall:not(.none)){background:transparent}
 /* ===== riquadri trasparenti ===== */
 body[data-tiles="semi"] #stage .tile,body[data-tiles="semi"] #stage .btn:not([data-bt]){background:color-mix(in srgb,var(--tile) 55%,transparent)!important}
@@ -367,6 +361,35 @@ body #stage .tile.shiftbox{background:var(--red)!important;border-color:var(--re
 #stage .btn[data-bt="bilanciere"]:not(.c-blu):not(.c-verde):not(.c-rosso):not(.c-viola){--bc:#ffad1f}
 #stage .btn[data-bt="bilanciere"].lit .ic{color:var(--bc);filter:drop-shadow(0 0 5px var(--bc))}
 #stage .btn[data-bt="bilanciere"].down{background:linear-gradient(0deg,#3a3c40 0%,#2a2c30 47%,#1b1c1f 53%,#111214 100%)!important}
+/* ===== superfici fotografiche dei tasti (web/pezzi) ===== */
+#stage .btn[data-bt="auto"]{background:none!important;border:1px solid transparent!important;border-image:url(pezzi/tasto-auto.webp) 40 fill/12px stretch!important;box-shadow:none!important}
+#stage .btn[data-bt="volante"]{background:none!important;border:1px solid transparent!important;border-image:url(pezzi/tasto-volante.webp) 110 fill/26px stretch!important;box-shadow:none!important}
+#stage .btn[data-bt="bilanciere"],#stage .btn[data-bt="bilanciere"].down{background:none!important;border:1px solid transparent!important;border-image:url(pezzi/tasto-bilanciere.webp) 30 fill/9px stretch!important;box-shadow:none!important}
+#stage .btn[data-bt="levetta"]{background:none!important;border:1px solid transparent!important;border-image:url(pezzi/tasto-piastra.webp) 48 fill/16px stretch!important;box-shadow:none!important}
+#stage .btn[data-bt="auto"].down,#stage .btn[data-bt="volante"].down,#stage .btn[data-bt="bilanciere"].down{background:none!important;filter:brightness(.72)}
+#stage .btn[data-bt="bilanciere"].down{transform:perspective(300px) rotateX(-12deg)}
+#stage .btn[data-bt="bilanciere"] .ic{background:rgba(5,6,7,.72)}
+/* gara: il cappuccio grigio della foto prende il colore del tasto */
+#stage .btn[data-bt="gara"]::before{background:radial-gradient(circle closest-side,color-mix(in srgb,var(--bc) 78%,#000) 0 77%,transparent 78.5%),url(pezzi/tasto-gara.webp) center/100% 100% no-repeat;background-blend-mode:multiply,normal;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+#stage .btn[data-bt="gara"].lit::before{background:radial-gradient(circle closest-side,color-mix(in srgb,var(--bc) 88%,#fff) 0 77%,transparent 78.5%),url(pezzi/tasto-gara.webp) center/100% 100% no-repeat;background-blend-mode:hard-light,normal;box-shadow:0 0 22px var(--bc),0 4px 10px rgba(0,0,0,.6)}
+#stage .btn[data-bt="cromato"]::before{background:url(pezzi/tasto-cromato.webp) center/100% 100% no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.7)}
+#stage .btn[data-bt="cromato"].lit::before{box-shadow:0 0 16px rgba(255,170,50,.65),0 3px 8px rgba(0,0,0,.7)}
+/* levetta: leva in acciaio e coperchio che si alza quando la funzione è accesa */
+#stage .btn[data-bt="levetta"]::after{top:auto;bottom:16%;width:min(19cqw,19cqh);height:auto;aspect-ratio:164/383;border-radius:0;background:url(pezzi/tasto-leva.webp) center/100% 100% no-repeat;box-shadow:none;transform:translate(-50%,0)}
+#stage .btn[data-bt="levetta"].lit::after{transform:translate(-50%,0)}
+#stage .btn[data-bt="levetta"]::before{top:auto;bottom:14%;width:min(43cqw,43cqh);height:auto;aspect-ratio:335/384;border:0;border-radius:0;box-shadow:none;background:url(pezzi/tasto-coperchio.webp) center/100% 100% no-repeat;opacity:.93}
+#stage .btn[data-bt="levetta"].lit::before{transform:translateX(-50%) perspective(160px) rotateX(78deg);opacity:.75}
+#stage .btn[data-bt="levetta"].c-blu::before{filter:hue-rotate(215deg) brightness(1.3)}
+#stage .btn[data-bt="levetta"].c-verde::before{filter:hue-rotate(125deg)}
+#stage .btn[data-bt="levetta"].c-giallo::before{filter:hue-rotate(48deg) brightness(1.6)}
+#stage .btn[data-bt="levetta"].c-arancio::before{filter:hue-rotate(28deg) brightness(1.35)}
+#stage .btn[data-bt="levetta"].c-viola::before{filter:hue-rotate(275deg) brightness(1.2)}
+#stage .btn[data-bt="auto"]{padding-bottom:7px}
+#stage .btn[data-bt="auto"] .ic{width:min(46cqh,40cqw);height:min(46cqh,40cqw)}
+#stage .btn[data-bt="auto"] .lab{font-size:min(19cqh,10.5cqw)}#stage .btn[data-bt="auto"] .kn{font-size:min(12cqh,7.5cqw)}
+#stage .btn[data-bt="cromato"] .lab,#stage .btn[data-bt="cromato"] .kn,#stage .btn[data-bt="gara"] .lab,#stage .btn[data-bt="gara"] .kn{text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
+#stage .btn[data-bt="volante"] .hold{top:9%;right:13%}
+#stage .w.nocap .btn[data-bt]{filter:grayscale(1) brightness(.62)}
 </style>
 </head>
 <body>

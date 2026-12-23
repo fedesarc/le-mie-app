@@ -172,7 +172,7 @@ function dialSVG(w,mn,mx){
   const major=[]; for(let v=mn; v<=mx+1e-6; v+=step) major.push(v);
   const minorN = f==="speed" ? (step>=40?4:2) : (f==="rpm"?(step>1000?4:2):2);
   let h=`<svg viewBox="0 0 200 200" class="dial"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dr1"/><stop offset="1" class="dr2"/></linearGradient></defs>
-    <circle cx="100" cy="100" r="95" class="dbezel" stroke="url(#${gid})"/><circle cx="100" cy="100" r="88" class="dface"/>`;
+    ${DIAL_IMG.has(document.body.dataset.style)?`<image href="pezzi/quadrante-${document.body.dataset.style}.webp" x="1.5" y="1.5" width="197" height="197"/>`:`<circle cx="100" cy="100" r="95" class="dbezel" stroke="url(#${gid})"/><circle cx="100" cy="100" r="88" class="dface"/>`}`;
   if(f==="rpm"){ const red=(S.shiftRpm||mx*0.9)/mx; h+=arc(80,Math.min(red,0.97),1,"dred"); if(w.eco) h+=arc(80,1000/mx,1600/mx,"deco"); }
   if(f==="waterTemp"||f==="oilTemp") h+=arc(80,((f==="waterTemp"?115:135)-mn)/span,1,"dred");
   if(f==="fuel") h+=arc(80,0,0.12,"dred");
@@ -190,7 +190,7 @@ function dialSVG(w,mn,mx){
   return h;
 }
 function updDial(el,w){
-  const box=el.querySelector(".dialbox"); const [mn,mx]=dialRange(w); const key=mn+"|"+mx+"|"+(S.shiftRpm|0);
+  const box=el.querySelector(".dialbox"); const [mn,mx]=dialRange(w); const key=mn+"|"+mx+"|"+(S.shiftRpm|0)+"|"+document.body.dataset.style;
   if(box._k!==key){ box.innerHTML=dialSVG(w,mn,mx); box._k=key; box._n=box.querySelector("[data-needle]"); box._d=box.querySelector("[data-dd]"); box._g=box.querySelector("[data-dg]"); box._v=mn; }
   const f=w.field||"rpm"; let v=S[f]; if(v==null||isNaN(v)) v=mn;
   box._v += (v-box._v)*0.5;  // lancetta morbida
@@ -216,7 +216,7 @@ function buttonHTML(w){
   const kn = ek.src==="wheel" ? `<span class="kn ok">${jn} → ${escapeHtml(keyName(ek.key,ek.mods))}</span>`
     : ek.src==="wheelmiss" ? `<span class="kn todo">${jn} · non trovato nel gioco</span>`
     : ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
-  const bt = w.bt || ((scr()||{}).theme||{}).btn || "";
+  const bt = w.bt || look((scr()||{}).theme).btn || "";
   return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${bt?` data-bt="${bt}"`:""}${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
 }
 function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
@@ -272,7 +272,17 @@ const STYLES={
 const WALLS={auto:[["pelle","Pelle nera"],["alluminio","Alluminio spazzolato"],["radica","Radica di legno"],["softtouch","Plastica soft-touch"]],
   gara:[["carbonio","Fibra di carbonio"],["alcantara","Alcantara"],["nidoape","Nido d'ape"],["forato","Alluminio forato"]],
   camion:[["mandorlata","Lamiera mandorlata"],["goffrata","Plastica goffrata"],["cabina","Plastica cabina"],["tessuto","Tessuto sedili"]]};
+WALLS.plance=[["plancia-tecnico","Prototipo da gara"],["plancia-sportivo","GT: carbonio e cuciture rosse"],["plancia-lusso","Berlina di lusso"],["plancia-camion","Cabina del camion"],["plancia-classico","Auto d'epoca in radica"],["plancia-elettrica","Elettrica chiara"]];
 const WALL_IDS=new Set(Object.values(WALLS).flat().map(x=>x[0]));
+// aspetto effettivo: quello che non è mai stato scelto lo decide lo stile (plancia, riquadri, tipo di tasti)
+const STYLE_BTN={sportivo:"volante",lusso:"auto",camion:"bilanciere",classico:"cromato"};
+const DIAL_IMG=new Set(["sportivo","lusso","camion","classico"]);
+function look(t){
+  t=t||{}; const st=STYLES[t.style]?t.style:"tecnico", isAuto=t.wall===undefined||t.wall==="stile", wall=isAuto?"plancia-"+st:t.wall;
+  const chiara=wall==="plancia-elettrica";
+  return {st,wall,isAuto,dim:t.wallDim!=null?+t.wallDim:chiara?0:String(wall).startsWith("plancia-")?10:35,
+    tiles:t.tiles||(isAuto&&!chiara?"semi":"pieni"), btn:t.btn!==undefined?t.btn:(STYLE_BTN[st]||"")};
+}
 const BTN_TYPES=[["","Dello stile"],["auto","Auto moderna (soft-touch con led)"],["volante","Volante (gommati)"],["gara","Gara (tondi colorati)"],
   ["levetta","Levetta con coperchio"],["bilanciere","Bilanciere da camion"],["cromato","Cromati d'epoca"]];
 function applyTheme(t){
@@ -284,13 +294,15 @@ function applyTheme(t){
   fonts.elegante='"Avenir Next","Helvetica Neue","Segoe UI Light","Segoe UI",sans-serif'; fonts.classico='Georgia,"Times New Roman",serif';
   r.setProperty("--font",fonts[t.font]||fonts.system);
   document.body.dataset.style = STYLES[t.style] ? t.style : "tecnico";
-  document.body.dataset.tiles = t.tiles||"pieni";
+  const lk=look(t); document.body.dataset.tiles = lk.tiles;
   const wl=$("wall");
   if(wl){
-    const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(t.wall) ? "sfondi/"+t.wall+".jpg" : "";
+    const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(lk.wall) ? "sfondi/"+lk.wall+".jpg" : "";
     wl.style.backgroundImage = img ? `url("${img}")` : "none";
-    wl.className = !img ? "none" : t.wall==="mia" ? "cover" : "";
-    r.setProperty("--dim", ((t.wallDim!=null?+t.wallDim:35)/100).toFixed(2));
+    wl.style.backgroundSize = {carbonio:"300px",forato:"300px",nidoape:"320px",mandorlata:"400px"}[lk.wall]||"";
+    wl.className = !img ? "none" : (t.wall==="mia"||lk.wall.startsWith("plancia-") ? "cover" : "")+(lk.dim>0?"":" chiaro");
+    document.body.classList.toggle("haswall",!!img);
+    r.setProperty("--dim", (lk.dim/100).toFixed(2));
   }
 }
 function visibleWidgets(s){
@@ -783,11 +795,12 @@ function openScreenSettings(){
   $("tBg").value=t.bg||"#07080a"; $("tTile").value=t.tile||"#111419"; $("tText").value=t.text||"#e9edf2"; $("tAcc").value=t.accent||"#2fd36b"; $("tBtn").value=t.button||"#181c23";
   $("tStyle").innerHTML=Object.entries(STYLES).map(([k,v])=>`<option value="${k}"${(t.style||"tecnico")===k?" selected":""}>${v.name}</option>`).join("");
   $("tFont").value=t.font||"system"; $("tRad").value=t.radius!=null?t.radius:14; $("tGap").value=t.gap!=null?t.gap:8;
-  $("tWall").innerHTML='<option value="">Nessuno (tinta unita)</option>'+[["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
-  $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : WALL_IDS.has(t.wall) ? t.wall : "";
-  $("tWall")._img = t.wallImg||""; $("tDim").value=t.wallDim!=null?t.wallDim:35;
-  $("tTiles").value=t.tiles||"pieni"; $("tCaps").value=scr().caps||"dim"; $("tAuto").checked=scr().autoLayout!==false;
-  $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=t.btn||"";
+  const lk=look(t);
+  $("tWall").innerHTML='<option value="stile">Plancia dello stile (automatica)</option><option value="">Nessuno (tinta unita)</option>'+[["plance","Plance a tutto schermo"],["auto","Auto"],["gara","Auto da gara"],["camion","Camion"]].map(([k,l])=>`<optgroup label="${l}">${WALLS[k].map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</optgroup>`).join("")+'<option value="mia">La tua immagine…</option>';
+  $("tWall").value = t.wall==="mia"&&t.wallImg ? "mia" : lk.isAuto ? "stile" : WALL_IDS.has(t.wall) ? t.wall : "";
+  $("tWall")._img = t.wallImg||""; $("tDim").value=lk.dim;
+  $("tTiles").value=lk.tiles; $("tCaps").value=scr().caps||"dim"; $("tAuto").checked=scr().autoLayout!==false;
+  $("tBtnType").innerHTML=BTN_TYPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join(""); $("tBtnType").value=lk.btn;
   openM("mScr");
 }
 $("sSave").onclick=async()=>{
@@ -819,7 +832,10 @@ $("tWallFile").onchange=e=>{ const file=e.target.files[0]; if(!file) return;
   img.src=URL.createObjectURL(file); e.target.value=""; };
 ["tDim","tTiles","tBtnType"].forEach(id=>$(id).addEventListener("input",themePreview));
 $("tStyle").onchange=()=>{ const p=STYLES[$("tStyle").value]; if(!p) return;
-  $("tBg").value=p.bg; $("tTile").value=p.tile; $("tText").value=p.text; $("tAcc").value=p.accent; $("tBtn").value=p.button; $("tFont").value=p.font; $("tRad").value=p.radius; $("tGap").value=p.gap; };
+  $("tBg").value=p.bg; $("tTile").value=p.tile; $("tText").value=p.text; $("tAcc").value=p.accent; $("tBtn").value=p.button; $("tFont").value=p.font; $("tRad").value=p.radius; $("tGap").value=p.gap;
+  // cambiando stile, se la plancia è quella automatica cambiano anche riquadri e tasti
+  if($("tWall").value==="stile"){ const lk=look({style:$("tStyle").value}); $("tDim").value=lk.dim; $("tTiles").value=lk.tiles; $("tBtnType").value=lk.btn; }
+  themePreview(); };
 $("sDup").onclick=()=>newScreen(true); $("sNew").onclick=()=>newScreen(false);
 $("sDel").onclick=async()=>{ if(!confirm("Eliminare la schermata \""+scr().name+"\"?")) return; await post("/screen-delete",{id:screenId}); delete CFG.screens[screenId]; screenId=null; closeM("mScr"); setEditing(false); };
 $("sReset").onclick=async()=>{ if(!confirm("Rimettere questa schermata com'era all'inizio?")) return; const r=await post("/screen-reset",{id:screenId}); if(!r.ok){ hint("Questa schermata l'hai creata tu: non ha un originale"); return; } closeM("mScr"); await loadConfig(); render(); };
