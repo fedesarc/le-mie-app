@@ -1,5 +1,5 @@
-VOCI DEI PERSONAGGI
-Le battute in voci/*.mp3 sono state scritte per questo gioco e generate con il modello vocale Kokoro-82M v1.0 (autore: hexgrad), distribuito con licenza Apache 2.0, poi modificate (timbri miscelati, altezza, effetti).
+VERSI DEI PERSONAGGI
+I versi senza parole in versi/*.mp3 sono stati creati per questo gioco: quelli del robot da zero, gli altri generati con il modello vocale Kokoro-82M v1.0 (autore: hexgrad), distribuito con licenza Apache 2.0, poi modificate (timbri miscelati, altezza, effetti).
 Non imitano persone reali. Il modello non è incluso nel gioco.
 https://huggingface.co/hexgrad/Kokoro-82M
 

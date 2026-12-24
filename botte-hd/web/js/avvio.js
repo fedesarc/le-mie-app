@@ -1,5 +1,5 @@
 // ---------- Avvio: tutto il lavoro pesante prima di giocare ----------
-const VERS_SCOLPI='visi2412a';
+const VERS_SCOLPI='visi2412b';
 // Le superfici scolpite si possono registrare e rimettere al loro posto senza ricalcolarle
 {const otto=a=>{const n=new Int8Array(a.length);for(let i=0;i<n.length;i++)n[i]=Math.round(a[i]*127);return n};const s0=Scultura.prototype.superficie;Scultura.prototype.superficie=function(...a){const R=Scultura.rileggi;if(R){if(R.i>=R.l.length)throw Error('scolpi esauriti');const o=R.l[R.i++];if(!o)return null;const g=new T3.BufferGeometry(),n=new Float32Array(o.n.length);for(let i=0;i<n.length;i++)n[i]=o.n[i]/127;g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('normal',new T3.BufferAttribute(n,3));if(o.a)g.setAttribute('aO',new T3.BufferAttribute(o.a.slice(),1,true));g.setIndex(new T3.BufferAttribute(o.i.slice(),1));return g}
  const g=s0.apply(this,a);if(Scultura.nota)Scultura.nota.push(g?{p:g.attributes.position.array.slice(),n:otto(g.attributes.normal.array),i:g.index.array.slice(),a:g.attributes.aO?.array.slice()}:null);return g}}
