@@ -72,12 +72,12 @@ const Avvio={forte:0,
 Object.assign(Grafica,{
  quiete(ms){this.finoA=Math.max(this.finoA||0,performance.now()+ms);this.F=[];this.salta=6;this.male=0;this.lunghi=0},
  // taratura all'avvio: tempo misurato di un fotogramma affollato (a 60 al secondo ne servono meno di 16,7 ms)
- async tara(mis,fia){this.tetto=6;this.prove={};let l=Math.max(2,this.liv),ms=0;const M={};const m=async g=>{this.imposta(g);await fia();mis();return M[g]=mis()};ms=await m(l);while(ms>12.5&&l>2){l-=ms>25?2:1;l=Math.max(2,l);ms=await m(l)}while(l<6&&ms<7.5&&M[l+1]===undefined){const p=await m(l+1);if(p>11.5)break;l++;ms=p}if(ms>30){this.cambia(1);return}this.misure=M;this.cambia(l)},
+ async tara(mis,fia){const cima=this.massimo();this.prove={};let l=Math.max(2,this.liv),ms=0;const M={};const m=async g=>{this.imposta(g);await fia();mis();return M[g]=mis()};ms=await m(l);while(ms>12.5&&l>2){l-=ms>25?2:1;l=Math.max(2,l);ms=await m(l)}while(l<cima&&ms<(l>5?5:7.5)&&M[l+1]===undefined){const p=await m(l+1);if(p>(l>5?9.5:11.5)){this.prove[l+1]={n:4,q:performance.now()+6e5};break}l++;ms=p}if(ms>30){this.cambia(1);return}this.misure=M;this.cambia(l)},
  // un livello risultato pesante si riprova dopo un'attesa che raddoppia: 1, 2, 4... minuti
- puoSalire(){const p=this.prove?.[this.liv+1];return this.liv<6&&(!p||performance.now()>p.q)},
+ puoSalire(){const p=this.prove?.[this.liv+1];return this.liv<this.massimo()&&(!p||performance.now()>p.q)},
  boccia(l){const p=(this.prove=this.prove||{})[l]||{n:0};p.n++;p.q=performance.now()+Math.min(30,2**(p.n-1))*6e4;this.prove[l]=p},
  azzera(salta=24){this.F=[];this.salta=salta},
- inizio(){this.prove={};if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto4',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?s.g:this.stima());this.buoni=0;this.quiete(1500)},
+ inizio(){this.prove={};if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto4',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?Math.min(s.g,this.massimo()):this.stima());this.buoni=0;this.quiete(1500)},
  metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto4',null);this.inizio()},
  cambia(g){this.imposta(g);store.set('gradoauto4',{n:this.gpu(),g:this.liv});this.buoni=0;this.quiete(1200)},
  misura(dt,calmo){if(this.scelta!=='auto'||document.hidden)return;const now=performance.now();if(now<(this.finoA||0)){this.F=[];return}if(!this.F)this.azzera();

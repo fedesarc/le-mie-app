@@ -4,7 +4,11 @@ Object.assign(GRADI[0],{tre:0});Object.assign(GRADI[1],{r:.85,sc:.8,luce:1,n:.42
 Object.assign(GRADI[2],{r:.8,tre:1,ris:.72,ombra3:0});Object.assign(GRADI[3],{r:.9,tre:1,ris:.85,ombra3:1});
 Object.assign(GRADI[4],{tre:2,ris:1,ombra3:1});Object.assign(GRADI[5],{tre:3,ris:.95,ombra3:2});Object.assign(GRADI[6],{tre:3,ris:1,ombra3:2});
 for(const i of[2,3,4,5,6])GRADI[i].n*=.62;
-Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D media','3D medio-alta','3D alta'];
+// oltre il Full HD: 1440p e 4K, con la stessa ricchezza del gradino più alto
+GRADI.push({...GRADI[6],r:2,ris:1},{...GRADI[6],r:3,ris:1});
+Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D media','3D medio-alta','3D alta','3D alta a 1440p','3D alta a 4K'];Grafica.mano=[0,2,4,6,7,8];
+// l'automatico non disegna più punti di quanti ne abbia lo schermo
+Grafica.massimo=function(){try{const h=Math.min(...Displays.punti(screen).split('×').map(Number)),w=Math.max(...Displays.punti(screen).split('×').map(Number));return h>=1900&&w>=3300?8:h>=1300&&w>=2300?7:6}catch{return 6}};
 // ---------- Il manichino con la televisione ----------
 class ModelloTV{
  constructor(c){this.c=c;const g=this.g=new T3.Group(),ya=this.ya=new T3.Group(),n=this.in=new T3.Group();g.add(ya);ya.add(n);this.fl={value:new T3.Color(0,0,0)};this.or={value:new T3.Color()};this.cur=[...Array(20)].map(()=>new T3.Matrix4());this.volto={ind:{},E:{}};const a=(q,m,x,y,z,rx=0,ry=0,rz=0,p=n)=>{const k=new T3.Mesh(q,m);k.position.set(x,y,z);k.rotation.set(rx,ry,rz);k.castShadow=k.receiveShadow=true;p.add(k);return k},le=TX.m('legno','#8a5230',null,{s:120,r:.45}),me=tk('#c8ced6',.2,1);
@@ -128,9 +132,9 @@ const paint3b=function(g,adv){const m=this.m,cid=g.canvas.id,main=cid!=='fxprev'
 V.paint=function(g,adv){if(!TRE.attivo()||this.no3)return p2.call(this,g,adv);try{return paint3.call(this,g,adv)}catch(e){console.error('3D',e.message,e.stack?.split('\n')[1]);if((this.er3=(this.er3||0)+1)>4){this.no3=1;TRE.on=0}g.setTransform(1,0,0,1,0,0)}};
 // Suoni e pezzi personali agganciati agli stessi avvenimenti della partita
 V.events=function(){const da=this.seen,m=this.m;ev.call(this);for(const[s,k,x,y,v,w]of m.evs){if(s<=da)continue;const pan=(x-this.cam-VW/2)/VW*1.2,F=i=>{const f=m.fs[i];return f&&(f._u||(f._u=unicoDi(f.c)))};
-  if(k==='hit'){const h=Math.min(w&3,v<46?1:2),a=w>>3&7,U=F(a),t=m.fs.find(f=>f.team!==(w>>2&1)&&f.hs>0&&Math.abs(f.x-x)<140);if(!this.mute){Snd.materia(U,h);if(t&&(h||Math.random()<.4)&&t.hp>0)Snd.voce(F(t.i),2,h?.9:.6,pan)}if(h&&U)Attrezzi.schegge(U.m,x,-y,h>1?9:4,h>1?1.15:.8)}
-  else if(this.mute)continue;else if(k==='special'){const U=F(v);Snd.voce(U,1,1,pan);Snd.motivo(U,.06,0,.13)}else if(k==='super'){const U=F(v);Snd.voce(U,3,1.15,pan);Snd.motivo(U,.09,0,.2,2)}
+  if(k==='hit'){const h=Math.min(w&3,v<46?1:2),a=w>>3&7,U=F(a),t=m.fs.find(f=>f.team!==(w>>2&1)&&f.hs>0&&Math.abs(f.x-x)<140);if(!this.mute){Snd.materia(U,h);if(t&&Math.random()<(h>1?.7:h?.4:.14)&&t.hp>0)Snd.voce(F(t.i),2,h?.9:.6,pan)}if(h&&U)Attrezzi.schegge(U.m,x,-y,h>1?9:4,h>1?1.15:.8)}
+  else if(this.mute)continue;else if(k==='special'){const U=F(v);Snd.voce(U,1,1,pan,w|0);Snd.motivo(U,.06,0,.13)}else if(k==='super'){const U=F(v);Snd.voce(U,3,1.15,pan);Snd.motivo(U,.09,0,.2,2)}
   else if(k==='ko'){const p=m.fs.find(f=>f.hp<=0);if(p)Snd.voce(F(p.i),5,1.1,pan)}else if(k==='boom'||k==='shoot'){const U=F(m.fs.filter(o=>o.st==='atk').sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0]?.i??0);if(k==='shoot')Snd.materia(U,0)}}
  // sforzo dei colpi e grido di vittoria: seguono lo stato del lottatore
- if(!this.mute)for(const f of m.fs){const A=this.an[f.i],k=f.st+f.mv;if(A.sk!==k||f.t<(A.st_||0)){A.sk=k;const U=f._u||(f._u=unicoDi(f.c));if(f.st==='atk'&&MV[f.mv]?.s){if(!MV[f.mv].lt?Math.random()<.75:Math.random()<.3)Snd.voce(U,MV[f.mv].lt?0:Math.random()<.5?0:1,.6,(f.x-this.cam-VW/2)/VW)}else if(f.st==='win'){Snd.voce(U,4,1.05);setTimeout(()=>Snd.motivo(U,.13,0,.2),420)}}A.st_=f.t}}
+ if(!this.mute)for(const f of m.fs){const A=this.an[f.i],k=f.st+f.mv;if(A.sk!==k||f.t<(A.st_||0)){A.sk=k;const U=f._u||(f._u=unicoDi(f.c));if(f.st==='atk'&&MV[f.mv]?.s){if(Math.random()<(MV[f.mv].lt?.14:.42))Snd.voce(U,MV[f.mv].lt||Math.random()<.5?0:1,.75,(f.x-this.cam-VW/2)/VW)}else if(f.st==='win'){Snd.voce(U,4,1.05);setTimeout(()=>Snd.motivo(U,.13,0,.2),420)}}A.st_=f.t}}
 }

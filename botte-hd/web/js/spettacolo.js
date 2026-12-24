@@ -23,8 +23,8 @@ const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','mini
   else if(/mali|adreno|powervr/i.test(n))g=1;else g=tocco?2:3;
   if(!/apple/i.test(n)){if(cpu<=2)g-=2;else if(cpu<=4)g--;if(mem<=4)g--}return clamp(g,1,6)},
  inizio(){if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto3',null),n=this.gpu();if(s&&s.n===n){this.tetto=Math.min(6,(s.t??6)+(Date.now()-(s.d||0)>864e5?1:0)); /* dopo un giorno riprova un gradino in più */this.limite=0;this.imposta(s.g)}else{this.tetto=6;this.limite=0;this.imposta(this.stima())}this.azzera(40)},
- imposta(l){this.liv=clamp(l|0,0,6);const q=GRADI[this.liv];Object.assign(QUAL,q);LIT.on=q.luce;for(const id of['cv','demo']){const c=$(id),r=id==='demo'?Math.min(1,q.r):q.r,w=Math.round(VW*r);if(c&&c.width!==w){c.width=w;c.height=Math.round(VH*r)}}this.mostra()},
- mostra(){const o=$('graf')?.options[0];if(o)o.textContent=this.scelta==='auto'?`Automatica (ora ${this.nomi[this.liv]})`:'Automatica'},
+ imposta(l){this.liv=clamp(l|0,0,GRADI.length-1);const q=GRADI[this.liv];Object.assign(QUAL,q);LIT.on=q.luce;for(const id of['cv','demo']){const c=$(id),r=id==='demo'?Math.min(1,q.r):q.r,w=Math.round(VW*r);if(c&&c.width!==w){c.width=w;c.height=Math.round(VH*r)}}this.mostra()},
+ mostra(){const o=$('graf')?.options[0];if(o)o.textContent=this.scelta==='auto'?`Automatica (ora ${this.nomi[this.liv]})`:'Automatica';const i=$('grafinfo'),q=GRADI[this.liv];if(i)i.textContent=`Il gioco disegna a ${Math.round(1280*q.r)}×${Math.round(720*q.r)}`},
  metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto3',null);this.inizio()},
  azzera(salta=24){this.F=[];this.salta=salta;this.buoni=0},
  cambia(g){this.imposta(g);store.set('gradoauto3',{n:this.gpu(),g:this.liv,t:this.tetto,d:Date.now()})},
