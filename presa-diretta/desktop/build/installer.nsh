@@ -45,6 +45,8 @@
   Delete "$SMPROGRAMS\Presa Diretta (2).lnk"
   Delete "$DESKTOP\Presa Diretta - Collegamento (2).lnk"
   Delete "$SMPROGRAMS\Presa Diretta - Collegamento (2).lnk"
+  Delete "$DESKTOP\Presa diretta*Collegamento*.lnk"
+  Delete "$DESKTOP\Presa diretta*Shortcut*.lnk"
   Delete "$DESKTOP\Presa diretta.lnk"
   CreateShortCut "$DESKTOP\Presa diretta.lnk" "$INSTDIR\${PRODUCT_FILENAME}.exe"
 !macroend

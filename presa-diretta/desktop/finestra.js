@@ -4,31 +4,32 @@ const { ipcMain, app, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-// Windows: dopo ogni installazione o aggiornamento controlla che sul desktop ci sia un collegamento
-// chiamato come l'app (senza "- Collegamento"); toglie i doppioni che puntano all'app e lo ricrea se manca.
+// Windows: a ogni avvio controlla che sul desktop ci sia un solo collegamento, chiamato come l'app
+// (senza "- Collegamento"), che apra questa installazione. Toglie gli altri collegamenti a Presa diretta,
+// anche quelli vecchi che puntano a installazioni precedenti, e lo ricrea se manca.
 function desktopLink() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
+  const log = [];
   try {
-    const name = app.getName(), exe = path.resolve(process.execPath).toLowerCase(), user = app.getPath('userData');
-    let ver = app.getVersion();
-    try { ver += '+' + fs.readFileSync(path.join(user, 'aggiornamenti', 'attiva.txt'), 'utf8').trim(); } catch {}
-    const mark = path.join(user, 'collegamento.txt');
-    try { if (fs.readFileSync(mark, 'utf8') === ver) return; } catch {}
-    const desks = [app.getPath('desktop'), process.env.PUBLIC && path.join(process.env.PUBLIC, 'Desktop')].filter(Boolean);
-    const ours = f => { try { return path.resolve(shell.readShortcutLink(f).target).toLowerCase() === exe; } catch { return false; } };
-    let ok = false;
+    const name = app.getName(), want = (name + '.lnk').toLowerCase(), exe = path.resolve(process.execPath).toLowerCase();
+    const re = /presa[\s_-]*diretta/i, user = app.getPath('desktop');
+    const desks = [user, process.env.PUBLIC && path.join(process.env.PUBLIC, 'Desktop')].filter(Boolean);
+    const target = f => { try { return path.resolve(shell.readShortcutLink(f).target).toLowerCase(); } catch { return ''; } };
+    let keep = null;
     for (const d of desks) {
       let list = []; try { list = fs.readdirSync(d); } catch { continue; }
       for (const f of list) {
         if (!/\.lnk$/i.test(f)) continue;
-        const p = path.join(d, f);
-        if (f.toLowerCase() === (name + '.lnk').toLowerCase()) { if (ours(p) && !ok) { ok = true; continue; } }
-        if (ours(p)) { try { fs.unlinkSync(p); } catch {} }
+        const p = path.join(d, f), t = target(p);
+        if (!re.test(f) && t !== exe) continue;
+        if (t !== exe && t && !t.endsWith('.exe')) continue; // un collegamento a una cartella o a un file dell'utente resta
+        if (!keep && f.toLowerCase() === want && t === exe) { keep = p; continue; }
+        try { fs.unlinkSync(p); log.push('tolto ' + p); } catch (e) { log.push('non tolto ' + p + ': ' + e.message); }
       }
     }
-    if (!ok) shell.writeShortcutLink(path.join(desks[0], name + '.lnk'), 'replace', { target: process.execPath, icon: process.execPath, iconIndex: 0, description: name });
-    fs.writeFileSync(mark, ver);
-  } catch (e) { console.warn('collegamento:', e.message); }
+    if (!keep) { const p = path.join(user, name + '.lnk'); shell.writeShortcutLink(p, 'replace', { target: process.execPath, icon: process.execPath, iconIndex: 0, description: name }); log.push('creato ' + p); }
+  } catch (e) { log.push('errore: ' + e.message); }
+  try { fs.writeFileSync(path.join(app.getPath('userData'), 'collegamento.txt'), new Date().toISOString() + '\n' + log.join('\n')); } catch {}
 }
 
 function attach(win) {

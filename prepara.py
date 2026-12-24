@@ -286,6 +286,7 @@ def build(cfg: dict) -> None:
     (desk / "build" / "installer.nsh").write_text(
         "!macro customInstall\n"
         + "".join(f'  Delete "$DESKTOP\\{n}.lnk"\n  Delete "$SMPROGRAMS\\{n}.lnk"\n' for n in gone)
+        + f'  Delete "$DESKTOP\\{cfg["name"]}*Collegamento*.lnk"\n  Delete "$DESKTOP\\{cfg["name"]}*Shortcut*.lnk"\n'
         + f'  Delete "$DESKTOP\\{cfg["name"]}.lnk"\n'
         + f'  CreateShortCut "$DESKTOP\\{cfg["name"]}.lnk" "$INSTDIR\\${{PRODUCT_FILENAME}}.exe"\n'
         + "!macroend\n", encoding="utf-8")
