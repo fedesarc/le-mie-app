@@ -77,7 +77,7 @@ Object.assign(Grafica,{
  puoSalire(){const p=this.prove?.[this.liv+1];return this.liv<this.massimo()&&(!p||performance.now()>p.q)},
  boccia(l){const p=(this.prove=this.prove||{})[l]||{n:0};p.n++;p.q=performance.now()+Math.min(30,2**(p.n-1))*6e4;this.prove[l]=p},
  azzera(salta=24){this.F=[];this.salta=salta},
- inizio(){this.prove={};if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto4',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?Math.min(s.g,this.massimo()):this.stima());this.buoni=0;this.quiete(1500)},
+ inizio(){this.prove={};if(+this.scelta>3)this.scelta='3';if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto4',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?Math.min(s.g,this.massimo()):this.stima());this.buoni=0;this.quiete(1500)},
  metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto4',null);this.inizio()},
  cambia(g){this.imposta(g);store.set('gradoauto4',{n:this.gpu(),g:this.liv});this.buoni=0;this.quiete(1200)},
  misura(dt,calmo){if(this.scelta!=='auto'||document.hidden)return;const now=performance.now();if(now<(this.finoA||0)){this.F=[];return}if(!this.F)this.azzera();
@@ -89,5 +89,5 @@ Object.assign(Grafica,{
   const giu=med>lim*2.3?2:med>lim*1.22||p80>lim*1.9?1:0;
   if(giu){this.buoni=0;if(++this.male>=(giu>1?3:5)&&this.liv>0){this.male=0;if(!this.prima)this.prima={med,g:this.liv};this.boccia(this.liv);this.cambia(this.liv-giu)}return}
   this.male=Math.max(0,this.male-1);if(med<lim*1.1)this.prima=null;this.buoni=(this.buoni||0)+1;if(this.buoni>=14&&calmo&&this.puoSalire()&&p80<lim*1.15)this.cambia(this.liv+1)}});
-Grafica.inizio();addEventListener('focus',()=>Grafica.quiete(1500));addEventListener('resize',()=>Grafica.quiete(1200));document.addEventListener('visibilitychange',()=>Grafica.quiete(2000));
+Grafica.inizio();addEventListener('focus',()=>Grafica.quiete(1500));{let t=0;const ri=()=>{Grafica.quiete(1200);clearTimeout(t);t=setTimeout(()=>Grafica.misuraTela(),180)};addEventListener('resize',ri);document.addEventListener('fullscreenchange',ri);const zo=()=>{matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener?.('change',()=>{ri();zo()},{once:true})};zo()}document.addEventListener('visibilitychange',()=>Grafica.quiete(2000));
 Q3.res=Grafica.liv<4?3.1:2.5;Q3.testa=Grafica.liv<4?1.6:1.35;

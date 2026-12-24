@@ -4,11 +4,10 @@ Object.assign(GRADI[0],{tre:0});Object.assign(GRADI[1],{r:.85,sc:.8,luce:1,n:.42
 Object.assign(GRADI[2],{r:.8,tre:1,ris:.72,ombra3:0});Object.assign(GRADI[3],{r:.9,tre:1,ris:.85,ombra3:1});
 Object.assign(GRADI[4],{tre:2,ris:1,ombra3:1});Object.assign(GRADI[5],{tre:3,ris:.95,ombra3:2});Object.assign(GRADI[6],{tre:3,ris:1,ombra3:2});
 for(const i of[2,3,4,5,6])GRADI[i].n*=.62;
-// oltre il Full HD: 1440p e 4K, con la stessa ricchezza del gradino più alto
-GRADI.push({...GRADI[6],r:2,ris:1},{...GRADI[6],r:3,ris:1});
-Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D media','3D medio-alta','3D alta','3D alta a 1440p','3D alta a 4K'];Grafica.mano=[0,2,4,6,7,8];
-// l'automatico non disegna più punti di quanti ne abbia lo schermo
-Grafica.massimo=function(){try{const h=Math.min(...Displays.punti(screen).split('×').map(Number)),w=Math.max(...Displays.punti(screen).split('×').map(Number));return h>=1900&&w>=3300?8:h>=1300&&w>=2300?7:6}catch{return 6}};
+// quanto i gradini bassi riducono la risoluzione reale (mai sotto r); dal quarto in su è sempre quella vera
+[.33,.4,.5,.7].forEach((v,i)=>GRADI[i].rid=v);GRADI[5].ris=1;
+Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D media','3D medio-alta','3D alta'];
+Grafica.massimo=()=>GRADI.length-1;
 // ---------- Il manichino con la televisione ----------
 class ModelloTV{
  constructor(c){this.c=c;const g=this.g=new T3.Group(),ya=this.ya=new T3.Group(),n=this.in=new T3.Group();g.add(ya);ya.add(n);this.fl={value:new T3.Color(0,0,0)};this.or={value:new T3.Color()};this.cur=[...Array(20)].map(()=>new T3.Matrix4());this.volto={ind:{},E:{}};const a=(q,m,x,y,z,rx=0,ry=0,rz=0,p=n)=>{const k=new T3.Mesh(q,m);k.position.set(x,y,z);k.rotation.set(rx,ry,rz);k.castShadow=k.receiveShadow=true;p.add(k);return k},le=TX.m('legno','#8a5230',null,{s:120,r:.45}),me=tk('#c8ced6',.2,1);
