@@ -5,28 +5,28 @@
 "mestiere": "idraulico d'emergenza",
 "sesso": "m",
 "indole": "grumpy emergency plumber",
-"voce": "Desmond"
+"voce": "Emmett"
 },
 "pino": {
 "nome": "Pino Semaforo",
 "mestiere": "vigile urbano",
 "sesso": "m",
 "indole": "pompous nervous traffic policeman",
-"voce": "Harrison"
+"voce": "Alden"
 },
 "bacchetta": {
 "nome": "Preside Bacchetta",
 "mestiere": "preside severissima",
 "sesso": "f",
 "indole": "icy strict old headmistress",
-"voce": "Vera"
+"voce": "Opal"
 },
 "nina": {
 "nome": "Nina Turbina",
 "mestiere": "pilota acrobatica",
 "sesso": "f",
 "indole": "reckless cheerful stunt pilot woman",
-"voce": "Raina"
+"voce": "Tallulah"
 }
 },
 "gruppi": {
@@ -656,7 +656,7 @@
 {
 "text": "[grumpy emergency plumber, Italian accent] [shouting] Tubo! [long pause] [shouting] Stura! [long pause] [shouting] Goccia! [long pause] [shouting] Occhio al getto! [long pause] [shouting] Tiè! [long pause] [shouting powerfully] Colpo di Sturalavandini! [long pause] [shouting powerfully] Doccia Gelata! [long pause] [shouting powerfully] Chiave Inglese! [long pause] [shouting powerfully] Si allaga tutto! [long pause] [shouting powerfully] Chiudete l'acqua! [long pause] [grumpy emergency plumber, Italian accent] [in pain] Ahi, la schiena! [long pause] [in pain] Perdo da tutte le parti! [long pause] [in pain] Il mio sifone! [long pause] [in pain] Ohi! [long pause] [in pain] Questo è fuori garanzia! [long pause] [screaming battle cry] Rottura della Condotta! [long pause] [screaming battle cry] Arriva la piena! [long pause] [grumpy emergency plumber, Italian accent] [smug] Fanno trecento euro. Più la chiamata. [long pause] [smug] Ti ho sturato per bene. [long pause] [smug] Il preventivo era sbagliato, le botte no. [long pause] [exhausted, weak] Sono... a secco... [long pause] [exhausted, weak] Chiamate... un altro idraulico... [long pause] [proudly announcing] Otto Sifone!",
 "voice_type": "preset",
-"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+"voice_id": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
 }
 ]
 }
@@ -670,7 +670,7 @@
 {
 "text": "[grumpy emergency plumber] [shouting] Pipe! [long pause] [shouting] Plunge! [long pause] [shouting] Drip! [long pause] [shouting] Mind the spray! [long pause] [shouting] Take that! [long pause] [shouting powerfully] Plunger Punch! [long pause] [shouting powerfully] Ice Cold Shower! [long pause] [shouting powerfully] Monkey Wrench! [long pause] [shouting powerfully] Everything is flooding! [long pause] [shouting powerfully] Turn off the water! [long pause] [grumpy emergency plumber] [in pain] Ow, my back! [long pause] [in pain] I'm leaking everywhere! [long pause] [in pain] My pipes! [long pause] [in pain] Ouch! [long pause] [in pain] That's out of warranty! [long pause] [screaming battle cry] Burst Main! [long pause] [screaming battle cry] Here comes the flood! [long pause] [grumpy emergency plumber] [smug] That's three hundred. Plus the call-out. [long pause] [smug] Consider yourself unclogged. [long pause] [smug] The quote was wrong, the beating wasn't. [long pause] [exhausted, weak] I've... run dry... [long pause] [exhausted, weak] Call... another plumber... [long pause] [proudly announcing] Otto Sifone!",
 "voice_type": "preset",
-"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+"voice_id": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
 }
 ]
 }
@@ -686,7 +686,7 @@
 {
 "text": "[grumpy emergency plumber] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [grumpy emergency plumber] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [grumpy emergency plumber] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [confident hum] Mh-hm!",
 "voice_type": "preset",
-"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+"voice_id": "3c7d32be-0182-5c5e-aa6a-663409bfbb26"
 }
 ]
 }
@@ -700,7 +700,7 @@
 {
 "text": "[pompous nervous traffic policeman, Italian accent] [shouting] Alt! [long pause] [shouting] Circolare! [long pause] [shouting] Multa! [long pause] [shouting] Patente! [long pause] [shouting] Fermo lì! [long pause] [shouting powerfully] Raffica di Multe! [long pause] [shouting powerfully] Rotatoria! [long pause] [shouting powerfully] Paletta d'Ordinanza! [long pause] [shouting powerfully] Divieto di sosta! [long pause] [shouting powerfully] È passato col rosso! [long pause] [pompous nervous traffic policeman, Italian accent] [in pain] Ahi! [long pause] [in pain] Oltraggio! [long pause] [in pain] Il mio fischietto! [long pause] [in pain] Ehi, sono in servizio! [long pause] [in pain] Chiamo il comando! [long pause] [screaming battle cry] Zona a Traffico Limitato! [long pause] [screaming battle cry] Rimozione forzata! [long pause] [pompous nervous traffic policeman, Italian accent] [smug] Conciliamo? No, troppo tardi. [long pause] [smug] Tre punti dalla patente, dieci in fronte. [long pause] [smug] Circolare, non c'è niente da vedere. [long pause] [exhausted, weak] Semaforo... rosso... [long pause] [exhausted, weak] Fine... del turno... [long pause] [proudly announcing] Pino Semaforo!",
 "voice_type": "preset",
-"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+"voice_id": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
 }
 ]
 }
@@ -714,7 +714,7 @@
 {
 "text": "[pompous nervous traffic policeman] [shouting] Halt! [long pause] [shouting] Move along! [long pause] [shouting] Ticket! [long pause] [shouting] License! [long pause] [shouting] Stop right there! [long pause] [shouting powerfully] Hail of Tickets! [long pause] [shouting powerfully] Roundabout! [long pause] [shouting powerfully] Regulation Paddle! [long pause] [shouting powerfully] No parking! [long pause] [shouting powerfully] You ran a red light! [long pause] [pompous nervous traffic policeman] [in pain] Ouch! [long pause] [in pain] Outrageous! [long pause] [in pain] My whistle! [long pause] [in pain] Hey, I'm on duty! [long pause] [in pain] I'm calling headquarters! [long pause] [screaming battle cry] Restricted Traffic Zone! [long pause] [screaming battle cry] Tow him away! [long pause] [pompous nervous traffic policeman] [smug] Pay now? No, too late. [long pause] [smug] Three points off your license, ten on your forehead. [long pause] [smug] Move along, nothing to see here. [long pause] [exhausted, weak] Red... light... [long pause] [exhausted, weak] End... of my shift... [long pause] [proudly announcing] Pino Semaforo!",
 "voice_type": "preset",
-"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+"voice_id": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
 }
 ]
 }
@@ -728,7 +728,7 @@
 {
 "text": "[pompous nervous traffic policeman] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [pompous nervous traffic policeman] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [pompous nervous traffic policeman] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [confident hum] Mh-hm!",
 "voice_type": "preset",
-"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+"voice_id": "fec5acae-d801-5761-8d2c-4c2c75db3e2a"
 }
 ]
 }
@@ -742,7 +742,7 @@
 {
 "text": "[icy strict old headmistress, Italian accent] [shouting] Seduto! [long pause] [shouting] Silenzio! [long pause] [shouting] Zero! [long pause] [shouting] In piedi! [long pause] [shouting] Composto! [long pause] [shouting powerfully] Nota sul Registro! [long pause] [shouting powerfully] Lancio del Cancellino! [long pause] [shouting powerfully] Interrogazione a Sorpresa! [long pause] [shouting powerfully] Fuori dalla classe! [long pause] [shouting powerfully] Voglio i tuoi genitori! [long pause] [icy strict old headmistress, Italian accent] [in pain] Oh! [long pause] [in pain] Che insolenza! [long pause] [in pain] I miei occhiali! [long pause] [in pain] Impertinente! [long pause] [in pain] Ahi! [long pause] [screaming battle cry] Consiglio di Disciplina! [long pause] [screaming battle cry] Tutti in presidenza! [long pause] [icy strict old headmistress, Italian accent] [smug] Bocciato. Senza appello. [long pause] [smug] Ripeti l'anno. E anche il mento. [long pause] [smug] La campanella la suono io. [long pause] [exhausted, weak] La campanella... è suonata... [long pause] [exhausted, weak] Ricreazione... finita... [long pause] [proudly announcing] Preside Bacchetta!",
 "voice_type": "preset",
-"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+"voice_id": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
 }
 ]
 }
@@ -758,7 +758,7 @@
 {
 "text": "[icy strict old headmistress] [shouting] Sit! [long pause] [shouting] Silence! [long pause] [shouting] Zero! [long pause] [shouting] Stand up! [long pause] [shouting] Behave! [long pause] [shouting powerfully] Note on the Record! [long pause] [shouting powerfully] Flying Eraser! [long pause] [shouting powerfully] Surprise Test! [long pause] [shouting powerfully] Out of my classroom! [long pause] [shouting powerfully] I want your parents here! [long pause] [icy strict old headmistress] [in pain] Oh! [long pause] [in pain] What insolence! [long pause] [in pain] My glasses! [long pause] [in pain] Impertinent! [long pause] [in pain] Ow! [long pause] [screaming battle cry] Disciplinary Council! [long pause] [screaming battle cry] Everyone to my office! [long pause] [icy strict old headmistress] [smug] Failed. No appeal. [long pause] [smug] Repeat the year. And the chin. [long pause] [smug] I ring the bell around here. [long pause] [exhausted, weak] The bell... has rung... [long pause] [exhausted, weak] Recess... is over... [long pause] [proudly announcing] Headmistress Bacchetta!",
 "voice_type": "preset",
-"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+"voice_id": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
 }
 ]
 }
@@ -772,7 +772,7 @@
 {
 "text": "[icy strict old headmistress] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [icy strict old headmistress] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [icy strict old headmistress] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [confident hum] Mh-hm!",
 "voice_type": "preset",
-"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+"voice_id": "66f35c82-2088-55eb-a0aa-7bf715dc03b7"
 }
 ]
 }
@@ -786,7 +786,7 @@
 {
 "text": "[reckless cheerful stunt pilot woman, Italian accent] [shouting] Decollo! [long pause] [shouting] Virata! [long pause] [shouting] Vai! [long pause] [shouting] Quota! [long pause] [shouting] Allacciati! [long pause] [shouting powerfully] Picchiata! [long pause] [shouting powerfully] Giro della Morte! [long pause] [shouting powerfully] Elica Rovente! [long pause] [shouting powerfully] Motori al massimo! [long pause] [shouting powerfully] Tenetevi forte! [long pause] [reckless cheerful stunt pilot woman, Italian accent] [in pain] Turbolenza! [long pause] [in pain] Ahi! [long pause] [in pain] Perdo quota! [long pause] [in pain] La mia ala! [long pause] [in pain] Accidenti! [long pause] [screaming battle cry] Squadriglia Acrobatica! [long pause] [screaming battle cry] Tutti in volo! [long pause] [reckless cheerful stunt pilot woman, Italian accent] [smug] Atterraggio perfetto. Il tuo un po' meno. [long pause] [smug] Grazie per aver volato con me. [long pause] [smug] Dal cielo sembravi già steso. [long pause] [exhausted, weak] Mayday... mayday... [long pause] [exhausted, weak] Carburante... finito... [long pause] [proudly announcing] Nina Turbina!",
 "voice_type": "preset",
-"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+"voice_id": "f32c8f51-449e-4ddf-bdf7-1527e11df917"
 }
 ]
 }
@@ -800,7 +800,7 @@
 {
 "text": "[reckless cheerful stunt pilot woman] [shouting] Take off! [long pause] [shouting] Bank left! [long pause] [shouting] Go! [long pause] [shouting] Climb! [long pause] [shouting] Buckle up! [long pause] [shouting powerfully] Nosedive! [long pause] [shouting powerfully] Loop the Loop! [long pause] [shouting powerfully] Blazing Propeller! [long pause] [shouting powerfully] Full throttle! [long pause] [shouting powerfully] Hold on tight! [long pause] [reckless cheerful stunt pilot woman] [in pain] Turbulence! [long pause] [in pain] Ouch! [long pause] [in pain] I'm losing altitude! [long pause] [in pain] My wing! [long pause] [in pain] Damn! [long pause] [screaming battle cry] Aerobatic Squadron! [long pause] [screaming battle cry] Everybody fly! [long pause] [reckless cheerful stunt pilot woman] [smug] Perfect landing. Yours, not so much. [long pause] [smug] Thanks for flying with me. [long pause] [smug] From up there you already looked flat. [long pause] [exhausted, weak] Mayday... mayday... [long pause] [exhausted, weak] Out... of fuel... [long pause] [proudly announcing] Nina Turbina!",
 "voice_type": "preset",
-"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+"voice_id": "f32c8f51-449e-4ddf-bdf7-1527e11df917"
 }
 ]
 }
@@ -814,7 +814,7 @@
 {
 "text": "[reckless cheerful stunt pilot woman] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [reckless cheerful stunt pilot woman] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [reckless cheerful stunt pilot woman] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [confident hum] Mh-hm!",
 "voice_type": "preset",
-"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+"voice_id": "f32c8f51-449e-4ddf-bdf7-1527e11df917"
 }
 ]
 }

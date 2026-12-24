@@ -15,7 +15,7 @@ N={'otto':('Otto Sifone','idraulico d\'emergenza','m','grumpy emergency plumber'
 "Decollo!|Virata!|Vai!|Quota!|Allacciati!/Picchiata!|Giro della Morte!|Elica Rovente!|Motori al massimo!|Tenetevi forte!/Turbolenza!|Ahi!|Perdo quota!|La mia ala!|Accidenti!/Squadriglia Acrobatica!|Tutti in volo!/Atterraggio perfetto. Il tuo un po' meno.|Grazie per aver volato con me.|Dal cielo sembravi già steso./Mayday... mayday...|Carburante... finito.../Nina Turbina!",
 "Take off!|Bank left!|Go!|Climb!|Buckle up!/Nosedive!|Loop the Loop!|Blazing Propeller!|Full throttle!|Hold on tight!/Turbulence!|Ouch!|I'm losing altitude!|My wing!|Damn!/Aerobatic Squadron!|Everybody fly!/Perfect landing. Yours, not so much.|Thanks for flying with me.|From up there you already looked flat./Mayday... mayday...|Out... of fuel.../Nina Turbina!")}
 usate={p[0] for p in C.P.values()};lib=[n for n in C.VID if n not in usate];print('voci libere',lib)
-VOCE=dict(otto='Desmond',pino='Harrison',bacchetta='Vera',nina='Raina')
+VOCE=dict(otto='Emmett',pino='Alden',bacchetta='Opal',nina='Tallulah')
 VOCE.update(json.load(open('nuovi_voci.json')) if __import__('os').path.exists('nuovi_voci.json') else {})
 T=[['shouting'],['shouting powerfully'],['in pain'],['screaming battle cry'],['smug'],['exhausted, weak'],['proudly announcing']]
 G={};R=[]
@@ -31,4 +31,4 @@ for a,(i,(n,m,sx,ind,it,en)) in enumerate(N.items()):
         assert k=='v_' or [len(x) for x in g]==[5,5,5,2,3,2,1],(i,k,[len(x) for x in g])
         G[str(base+a)]=[k+i,g];R.append({'index':base+a,'params':{'model':'elevenlabs_v4','prompt':f'{i} {k}','dialogue':[{'text':' [long pause] '.join(d),'voice_type':'preset','voice_id':C.VID[VOCE[i]]}]}})
 json.dump({'schede':{i:dict(nome=v[0],mestiere=v[1],sesso=v[2],indole=v[3],voce=VOCE[i]) for i,v in N.items()},'gruppi':G,'voci':[R[i:i+5] for i in range(0,len(R),5)]},open('nuovi.json','w'),ensure_ascii=False,indent=0)
-for r in R:print(r['index'],len(r['params']['dialogue'][0]['text']))
+

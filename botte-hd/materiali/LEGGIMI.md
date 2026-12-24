@@ -13,4 +13,7 @@ Originali generati con Higgsfield (piano Plus) e script per ricavarne i file del
 Per cambiare una battuta: si modifica l'inizio e la fine in `tagli/<numero>.json` e si rilancia `monta.py`.
 
 Non usati nel gioco (scorta): cuoio, lana, kimono, tartan, oro, ruggine, piume, squame, osso, gomma, hawaii, barocco, pizzo, cartone.
-Mancano in inglese: zoe, lavastov, zorp, mascella, mannaggia, costola, brace, direttore, m4, f1, f2, f3.
+## Lottatori ancora da creare
+`nuovi.py` ha i copioni di quattro personaggi. Con le voci già registrate: Otto Sifone (idraulico) e Nina Turbina (pilota acrobatica): originali in `originali/scorta`, file pronti in `scorta/` con le posizioni in `scorta/tagli.json`. Solo copione: Pino Semaforo (vigile) e Preside Bacchetta.
+
+I lottatori creati nell'editor usano solo versi: le battute comuni (m1-m4, f1-f4) restano negli originali e `monta.py` le salta.

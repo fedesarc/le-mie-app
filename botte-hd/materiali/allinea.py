@@ -1,13 +1,15 @@
 # taglia i file delle battute e li abbina riga per riga al copione, con la trascrizione a controllo
 import sys,json,re,difflib,unicodedata,os
 from taglia import *
-V=json.load(open('voci.json'));E=json.load(open('inglese.json'))
+V=json.load(open('voci.json'));E=json.load(open('inglese.json'));NU=json.load(open('nuovi.json'))['gruppi']
 def nm(s):return re.sub('[^a-z0-9 ]','',unicodedata.normalize('NFD',s.lower().replace("'",' ')).replace('  ',' ')).strip()
 def sim(a,b):
     a,b=nm(a).replace(' ',''),nm(b).replace(' ','')
     return difflib.SequenceMatcher(None,a,b).ratio() if a and b else 0
 def fai(i):
-    k,l=(E['chiavi'][i-100],'en') if i>=100 else (V['chiavi'][i],'it');G=(E if i>=100 else V)['gruppi'][k];R=[(a,b,t) for a,g in enumerate(G) for b,t in enumerate(g)]
+    if i>=150:k,G=NU[str(i)];l='en' if k[0]=='e' else 'it'
+    else:k,l=(E['chiavi'][i-100],'en') if i>=100 else (V['chiavi'][i],'it');G=(E if i>=100 else V)['gruppi'][k]
+    R=[(a,b,t) for a,g in enumerate(G) for b,t in enumerate(g)]
     a=rd(f'voci/{i}.mp3');par=k[0]!='v'
     P=pezzi(a,gap=.3)
     if len(P)<len(R):P=pezzi(a,gap=.17)

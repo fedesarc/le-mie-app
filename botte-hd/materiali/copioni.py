@@ -2,7 +2,11 @@
 import json,sys,re
 sys.path.insert(0,'/home/claude/voci');from battute import B,GM
 R={c['id']:c for c in json.load(open('/home/claude/voci/ros.json'))}
-VID=dict(l.split('=') for l in """Grady=e2a2d2e6-9ed2-59cd-82af-feaa27f8a678
+VID=dict(l.split('=') for l in """Emmett=3c7d32be-0182-5c5e-aa6a-663409bfbb26
+Tallulah=f32c8f51-449e-4ddf-bdf7-1527e11df917
+Alden=fec5acae-d801-5761-8d2c-4c2c75db3e2a
+Opal=66f35c82-2088-55eb-a0aa-7bf715dc03b7
+Grady=e2a2d2e6-9ed2-59cd-82af-feaa27f8a678
 Archie=bd072316-f77c-588b-b6e5-e46b9b03d008
 Fraser=6705e465-7b52-5915-a1d8-b1222885e01d
 Benji=e6f9b893-51b1-51d3-afe9-9e0482cb7ac1
