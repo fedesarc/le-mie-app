@@ -1,5 +1,5 @@
 // ---------- Avvio: tutto il lavoro pesante prima di giocare ----------
-const VERS_SCOLPI='visi2412b';
+const VERS_SCOLPI='visi2412e';
 // Le superfici scolpite si possono registrare e rimettere al loro posto senza ricalcolarle
 {const otto=a=>{const n=new Int8Array(a.length);for(let i=0;i<n.length;i++)n[i]=Math.round(a[i]*127);return n};const s0=Scultura.prototype.superficie;Scultura.prototype.superficie=function(...a){const R=Scultura.rileggi;if(R){if(R.i>=R.l.length)throw Error('scolpi esauriti');const o=R.l[R.i++];if(!o)return null;const g=new T3.BufferGeometry(),n=new Float32Array(o.n.length);for(let i=0;i<n.length;i++)n[i]=o.n[i]/127;g.setAttribute('position',new T3.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('normal',new T3.BufferAttribute(n,3));if(o.a)g.setAttribute('aO',new T3.BufferAttribute(o.a.slice(),1,true));g.setIndex(new T3.BufferAttribute(o.i.slice(),1));return g}
  const g=s0.apply(this,a);if(Scultura.nota)Scultura.nota.push(g?{p:g.attributes.position.array.slice(),n:otto(g.attributes.normal.array),i:g.index.array.slice(),a:g.attributes.aO?.array.slice()}:null);return g}}
@@ -38,7 +38,7 @@ const Prova={fatte:new Set(),
  chiave:(ch,st)=>ch.map(chiaveM).join('/')+st+(QUAL.tre>2?3:QUAL.ombra3?2:1)+cvR(),
  // passi della prova: funzioni da eseguire una per fotogramma
  passi(ch,tm,st,g){const L=[],EX=['n','m','a','A','c','S','h','H','p','j','f','t','w','W','k','d','r','l'];
-  for(const c of new Set(ch))for(let i=0;i<EX.length;i+=6)L.push(()=>{for(const e of EX.slice(i,i+6))ritrattoDi(c,e,150);if(!i)ritrattoDi(c,'S',620)});
+  for(const c of new Set(ch))for(let i=0;i<EX.length;i+=6)L.push(()=>{for(const e of EX.slice(i,i+6))ritrattoDi(c,e,latoRit(100));if(!i)ritrattoDi(c,'S',latoRit(620))});
   let m,v,S0;const apri=()=>{S0=[FOGA,ORA.lampo];m=new Match({chars:ch,teamOf:tm,time:99,startMp:100,seed:7});m.phase='fight';m.evs=[];v=new View(m,st);v.mute=1;v.pre=2;v.wantShot=0};L.push(()=>{apri();v.draw(g,1,1)});
   const M=[[0,[1,4]],[B.HP,[8,14]],[B.HK,[10,16]],[B.SP,[4,12,22,34]],[B.SP|B.D,[4,12,22,34]],['av',[4,12,22,34]],[B.SP|B.HP,[4,24,50,62,80,108]],['win',[4,30]]];
   for(let i=0;i<ch.length;i++)for(const[k,tt]of M)L.push(()=>{const f=m.fs[i],o=m.fs.find(q=>q.team!==f.team)||m.fs[0];m.phase='fight';m.pt=0;m.pj.length=0;for(const q of m.fs){q.hp=1000;q.mp=100;q.st='idle';q.t=0;q.mv='';q.y=0;q.vx=q.vy=0;q.hs=0;q.inv=0}f.x=820;o.x=960;v.sup=null;v.cam=250;if(k==='win'){f.st='win';o.st='ko';o.hp=0;m.phase='ko';m.pt=96}const b=k==='av'?B.SP|B.R:k==='win'?0:k;for(let t=1;t<=tt.at(-1);t++){m.step(m.fs.map((q,j)=>j===i&&t<8?b:0));if(tt.includes(t))v.draw(g,2,1);else v.events()}});
@@ -58,7 +58,7 @@ const Avvio={forte:0,
   if(/^#telefono-/.test(location.hash)||navigator.presentation?.receiver||!TRE.attivo()){via();return}
   const fia=()=>new Promise(r=>setTimeout(r,0)),dire=(s,k)=>{tx.textContent=s;bar.style.transform=`scaleX(${k})`};const T0=performance.now();
   try{const mem=navigator.deviceMemory??8,tocco=matchMedia('(pointer:coarse)').matches;this.forte=!tocco&&mem>=8&&Grafica.liv>=4?1:0;
-   dire('Apro il giornale',.02);await fia();Foto3.carica();await Promise.race([Promise.all([...Foto3.att||[]]),new Promise(r=>setTimeout(r,6000))]);
+   dire('Apro il giornale',.02);await fia();Foto3.carica();if(Grafica.liv>1)Gente.carica();await Promise.race([Promise.all([...Foto3.att||[],Gente.pronta]),new Promise(r=>setTimeout(r,6000))]);
    dire('Preparo gli attrezzi',.07);await fia();const K=Object.keys(OGG3);for(let i=0;i<K.length;i++){Cose3.pezzi(K[i]);if(i%8===7)await fia()}
     // lottatori: tutti su computer potente, altrimenti solo quelli del menu
    UI.sceglieDemo();const cs=this.forte?[...new Set([...UI.ult3.cs,...ROSTER,...customs.slice(0,16)])]:[...new Set(UI.ult3.cs)];Palco.metti(UI.ult3.st);let n=0;await Promise.all(cs.map(c=>Scolpi.prepara(c).then(()=>{n++;dire(`I lottatori si scaldano: ${n} di ${cs.length}`,.1+.45*n/cs.length)})));

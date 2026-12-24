@@ -63,6 +63,7 @@ p{margin:0}.hid{display:none!important}
 @media(max-height:470px){.heads button{min-height:40px;padding-block:4px}.heads button span{display:none}.mast{padding-block:6px}.mast h1{font-size:34px}.foot{display:none}}
 </style>
 <section class="scr on" id="menu"><div class="sheet">
+ <button type="button" id="schermo" title="Schermo intero" aria-label="Schermo intero"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path class="a" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="b" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
  <header class="mast"><h1>Botte! HD</h1><p>Il quotidiano che mena le notizie</p></header>
  <div class="lead"><canvas id="demo" width="1280" height="720" aria-hidden="true"></canvas><p id="leadcap"></p></div>
  <nav class="heads" id="heads">
@@ -163,7 +164,7 @@ p{margin:0}.hid{display:none!important}
 <section class="scr" id="opts"><div class="in">
  <div class="top"><button data-back>Indietro</button><h2>Impostazioni</h2></div>
  <div class="two"><div class="panel"><h3>Partita</h3><label>Musica<input type="range" id="vm" min="0" max="100"></label><label>Effetti e versi<input type="range" id="vs" min="0" max="100"></label><h4 class="sub">Telefono come controller</h4><p>Il gioco resta su questo schermo e il telefono diventa il comando.</p><div class="row"><button type="button" class="go" data-tel>Usa il telefono come controller</button></div><p style="margin-top:12px">Sei già sul telefono? Scrivi il codice che vedi sul gioco:</p><span class="col"><input type="text" id="telin" maxlength="8" autocomplete="off" autocapitalize="characters" aria-label="Codice del gioco" placeholder="Codice"><button type="button" id="telgo">Collega</button></span></div>
- <div class="panel"><h3>Schermi</h3><label>Grafica<select id="graf"><option value="auto">Automatica</option><option value="3">Alta (3D)</option><option value="2">Media (3D)</option><option value="1">Leggera (3D)</option><option value="0">Essenziale (2D)</option></select></label><p id="grafinfo" style="margin:0 0 6px"></p><ul class="list" id="screens"></ul><div class="row"><button id="fscr">Cerca monitor collegati</button><button id="full">Schermo intero</button></div><p id="scrmsg"></p></div>
+ <div class="panel"><h3>Schermi</h3><label>Grafica<select id="graf"><option value="auto">Automatica</option><option value="3">Alta (3D)</option><option value="2">Media (3D)</option><option value="1">Leggera (3D)</option><option value="0">Essenziale (2D)</option></select></label><p id="grafinfo" style="margin:0 0 6px"></p><ul class="list" id="screens"></ul><div class="row"><button id="fscr">Cerca monitor collegati</button><button id="full">Schermo intero</button></div><label class="sw"><input type="checkbox" id="pieno">Apri a tutto schermo</label><p id="scrmsg"></p></div>
  <div class="panel"><h3>Periferiche rilevate</h3><ul class="list" id="devl"></ul><p>Collega un controller con cavo o Bluetooth e premi un tasto: lo riconosco e assegno i comandi da solo. Volanti, pedaliere, freni a mano e cambi vengono ignorati.</p></div>
  <div class="panel"><h3>Mosse</h3><ul class="list" id="movelist"></ul></div><div class="panel"><h3>Combo</h3><ul class="list" id="combolist"></ul><p>Nell'allenamento vedi colpi e danno di ogni combo.</p></div></div>
 </div></section>
@@ -205,6 +206,7 @@ body.pad :is(button,select,input):focus{outline:4px solid #ff4450;box-shadow:0 0
 .list li{border-color:var(--li)}#neterr{color:#ff8087!important}
 .sw input{border:1px solid #75647f;background:#0f0b12;border-radius:20px}.sw input::after{background:#a898b2;border-radius:50%;top:4px;left:5px;width:24px;height:24px}.sw input:checked::after{right:5px}
 /* menu */
+#schermo{position:absolute;z-index:2;top:calc(14px + var(--st));right:calc(16px + var(--sr));width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(12,8,16,.35);color:#fff;opacity:.5;transition:opacity .2s;box-shadow:none}#schermo:hover,#schermo:focus-visible,body.pad #schermo:focus{opacity:1;background:rgba(12,8,16,.75);color:#fff}#schermo .b,#schermo.dentro .a{display:none}#schermo.dentro .b{display:inline}#schermo.hid{display:none}
 #menu .sheet{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;grid-template:none;padding:0}
 #menu .lead{position:absolute;inset:0;border:0;min-height:0;background:#0c090e}
 #menu .lead::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,6,12,.94) 0,rgba(9,6,12,.78) 27%,rgba(9,6,12,.12) 56%,rgba(9,6,12,.28)),linear-gradient(0deg,rgba(9,6,12,.85),transparent 26%)}
@@ -314,6 +316,7 @@ body.pad .tp:empty{display:none}
 <script src="js/tre-volto.js"></script>
 <script src="js/tre-cose.js"></script>
 <script src="js/tre-arene.js"></script>
+<script src="js/tre-gente.js"></script>
 <script src="js/tre-oggetti.js"></script>
 <script src="js/tre-luoghi.js"></script>
 <script src="js/tre-luoghi2.js"></script>

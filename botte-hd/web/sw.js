@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 29a6195092
-const CACHE = 'botte-hd-29a6195092';
+// Service worker di Botte! HD - versione 6f2701daaa
+const CACHE = 'botte-hd-6f2701daaa';
 const CORE = [
   "./",
   "index.html",
@@ -111,7 +111,9 @@ const CORE = [
   "versi/tonino.mp3",
   "versi/wanda.mp3",
   "versi/zoe.mp3",
-  "versi/zorp.mp3"
+  "versi/zorp.mp3",
+  "js/tre-gente.js",
+  "img/gente.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
