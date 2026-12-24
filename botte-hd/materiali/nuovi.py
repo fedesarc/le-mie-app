@@ -11,11 +11,14 @@ N={'otto':('Otto Sifone','idraulico d\'emergenza','m','grumpy emergency plumber'
 'bacchetta':('Preside Bacchetta','preside severissima','f','icy strict old headmistress',
 "Seduto!|Silenzio!|Zero!|In piedi!|Composto!/Nota sul Registro!|Lancio del Cancellino!|Interrogazione a Sorpresa!|Fuori dalla classe!|Voglio i tuoi genitori!/Oh!|Che insolenza!|I miei occhiali!|Impertinente!|Ahi!/Consiglio di Disciplina!|Tutti in presidenza!/Bocciato. Senza appello.|Ripeti l'anno. E anche il mento.|La campanella la suono io./La campanella... è suonata...|Ricreazione... finita.../Preside Bacchetta!",
 "Sit!|Silence!|Zero!|Stand up!|Behave!/Note on the Record!|Flying Eraser!|Surprise Test!|Out of my classroom!|I want your parents here!/Oh!|What insolence!|My glasses!|Impertinent!|Ow!/Disciplinary Council!|Everyone to my office!/Failed. No appeal.|Repeat the year. And the chin.|I ring the bell around here./The bell... has rung...|Recess... is over.../Headmistress Bacchetta!"),
+'colombella':('Gran Colombella','illusionista da crociera','m','flamboyant velvety cruise ship illusionist',
+"Voilà!|Hop!|Et voilà!|Pesca una carta!|Sparito!/Carta Magica!|Scomparsa!|Levitazione!|Guardate le mie mani!|Niente trucco!/Oh, le mie colombe!|Ahi!|Il cilindro no!|Che sgarbo!|Questo non era nel numero!/Gran Finale!|E ora, signore e signori, il gran finale!/Ora lo vedi, ora dormi.|Niente trucco, solo lividi.|Il coniglio ringrazia./Il trucco... è svanito...|Cala... il mantello.../Gran Colombella!",
+"Voilà!|Hop!|Et voilà!|Pick a card!|Gone!/Magic Card!|Vanishing Act!|Levitation!|Watch my hands!|No tricks!/Oh, my doves!|Ouch!|Not the top hat!|How rude!|That wasn't in the act!/Grand Finale!|And now, ladies and gentlemen, the grand finale!/Now you see it, now you sleep.|No tricks, only bruises.|The rabbit says thanks./The trick... has vanished...|Drop... the cape.../The Great Colombella!"),
 'nina':('Nina Turbina','pilota acrobatica','f','reckless cheerful stunt pilot woman',
 "Decollo!|Virata!|Vai!|Quota!|Allacciati!/Picchiata!|Giro della Morte!|Elica Rovente!|Motori al massimo!|Tenetevi forte!/Turbolenza!|Ahi!|Perdo quota!|La mia ala!|Accidenti!/Squadriglia Acrobatica!|Tutti in volo!/Atterraggio perfetto. Il tuo un po' meno.|Grazie per aver volato con me.|Dal cielo sembravi già steso./Mayday... mayday...|Carburante... finito.../Nina Turbina!",
 "Take off!|Bank left!|Go!|Climb!|Buckle up!/Nosedive!|Loop the Loop!|Blazing Propeller!|Full throttle!|Hold on tight!/Turbulence!|Ouch!|I'm losing altitude!|My wing!|Damn!/Aerobatic Squadron!|Everybody fly!/Perfect landing. Yours, not so much.|Thanks for flying with me.|From up there you already looked flat./Mayday... mayday...|Out... of fuel.../Nina Turbina!")}
 usate={p[0] for p in C.P.values()};lib=[n for n in C.VID if n not in usate];print('voci libere',lib)
-VOCE=dict(otto='Emmett',pino='Alden',bacchetta='Opal',nina='Tallulah')
+VOCE=dict(otto='Emmett',pino='Alden',bacchetta='Opal',nina='Tallulah',colombella='Julian')
 VOCE.update(json.load(open('nuovi_voci.json')) if __import__('os').path.exists('nuovi_voci.json') else {})
 T=[['shouting'],['shouting powerfully'],['in pain'],['screaming battle cry'],['smug'],['exhausted, weak'],['proudly announcing']]
 G={};R=[]
@@ -23,7 +26,7 @@ E=json.load(open('inglese.json'))
 for b in E['voci']:
     for q in b:
         if q['index'] in(130,131,132,133,134,135,137,139):R.append(q)
-for a,(i,(n,m,sx,ind,it,en)) in enumerate(N.items()):
+for a,(i,(n,m,sx,ind,it,en)) in enumerate((i,N[i]) for i in('otto','pino','bacchetta','nina','colombella')):
     for base,k,g,acc in((150,'p_',[x.split('|') for x in it.split('/')],', Italian accent'),(170,'e_',[x.split('|') for x in en.split('/')],''),(160,'v_',C.VERSI[sx],'')):
         TT=C.TV if k=='v_' else None;d=[]
         for q,gr in enumerate(g):
