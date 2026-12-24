@@ -1,0 +1,16 @@
+# Materiale di Botte! HD (dicembre 2026)
+
+Originali generati con Higgsfield (piano Plus) e script per ricavarne i file del gioco.
+
+- `originali/battute_italiano`, `battute_inglese`, `versi`: un file per lottatore (m1-m4 e f1-f4 sono le voci dei lottatori creati), con tutte le righe di seguito. Voci: ElevenLabs v4.
+- `originali/effetti`: i numeri sono quelli usati in `monta.py`. Mirelo SFX 2.0.
+- `originali/immagini`: 34 materiali e 12 cieli, a piena risoluzione. Nano Banana.
+- `copioni.py`, `inglese.py`, `altro.py`: testi, voci scelte e richieste scritte ai generatori.
+- `allinea.py`: taglia i file riga per riga e controlla la trascrizione (cartella `tagli`).
+- `monta.py`: da `tagli` a `versi/`, `parole/`, `suoni.mp3` e `js/tagli.js` (volumi, tono dei personaggi, varianti).
+- `trame.py`: rende ripetibili i materiali e ne misura la tinta (`img/tr`).
+
+Per cambiare una battuta: si modifica l'inizio e la fine in `tagli/<numero>.json` e si rilancia `monta.py`.
+
+Non usati nel gioco (scorta): cuoio, lana, kimono, tartan, oro, ruggine, piume, squame, osso, gomma, hawaii, barocco, pizzo, cartone.
+Mancano in inglese: zoe, lavastov, zorp, mascella, mannaggia, costola, brace, direttore, m4, f1, f2, f3.
