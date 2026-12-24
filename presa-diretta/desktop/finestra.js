@@ -23,11 +23,16 @@ function desktopLink() {
         const p = path.join(d, f), t = target(p);
         if (!re.test(f) && t !== exe) continue;
         if (t !== exe && t && !t.endsWith('.exe')) continue; // un collegamento a una cartella o a un file dell'utente resta
-        if (!keep && f.toLowerCase() === want && t === exe) { keep = p; continue; }
+        if (!keep && f.toLowerCase() === want && (t === exe || (path.basename(t) === path.basename(exe) && fs.existsSync(t) && path.dirname(t) === path.dirname(exe)))) { keep = p; log.push('tenuto ' + p); continue; }
+        log.push('trovato ' + f + ' -> ' + (t || '?'));
         try { fs.unlinkSync(p); log.push('tolto ' + p); } catch (e) { log.push('non tolto ' + p + ': ' + e.message); }
       }
     }
-    if (!keep) { const p = path.join(user, name + '.lnk'); shell.writeShortcutLink(p, 'replace', { target: process.execPath, icon: process.execPath, iconIndex: 0, description: name }); log.push('creato ' + p); }
+    if (!keep) {
+      // 'create' crea o sovrascrive ('replace' invece non fa niente se il collegamento non c'è: era questo il difetto)
+      const p = path.join(user, name + '.lnk'), ok = shell.writeShortcutLink(p, 'create', { target: process.execPath, cwd: path.dirname(process.execPath), icon: process.execPath, iconIndex: 0, description: name });
+      log.push((ok && fs.existsSync(p) ? 'creato ' : 'NON creato ') + p);
+    }
   } catch (e) { log.push('errore: ' + e.message); }
   try { fs.writeFileSync(path.join(app.getPath('userData'), 'collegamento.txt'), new Date().toISOString() + '\n' + log.join('\n')); } catch {}
 }
