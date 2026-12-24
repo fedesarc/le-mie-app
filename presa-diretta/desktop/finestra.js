@@ -11,7 +11,9 @@ function desktopLink() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
   const log = [];
   try {
-    const name = app.getName(), want = (name + '.lnk').toLowerCase(), exe = path.resolve(process.execPath).toLowerCase();
+    // la versione portatile gira da una cartella temporanea: il collegamento deve aprire il suo file .exe vero
+    const run = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+    const name = app.getName(), want = (name + '.lnk').toLowerCase(), exe = path.resolve(run).toLowerCase();
     const re = /presa[\s_-]*diretta/i, user = app.getPath('desktop');
     const desks = [user, process.env.PUBLIC && path.join(process.env.PUBLIC, 'Desktop')].filter(Boolean);
     const target = f => { try { return path.resolve(shell.readShortcutLink(f).target).toLowerCase(); } catch { return ''; } };
@@ -30,7 +32,7 @@ function desktopLink() {
     }
     if (!keep) {
       // 'create' crea o sovrascrive ('replace' invece non fa niente se il collegamento non c'è: era questo il difetto)
-      const p = path.join(user, name + '.lnk'), ok = shell.writeShortcutLink(p, 'create', { target: process.execPath, cwd: path.dirname(process.execPath), icon: process.execPath, iconIndex: 0, description: name });
+      const p = path.join(user, name + '.lnk'), ok = shell.writeShortcutLink(p, 'create', { target: run, cwd: path.dirname(run), icon: run, iconIndex: 0, description: name });
       log.push((ok && fs.existsSync(p) ? 'creato ' : 'NON creato ') + p);
     }
   } catch (e) { log.push('errore: ' + e.message); }

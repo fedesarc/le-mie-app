@@ -1,7 +1,7 @@
 {
   "name": "presa-diretta",
   "productName": "Presa diretta",
-  "version": "2.1.23",
+  "version": "2.1.24",
   "description": "Presa diretta: registratore multitraccia audio, MIDI e video, simile a una DAW con regia multicamera. Si registrano più ingressi insieme, si sovraincide su canali audio e MIDI, si importano file audio",
   "author": "Presa diretta",
   "license": "UNLICENSED",
@@ -73,7 +73,11 @@
         }
       ]
     },
+    "portable": {
+      "artifactName": "presa-diretta-${version}-win-${arch}-portatile.${ext}"
+    },
     "nsis": {
+      "artifactName": "presa-diretta-${version}-win-${arch}-installer.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Presa diretta",

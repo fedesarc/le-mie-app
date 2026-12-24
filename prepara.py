@@ -339,7 +339,9 @@ def build(cfg: dict) -> None:
                 },
             },
             "win": {"target": [{"target": "nsis", "arch": cfg.get("win_arch", ["x64", "arm64"])}, {"target": "portable", "arch": ["x64"]}]},
-            "nsis": {"oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"],
+            # installer e versione portatile con nomi diversi (prima avevano lo stesso nome e la portatile sostituiva l'installer)
+            "portable": {"artifactName": cfg["pkg"] + "-${version}-win-${arch}-portatile.${ext}"},
+            "nsis": {"artifactName": cfg["pkg"] + "-${version}-win-${arch}-installer.${ext}", "oneClick": False, "allowToChangeInstallationDirectory": True, "shortcutName": cfg["name"],
                      "createDesktopShortcut": "always", "createStartMenuShortcut": True, "include": "build/installer.nsh"},
             "linux": {"target": [{"target": "AppImage", "arch": ["x64", "arm64"]}], "category": cfg["linux_category"]},
         },
