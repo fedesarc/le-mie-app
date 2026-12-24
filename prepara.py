@@ -278,9 +278,14 @@ def build(cfg: dict) -> None:
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
     # Windows: collegamento sul desktop con il nome giusto; toglie quelli vecchi con altri nomi
     old = [n for n in cfg.get("old_names", []) if n != cfg["name"]]
+    # nomi da togliere: quelli vecchi e le copie fatte a mano ("… - Collegamento", "… - Shortcut", "… (2)")
+    gone = []
+    for n in [cfg["name"]] + old:
+        gone += [f"{n} - Collegamento", f"{n} - collegamento", f"{n} - Shortcut", f"{n} (2)", f"{n} - Collegamento (2)"]
+    gone = old + gone
     (desk / "build" / "installer.nsh").write_text(
         "!macro customInstall\n"
-        + "".join(f'  Delete "$DESKTOP\\{n}.lnk"\n  Delete "$SMPROGRAMS\\{n}.lnk"\n' for n in old)
+        + "".join(f'  Delete "$DESKTOP\\{n}.lnk"\n  Delete "$SMPROGRAMS\\{n}.lnk"\n' for n in gone)
         + f'  Delete "$DESKTOP\\{cfg["name"]}.lnk"\n'
         + f'  CreateShortCut "$DESKTOP\\{cfg["name"]}.lnk" "$INSTDIR\\${{PRODUCT_FILENAME}}.exe"\n'
         + "!macroend\n", encoding="utf-8")
