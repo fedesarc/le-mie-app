@@ -233,15 +233,30 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
+SCHERMATA AUTOMATICA E STILI
+Il menu in alto al centro ha in cima le scelte "Automatica" (la schermata
+cambia da sola con il veicolo), poi tutte le schermate divise per tipo di
+veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
+- "Automatica · Grafica adatta al veicolo" (di partenza): Formula moderna
+  per le formula, Sportiva per gara/GT, Rally alluminio per i rally, Lusso
+  per le auto stradali, Camion cabina per i camion (Camion americano con
+  American Truck Simulator).
+- "Automatica · Tecnico": le schermate di sempre.
+- "Automatica · <stile>": quello stile su qualsiasi veicolo.
+Ogni tablet o telefono ricorda la sua scelta.
+La barra LED dei giri è alta 2 righe.
+
 TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
 Mentre guidi, SimDash sistema da solo i tasti per il veicolo:
-- mette solo i comandi utili per quel tipo di mezzo (formula, gara, rally,
-  auto stradale, camion), che il veicolo ha e che hanno un tasto che
-  funziona (letto dal gioco o predefinito); toglie gli altri;
+- mette i tasti di tutti i comandi utilizzabili del veicolo: quelli che
+  il veicolo ha e che hanno un tasto che funziona (letto dal gioco o
+  predefinito), esclusi quelli senza senso per quel mezzo (per esempio il
+  retarder su una formula); toglie gli altri;
 - li raggruppa: luci, frecce (freccia sx, quattro frecce, freccia dx
   vicine), motore, TC e ABS, freni (bias, freno motore, retarder), potenza
   (mappa, ERS, DRS), funzioni del camion, varie;
-- se lo spazio non basta, restano i comandi più importanti per quel mezzo.
+- se non ci stanno tutti, i tasti diventano più piccoli; solo se nemmeno
+  così bastano, restano i comandi più importanti per quel mezzo.
 I riquadri dei dati non si spostano. In Modifica vedi sempre la schermata
 salvata. Per spegnerlo su una schermata: Modifica > Schermata… > togli
 la spunta "Disponi i tasti in automatico per il veicolo".

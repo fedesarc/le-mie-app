@@ -100,7 +100,63 @@ def load_config():
         cfg["gameScreens"].setdefault(g, {})
         for t, sid in m.items():
             cfg["gameScreens"][g].setdefault(t, sid)
+    for sc in cfg["screens"].values():
+        led_two_rows(sc)
     return cfg
+
+
+def _overlap(a, b):
+    return a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+
+
+def led_two_rows(sc):
+    """Barra LED dei giri alta 2 righe invece di 1 (una volta sola per schermata, anche per quelle salvate).
+    Se l'ultima riga è libera sposta tutto giù di una riga; se la schermata è piena, in ogni colonna
+    di riquadri sopra i tasti accorcia di una riga il più alto. Se qualcosa non torna, lascia com'era."""
+    if sc.get("led2"):
+        return
+    ws = sc.get("widgets") or []
+    leds = [w for w in ws if w.get("type") == "leds" and w.get("y") == 0 and w.get("h") == 1]
+    others = [w for w in ws if w not in leds]
+    if len(leds) != 1 or any(w.get("y", 0) == 0 for w in others):
+        sc["led2"] = True
+        return
+    old = [dict(w) for w in ws]
+    bottom = max([w["y"] + w["h"] for w in others] or [1])
+    if bottom <= 15:
+        for w in others:
+            w["y"] += 1
+    else:
+        btns = [w for w in others if w.get("type") == "button"]
+        bt = min([w["y"] for w in btns] or [16])
+        data = [w for w in others if w["y"] + w["h"] <= bt]
+        if any(w not in data and w not in btns for w in others):
+            sc["led2"] = True
+            return
+        cols = {}
+        for w in data:
+            cols.setdefault((w["x"], w["w"]), []).append(w)
+        for col in cols.values():
+            col.sort(key=lambda w: w["y"])
+            tall = max(col, key=lambda w: w["h"])
+            if tall["h"] < 2 or col[0]["y"] != 1:
+                sc["widgets"] = old
+                sc["led2"] = True
+                return
+            seen = False
+            for w in col:
+                if w is tall:
+                    w["y"] += 1
+                    w["h"] -= 1
+                    seen = True
+                elif not seen:
+                    w["y"] += 1
+    leds[0]["h"] = 2
+    ok = all(0 <= w["y"] and w["y"] + w["h"] <= 16 for w in ws) and \
+        not any(_overlap(a, b) for i, a in enumerate(ws) for b in ws[i + 1:])
+    if not ok:
+        sc["widgets"] = old
+    sc["led2"] = True
 
 
 CONFIG_VERSION = [0]
