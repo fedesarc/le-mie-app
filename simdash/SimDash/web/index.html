@@ -256,6 +256,9 @@ body.v-tele #tele{display:grid} body.v-data #data{display:block} body.v-tele #st
 .icongrid .emo{font-size:26px}
 .note{color:var(--dim);font-size:13px;line-height:1.45;margin:6px 0}
 #hint{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#181c23;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:30;max-width:90vw;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+/* in Modifica la barra in basso è alta (sul telefono va su due righe): l'avviso va in alto */
+body.editing #hint{bottom:auto;top:calc(58px + env(safe-area-inset-top))}
+#hint{cursor:pointer}
 @media (max-width:700px),(max-height:500px){
   #top{gap:5px;padding:4px 6px} .seg button,.tbtn,select.tsel{font-size:12px;padding:6px 7px} #carname{font-size:11px} select.tsel{max-width:150px}
 }

@@ -3,7 +3,9 @@
 const $ = id => document.getElementById(id);
 const COLS = 24, ROWS = 16;
 function post(url, body){ return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(r=>r.json()).catch(()=>({})); }
-function hint(t,ms){ const h=$("hint"); h.textContent=t; h.style.display="block"; clearTimeout(h._t); h._t=setTimeout(()=>h.style.display="none",ms||2500); }
+function hint(t,ms){ const h=$("hint"); h.textContent=t; h.style.display="block";
+  // in Modifica: subito sotto la barra in alto (che sul telefono può andare su due righe), lontano da quella in basso
+  h.style.top = document.body.classList.contains("editing") && $("top") ? Math.round($("top").getBoundingClientRect().bottom+8)+"px" : ""; clearTimeout(h._t); h._t=setTimeout(()=>h.style.display="none",ms||2500); }
 function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const n = (v,d=0) => (v===null||v===undefined||v===""||isNaN(v)) ? null : Number(v).toFixed(d);
 function store(k,v){ try{ if(v===undefined) return localStorage.getItem("simdash."+k); if(v===null) localStorage.removeItem("simdash."+k); else localStorage.setItem("simdash."+k,v); }catch(e){ return null; } }
@@ -563,6 +565,7 @@ function setEditing(on){
   else { selId=null; clearTimeout(saveT); saveScreen(true).then(()=>loadConfig()); }
   render();
 }
+$("hint").onclick=()=>{ $("hint").style.display="none"; };   // un tocco chiude l'avviso
 $("edit").onclick=()=>setEditing(!editing); $("eDone").onclick=()=>setEditing(false);
 // trascina e ridimensiona
 let drag=null, lastTap={id:null,t:0};
