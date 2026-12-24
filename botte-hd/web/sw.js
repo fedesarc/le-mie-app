@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 1921bf335e
-const CACHE = 'botte-hd-1921bf335e';
+// Service worker di Botte! HD - versione 12236f5192
+const CACHE = 'botte-hd-12236f5192';
 const CORE = [
   "./",
   "index.html",
@@ -57,7 +57,9 @@ const CORE = [
   "js/tre-gara.js",
   "img/volti.webp",
   "img/figure.webp",
-  "img/arene.webp"
+  "img/arene.webp",
+  "js/avvio.js",
+  "js/scultore.js"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
