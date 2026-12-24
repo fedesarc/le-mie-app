@@ -3,8 +3,10 @@ const FOV3=2*Math.atan(360/1350)/DEG,DIST=1350;
 const _mod=new Map();
 const chiaveM=c=>[c.id,c.build,c.bulk,c.belly,c.size,c.skin,c.sex,c.spec,c.specC,c.lash,c.lips,c.jaw,c.nose,c.brow,c.eye,c.toon,c.glasses,c.accC,JSON.stringify([c.hair,c.beard,c.hat,c.out,c.acc]),c.photo?c.photo.img.length:0,Q3.res].join('|');
 // Modelli già scolpiti: si tengono gli ultimi usati
-function modelloDi(c,n=0){const k=chiaveM(c)+'#'+n;let m=_mod.get(k);if(m){_mod.delete(k);_mod.set(k,m);return m}m=creaModello(c);m.k=k;_mod.set(k,m);const mx=Avvio.forte?64:QUAL.tre>1?9:6;for(const[q,o]of _mod){if(_mod.size<=mx)break;if(o.inUso||q===k)continue;_mod.delete(q);o.butta()}return m}
-const haModello=c=>_mod.has(chiaveM(c)+'#0')||_mod.has(chiaveM(c)+'#1');
+// i materiali dipendono dal livello grafico: se cambia, fuori dagli incontri il modello si rifà
+const adatto=m=>!!m&&(m.inUso||UI.inGame||m.ricco===undefined||m.ricco===QUAL.tre>1);
+function modelloDi(c,n=0){const k=chiaveM(c)+'#'+n;let m=_mod.get(k);if(m&&!adatto(m)){_mod.delete(k);m.butta();m=null}if(m){_mod.delete(k);_mod.set(k,m);return m}const ricco=QUAL.tre>1;m=creaModello(c);m.k=k;m.ricco=ricco;_mod.set(k,m);const mx=Avvio.forte?64:QUAL.tre>1?9:6;for(const[q,o]of _mod){if(_mod.size<=mx)break;if(o.inUso||q===k)continue;_mod.delete(q);o.butta()}return m}
+const haModello=c=>adatto(_mod.get(chiaveM(c)+'#0'))||adatto(_mod.get(chiaveM(c)+'#1'));
 const Palco={ar:new Map(),env:{},
  init(){if(this.S)return;TRE.pronto();const S=this.S=new T3.Scene();this.cam=new T3.PerspectiveCamera(FOV3,16/9,20,12000);const k=this.k=new T3.DirectionalLight('#fff',3);k.castShadow=true;k.shadow.bias=-.0016;k.shadow.normalBias=1.4;Object.assign(k.shadow.camera,{near:50,far:3200,left:-900,right:900,top:760,bottom:-300});this.h=new T3.HemisphereLight('#fff','#444',1);this.b=new T3.DirectionalLight('#fff',1);this.p=[0,1,2].map(()=>{const l=new T3.PointLight('#fff',0,900,1.4);S.add(l);return l});this.fr=new T3.DirectionalLight('#fff4ea',.95);S.add(k,k.target,this.h,this.b,this.b.target,this.fr,this.fr.target);S.fog=new T3.Fog('#000',1000,4000);this.LF=new T3.Group();S.add(this.LF)},
  // riflessi: una stanza di luci colorate per ogni arena
