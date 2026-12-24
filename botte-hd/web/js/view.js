@@ -22,7 +22,7 @@ class View{
   const tp=poseOf(f,T+i*20,A.ph);p.fa=tp.fa;
   if(f.hs>0&&!A.hs&&(f.st==='hit'||f.st==='launch')){A.v[3]-=12;A.v[5]-=.1;A.v[6]+=8;A.v[8]+=8;const h=f.hs>8?1:.55;A.sqv-=.05*h;A.hqv=.09*h}A.hs=f.hs;const mm=f.st==='atk'&&MV[f.mv];if(mm?.s&&!mm.lt){if(f.t<mm.s-1&&!A.wd){A.wd=1;A.sqv-=.022}if(f.t>=mm.s&&A.wd===1){A.wd=2;A.sqv+=.045}}else A.wd=0;
   const air=f.y<-2;if(A.air&&!air&&f.st!=='down'){A.v[1]+=9;A.v[4]+=5;A.v[7]+=14;A.v[9]+=14;A.sqv-=.035}if(!A.air&&air)A.sqv+=.03;A.air=air;
-  const w=f.st==='atk'||f.st==='dash'||f.st==='bdash'?.86:f.st==='hit'||f.st==='block'||f.st==='cblock'?.8:walk?.62:f.st==='air'?.5:.44,z=f.st==='atk'?.86:f.st==='hit'?.62:.8;
+  const w_=f.st==='atk'||f.st==='dash'||f.st==='bdash'?.86:f.st==='hit'||f.st==='block'||f.st==='cblock'?.8:walk?.62:f.st==='air'?.5:.44,z0=f.st==='atk'?.86:f.st==='hit'?.62:.8,E_=typeof elastico==='function'?elastico(f):[1,1],z=f.st==='atk'?lerp(z0,z0*E_[1],.35):Math.max(.42,z0*E_[1]),w=w_>.7?w_:clamp(w_*E_[0],.24,.8);
   let left=f.hs>0?adv*.3:adv;while(left>0){const h=Math.min(1,left);left-=h;for(let k=0;k<14;k++){const foot=k>9,ww=walk&&foot?.95:k===3||k===4||k===5?w*.8:w,zz=walk&&foot?.95:z;A.v[k]=(A.v[k]+(tp[k]-p[k])*ww*ww*h)/(1+2*zz*ww*h);p[k]+=A.v[k]*h}
    if(walk)for(const k of[10,11,12,13]){const q=Math.min(1,f.t/6);p[k]=lerp(p[k],tp[k],q*h)}
    A.sqv+=(-A.sq*.16-A.sqv*.42)*h;A.sq=clamp(A.sq+A.sqv*h,-.16,.16);A.hqv=(A.hqv||0)+(-(A.hq||0)*.3-(A.hqv||0)*.3)*h;A.hq=clamp((A.hq||0)+A.hqv*h,-.2,.2);const want=clamp(dx*f.dir*.045+A.v[2]*1.4,-.6,.6);A.swv+=((want-A.sw)*.09-A.swv*.28)*h;A.sw+=A.swv*h;
