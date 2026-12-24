@@ -1,0 +1,2600 @@
+{
+"chiavi": [
+"e_bruno",
+"e_poltroni",
+"e_fulvia",
+"e_kevin",
+"e_furio",
+"e_nives",
+"e_rombo",
+"e_ada",
+"e_tonino",
+"e_cavillo",
+"e_lola",
+"e_teresa",
+"e_ercole",
+"e_max",
+"e_pixel",
+"e_bislacco",
+"e_ringo",
+"e_galassia",
+"e_gelida",
+"e_gino",
+"e_mattonella",
+"e_olaf",
+"e_katia",
+"e_nevio",
+"e_cerotti",
+"e_tex",
+"e_wanda",
+"e_ciro",
+"e_greta",
+"e_remo",
+"e_zoe",
+"e_lavastov",
+"e_zorp",
+"e_mascella",
+"e_mannaggia",
+"e_costola",
+"e_piumino",
+"e_brace",
+"e_tentacoli",
+"e_direttore",
+"e_m1",
+"e_m2",
+"e_m3",
+"e_m4",
+"e_f1",
+"e_f2",
+"e_f3",
+"e_f4"
+],
+"gruppi": {
+"e_bruno": [
+[
+"Hop!",
+"Action!",
+"Cut!",
+"Take that!",
+"Again!"
+],
+[
+"Special Effect!",
+"No Stunt Double!",
+"Grand Entrance!",
+"Watch the scene!",
+"Live action!"
+],
+[
+"Ouch!",
+"Stop!",
+"That wasn't in the script!",
+"Oof!",
+"Where's my double?"
+],
+[
+"Frantic Montage!",
+"All in one take!"
+],
+[
+"Nailed it, first take!",
+"I'm keeping this scene.",
+"That's what the script said."
+],
+[
+"Cut... cut...",
+"Where's... the stuntman?"
+],
+[
+"Bruno Tritolo!"
+]
+],
+"e_poltroni": [
+[
+"Allow me!",
+"Excuse me!",
+"Here!",
+"Votes!",
+"Oops!"
+],
+[
+"Paperwork Avalanche!",
+"Leap of the Armchair!",
+"Vote of Confidence!",
+"The law says so!",
+"For the record!"
+],
+[
+"Ow!",
+"Biased!",
+"I disagree!",
+"Conspiracy!",
+"Ow, my seat!"
+],
+[
+"Omnibus Decree!",
+"Approved, all of it!"
+],
+[
+"I was misquoted by your chin.",
+"I thank my voters.",
+"I am not leaving this chair."
+],
+[
+"I resign...",
+"No comment..."
+],
+[
+"The Honourable Poltroni!"
+]
+],
+"e_fulvia": [
+[
+"Please!",
+"Ah!",
+"Act one!",
+"Voilà!",
+"Take it!"
+],
+[
+"Applause and Thorns!",
+"Final High Note!",
+"Curtain Twirl!",
+"What a performance!",
+"Drama!"
+],
+[
+"Oh, heavens!",
+"Barbarian!",
+"My make-up!",
+"Woe is me!",
+"Ah!"
+],
+[
+"Standing Ovation!",
+"On your feet, everyone!"
+],
+[
+"The audience is standing. You are not.",
+"An encore? Gladly.",
+"Close the curtain."
+],
+[
+"I die... on stage...",
+"Curtain..."
+],
+[
+"Fulvia Sipario!"
+]
+],
+"e_kevin": [
+[
+"Guys!",
+"Nice!",
+"Boom!",
+"Follow me!",
+"Top!"
+],
+[
+"Shower of Likes!",
+"Viral Dance!",
+"Trending Up!",
+"This is going viral!",
+"Look at this!"
+],
+[
+"Ouch, guys!",
+"My phone!",
+"Not the hair!",
+"Hey!",
+"I'm reporting you!"
+],
+[
+"Live, No Filter!",
+"We are live!"
+],
+[
+"Leave a like for the K.O.!",
+"Link in bio, pain right here.",
+"Sponsored content."
+],
+[
+"I got banned...",
+"Low battery..."
+],
+[
+"Kevin Virale!"
+]
+],
+"e_furio": [
+[
+"Move it!",
+"Chop!",
+"Salt!",
+"Pepper!",
+"Taste this!"
+],
+[
+"Flying Pizza!",
+"Flambé!",
+"Out of my Kitchen!",
+"High heat!",
+"It's raw!"
+],
+[
+"Ouch!",
+"I'm burning!",
+"Disgusting!",
+"Who touched the sauce?",
+"Oh no!"
+],
+[
+"Service for a Hundred!",
+"Dinner is served!"
+],
+[
+"Cooked to perfection.",
+"Needs salt. And a better guard.",
+"Next!"
+],
+[
+"Kitchen's... closed...",
+"The soufflé... collapsed..."
+],
+[
+"Chef Furio!"
+]
+],
+"e_nives": [
+[
+"Gust!",
+"Wind!",
+"Rain!",
+"Watch out!",
+"Zap!"
+],
+[
+"Orange Alert!",
+"High Pressure!",
+"Whirlwind!",
+"Getting worse!",
+"Cover up!"
+],
+[
+"Brrr!",
+"What hail!",
+"Ouch!",
+"That wasn't forecast!",
+"Uh!"
+],
+[
+"Storm Incoming!",
+"Red alert!"
+],
+[
+"Tomorrow: scattered bruises.",
+"I told you to wrap up.",
+"Clear skies, only for me."
+],
+[
+"Overcast...",
+"Clearing up... maybe..."
+],
+[
+"Nives Tempesta!"
+]
+],
+"e_rombo": [
+[
+"Yo!",
+"Listen!",
+"Bam!",
+"Hey!",
+"Flow!"
+],
+[
+"Broken Record!",
+"Heavy Bass!",
+"Windmill!",
+"This one hits!",
+"Turn up the bass!"
+],
+[
+"Hey, bro!",
+"Oh!",
+"Off beat!",
+"Ouch!",
+"My chain!"
+],
+[
+"Lead Record!",
+"Listen to this track!"
+],
+[
+"That was just the intro.",
+"Perfect rhyme, busted face.",
+"Turn it up."
+],
+[
+"End of the track...",
+"Turn off... the mic..."
+],
+[
+"M.C. Rombo!"
+]
+],
+"e_ada": [
+[
+"No!",
+"Rejected!",
+"Silence!",
+"Forward!",
+"Denied!"
+],
+[
+"Rejected!",
+"Order of the Day!",
+"Hard Line!",
+"Order in the house!",
+"I decide!"
+],
+[
+"Outrageous!",
+"Ouch!",
+"I protest!",
+"How dare you!",
+"Oh!"
+],
+[
+"Absolute Majority!",
+"We vote now!"
+],
+[
+"Session adjourned.",
+"Amendment approved.",
+"Filed and stamped."
+],
+[
+"The session... is suspended...",
+"I demand... a recount..."
+],
+[
+"Minister Decreti!"
+]
+],
+"e_tonino": [
+[
+"Pass!",
+"Shoot!",
+"Mine!",
+"Go!",
+"Backheel!"
+],
+[
+"Curling Shot!",
+"Bicycle Kick!",
+"Counter Attack!",
+"On the volley!",
+"What a ball!"
+],
+[
+"Referee!",
+"Foul!",
+"Ouch, my ankle!",
+"That was a red card!",
+"Ow!"
+],
+[
+"Last Minute Goal!",
+"Goooal!"
+],
+[
+"Clear penalty!",
+"This win is for my mum!",
+"V.A.R. confirms it."
+],
+[
+"Substitution... I need a sub...",
+"Extra time... no..."
+],
+[
+"Tonino Rovesciata!"
+]
+],
+"e_cavillo": [
+[
+"Objection!",
+"By the book!",
+"Clause one!",
+"There!",
+"Sign here!"
+],
+[
+"Urgent Appeal!",
+"Flying Loophole!",
+"Objection!",
+"See you in court!",
+"Article five!"
+],
+[
+"I'll sue you!",
+"Ouch!",
+"I object!",
+"It's on record!",
+"Moral damages!"
+],
+[
+"Final Verdict!",
+"The court has ruled!"
+],
+[
+"You'll get my bill tomorrow.",
+"Objection sustained.",
+"My client is innocent. I am not."
+],
+[
+"I will... appeal...",
+"I plead... the fifth..."
+],
+[
+"Cavillo, attorney at law!"
+]
+],
+"e_lola": [
+[
+"One, two!",
+"Hey!",
+"Up!",
+"Dance!",
+"Ta-da!"
+],
+[
+"Chorus!",
+"Choreography!",
+"High Note!",
+"All together!",
+"Hands up!"
+],
+[
+"Ouch!",
+"My voice!",
+"Hey, my lashes!",
+"Uh!",
+"Off key!"
+],
+[
+"Summer Hit!",
+"Sing with me!"
+],
+[
+"Thank you, you've been a wonderful audience!",
+"That was the acoustic version.",
+"Stream it everywhere."
+],
+[
+"It was... lip sync...",
+"The tour... is cancelled..."
+],
+[
+"Lola Melodia!"
+]
+],
+"e_teresa": [
+[
+"Take that!",
+"Eat!",
+"Rascal!",
+"There!",
+"Hands off!"
+],
+[
+"Five o'clock Tea!",
+"Slap on the Neck!",
+"Market Dash!",
+"Come here, young man!",
+"I'll fix you!"
+],
+[
+"Ouch, my back!",
+"So rude!",
+"Good Lord!",
+"My glasses!",
+"Ow ow!"
+],
+[
+"Sunday Lunch!",
+"Dinner's ready!"
+],
+[
+"Eat, you're skin and bones.",
+"In my day we fought better.",
+"Correct answer!"
+],
+[
+"I'm going... to lie down...",
+"I prefer... the telly..."
+],
+[
+"Granny Teresa!"
+]
+],
+"e_ercole": [
+[
+"Push!",
+"Up!",
+"One!",
+"Two!",
+"Power!"
+],
+[
+"Dumbbell Throw!",
+"Deadlift!",
+"Last Rep!",
+"Feel the biceps!",
+"Don't give up!"
+],
+[
+"Oof!",
+"Doesn't hurt!",
+"Ouch, a cramp!",
+"Good, again!",
+"Oh!"
+],
+[
+"Brutal Workout!",
+"Maximum load!"
+],
+[
+"Ten more!",
+"No excuses, just results.",
+"Drink water and stretch."
+],
+[
+"Rest... between sets...",
+"I skipped... leg day..."
+],
+[
+"Ercole Panca!"
+]
+],
+"e_max": [
+[
+"Answer!",
+"Applause!",
+"Go ahead!",
+"Correct!",
+"Spin it!"
+],
+[
+"Million Dollar Question!",
+"Commercial Break!",
+"Wheel of Fortune!",
+"Careful, contestant!",
+"How exciting!"
+],
+[
+"Wrong!",
+"Ouch!",
+"Control room!",
+"Oh, oh!",
+"My cue cards!"
+],
+[
+"Jackpot!",
+"Ladies and gentlemen, the grand prize!"
+],
+[
+"Is that your final answer?",
+"We'll be right back after the break!",
+"Applause!"
+],
+[
+"Back to you... in the studio...",
+"Go to... commercials..."
+],
+[
+"Max Sorriso!"
+]
+],
+"e_pixel": [
+[
+"Hit!",
+"Gotcha!",
+"Level up!",
+"Easy!",
+"Pow!"
+],
+[
+"Notification!",
+"Keyboard Combo!",
+"Level Jump!",
+"Combo!",
+"Chat, look!"
+],
+[
+"Lag!",
+"Hey, that's a bug!",
+"Ouch!",
+"Nerf this!",
+"No, no!"
+],
+[
+"Chat Goes Wild!",
+"Ultimate ready!"
+],
+[
+"G.G., nothing personal.",
+"Clip saved.",
+"Subscribe, there's plenty for everyone."
+],
+[
+"Game over...",
+"Disconnected..."
+],
+[
+"Pixel!"
+]
+],
+"e_bislacco": [
+[
+"Poof!",
+"Hocus!",
+"Pocus!",
+"Voilà!",
+"Oopla!"
+],
+[
+"Pick a Card!",
+"Vanish!",
+"Abracadabra!",
+"Nothing up my sleeve!",
+"Watch closely!"
+],
+[
+"My top hat!",
+"Ouch!",
+"Trick revealed!",
+"Oh, the rabbit!",
+"Uh!"
+],
+[
+"Rigged Deck!",
+"The grand finale!"
+],
+[
+"It was in your pocket, look.",
+"There is a trick, and you saw it.",
+"And now, the rabbit."
+],
+[
+"And now... I vanish...",
+"The trick... failed..."
+],
+[
+"Bislacco the Magician!"
+]
+],
+"e_ringo": [
+[
+"Yeah!",
+"Go!",
+"Hear this!",
+"Rock!",
+"Stomp!"
+],
+[
+"Fiery Solo!",
+"Headbanging!",
+"Mosh Pit!",
+"Volume at eleven!",
+"Let's play!"
+],
+[
+"Ouch!",
+"My guitar!",
+"Oh, easy!",
+"My new jacket!",
+"Woah!"
+],
+[
+"Encore from Hell!",
+"Encore, encore!"
+],
+[
+"Rock is not dead!",
+"Thank you, Nowhere Town!",
+"One more bass line."
+],
+[
+"I broke... a string...",
+"Show's... over..."
+],
+[
+"Ringo Ruggine!"
+]
+],
+"e_galassia": [
+[
+"Mars!",
+"Venus!",
+"Saturn!",
+"I knew it!",
+"There!"
+],
+[
+"Horoscope!",
+"Crooked Moon!",
+"Rising Sign!",
+"It was written!",
+"The stars command!"
+],
+[
+"Mercury!",
+"Ouch, what a transit!",
+"I did not foresee that!",
+"Oh!",
+"Bad aspect!"
+],
+[
+"Planetary Alignment!",
+"Align, planets!"
+],
+[
+"The stars told me so.",
+"Mercury was against you.",
+"Rough week for your sign."
+],
+[
+"A star... fades...",
+"Should have read... the horoscope..."
+],
+[
+"Gianni Galassia!"
+]
+],
+"e_gelida": [
+[
+"Step aside!",
+"Peasant!",
+"Please!",
+"How dull!",
+"Away!"
+],
+[
+"Icy Glare!",
+"Ice Waltz!",
+"Nose in the Air!",
+"Bow down!",
+"Such haste!"
+],
+[
+"What manners!",
+"My mink!",
+"Ah!",
+"You don't know who I am!",
+"How rude!"
+],
+[
+"Frozen Inheritance!",
+"Taste the frost!"
+],
+[
+"How vulgar.",
+"I shall tell the butler.",
+"Keep the change."
+],
+[
+"My tea... has gone cold...",
+"Call... my driver..."
+],
+[
+"Countess Gelida!"
+]
+],
+"e_gino": [
+[
+"One!",
+"Two!",
+"Right!",
+"Left!",
+"There!"
+],
+[
+"One Two!",
+"Grandma's Uppercut!",
+"Spinning Hook!",
+"Guard up!",
+"Just like the old days!"
+],
+[
+"Oh, my ribs!",
+"Ouch!",
+"Nice shot!",
+"My tooth!",
+"I'm fine, I'm fine!"
+],
+[
+"Fifteenth Round!",
+"Last round!"
+],
+[
+"Is the bell still ringing?",
+"I only train on Sundays.",
+"On points? No, on the floor."
+],
+[
+"I throw in... the towel...",
+"Ring... the bell..."
+],
+[
+"Gino Gancio!"
+]
+],
+"e_mattonella": [
+[
+"Hah!",
+"Hop!",
+"Hai!",
+"Focus!",
+"One!"
+],
+[
+"Spare Board!",
+"Helix Kick!",
+"Crane with Shopping Bags!",
+"Back straight!",
+"Mind your guard!"
+],
+[
+"Uh!",
+"Good technique!",
+"Ouch!",
+"Still standing!",
+"My bag!"
+],
+[
+"A Hundred Tiles!",
+"I break everything!"
+],
+[
+"Breathe. Then get up.",
+"First lesson is free.",
+"Bow. Shower. Dinner."
+],
+[
+"The master... is the student...",
+"I bow..."
+],
+[
+"Master Mattonella!"
+]
+],
+"e_olaf": [
+[
+"Ho!",
+"By Odin!",
+"Row!",
+"Take that!",
+"Beer!"
+],
+[
+"Northern Herring!",
+"Longship Assault!",
+"Battering Ram!",
+"Charge!",
+"For the wild boar!"
+],
+[
+"Uh!",
+"My beard!",
+"Ow, my helmet!",
+"Harder!",
+"That tickles!"
+],
+[
+"Fury of the Fjord!",
+"Tremble, fjords!"
+],
+[
+"Wild boar for everyone tonight!",
+"I rowed all the way here for this?",
+"Bring me a bigger horn."
+],
+[
+"Take me... to Valhalla...",
+"The horn... is empty..."
+],
+[
+"Olaf the Doorbreaker!"
+]
+],
+"e_katia": [
+[
+"Heads up!",
+"Down!",
+"Up!",
+"Hammer it!",
+"Move!"
+],
+[
+"Home Delivery!",
+"Jackhammer!",
+"Load Test!",
+"Work in progress!",
+"Lift that load!"
+],
+[
+"My helmet!",
+"Ouch!",
+"Who hired you?",
+"Oh, careful!",
+"Workplace injury!"
+],
+[
+"Controlled Demolition!",
+"Tear it down!"
+],
+[
+"Job done, here's the bill.",
+"Mind the step.",
+"It's ready when it's ready."
+],
+[
+"Site... closed...",
+"No... permit..."
+],
+[
+"Katia Ponteggio!"
+]
+],
+"e_nevio": [
+[
+"Hop!",
+"Turn!",
+"Go!",
+"Gate!",
+"Down!"
+],
+[
+"Downhill!",
+"Snowball!",
+"Giant Slalom!",
+"Full speed!",
+"Watch the slope!"
+],
+[
+"Brrr!",
+"Ouch!",
+"The pole!",
+"Off piste!",
+"My boot!"
+],
+[
+"Second Run!",
+"Second run, let's go!"
+],
+[
+"Clear the slope!",
+"Hot chocolate for everyone.",
+"I left you uphill."
+],
+[
+"Call... the snowcat...",
+"Avalanche..."
+],
+[
+"Nevio Slavina!"
+]
+],
+"e_cerotti": [
+[
+"Breathe!",
+"Hold still!",
+"Next!",
+"Cough!",
+"All done!"
+],
+[
+"Flying Plaster!",
+"Knee Reflex!",
+"House Call!",
+"This won't hurt!",
+"Book an appointment!"
+],
+[
+"Ouch!",
+"That needs a stitch!",
+"My coat!",
+"Oh, heavens!",
+"I'll treat myself!"
+],
+[
+"Emergency Room!",
+"Code red!"
+],
+[
+"Complete rest. Yours.",
+"Say aaah.",
+"The prescription is simple: dodge."
+],
+[
+"I'll write... my own prescription...",
+"Is there... a doctor?"
+],
+[
+"Doctor Cerotti!"
+]
+],
+"e_tex": [
+[
+"Yah!",
+"Bang!",
+"Hold it!",
+"Stranger!",
+"Oh!"
+],
+[
+"Horseshoe!",
+"Gallop!",
+"Saloon Door!",
+"Hands up!",
+"Ride on!"
+],
+[
+"My star!",
+"Ouch!",
+"My hat!",
+"Dirty trick!",
+"Thundering bison!"
+],
+[
+"High Noon!",
+"It's high noon!"
+],
+[
+"This square ain't big enough for the two of us.",
+"My horse would have done it better.",
+"We ride at sunset."
+],
+[
+"Bury me... with my boots on...",
+"The sunset..."
+],
+[
+"Tex Polverone!"
+]
+],
+"e_wanda": [
+[
+"One, two, three!",
+"Zan!",
+"Spin!",
+"Olé!",
+"Step!"
+],
+[
+"Scorching Mazurka!",
+"Rose between the Teeth!",
+"Casqué!",
+"Dance, darling!",
+"With feeling!"
+],
+[
+"My heel!",
+"Ouch, my sequins!",
+"You stepped on my feet!",
+"Uh!",
+"Off beat!"
+],
+[
+"Ballroom Grand Gala!",
+"Music, maestro!"
+],
+[
+"Another turn, young man?",
+"The dance floor is mine.",
+"Who will take me to the buffet?"
+],
+[
+"The last... waltz...",
+"My head... is spinning..."
+],
+[
+"Wanda Lustrini!"
+]
+],
+"e_ciro": [
+[
+"Question!",
+"Excuse me!",
+"One photo!",
+"There!",
+"Tell me!"
+],
+[
+"Anonymous Source!",
+"Foot in the Door!",
+"Scoop Uppercut!",
+"Exclusive!",
+"The readers want to know!"
+],
+[
+"Ouch, my source!",
+"Freedom of the press!",
+"My notebook!",
+"Hey!",
+"I'll write that!"
+],
+[
+"Press Review!",
+"Stop everything, I have a scoop!"
+],
+[
+"Can I quote you?",
+"On newsstands tomorrow.",
+"No comment? I'll write one myself."
+],
+[
+"Correction... correction...",
+"Page... thirty two..."
+],
+[
+"Ciro Soffiata!"
+]
+],
+"e_greta": [
+[
+"Trite!",
+"Seen it!",
+"Cut it!",
+"Boring!",
+"Zero!"
+],
+[
+"Half a Star!",
+"Bad Review!",
+"Long Take!",
+"Terrible directing!",
+"No rhythm!"
+],
+[
+"Predictable!",
+"Ouch!",
+"Too realistic!",
+"My glasses!",
+"Ugh!"
+],
+[
+"Spoiled Ending!",
+"Let me tell you the ending!"
+],
+[
+"Weak plot, obvious ending.",
+"The villain dies. That's you.",
+"Two stars, and I'm being generous."
+],
+[
+"End... credits...",
+"Open... ending..."
+],
+[
+"Greta Spoiler!"
+]
+],
+"e_remo": [
+[
+"Pull!",
+"Bite!",
+"Hoist!",
+"There!",
+"Let go!"
+],
+[
+"Catch of the Day!",
+"Rogue Wave!",
+"Treacherous Hook!",
+"It's a big one!",
+"Rod up!"
+],
+[
+"Oh, the wave!",
+"Ouch, the hook!",
+"My bucket!",
+"Water!",
+"Uh!"
+],
+[
+"Full Net!",
+"Pull up the net!"
+],
+[
+"I'm throwing this one back.",
+"It was this big, I swear.",
+"Hooked."
+],
+[
+"It got... away...",
+"Low... tide..."
+],
+[
+"Remo Bonaccia!"
+]
+],
+"e_zoe": [
+[
+"Drop!",
+"Up!",
+"Go!",
+"Beat!",
+"Again!"
+],
+[
+"B-Side!",
+"Infinite Loop!",
+"The Drop!",
+"Louder!",
+"Hands up!"
+],
+[
+"What a break!",
+"Ouch!",
+"My headphones!",
+"Off beat!",
+"Hey!"
+],
+[
+"Four on the Floor!",
+"Everybody jump!"
+],
+[
+"Track's over. So are you.",
+"Hands up! Yours.",
+"Next track."
+],
+[
+"Turn off... the speakers...",
+"After party... cancelled..."
+],
+[
+"Zoe Sottovuoto!"
+]
+],
+"e_lavastov": [
+[
+"Beep!",
+"Rinse!",
+"Start!",
+"Rinse aid!",
+"Clack!"
+],
+[
+"Gentle Cycle!",
+"Spin, fourteen hundred!",
+"Mechanical Arm!",
+"Intensive program!",
+"Stain detected!"
+],
+[
+"Error!",
+"Door open!",
+"Water leak!",
+"Salt missing!",
+"Ouch, I mean, beep!"
+],
+[
+"Short Circuit!",
+"Maximum power!"
+],
+[
+"Washing complete.",
+"Error four oh four: opponent not found.",
+"Warranty expired. Yours."
+],
+[
+"Shutting... down...",
+"Call... support..."
+],
+[
+"Lavastov three thousand!"
+]
+],
+"e_zorp": [
+[
+"Zip!",
+"Zorp!",
+"Bzz!",
+"Earthling!",
+"Greetings!"
+],
+[
+"Low Flyby!",
+"Tractor Beam!",
+"Atmospheric Re-entry!",
+"Friendly beam!",
+"Taking a sample!"
+],
+[
+"Zork!",
+"Ouch, my antennas!",
+"Hostile!",
+"Rude!",
+"Blorp!"
+],
+[
+"The Whole Fleet!",
+"Calling the fleet!"
+],
+[
+"We come in peace. Sort of.",
+"Your planet has been approved.",
+"Zorp phones home, you sleep."
+],
+[
+"Zorp... phone... home...",
+"Take off... delayed..."
+],
+[
+"Zorp!"
+]
+],
+"e_mascella": [
+[
+"Meow!",
+"Mao!",
+"Pffft!",
+"Paw!",
+"Scratch!"
+],
+[
+"Leftover Fishbone!",
+"Nine Lives!",
+"Rooftop Ambush!",
+"Claws out!",
+"Got you, little mouse!"
+],
+[
+"Meooow!",
+"Ow, my tail!",
+"Not the fur!",
+"Pffft!",
+"One life less!"
+],
+[
+"Sleepless Night!",
+"The whole alley sings!"
+],
+[
+"Eight lives left.",
+"The sofa is mine now.",
+"Purrr. Next, please."
+],
+[
+"I still have... eight lives...",
+"Going... under the sofa..."
+],
+[
+"Jaws the Cat!"
+]
+],
+"e_mannaggia": [
+[
+"Grr!",
+"Bite!",
+"Hungry!",
+"Uh!",
+"Mine!"
+],
+[
+"Big Game Hunt!",
+"Tough Bone!",
+"Howl!",
+"I smell steak!",
+"So hungry!"
+],
+[
+"Yelp!",
+"My tail!",
+"Ow, my paw!",
+"Grrr!",
+"Dang it!"
+],
+[
+"Full Moon!",
+"Awooooo!"
+],
+[
+"Awoooo. Sorry, it's the moon.",
+"I was just hungry.",
+"I won't remember a thing tomorrow."
+],
+[
+"The moon... is setting...",
+"Back... to my kennel..."
+],
+[
+"Mannaggia the Wolf!"
+]
+],
+"e_costola": [
+[
+"Crack!",
+"Boo!",
+"Bone!",
+"Clack!",
+"Knock knock!"
+],
+[
+"Personal Loan!",
+"Danse Macabre!",
+"Slamming Door!",
+"Let me give you a hand!",
+"Let's dance!"
+],
+[
+"My rib!",
+"I fell apart!",
+"Crack!",
+"I don't have the skin for this!",
+"Oh!"
+],
+[
+"The Whole Skeleton!",
+"Bones, report!"
+],
+[
+"Nothing personal: just bones.",
+"You got under my skin. If I had any.",
+"Back to the closet."
+],
+[
+"Rest... in peace...",
+"Close... the closet..."
+],
+[
+"Don Costola!"
+]
+],
+"e_piumino": [
+[
+"Uh!",
+"Snow!",
+"Boom!",
+"Cold!",
+"Stomp!"
+],
+[
+"Snowball!",
+"Personal Avalanche!",
+"Giant Footprints!",
+"Avalanche coming!",
+"Hug!"
+],
+[
+"Uuh!",
+"My fur!",
+"That tickles!",
+"Oh!",
+"Boo-boo!"
+],
+[
+"Sudden Blizzard!",
+"Come, blizzard!"
+],
+[
+"No photos, please.",
+"I only left a footprint.",
+"It's hot down here."
+],
+[
+"I'm melting...",
+"Back... to the mountains..."
+],
+[
+"Piumino the Yeti!"
+]
+],
+"e_brace": [
+[
+"Fire!",
+"Fsss!",
+"Hot!",
+"Turn!",
+"Blaze!"
+],
+[
+"Well Done!",
+"Tail Whip!",
+"Gentle Flame!",
+"I'll cook you!",
+"Feel the heat!"
+],
+[
+"My tail!",
+"Ow, my scales!",
+"Not water!",
+"I'm going out!",
+"Hey!"
+],
+[
+"Summer Barbecue!",
+"Light the grill!"
+],
+[
+"Rare or well done?",
+"I'll bring the charcoal.",
+"Taste it, it's hot."
+],
+[
+"Only... ashes...",
+"Smoke..."
+],
+[
+"Brace the little dragon!"
+]
+],
+"e_tentacoli": [
+[
+"First!",
+"Second!",
+"Third!",
+"Ergo!",
+"Therefore!"
+],
+[
+"Bubble Theory!",
+"Eight Arguments!",
+"Suction Cup!",
+"Take notes!",
+"I shall prove it!"
+],
+[
+"Blub!",
+"Ouch, a tentacle!",
+"Mistake!",
+"Such ignorance!",
+"My ink!"
+],
+[
+"Eight Handed Lecture!",
+"A masterful lecture!"
+],
+[
+"Q.E.D.",
+"Examined: failed.",
+"I have eight reasons, you have none."
+],
+[
+"Class... dismissed...",
+"I contradict... myself..."
+],
+[
+"Professor Tentacoli!"
+]
+],
+"e_direttore": [
+[
+"Headline!",
+"Cut!",
+"Rewrite!",
+"Print!",
+"You're fired!"
+],
+[
+"Special Edition!",
+"Nine Column Headline!",
+"Print it!",
+"Front page!",
+"I want blood, in red!"
+],
+[
+"Censorship!",
+"Ouch!",
+"I deny it!",
+"Who wrote this?",
+"My cigar!"
+],
+[
+"Stop the Presses!",
+"Stop everything!"
+],
+[
+"Headline: Humiliated. In bold.",
+"I make the news.",
+"Tomorrow they'll have forgotten you."
+],
+[
+"Edition... closed...",
+"Obituary... page two..."
+],
+[
+"The Editor!"
+]
+],
+"e_m1": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_m2": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_m3": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_m4": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_f1": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_f2": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_f3": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+],
+"e_f4": [
+[
+"Hop!",
+"Take that!",
+"There!",
+"Here!",
+"Up!"
+],
+[
+"Take this!",
+"That's enough!",
+"Coming right up!",
+"This one's for you!",
+"Watch this!"
+],
+[
+"Ouch!",
+"Ow!",
+"Oof!",
+"Hey!",
+"What a hit!"
+],
+[
+"Now it's serious!",
+"All or nothing!"
+],
+[
+"I won!",
+"Easy, easy!",
+"See you next time!"
+],
+[
+"Enough... enough...",
+"I can't... believe it..."
+],
+[]
+]
+},
+"voci": [
+[
+{
+"index": 100,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bruno english",
+"dialogue": [
+{
+"text": "[gruff action stuntman] [shouting] Hop! [long pause] [shouting] Action! [long pause] [shouting] Cut! [long pause] [shouting] Take that! [long pause] [shouting] Again! [long pause] [gruff action stuntman] [shouting powerfully] Special Effect! [long pause] [shouting powerfully] No Stunt Double! [long pause] [shouting powerfully] Grand Entrance! [long pause] [shouting] Watch the scene! [long pause] [shouting] Live action! [long pause] [gruff action stuntman] [in pain] Ouch! [long pause] [angry] Stop! [long pause] [in pain] That wasn't in the script! [long pause] [in pain] Oof! [long pause] [groaning] Where's my double? [long pause] [gruff action stuntman] [screaming battle cry] Frantic Montage! [long pause] [screaming triumphantly] All in one take! [long pause] [gruff action stuntman] [smug] Nailed it, first take! [long pause] [laughing] I'm keeping this scene. [long pause] [proud] That's what the script said. [long pause] [gruff action stuntman] [exhausted, weak] Cut... cut... [long pause] [dying voice] Where's... the stuntman? [long pause] [gruff action stuntman] [proudly announcing] Bruno Tritolo!",
+"voice_type": "preset",
+"voice_id": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+}
+]
+}
+},
+{
+"index": 101,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "poltroni english",
+"dialogue": [
+{
+"text": "[pompous old politician] [shouting] Allow me! [long pause] [shouting] Excuse me! [long pause] [shouting] Here! [long pause] [shouting] Votes! [long pause] [shouting] Oops! [long pause] [pompous old politician] [shouting powerfully] Paperwork Avalanche! [long pause] [shouting powerfully] Leap of the Armchair! [long pause] [shouting powerfully] Vote of Confidence! [long pause] [shouting] The law says so! [long pause] [shouting] For the record! [long pause] [pompous old politician] [in pain] Ow! [long pause] [angry] Biased! [long pause] [in pain] I disagree! [long pause] [in pain] Conspiracy! [long pause] [groaning] Ow, my seat! [long pause] [pompous old politician] [screaming battle cry] Omnibus Decree! [long pause] [screaming triumphantly] Approved, all of it! [long pause] [pompous old politician] [smug] I was misquoted by your chin. [long pause] [laughing] I thank my voters. [long pause] [proud] I am not leaving this chair. [long pause] [pompous old politician] [exhausted, weak] I resign... [long pause] [dying voice] No comment... [long pause] [pompous old politician] [proudly announcing] The Honourable Poltroni!",
+"voice_type": "preset",
+"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+}
+]
+}
+},
+{
+"index": 102,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "fulvia english",
+"dialogue": [
+{
+"text": "[melodramatic theatre diva] [shouting] Please! [long pause] [shouting] Ah! [long pause] [shouting] Act one! [long pause] [shouting] Voilà! [long pause] [shouting] Take it! [long pause] [melodramatic theatre diva] [shouting powerfully] Applause and Thorns! [long pause] [shouting powerfully] Final High Note! [long pause] [shouting powerfully] Curtain Twirl! [long pause] [shouting] What a performance! [long pause] [shouting] Drama! [long pause] [melodramatic theatre diva] [in pain] Oh, heavens! [long pause] [angry] Barbarian! [long pause] [in pain] My make-up! [long pause] [in pain] Woe is me! [long pause] [groaning] Ah! [long pause] [melodramatic theatre diva] [screaming battle cry] Standing Ovation! [long pause] [screaming triumphantly] On your feet, everyone! [long pause] [melodramatic theatre diva] [smug] The audience is standing. You are not. [long pause] [laughing] An encore? Gladly. [long pause] [proud] Close the curtain. [long pause] [melodramatic theatre diva] [exhausted, weak] I die... on stage... [long pause] [dying voice] Curtain... [long pause] [melodramatic theatre diva] [proudly announcing] Fulvia Sipario!",
+"voice_type": "preset",
+"voice_id": "9d3128b8-dd25-5158-9bdb-2e69ac8998b9"
+}
+]
+}
+},
+{
+"index": 103,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "kevin english",
+"dialogue": [
+{
+"text": "[hyper young influencer] [shouting] Guys! [long pause] [shouting] Nice! [long pause] [shouting] Boom! [long pause] [shouting] Follow me! [long pause] [shouting] Top! [long pause] [hyper young influencer] [shouting powerfully] Shower of Likes! [long pause] [shouting powerfully] Viral Dance! [long pause] [shouting powerfully] Trending Up! [long pause] [shouting] This is going viral! [long pause] [shouting] Look at this! [long pause] [hyper young influencer] [in pain] Ouch, guys! [long pause] [angry] My phone! [long pause] [in pain] Not the hair! [long pause] [in pain] Hey! [long pause] [groaning] I'm reporting you! [long pause] [hyper young influencer] [screaming battle cry] Live, No Filter! [long pause] [screaming triumphantly] We are live! [long pause] [hyper young influencer] [smug] Leave a like for the K.O.! [long pause] [laughing] Link in bio, pain right here. [long pause] [proud] Sponsored content. [long pause] [hyper young influencer] [exhausted, weak] I got banned... [long pause] [dying voice] Low battery... [long pause] [hyper young influencer] [proudly announcing] Kevin Virale!",
+"voice_type": "preset",
+"voice_id": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+}
+]
+}
+},
+{
+"index": 104,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "furio english",
+"dialogue": [
+{
+"text": "[furious chef] [shouting] Move it! [long pause] [shouting] Chop! [long pause] [shouting] Salt! [long pause] [shouting] Pepper! [long pause] [shouting] Taste this! [long pause] [furious chef] [shouting powerfully] Flying Pizza! [long pause] [shouting powerfully] Flambé! [long pause] [shouting powerfully] Out of my Kitchen! [long pause] [shouting] High heat! [long pause] [shouting] It's raw! [long pause] [furious chef] [in pain] Ouch! [long pause] [angry] I'm burning! [long pause] [in pain] Disgusting! [long pause] [in pain] Who touched the sauce? [long pause] [groaning] Oh no! [long pause] [furious chef] [screaming battle cry] Service for a Hundred! [long pause] [screaming triumphantly] Dinner is served! [long pause] [furious chef] [smug] Cooked to perfection. [long pause] [laughing] Needs salt. And a better guard. [long pause] [proud] Next! [long pause] [furious chef] [exhausted, weak] Kitchen's... closed... [long pause] [dying voice] The soufflé... collapsed... [long pause] [furious chef] [proudly announcing] Chef Furio!",
+"voice_type": "preset",
+"voice_id": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+}
+]
+}
+},
+{
+"index": 105,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nives english",
+"dialogue": [
+{
+"text": "[dramatic weather presenter] [shouting] Gust! [long pause] [shouting] Wind! [long pause] [shouting] Rain! [long pause] [shouting] Watch out! [long pause] [shouting] Zap! [long pause] [dramatic weather presenter] [shouting powerfully] Orange Alert! [long pause] [shouting powerfully] High Pressure! [long pause] [shouting powerfully] Whirlwind! [long pause] [shouting] Getting worse! [long pause] [shouting] Cover up! [long pause] [dramatic weather presenter] [in pain] Brrr! [long pause] [angry] What hail! [long pause] [in pain] Ouch! [long pause] [in pain] That wasn't forecast! [long pause] [groaning] Uh! [long pause] [dramatic weather presenter] [screaming battle cry] Storm Incoming! [long pause] [screaming triumphantly] Red alert! [long pause] [dramatic weather presenter] [smug] Tomorrow: scattered bruises. [long pause] [laughing] I told you to wrap up. [long pause] [proud] Clear skies, only for me. [long pause] [dramatic weather presenter] [exhausted, weak] Overcast... [long pause] [dying voice] Clearing up... maybe... [long pause] [dramatic weather presenter] [proudly announcing] Nives Tempesta!",
+"voice_type": "preset",
+"voice_id": "3c2b83c0-2e0a-5ae8-998a-a5fe71b7eccd"
+}
+]
+}
+}
+],
+[
+{
+"index": 106,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "rombo english",
+"dialogue": [
+{
+"text": "[deep voiced rapper] [shouting] Yo! [long pause] [shouting] Listen! [long pause] [shouting] Bam! [long pause] [shouting] Hey! [long pause] [shouting] Flow! [long pause] [deep voiced rapper] [shouting powerfully] Broken Record! [long pause] [shouting powerfully] Heavy Bass! [long pause] [shouting powerfully] Windmill! [long pause] [shouting] This one hits! [long pause] [shouting] Turn up the bass! [long pause] [deep voiced rapper] [in pain] Hey, bro! [long pause] [angry] Oh! [long pause] [in pain] Off beat! [long pause] [in pain] Ouch! [long pause] [groaning] My chain! [long pause] [deep voiced rapper] [screaming battle cry] Lead Record! [long pause] [screaming triumphantly] Listen to this track! [long pause] [deep voiced rapper] [smug] That was just the intro. [long pause] [laughing] Perfect rhyme, busted face. [long pause] [proud] Turn it up. [long pause] [deep voiced rapper] [exhausted, weak] End of the track... [long pause] [dying voice] Turn off... the mic... [long pause] [deep voiced rapper] [proudly announcing] M.C. Rombo!",
+"voice_type": "preset",
+"voice_id": "8911390e-4b59-459b-ba84-19010917e1df"
+}
+]
+}
+},
+{
+"index": 107,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ada english",
+"dialogue": [
+{
+"text": "[stern minister] [shouting] No! [long pause] [shouting] Rejected! [long pause] [shouting] Silence! [long pause] [shouting] Forward! [long pause] [shouting] Denied! [long pause] [stern minister] [shouting powerfully] Rejected! [long pause] [shouting powerfully] Order of the Day! [long pause] [shouting powerfully] Hard Line! [long pause] [shouting] Order in the house! [long pause] [shouting] I decide! [long pause] [stern minister] [in pain] Outrageous! [long pause] [angry] Ouch! [long pause] [in pain] I protest! [long pause] [in pain] How dare you! [long pause] [groaning] Oh! [long pause] [stern minister] [screaming battle cry] Absolute Majority! [long pause] [screaming triumphantly] We vote now! [long pause] [stern minister] [smug] Session adjourned. [long pause] [laughing] Amendment approved. [long pause] [proud] Filed and stamped. [long pause] [stern minister] [exhausted, weak] The session... is suspended... [long pause] [dying voice] I demand... a recount... [long pause] [stern minister] [proudly announcing] Minister Decreti!",
+"voice_type": "preset",
+"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+}
+]
+}
+},
+{
+"index": 108,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tonino english",
+"dialogue": [
+{
+"text": "[excited football player] [shouting] Pass! [long pause] [shouting] Shoot! [long pause] [shouting] Mine! [long pause] [shouting] Go! [long pause] [shouting] Backheel! [long pause] [excited football player] [shouting powerfully] Curling Shot! [long pause] [shouting powerfully] Bicycle Kick! [long pause] [shouting powerfully] Counter Attack! [long pause] [shouting] On the volley! [long pause] [shouting] What a ball! [long pause] [excited football player] [in pain] Referee! [long pause] [angry] Foul! [long pause] [in pain] Ouch, my ankle! [long pause] [in pain] That was a red card! [long pause] [groaning] Ow! [long pause] [excited football player] [screaming battle cry] Last Minute Goal! [long pause] [screaming triumphantly] Goooal! [long pause] [excited football player] [smug] Clear penalty! [long pause] [laughing] This win is for my mum! [long pause] [proud] V.A.R. confirms it. [long pause] [excited football player] [exhausted, weak] Substitution... I need a sub... [long pause] [dying voice] Extra time... no... [long pause] [excited football player] [proudly announcing] Tonino Rovesciata!",
+"voice_type": "preset",
+"voice_id": "b847bc29-f184-583a-8ad9-d1f1e16d1a60"
+}
+]
+}
+},
+{
+"index": 109,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cavillo english",
+"dialogue": [
+{
+"text": "[smug lawyer] [shouting] Objection! [long pause] [shouting] By the book! [long pause] [shouting] Clause one! [long pause] [shouting] There! [long pause] [shouting] Sign here! [long pause] [smug lawyer] [shouting powerfully] Urgent Appeal! [long pause] [shouting powerfully] Flying Loophole! [long pause] [shouting powerfully] Objection! [long pause] [shouting] See you in court! [long pause] [shouting] Article five! [long pause] [smug lawyer] [in pain] I'll sue you! [long pause] [angry] Ouch! [long pause] [in pain] I object! [long pause] [in pain] It's on record! [long pause] [groaning] Moral damages! [long pause] [smug lawyer] [screaming battle cry] Final Verdict! [long pause] [screaming triumphantly] The court has ruled! [long pause] [smug lawyer] [smug] You'll get my bill tomorrow. [long pause] [laughing] Objection sustained. [long pause] [proud] My client is innocent. I am not. [long pause] [smug lawyer] [exhausted, weak] I will... appeal... [long pause] [dying voice] I plead... the fifth... [long pause] [smug lawyer] [proudly announcing] Cavillo, attorney at law!",
+"voice_type": "preset",
+"voice_id": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+}
+]
+}
+},
+{
+"index": 110,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lola english",
+"dialogue": [
+{
+"text": "[bubbly pop star] [shouting] One, two! [long pause] [shouting] Hey! [long pause] [shouting] Up! [long pause] [shouting] Dance! [long pause] [shouting] Ta-da! [long pause] [bubbly pop star] [shouting powerfully] Chorus! [long pause] [shouting powerfully] Choreography! [long pause] [shouting powerfully] High Note! [long pause] [shouting] All together! [long pause] [shouting] Hands up! [long pause] [bubbly pop star] [in pain] Ouch! [long pause] [angry] My voice! [long pause] [in pain] Hey, my lashes! [long pause] [in pain] Uh! [long pause] [groaning] Off key! [long pause] [bubbly pop star] [screaming battle cry] Summer Hit! [long pause] [screaming triumphantly] Sing with me! [long pause] [bubbly pop star] [smug] Thank you, you've been a wonderful audience! [long pause] [laughing] That was the acoustic version. [long pause] [proud] Stream it everywhere. [long pause] [bubbly pop star] [exhausted, weak] It was... lip sync... [long pause] [dying voice] The tour... is cancelled... [long pause] [bubbly pop star] [proudly announcing] Lola Melodia!",
+"voice_type": "preset",
+"voice_id": "f6448975-768e-4327-b932-1b7c973d58e9"
+}
+]
+}
+},
+{
+"index": 111,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "teresa english",
+"dialogue": [
+{
+"text": "[feisty old grandmother] [shouting] Take that! [long pause] [shouting] Eat! [long pause] [shouting] Rascal! [long pause] [shouting] There! [long pause] [shouting] Hands off! [long pause] [feisty old grandmother] [shouting powerfully] Five o'clock Tea! [long pause] [shouting powerfully] Slap on the Neck! [long pause] [shouting powerfully] Market Dash! [long pause] [shouting] Come here, young man! [long pause] [shouting] I'll fix you! [long pause] [feisty old grandmother] [in pain] Ouch, my back! [long pause] [angry] So rude! [long pause] [in pain] Good Lord! [long pause] [in pain] My glasses! [long pause] [groaning] Ow ow! [long pause] [feisty old grandmother] [screaming battle cry] Sunday Lunch! [long pause] [screaming triumphantly] Dinner's ready! [long pause] [feisty old grandmother] [smug] Eat, you're skin and bones. [long pause] [laughing] In my day we fought better. [long pause] [proud] Correct answer! [long pause] [feisty old grandmother] [exhausted, weak] I'm going... to lie down... [long pause] [dying voice] I prefer... the telly... [long pause] [feisty old grandmother] [proudly announcing] Granny Teresa!",
+"voice_type": "preset",
+"voice_id": "fa64fba4-ad02-405e-99d0-1f085d87c706"
+}
+]
+}
+}
+],
+[
+{
+"index": 112,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ercole english",
+"dialogue": [
+{
+"text": "[macho bodybuilder] [shouting] Push! [long pause] [shouting] Up! [long pause] [shouting] One! [long pause] [shouting] Two! [long pause] [shouting] Power! [long pause] [macho bodybuilder] [shouting powerfully] Dumbbell Throw! [long pause] [shouting powerfully] Deadlift! [long pause] [shouting powerfully] Last Rep! [long pause] [shouting] Feel the biceps! [long pause] [shouting] Don't give up! [long pause] [macho bodybuilder] [in pain] Oof! [long pause] [angry] Doesn't hurt! [long pause] [in pain] Ouch, a cramp! [long pause] [in pain] Good, again! [long pause] [groaning] Oh! [long pause] [macho bodybuilder] [screaming battle cry] Brutal Workout! [long pause] [screaming triumphantly] Maximum load! [long pause] [macho bodybuilder] [smug] Ten more! [long pause] [laughing] No excuses, just results. [long pause] [proud] Drink water and stretch. [long pause] [macho bodybuilder] [exhausted, weak] Rest... between sets... [long pause] [dying voice] I skipped... leg day... [long pause] [macho bodybuilder] [proudly announcing] Ercole Panca!",
+"voice_type": "preset",
+"voice_id": "6f98d3dd-324f-4845-8c28-c1d1647a06cd"
+}
+]
+}
+},
+{
+"index": 113,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "max english",
+"dialogue": [
+{
+"text": "[over the top game show host] [shouting] Answer! [long pause] [shouting] Applause! [long pause] [shouting] Go ahead! [long pause] [shouting] Correct! [long pause] [shouting] Spin it! [long pause] [over the top game show host] [shouting powerfully] Million Dollar Question! [long pause] [shouting powerfully] Commercial Break! [long pause] [shouting powerfully] Wheel of Fortune! [long pause] [shouting] Careful, contestant! [long pause] [shouting] How exciting! [long pause] [over the top game show host] [in pain] Wrong! [long pause] [angry] Ouch! [long pause] [in pain] Control room! [long pause] [in pain] Oh, oh! [long pause] [groaning] My cue cards! [long pause] [over the top game show host] [screaming battle cry] Jackpot! [long pause] [screaming triumphantly] Ladies and gentlemen, the grand prize! [long pause] [over the top game show host] [smug] Is that your final answer? [long pause] [laughing] We'll be right back after the break! [long pause] [proud] Applause! [long pause] [over the top game show host] [exhausted, weak] Back to you... in the studio... [long pause] [dying voice] Go to... commercials... [long pause] [over the top game show host] [proudly announcing] Max Sorriso!",
+"voice_type": "preset",
+"voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+}
+]
+}
+},
+{
+"index": 114,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "pixel english",
+"dialogue": [
+{
+"text": "[excited gamer girl] [shouting] Hit! [long pause] [shouting] Gotcha! [long pause] [shouting] Level up! [long pause] [shouting] Easy! [long pause] [shouting] Pow! [long pause] [excited gamer girl] [shouting powerfully] Notification! [long pause] [shouting powerfully] Keyboard Combo! [long pause] [shouting powerfully] Level Jump! [long pause] [shouting] Combo! [long pause] [shouting] Chat, look! [long pause] [excited gamer girl] [in pain] Lag! [long pause] [angry] Hey, that's a bug! [long pause] [in pain] Ouch! [long pause] [in pain] Nerf this! [long pause] [groaning] No, no! [long pause] [excited gamer girl] [screaming battle cry] Chat Goes Wild! [long pause] [screaming triumphantly] Ultimate ready! [long pause] [excited gamer girl] [smug] G.G., nothing personal. [long pause] [laughing] Clip saved. [long pause] [proud] Subscribe, there's plenty for everyone. [long pause] [excited gamer girl] [exhausted, weak] Game over... [long pause] [dying voice] Disconnected... [long pause] [excited gamer girl] [proudly announcing] Pixel!",
+"voice_type": "preset",
+"voice_id": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+}
+]
+}
+},
+{
+"index": 115,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bislacco english",
+"dialogue": [
+{
+"text": "[theatrical magician] [shouting] Poof! [long pause] [shouting] Hocus! [long pause] [shouting] Pocus! [long pause] [shouting] Voilà! [long pause] [shouting] Oopla! [long pause] [theatrical magician] [shouting powerfully] Pick a Card! [long pause] [shouting powerfully] Vanish! [long pause] [shouting powerfully] Abracadabra! [long pause] [shouting] Nothing up my sleeve! [long pause] [shouting] Watch closely! [long pause] [theatrical magician] [in pain] My top hat! [long pause] [angry] Ouch! [long pause] [in pain] Trick revealed! [long pause] [in pain] Oh, the rabbit! [long pause] [groaning] Uh! [long pause] [theatrical magician] [screaming battle cry] Rigged Deck! [long pause] [screaming triumphantly] The grand finale! [long pause] [theatrical magician] [smug] It was in your pocket, look. [long pause] [laughing] There is a trick, and you saw it. [long pause] [proud] And now, the rabbit. [long pause] [theatrical magician] [exhausted, weak] And now... I vanish... [long pause] [dying voice] The trick... failed... [long pause] [theatrical magician] [proudly announcing] Bislacco the Magician!",
+"voice_type": "preset",
+"voice_id": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+}
+]
+}
+},
+{
+"index": 116,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ringo english",
+"dialogue": [
+{
+"text": "[raspy rock singer] [shouting] Yeah! [long pause] [shouting] Go! [long pause] [shouting] Hear this! [long pause] [shouting] Rock! [long pause] [shouting] Stomp! [long pause] [raspy rock singer] [shouting powerfully] Fiery Solo! [long pause] [shouting powerfully] Headbanging! [long pause] [shouting powerfully] Mosh Pit! [long pause] [shouting] Volume at eleven! [long pause] [shouting] Let's play! [long pause] [raspy rock singer] [in pain] Ouch! [long pause] [angry] My guitar! [long pause] [in pain] Oh, easy! [long pause] [in pain] My new jacket! [long pause] [groaning] Woah! [long pause] [raspy rock singer] [screaming battle cry] Encore from Hell! [long pause] [screaming triumphantly] Encore, encore! [long pause] [raspy rock singer] [smug] Rock is not dead! [long pause] [laughing] Thank you, Nowhere Town! [long pause] [proud] One more bass line. [long pause] [raspy rock singer] [exhausted, weak] I broke... a string... [long pause] [dying voice] Show's... over... [long pause] [raspy rock singer] [proudly announcing] Ringo Ruggine!",
+"voice_type": "preset",
+"voice_id": "6705e465-7b52-5915-a1d8-b1222885e01d"
+}
+]
+}
+},
+{
+"index": 117,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "galassia english",
+"dialogue": [
+{
+"text": "[mystic astrologer] [shouting] Mars! [long pause] [shouting] Venus! [long pause] [shouting] Saturn! [long pause] [shouting] I knew it! [long pause] [shouting] There! [long pause] [mystic astrologer] [shouting powerfully] Horoscope! [long pause] [shouting powerfully] Crooked Moon! [long pause] [shouting powerfully] Rising Sign! [long pause] [shouting] It was written! [long pause] [shouting] The stars command! [long pause] [mystic astrologer] [in pain] Mercury! [long pause] [angry] Ouch, what a transit! [long pause] [in pain] I did not foresee that! [long pause] [in pain] Oh! [long pause] [groaning] Bad aspect! [long pause] [mystic astrologer] [screaming battle cry] Planetary Alignment! [long pause] [screaming triumphantly] Align, planets! [long pause] [mystic astrologer] [smug] The stars told me so. [long pause] [laughing] Mercury was against you. [long pause] [proud] Rough week for your sign. [long pause] [mystic astrologer] [exhausted, weak] A star... fades... [long pause] [dying voice] Should have read... the horoscope... [long pause] [mystic astrologer] [proudly announcing] Gianni Galassia!",
+"voice_type": "preset",
+"voice_id": "ed69c516-92d2-4b30-a967-617737a342e5"
+}
+]
+}
+}
+],
+[
+{
+"index": 118,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gelida english",
+"dialogue": [
+{
+"text": "[cold haughty countess] [shouting] Step aside! [long pause] [shouting] Peasant! [long pause] [shouting] Please! [long pause] [shouting] How dull! [long pause] [shouting] Away! [long pause] [cold haughty countess] [shouting powerfully] Icy Glare! [long pause] [shouting powerfully] Ice Waltz! [long pause] [shouting powerfully] Nose in the Air! [long pause] [shouting] Bow down! [long pause] [shouting] Such haste! [long pause] [cold haughty countess] [in pain] What manners! [long pause] [angry] My mink! [long pause] [in pain] Ah! [long pause] [in pain] You don't know who I am! [long pause] [groaning] How rude! [long pause] [cold haughty countess] [screaming battle cry] Frozen Inheritance! [long pause] [screaming triumphantly] Taste the frost! [long pause] [cold haughty countess] [smug] How vulgar. [long pause] [laughing] I shall tell the butler. [long pause] [proud] Keep the change. [long pause] [cold haughty countess] [exhausted, weak] My tea... has gone cold... [long pause] [dying voice] Call... my driver... [long pause] [cold haughty countess] [proudly announcing] Countess Gelida!",
+"voice_type": "preset",
+"voice_id": "57ccb351-84d7-54ba-afd4-26b566ca6023"
+}
+]
+}
+},
+{
+"index": 119,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gino english",
+"dialogue": [
+{
+"text": "[old retired boxer] [shouting] One! [long pause] [shouting] Two! [long pause] [shouting] Right! [long pause] [shouting] Left! [long pause] [shouting] There! [long pause] [old retired boxer] [shouting powerfully] One Two! [long pause] [shouting powerfully] Grandma's Uppercut! [long pause] [shouting powerfully] Spinning Hook! [long pause] [shouting] Guard up! [long pause] [shouting] Just like the old days! [long pause] [old retired boxer] [in pain] Oh, my ribs! [long pause] [angry] Ouch! [long pause] [in pain] Nice shot! [long pause] [in pain] My tooth! [long pause] [groaning] I'm fine, I'm fine! [long pause] [old retired boxer] [screaming battle cry] Fifteenth Round! [long pause] [screaming triumphantly] Last round! [long pause] [old retired boxer] [smug] Is the bell still ringing? [long pause] [laughing] I only train on Sundays. [long pause] [proud] On points? No, on the floor. [long pause] [old retired boxer] [exhausted, weak] I throw in... the towel... [long pause] [dying voice] Ring... the bell... [long pause] [old retired boxer] [proudly announcing] Gino Gancio!",
+"voice_type": "preset",
+"voice_id": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+}
+]
+}
+},
+{
+"index": 120,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mattonella english",
+"dialogue": [
+{
+"text": "[fierce karate master] [shouting] Hah! [long pause] [shouting] Hop! [long pause] [shouting] Hai! [long pause] [shouting] Focus! [long pause] [shouting] One! [long pause] [fierce karate master] [shouting powerfully] Spare Board! [long pause] [shouting powerfully] Helix Kick! [long pause] [shouting powerfully] Crane with Shopping Bags! [long pause] [shouting] Back straight! [long pause] [shouting] Mind your guard! [long pause] [fierce karate master] [in pain] Uh! [long pause] [angry] Good technique! [long pause] [in pain] Ouch! [long pause] [in pain] Still standing! [long pause] [groaning] My bag! [long pause] [fierce karate master] [screaming battle cry] A Hundred Tiles! [long pause] [screaming triumphantly] I break everything! [long pause] [fierce karate master] [smug] Breathe. Then get up. [long pause] [laughing] First lesson is free. [long pause] [proud] Bow. Shower. Dinner. [long pause] [fierce karate master] [exhausted, weak] The master... is the student... [long pause] [dying voice] I bow... [long pause] [fierce karate master] [proudly announcing] Master Mattonella!",
+"voice_type": "preset",
+"voice_id": "caeba733-3c17-43db-863e-69c7025512cd"
+}
+]
+}
+},
+{
+"index": 121,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "olaf english",
+"dialogue": [
+{
+"text": "[booming viking] [shouting] Ho! [long pause] [shouting] By Odin! [long pause] [shouting] Row! [long pause] [shouting] Take that! [long pause] [shouting] Beer! [long pause] [booming viking] [shouting powerfully] Northern Herring! [long pause] [shouting powerfully] Longship Assault! [long pause] [shouting powerfully] Battering Ram! [long pause] [shouting] Charge! [long pause] [shouting] For the wild boar! [long pause] [booming viking] [in pain] Uh! [long pause] [angry] My beard! [long pause] [in pain] Ow, my helmet! [long pause] [in pain] Harder! [long pause] [groaning] That tickles! [long pause] [booming viking] [screaming battle cry] Fury of the Fjord! [long pause] [screaming triumphantly] Tremble, fjords! [long pause] [booming viking] [smug] Wild boar for everyone tonight! [long pause] [laughing] I rowed all the way here for this? [long pause] [proud] Bring me a bigger horn. [long pause] [booming viking] [exhausted, weak] Take me... to Valhalla... [long pause] [dying voice] The horn... is empty... [long pause] [booming viking] [proudly announcing] Olaf the Doorbreaker!",
+"voice_type": "preset",
+"voice_id": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+}
+]
+}
+},
+{
+"index": 122,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "katia english",
+"dialogue": [
+{
+"text": "[tough construction foreman woman] [shouting] Heads up! [long pause] [shouting] Down! [long pause] [shouting] Up! [long pause] [shouting] Hammer it! [long pause] [shouting] Move! [long pause] [tough construction foreman woman] [shouting powerfully] Home Delivery! [long pause] [shouting powerfully] Jackhammer! [long pause] [shouting powerfully] Load Test! [long pause] [shouting] Work in progress! [long pause] [shouting] Lift that load! [long pause] [tough construction foreman woman] [in pain] My helmet! [long pause] [angry] Ouch! [long pause] [in pain] Who hired you? [long pause] [in pain] Oh, careful! [long pause] [groaning] Workplace injury! [long pause] [tough construction foreman woman] [screaming battle cry] Controlled Demolition! [long pause] [screaming triumphantly] Tear it down! [long pause] [tough construction foreman woman] [smug] Job done, here's the bill. [long pause] [laughing] Mind the step. [long pause] [proud] It's ready when it's ready. [long pause] [tough construction foreman woman] [exhausted, weak] Site... closed... [long pause] [dying voice] No... permit... [long pause] [tough construction foreman woman] [proudly announcing] Katia Ponteggio!",
+"voice_type": "preset",
+"voice_id": "b57b22a0-f287-405b-bc82-6f08f5e6bb1f"
+}
+]
+}
+},
+{
+"index": 123,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nevio english",
+"dialogue": [
+{
+"text": "[energetic skier] [shouting] Hop! [long pause] [shouting] Turn! [long pause] [shouting] Go! [long pause] [shouting] Gate! [long pause] [shouting] Down! [long pause] [energetic skier] [shouting powerfully] Downhill! [long pause] [shouting powerfully] Snowball! [long pause] [shouting powerfully] Giant Slalom! [long pause] [shouting] Full speed! [long pause] [shouting] Watch the slope! [long pause] [energetic skier] [in pain] Brrr! [long pause] [angry] Ouch! [long pause] [in pain] The pole! [long pause] [in pain] Off piste! [long pause] [groaning] My boot! [long pause] [energetic skier] [screaming battle cry] Second Run! [long pause] [screaming triumphantly] Second run, let's go! [long pause] [energetic skier] [smug] Clear the slope! [long pause] [laughing] Hot chocolate for everyone. [long pause] [proud] I left you uphill. [long pause] [energetic skier] [exhausted, weak] Call... the snowcat... [long pause] [dying voice] Avalanche... [long pause] [energetic skier] [proudly announcing] Nevio Slavina!",
+"voice_type": "preset",
+"voice_id": "e18664a7-ee4f-5273-acf8-533eb24cd366"
+}
+]
+}
+}
+],
+[
+{
+"index": 124,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cerotti english",
+"dialogue": [
+{
+"text": "[brisk doctor] [shouting] Breathe! [long pause] [shouting] Hold still! [long pause] [shouting] Next! [long pause] [shouting] Cough! [long pause] [shouting] All done! [long pause] [brisk doctor] [shouting powerfully] Flying Plaster! [long pause] [shouting powerfully] Knee Reflex! [long pause] [shouting powerfully] House Call! [long pause] [shouting] This won't hurt! [long pause] [shouting] Book an appointment! [long pause] [brisk doctor] [in pain] Ouch! [long pause] [angry] That needs a stitch! [long pause] [in pain] My coat! [long pause] [in pain] Oh, heavens! [long pause] [groaning] I'll treat myself! [long pause] [brisk doctor] [screaming battle cry] Emergency Room! [long pause] [screaming triumphantly] Code red! [long pause] [brisk doctor] [smug] Complete rest. Yours. [long pause] [laughing] Say aaah. [long pause] [proud] The prescription is simple: dodge. [long pause] [brisk doctor] [exhausted, weak] I'll write... my own prescription... [long pause] [dying voice] Is there... a doctor? [long pause] [brisk doctor] [proudly announcing] Doctor Cerotti!",
+"voice_type": "preset",
+"voice_id": "984ddbed-83d3-5388-84ce-02fe6c24befa"
+}
+]
+}
+},
+{
+"index": 125,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tex english",
+"dialogue": [
+{
+"text": "[slow western sheriff] [shouting] Yah! [long pause] [shouting] Bang! [long pause] [shouting] Hold it! [long pause] [shouting] Stranger! [long pause] [shouting] Oh! [long pause] [slow western sheriff] [shouting powerfully] Horseshoe! [long pause] [shouting powerfully] Gallop! [long pause] [shouting powerfully] Saloon Door! [long pause] [shouting] Hands up! [long pause] [shouting] Ride on! [long pause] [slow western sheriff] [in pain] My star! [long pause] [angry] Ouch! [long pause] [in pain] My hat! [long pause] [in pain] Dirty trick! [long pause] [groaning] Thundering bison! [long pause] [slow western sheriff] [screaming battle cry] High Noon! [long pause] [screaming triumphantly] It's high noon! [long pause] [slow western sheriff] [smug] This square ain't big enough for the two of us. [long pause] [laughing] My horse would have done it better. [long pause] [proud] We ride at sunset. [long pause] [slow western sheriff] [exhausted, weak] Bury me... with my boots on... [long pause] [dying voice] The sunset... [long pause] [slow western sheriff] [proudly announcing] Tex Polverone!",
+"voice_type": "preset",
+"voice_id": "c2acff45-84b2-4974-892d-89fa2d4e5598"
+}
+]
+}
+},
+{
+"index": 126,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "wanda english",
+"dialogue": [
+{
+"text": "[passionate dancer] [shouting] One, two, three! [long pause] [shouting] Zan! [long pause] [shouting] Spin! [long pause] [shouting] Olé! [long pause] [shouting] Step! [long pause] [passionate dancer] [shouting powerfully] Scorching Mazurka! [long pause] [shouting powerfully] Rose between the Teeth! [long pause] [shouting powerfully] Casqué! [long pause] [shouting] Dance, darling! [long pause] [shouting] With feeling! [long pause] [passionate dancer] [in pain] My heel! [long pause] [angry] Ouch, my sequins! [long pause] [in pain] You stepped on my feet! [long pause] [in pain] Uh! [long pause] [groaning] Off beat! [long pause] [passionate dancer] [screaming battle cry] Ballroom Grand Gala! [long pause] [screaming triumphantly] Music, maestro! [long pause] [passionate dancer] [smug] Another turn, young man? [long pause] [laughing] The dance floor is mine. [long pause] [proud] Who will take me to the buffet? [long pause] [passionate dancer] [exhausted, weak] The last... waltz... [long pause] [dying voice] My head... is spinning... [long pause] [passionate dancer] [proudly announcing] Wanda Lustrini!",
+"voice_type": "preset",
+"voice_id": "75e72cd5-011b-4130-a474-e8b1ab341f04"
+}
+]
+}
+},
+{
+"index": 127,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ciro english",
+"dialogue": [
+{
+"text": "[frantic reporter] [shouting] Question! [long pause] [shouting] Excuse me! [long pause] [shouting] One photo! [long pause] [shouting] There! [long pause] [shouting] Tell me! [long pause] [frantic reporter] [shouting powerfully] Anonymous Source! [long pause] [shouting powerfully] Foot in the Door! [long pause] [shouting powerfully] Scoop Uppercut! [long pause] [shouting] Exclusive! [long pause] [shouting] The readers want to know! [long pause] [frantic reporter] [in pain] Ouch, my source! [long pause] [angry] Freedom of the press! [long pause] [in pain] My notebook! [long pause] [in pain] Hey! [long pause] [groaning] I'll write that! [long pause] [frantic reporter] [screaming battle cry] Press Review! [long pause] [screaming triumphantly] Stop everything, I have a scoop! [long pause] [frantic reporter] [smug] Can I quote you? [long pause] [laughing] On newsstands tomorrow. [long pause] [proud] No comment? I'll write one myself. [long pause] [frantic reporter] [exhausted, weak] Correction... correction... [long pause] [dying voice] Page... thirty two... [long pause] [frantic reporter] [proudly announcing] Ciro Soffiata!",
+"voice_type": "preset",
+"voice_id": "a7b8abe9-47f1-553e-a9df-87945a7e5bc8"
+}
+]
+}
+},
+{
+"index": 128,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "greta english",
+"dialogue": [
+{
+"text": "[bored sarcastic critic] [shouting] Trite! [long pause] [shouting] Seen it! [long pause] [shouting] Cut it! [long pause] [shouting] Boring! [long pause] [shouting] Zero! [long pause] [bored sarcastic critic] [shouting powerfully] Half a Star! [long pause] [shouting powerfully] Bad Review! [long pause] [shouting powerfully] Long Take! [long pause] [shouting] Terrible directing! [long pause] [shouting] No rhythm! [long pause] [bored sarcastic critic] [in pain] Predictable! [long pause] [angry] Ouch! [long pause] [in pain] Too realistic! [long pause] [in pain] My glasses! [long pause] [groaning] Ugh! [long pause] [bored sarcastic critic] [screaming battle cry] Spoiled Ending! [long pause] [screaming triumphantly] Let me tell you the ending! [long pause] [bored sarcastic critic] [smug] Weak plot, obvious ending. [long pause] [laughing] The villain dies. That's you. [long pause] [proud] Two stars, and I'm being generous. [long pause] [bored sarcastic critic] [exhausted, weak] End... credits... [long pause] [dying voice] Open... ending... [long pause] [bored sarcastic critic] [proudly announcing] Greta Spoiler!",
+"voice_type": "preset",
+"voice_id": "c3204739-4084-41a3-9dc5-c805b307ec18"
+}
+]
+}
+},
+{
+"index": 129,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "remo english",
+"dialogue": [
+{
+"text": "[old fisherman] [shouting] Pull! [long pause] [shouting] Bite! [long pause] [shouting] Hoist! [long pause] [shouting] There! [long pause] [shouting] Let go! [long pause] [old fisherman] [shouting powerfully] Catch of the Day! [long pause] [shouting powerfully] Rogue Wave! [long pause] [shouting powerfully] Treacherous Hook! [long pause] [shouting] It's a big one! [long pause] [shouting] Rod up! [long pause] [old fisherman] [in pain] Oh, the wave! [long pause] [angry] Ouch, the hook! [long pause] [in pain] My bucket! [long pause] [in pain] Water! [long pause] [groaning] Uh! [long pause] [old fisherman] [screaming battle cry] Full Net! [long pause] [screaming triumphantly] Pull up the net! [long pause] [old fisherman] [smug] I'm throwing this one back. [long pause] [laughing] It was this big, I swear. [long pause] [proud] Hooked. [long pause] [old fisherman] [exhausted, weak] It got... away... [long pause] [dying voice] Low... tide... [long pause] [old fisherman] [proudly announcing] Remo Bonaccia!",
+"voice_type": "preset",
+"voice_id": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
+}
+]
+}
+}
+],
+[
+{
+"index": 130,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zoe english",
+"dialogue": [
+{
+"text": "[club dj] [shouting] Drop! [long pause] [shouting] Up! [long pause] [shouting] Go! [long pause] [shouting] Beat! [long pause] [shouting] Again! [long pause] [club dj] [shouting powerfully] B-Side! [long pause] [shouting powerfully] Infinite Loop! [long pause] [shouting powerfully] The Drop! [long pause] [shouting] Louder! [long pause] [shouting] Hands up! [long pause] [club dj] [in pain] What a break! [long pause] [angry] Ouch! [long pause] [in pain] My headphones! [long pause] [in pain] Off beat! [long pause] [groaning] Hey! [long pause] [club dj] [screaming battle cry] Four on the Floor! [long pause] [screaming triumphantly] Everybody jump! [long pause] [club dj] [smug] Track's over. So are you. [long pause] [laughing] Hands up! Yours. [long pause] [proud] Next track. [long pause] [club dj] [exhausted, weak] Turn off... the speakers... [long pause] [dying voice] After party... cancelled... [long pause] [club dj] [proudly announcing] Zoe Sottovuoto!",
+"voice_type": "preset",
+"voice_id": "bb9db352-f345-59f3-90b3-fa9432bcff91"
+}
+]
+}
+},
+{
+"index": 131,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lavastov english",
+"dialogue": [
+{
+"text": "[flat monotone robot] [shouting] Beep! [long pause] [shouting] Rinse! [long pause] [shouting] Start! [long pause] [shouting] Rinse aid! [long pause] [shouting] Clack! [long pause] [flat monotone robot] [shouting powerfully] Gentle Cycle! [long pause] [shouting powerfully] Spin, fourteen hundred! [long pause] [shouting powerfully] Mechanical Arm! [long pause] [shouting] Intensive program! [long pause] [shouting] Stain detected! [long pause] [flat monotone robot] [in pain] Error! [long pause] [angry] Door open! [long pause] [in pain] Water leak! [long pause] [in pain] Salt missing! [long pause] [groaning] Ouch, I mean, beep! [long pause] [flat monotone robot] [screaming battle cry] Short Circuit! [long pause] [screaming triumphantly] Maximum power! [long pause] [flat monotone robot] [smug] Washing complete. [long pause] [laughing] Error four oh four: opponent not found. [long pause] [proud] Warranty expired. Yours. [long pause] [flat monotone robot] [exhausted, weak] Shutting... down... [long pause] [dying voice] Call... support... [long pause] [flat monotone robot] [proudly announcing] Lavastov three thousand!",
+"voice_type": "preset",
+"voice_id": "27c04473-84a9-4b60-a41f-c8e8458bd4f1"
+}
+]
+}
+},
+{
+"index": 132,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zorp english",
+"dialogue": [
+{
+"text": "[weird squeaky alien] [shouting] Zip! [long pause] [shouting] Zorp! [long pause] [shouting] Bzz! [long pause] [shouting] Earthling! [long pause] [shouting] Greetings! [long pause] [weird squeaky alien] [shouting powerfully] Low Flyby! [long pause] [shouting powerfully] Tractor Beam! [long pause] [shouting powerfully] Atmospheric Re-entry! [long pause] [shouting] Friendly beam! [long pause] [shouting] Taking a sample! [long pause] [weird squeaky alien] [in pain] Zork! [long pause] [angry] Ouch, my antennas! [long pause] [in pain] Hostile! [long pause] [in pain] Rude! [long pause] [groaning] Blorp! [long pause] [weird squeaky alien] [screaming battle cry] The Whole Fleet! [long pause] [screaming triumphantly] Calling the fleet! [long pause] [weird squeaky alien] [smug] We come in peace. Sort of. [long pause] [laughing] Your planet has been approved. [long pause] [proud] Zorp phones home, you sleep. [long pause] [weird squeaky alien] [exhausted, weak] Zorp... phone... home... [long pause] [dying voice] Take off... delayed... [long pause] [weird squeaky alien] [proudly announcing] Zorp!",
+"voice_type": "preset",
+"voice_id": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+}
+]
+}
+},
+{
+"index": 133,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mascella english",
+"dialogue": [
+{
+"text": "[sly cat] [shouting] Meow! [long pause] [shouting] Mao! [long pause] [shouting] Pffft! [long pause] [shouting] Paw! [long pause] [shouting] Scratch! [long pause] [sly cat] [shouting powerfully] Leftover Fishbone! [long pause] [shouting powerfully] Nine Lives! [long pause] [shouting powerfully] Rooftop Ambush! [long pause] [shouting] Claws out! [long pause] [shouting] Got you, little mouse! [long pause] [sly cat] [in pain] Meooow! [long pause] [angry] Ow, my tail! [long pause] [in pain] Not the fur! [long pause] [in pain] Pffft! [long pause] [groaning] One life less! [long pause] [sly cat] [screaming battle cry] Sleepless Night! [long pause] [screaming triumphantly] The whole alley sings! [long pause] [sly cat] [smug] Eight lives left. [long pause] [laughing] The sofa is mine now. [long pause] [proud] Purrr. Next, please. [long pause] [sly cat] [exhausted, weak] I still have... eight lives... [long pause] [dying voice] Going... under the sofa... [long pause] [sly cat] [proudly announcing] Jaws the Cat!",
+"voice_type": "preset",
+"voice_id": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+}
+]
+}
+},
+{
+"index": 134,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mannaggia english",
+"dialogue": [
+{
+"text": "[growling werewolf] [shouting] Grr! [long pause] [shouting] Bite! [long pause] [shouting] Hungry! [long pause] [shouting] Uh! [long pause] [shouting] Mine! [long pause] [growling werewolf] [shouting powerfully] Big Game Hunt! [long pause] [shouting powerfully] Tough Bone! [long pause] [shouting powerfully] Howl! [long pause] [shouting] I smell steak! [long pause] [shouting] So hungry! [long pause] [growling werewolf] [in pain] Yelp! [long pause] [angry] My tail! [long pause] [in pain] Ow, my paw! [long pause] [in pain] Grrr! [long pause] [groaning] Dang it! [long pause] [growling werewolf] [screaming battle cry] Full Moon! [long pause] [screaming triumphantly] Awooooo! [long pause] [growling werewolf] [smug] Awoooo. Sorry, it's the moon. [long pause] [laughing] I was just hungry. [long pause] [proud] I won't remember a thing tomorrow. [long pause] [growling werewolf] [exhausted, weak] The moon... is setting... [long pause] [dying voice] Back... to my kennel... [long pause] [growling werewolf] [proudly announcing] Mannaggia the Wolf!",
+"voice_type": "preset",
+"voice_id": "e5666b9c-99a2-4fac-8b4e-abee078b186d"
+}
+]
+}
+},
+{
+"index": 135,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "costola english",
+"dialogue": [
+{
+"text": "[spooky skeleton] [shouting] Crack! [long pause] [shouting] Boo! [long pause] [shouting] Bone! [long pause] [shouting] Clack! [long pause] [shouting] Knock knock! [long pause] [spooky skeleton] [shouting powerfully] Personal Loan! [long pause] [shouting powerfully] Danse Macabre! [long pause] [shouting powerfully] Slamming Door! [long pause] [shouting] Let me give you a hand! [long pause] [shouting] Let's dance! [long pause] [spooky skeleton] [in pain] My rib! [long pause] [angry] I fell apart! [long pause] [in pain] Crack! [long pause] [in pain] I don't have the skin for this! [long pause] [groaning] Oh! [long pause] [spooky skeleton] [screaming battle cry] The Whole Skeleton! [long pause] [screaming triumphantly] Bones, report! [long pause] [spooky skeleton] [smug] Nothing personal: just bones. [long pause] [laughing] You got under my skin. If I had any. [long pause] [proud] Back to the closet. [long pause] [spooky skeleton] [exhausted, weak] Rest... in peace... [long pause] [dying voice] Close... the closet... [long pause] [spooky skeleton] [proudly announcing] Don Costola!",
+"voice_type": "preset",
+"voice_id": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+}
+]
+}
+}
+],
+[
+{
+"index": 136,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "piumino english",
+"dialogue": [
+{
+"text": "[huge gentle yeti] [shouting] Uh! [long pause] [shouting] Snow! [long pause] [shouting] Boom! [long pause] [shouting] Cold! [long pause] [shouting] Stomp! [long pause] [huge gentle yeti] [shouting powerfully] Snowball! [long pause] [shouting powerfully] Personal Avalanche! [long pause] [shouting powerfully] Giant Footprints! [long pause] [shouting] Avalanche coming! [long pause] [shouting] Hug! [long pause] [huge gentle yeti] [in pain] Uuh! [long pause] [angry] My fur! [long pause] [in pain] That tickles! [long pause] [in pain] Oh! [long pause] [groaning] Boo-boo! [long pause] [huge gentle yeti] [screaming battle cry] Sudden Blizzard! [long pause] [screaming triumphantly] Come, blizzard! [long pause] [huge gentle yeti] [smug] No photos, please. [long pause] [laughing] I only left a footprint. [long pause] [proud] It's hot down here. [long pause] [huge gentle yeti] [exhausted, weak] I'm melting... [long pause] [dying voice] Back... to the mountains... [long pause] [huge gentle yeti] [proudly announcing] Piumino the Yeti!",
+"voice_type": "preset",
+"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+}
+]
+}
+},
+{
+"index": 137,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "brace english",
+"dialogue": [
+{
+"text": "[fiery dragon girl] [shouting] Fire! [long pause] [shouting] Fsss! [long pause] [shouting] Hot! [long pause] [shouting] Turn! [long pause] [shouting] Blaze! [long pause] [fiery dragon girl] [shouting powerfully] Well Done! [long pause] [shouting powerfully] Tail Whip! [long pause] [shouting powerfully] Gentle Flame! [long pause] [shouting] I'll cook you! [long pause] [shouting] Feel the heat! [long pause] [fiery dragon girl] [in pain] My tail! [long pause] [angry] Ow, my scales! [long pause] [in pain] Not water! [long pause] [in pain] I'm going out! [long pause] [groaning] Hey! [long pause] [fiery dragon girl] [screaming battle cry] Summer Barbecue! [long pause] [screaming triumphantly] Light the grill! [long pause] [fiery dragon girl] [smug] Rare or well done? [long pause] [laughing] I'll bring the charcoal. [long pause] [proud] Taste it, it's hot. [long pause] [fiery dragon girl] [exhausted, weak] Only... ashes... [long pause] [dying voice] Smoke... [long pause] [fiery dragon girl] [proudly announcing] Brace the little dragon!",
+"voice_type": "preset",
+"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+}
+]
+}
+},
+{
+"index": 138,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tentacoli english",
+"dialogue": [
+{
+"text": "[bubbling pedantic professor] [shouting] First! [long pause] [shouting] Second! [long pause] [shouting] Third! [long pause] [shouting] Ergo! [long pause] [shouting] Therefore! [long pause] [bubbling pedantic professor] [shouting powerfully] Bubble Theory! [long pause] [shouting powerfully] Eight Arguments! [long pause] [shouting powerfully] Suction Cup! [long pause] [shouting] Take notes! [long pause] [shouting] I shall prove it! [long pause] [bubbling pedantic professor] [in pain] Blub! [long pause] [angry] Ouch, a tentacle! [long pause] [in pain] Mistake! [long pause] [in pain] Such ignorance! [long pause] [groaning] My ink! [long pause] [bubbling pedantic professor] [screaming battle cry] Eight Handed Lecture! [long pause] [screaming triumphantly] A masterful lecture! [long pause] [bubbling pedantic professor] [smug] Q.E.D. [long pause] [laughing] Examined: failed. [long pause] [proud] I have eight reasons, you have none. [long pause] [bubbling pedantic professor] [exhausted, weak] Class... dismissed... [long pause] [dying voice] I contradict... myself... [long pause] [bubbling pedantic professor] [proudly announcing] Professor Tentacoli!",
+"voice_type": "preset",
+"voice_id": "30fc8796-ceb6-4a66-b3a7-4a145ef7f346"
+}
+]
+}
+},
+{
+"index": 139,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "direttore english",
+"dialogue": [
+{
+"text": "[menacing powerful boss] [shouting] Headline! [long pause] [shouting] Cut! [long pause] [shouting] Rewrite! [long pause] [shouting] Print! [long pause] [shouting] You're fired! [long pause] [menacing powerful boss] [shouting powerfully] Special Edition! [long pause] [shouting powerfully] Nine Column Headline! [long pause] [shouting powerfully] Print it! [long pause] [shouting] Front page! [long pause] [shouting] I want blood, in red! [long pause] [menacing powerful boss] [in pain] Censorship! [long pause] [angry] Ouch! [long pause] [in pain] I deny it! [long pause] [in pain] Who wrote this? [long pause] [groaning] My cigar! [long pause] [menacing powerful boss] [screaming battle cry] Stop the Presses! [long pause] [screaming triumphantly] Stop everything! [long pause] [menacing powerful boss] [smug] Headline: Humiliated. In bold. [long pause] [laughing] I make the news. [long pause] [proud] Tomorrow they'll have forgotten you. [long pause] [menacing powerful boss] [exhausted, weak] Edition... closed... [long pause] [dying voice] Obituary... page two... [long pause] [menacing powerful boss] [proudly announcing] The Editor!",
+"voice_type": "preset",
+"voice_id": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+}
+]
+}
+},
+{
+"index": 140,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m1 english",
+"dialogue": [
+{
+"text": "[fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "dc1c0a41-53cd-53af-aec5-ab637840505f"
+}
+]
+}
+},
+{
+"index": 141,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m2 english",
+"dialogue": [
+{
+"text": "[fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "6b528d43-c056-4a2f-9d82-1591a7ba13b0"
+}
+]
+}
+}
+],
+[
+{
+"index": 142,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m3 english",
+"dialogue": [
+{
+"text": "[young fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [young fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [young fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [young fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [young fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [young fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+}
+]
+}
+},
+{
+"index": 143,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m4 english",
+"dialogue": [
+{
+"text": "[deep voiced fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [deep voiced fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [deep voiced fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [deep voiced fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [deep voiced fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [deep voiced fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "f1e8226e-2248-4d5f-b43c-0a79e9949dbf"
+}
+]
+}
+},
+{
+"index": 144,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f1 english",
+"dialogue": [
+{
+"text": "[female fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [female fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [female fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [female fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [female fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [female fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "ca83ca7f-c186-493d-bd69-0d765fa861b2"
+}
+]
+}
+},
+{
+"index": 145,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f2 english",
+"dialogue": [
+{
+"text": "[female fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [female fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [female fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [female fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [female fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [female fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "d081b915-6623-4a44-bacf-80d0f1c90a03"
+}
+]
+}
+},
+{
+"index": 146,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f3 english",
+"dialogue": [
+{
+"text": "[young female fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [young female fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [young female fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [young female fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [young female fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [young female fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "41023a48-71ab-478a-bea7-c7b5a78f6b36"
+}
+]
+}
+},
+{
+"index": 147,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f4 english",
+"dialogue": [
+{
+"text": "[stern female fighter] [shouting] Hop! [long pause] [shouting] Take that! [long pause] [shouting] There! [long pause] [shouting] Here! [long pause] [shouting] Up! [long pause] [stern female fighter] [shouting powerfully] Take this! [long pause] [shouting powerfully] That's enough! [long pause] [shouting powerfully] Coming right up! [long pause] [shouting] This one's for you! [long pause] [shouting] Watch this! [long pause] [stern female fighter] [in pain] Ouch! [long pause] [angry] Ow! [long pause] [in pain] Oof! [long pause] [in pain] Hey! [long pause] [groaning] What a hit! [long pause] [stern female fighter] [screaming battle cry] Now it's serious! [long pause] [screaming triumphantly] All or nothing! [long pause] [stern female fighter] [smug] I won! [long pause] [laughing] Easy, easy! [long pause] [proud] See you next time! [long pause] [stern female fighter] [exhausted, weak] Enough... enough... [long pause] [dying voice] I can't... believe it...",
+"voice_type": "preset",
+"voice_id": "3811e986-0891-47cf-a1f5-78a1d62a547a"
+}
+]
+}
+}
+]
+]
+}
