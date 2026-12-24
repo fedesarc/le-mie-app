@@ -1,0 +1,869 @@
+{
+"effetti": [
+[
+{
+"index": 15,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single brutal uppercut impact, huge punchy low boom with metallic edge, arcade fighting game",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.8
+}
+},
+{
+"index": 18,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single heavy kick swoosh through the air, deep airy whoosh, no impact",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1
+}
+},
+{
+"index": 22,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single firecracker dynamite explosion, short punchy blast",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.6
+}
+},
+{
+"index": 23,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Stack of paper slapped hard on a desk with sheets flying and flapping, short",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.2
+}
+},
+{
+"index": 24,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single bright small bell struck, clear ringing ding",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.6
+}
+},
+{
+"index": 25,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Retro 8-bit video game power hit, quick digital blip burst",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+}
+],
+[
+{
+"index": 26,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Frying pan hits something hard, single loud metallic clang with ring",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.4
+}
+},
+{
+"index": 27,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single lightning strike, sharp electric crack followed by thunder boom",
+"negative_prompt": "music, voice, silence at start",
+"duration": 2
+}
+},
+{
+"index": 28,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single deep hip hop kick drum and tom hit, powerful and dry",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+},
+{
+"index": 29,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Wooden judge gavel strikes once on wood block, solid knock",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+},
+{
+"index": 30,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Boxing glove hits heavy leather punching bag once, deep leather smack",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+},
+{
+"index": 31,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Magic spell sparkle burst, glittering chimes with soft poof, short",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.3
+}
+}
+],
+[
+{
+"index": 32,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Electric guitar smashed, single distorted power chord stab with string noise, short",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.3
+}
+},
+{
+"index": 33,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Glass and ice shattering, single crisp break with falling shards",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.3
+}
+},
+{
+"index": 34,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Ceramic tile broken by a karate chop, single snap with small shards",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.1
+}
+},
+{
+"index": 35,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Brick smashed by a hammer, single heavy crumble of concrete debris",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.3
+}
+},
+{
+"index": 36,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Big snowball impact, soft crunchy snow splat, single",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+},
+{
+"index": 37,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Cartoon rubber boing bounce, single springy squeak hit",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+}
+],
+[
+{
+"index": 38,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Single leather bullwhip crack, sharp snap",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+},
+{
+"index": 39,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Two quick high heel stomps on a wooden dance floor, sharp tac tac",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+},
+{
+"index": 40,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Old film camera shutter snap with flash pop, single, crisp",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+},
+{
+"index": 41,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Big water splash hit, single wet slap with droplets",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.2
+}
+},
+{
+"index": 42,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Washing machine metal panel kicked, single tinny hollow bang",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1
+}
+},
+{
+"index": 43,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Alien ray gun laser zap, single descending pew",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+}
+],
+[
+{
+"index": 44,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Animal claws slash, fast triple ripping scratch, single attack",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+},
+{
+"index": 45,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Skeleton bones rattle and crack hit, short hollow clatter",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.9
+}
+},
+{
+"index": 46,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Fireball impact, single burst of flames whoomp with crackle",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.4
+}
+},
+{
+"index": 47,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Industrial printing press stamps down once, heavy mechanical slam with metal clunk",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.2
+}
+},
+{
+"index": 49,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Knockout moment, slow motion deep bass drop with huge reverberant impact, fighting game KO",
+"negative_prompt": "music, voice, silence at start",
+"duration": 3
+}
+},
+{
+"index": 50,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Boxing ring bell rung twice quickly, ding ding, bright brass",
+"negative_prompt": "music, voice, silence at start",
+"duration": 2
+}
+}
+],
+[
+{
+"index": 51,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Menu cursor tick, single tiny soft click, modern video game interface",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.5
+}
+},
+{
+"index": 52,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Menu confirm sound, single punchy positive interface hit with short metallic shine, modern video game",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.8
+}
+},
+{
+"index": 53,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Menu back sound, single low muted interface thunk, modern video game",
+"negative_prompt": "music, voice, silence at start",
+"duration": 0.6
+}
+},
+{
+"index": 54,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Arena crowd explodes in a loud cheer after a knockout, applause and whistles",
+"negative_prompt": "music, commentator",
+"duration": 4
+}
+},
+{
+"index": 55,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Arena crowd gasps ooooh reacting to a hard hit, short",
+"negative_prompt": "music, commentator",
+"duration": 2.5
+}
+},
+{
+"index": 56,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Heavy body slam on canvas floor, single deep thud",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.2
+}
+}
+],
+[
+{
+"index": 57,
+"params": {
+"model": "mirelo_text_to_sfx_2",
+"prompt": "Large energy explosion on impact, bright blast with sizzling tail, arcade fighting game",
+"negative_prompt": "music, voice, silence at start",
+"duration": 1.8
+}
+}
+]
+],
+"immagini": [
+[
+{
+"index": 100,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Varnished wood planks, horizontal boards of slightly different tones, medium warm brown, fine grain."
+}
+},
+{
+"index": 101,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Rough weathered wooden boards with nails and knots, horizontal, medium brown."
+}
+},
+{
+"index": 102,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Square glazed ceramic wall tiles, off white, thin grey grout, tiny imperfections and soft reflections."
+}
+},
+{
+"index": 103,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Rough natural rock surface, chiselled facets and cracks, neutral medium grey."
+}
+},
+{
+"index": 104,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Heavy velvet curtain fabric with soft vertical folds, neutral medium grey."
+}
+},
+{
+"index": 105,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Old brick wall, terracotta bricks with light mortar, chipped edges."
+}
+},
+{
+"index": 106,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Polished white marble with delicate grey veins."
+}
+},
+{
+"index": 107,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Dry dirt ground with small pebbles and faint cracks, medium beige brown."
+}
+},
+{
+"index": 108,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Square stone paving slabs, neutral grey, worn edges, thin joints."
+}
+},
+{
+"index": 109,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Short lush lawn grass seen from above, dense blades, medium green."
+}
+},
+{
+"index": 110,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Ornate woven carpet with repeating damask motif, tone on tone medium grey."
+}
+},
+{
+"index": 111,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Fine beach sand with small wind ripples, light golden beige."
+}
+}
+],
+[
+{
+"index": 112,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Medieval castle wall of large irregular stone blocks, neutral grey, mossy joints."
+}
+},
+{
+"index": 113,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Short pile office carpet, neutral medium grey, fine loops."
+}
+},
+{
+"index": 114,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Herringbone oak parquet floor, medium warm brown, polished."
+}
+},
+{
+"index": 115,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Fresh snow surface, soft crystals and gentle bumps, white with faint blue."
+}
+},
+{
+"index": 116,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Brushed steel panels with rivets and light scratches, neutral grey."
+}
+},
+{
+"index": 117,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Worn city asphalt, fine gravel, few hairline cracks, dark grey."
+}
+},
+{
+"index": 118,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Dense leafy hedge foliage, layered leaves, medium green."
+}
+},
+{
+"index": 119,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Cooled black lava crust with glowing orange cracks."
+}
+},
+{
+"index": 120,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Worn brown leather, natural grain and fine creases, medium brown."
+}
+},
+{
+"index": 121,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Chunky knitted wool sweater, cable stitch, neutral medium grey."
+}
+},
+{
+"index": 122,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Thick white cotton martial arts gi weave, rice grain pattern."
+}
+},
+{
+"index": 123,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Scottish tartan wool fabric, red green and navy."
+}
+}
+],
+[
+{
+"index": 124,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Hammered gold metal surface, small dents."
+}
+},
+{
+"index": 125,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Rusty painted metal, peeling grey paint."
+}
+},
+{
+"index": 126,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Overlapping bird feathers in rows, neutral light grey."
+}
+},
+{
+"index": 127,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Reptile dragon scales, overlapping, neutral medium grey."
+}
+},
+{
+"index": 128,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Aged bone surface, pores and fine cracks, ivory."
+}
+},
+{
+"index": 129,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Black rubber with fine diamond grip pattern."
+}
+},
+{
+"index": 130,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Hawaiian shirt cotton fabric, tropical flowers and palm leaves, teal and coral."
+}
+},
+{
+"index": 131,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Baroque gold embroidery on black silk, repeating ornament."
+}
+},
+{
+"index": 132,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. White floral lace over neutral grey background."
+}
+},
+{
+"index": 133,
+"params": {
+"model": "nano_banana_3",
+"use_case": "other",
+"aspect_ratio": "1:1",
+"resolution": "1k",
+"prompt": "Seamless tileable texture, perfectly flat frontal view, even soft lighting with no shadows gradient, fills the whole frame, stylized realistic look of a high quality 3D animated film, no text, no objects. Corrugated cardboard, medium brown, light wear."
+}
+},
+{
+"index": 200,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: bright summer midday sky over a calm turquoise sea horizon, puffy white cumulus. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 201,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: deep blue purple night sky above distant city skyline with lit windows, thin clouds, stars. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+}
+],
+[
+{
+"index": 202,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: crisp blue sky with soft clouds over distant snowy alpine peaks. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 203,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: warm late afternoon desert sky with streaky clouds over far red mesas. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 204,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: hazy morning sky with soft clouds over distant suburban buildings and hills. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 205,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: evening stadium sky, deep blue with glowing horizon and scattered clouds, no stadium. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 206,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: moody moonlit night sky with drifting dark clouds over misty bare hills, no moon. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 207,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: magenta and violet dusk sky with stars and soft clouds over dark hills. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 208,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: golden pink sunset over open ocean, dramatic layered clouds. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 209,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: outer space with colorful nebula and dense stars, black at the bottom. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 210,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: red and black smoky sky with glowing ash clouds over jagged dark mountains. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+},
+{
+"index": 211,
+"params": {
+"model": "nano_banana_3",
+"use_case": "nature_animals",
+"aspect_ratio": "21:9",
+"resolution": "2k",
+"prompt": "Panoramic matte painting for the background of a 3D animated film: humid green golden morning light through mist above distant jungle canopy. Horizon low, at about 15 percent from the bottom, wide open sky above, no people, no text, no foreground objects, painterly realistic, soft detail."
+}
+}
+]
+],
+"nomi": {
+"100": "legno",
+"101": "assi",
+"102": "piastrelle",
+"103": "roccia",
+"104": "velluto",
+"105": "mattoni",
+"106": "marmo",
+"107": "terra",
+"108": "lastre",
+"109": "erba",
+"110": "tappeto",
+"111": "sabbia",
+"112": "pietra",
+"113": "moquette",
+"114": "parquet",
+"115": "neve",
+"116": "metallo",
+"117": "asfalto",
+"118": "foglie",
+"119": "lava",
+"120": "cuoio",
+"121": "lana",
+"122": "kimono",
+"123": "tartan",
+"124": "oro",
+"125": "ruggine",
+"126": "piume",
+"127": "squame",
+"128": "osso",
+"129": "gomma",
+"130": "hawaii",
+"131": "barocco",
+"132": "pizzo",
+"133": "cartone",
+"200": "cielo_lido",
+"201": "cielo_tetti",
+"202": "cielo_neve",
+"203": "cielo_western",
+"204": "cielo_cantiere",
+"205": "cielo_stadio",
+"206": "cielo_cimitero",
+"207": "cielo_lunapark",
+"208": "cielo_galeone",
+"209": "cielo_luna",
+"210": "cielo_vulcano",
+"211": "cielo_giungla"
+}
+}

@@ -1,0 +1,5160 @@
+{
+"chiavi": [
+"p_max",
+"p_fulvia",
+"p_olaf",
+"p_bruno",
+"p_poltroni",
+"p_kevin",
+"p_furio",
+"p_nives",
+"p_rombo",
+"p_ada",
+"p_tonino",
+"p_cavillo",
+"p_lola",
+"p_teresa",
+"p_ercole",
+"p_pixel",
+"p_bislacco",
+"p_ringo",
+"p_galassia",
+"p_gelida",
+"p_gino",
+"p_mattonella",
+"p_katia",
+"p_nevio",
+"p_cerotti",
+"p_tex",
+"p_wanda",
+"p_ciro",
+"p_greta",
+"p_remo",
+"p_zoe",
+"p_lavastov",
+"p_zorp",
+"p_mascella",
+"p_mannaggia",
+"p_costola",
+"p_piumino",
+"p_brace",
+"p_tentacoli",
+"p_direttore",
+"p_m1",
+"p_m2",
+"p_m3",
+"p_m4",
+"p_f1",
+"p_f2",
+"p_f3",
+"p_f4",
+"v_max",
+"v_fulvia",
+"v_olaf",
+"v_bruno",
+"v_poltroni",
+"v_kevin",
+"v_furio",
+"v_nives",
+"v_rombo",
+"v_ada",
+"v_tonino",
+"v_cavillo",
+"v_lola",
+"v_teresa",
+"v_ercole",
+"v_pixel",
+"v_bislacco",
+"v_ringo",
+"v_galassia",
+"v_gelida",
+"v_gino",
+"v_mattonella",
+"v_katia",
+"v_nevio",
+"v_cerotti",
+"v_tex",
+"v_wanda",
+"v_ciro",
+"v_greta",
+"v_remo",
+"v_zoe",
+"v_lavastov",
+"v_zorp",
+"v_mascella",
+"v_mannaggia",
+"v_costola",
+"v_piumino",
+"v_brace",
+"v_tentacoli",
+"v_direttore",
+"v_m1",
+"v_m2",
+"v_m3",
+"v_m4",
+"v_f1",
+"v_f2",
+"v_f3",
+"v_f4"
+],
+"gruppi": {
+"p_max": [
+[
+"Risposta!",
+"Applausi!",
+"Prego!",
+"Esatto!",
+"Gira!"
+],
+[
+"Domanda da un Milione",
+"Pubblicità!",
+"Ruota della Fortuna",
+"Attenzione, concorrente!",
+"Che emozione!"
+],
+[
+"Sbagliato!",
+"Ahi!",
+"Regia!",
+"Oh, oh!",
+"Il gobbo!"
+],
+[
+"Montepremi",
+"Signore e signori, il montepremi!"
+],
+[
+"È la sua risposta definitiva?",
+"Ci vediamo dopo la pubblicità!",
+"Applausi!"
+],
+[
+"A voi... studio...",
+"La linea... alla pubblicità..."
+],
+[
+"Max Sorriso"
+]
+],
+"p_fulvia": [
+[
+"Prego!",
+"Ah!",
+"Atto primo!",
+"Voilà!",
+"Tieni!"
+],
+[
+"Applausi e Spine",
+"Acuto Finale",
+"Giro di Sipario",
+"Che interpretazione!",
+"Dramma!"
+],
+[
+"Oh, cielo!",
+"Barbaro!",
+"Il trucco!",
+"Ohimè!",
+"Ah!"
+],
+[
+"Standing Ovation",
+"In piedi, tutti!"
+],
+[
+"Il pubblico è in piedi. Lei no.",
+"Bis? Volentieri.",
+"Chiudete il sipario."
+],
+[
+"Muoio... in scena...",
+"Sipario..."
+],
+[
+"Fulvia Sipario"
+]
+],
+"p_olaf": [
+[
+"Oh!",
+"Per Odino!",
+"Remate!",
+"Tiè!",
+"Birra!"
+],
+[
+"Aringa del Nord",
+"Assalto dal Drakkar",
+"Testa di Ariete",
+"All'arrembaggio!",
+"Per il cinghiale!"
+],
+[
+"Uh!",
+"La barba!",
+"Ahi, l'elmo!",
+"Più forte!",
+"Solletico!"
+],
+[
+"Furia del Fiordo",
+"Tremate, fiordi!"
+],
+[
+"Stasera cinghiale per tutti!",
+"Ho remato fin qui per questo?",
+"Portami un corno più grande."
+],
+[
+"Portatemi... nel Valhalla...",
+"Il corno... è vuoto..."
+],
+[
+"Olaf Spaccaporte"
+]
+],
+"p_bruno": [
+[
+"Hop!",
+"Azione!",
+"Ciac!",
+"Tiè!",
+"Ancora!"
+],
+[
+"Effetto Speciale",
+"Senza Controfigura",
+"Entrata in Scena",
+"Occhio alla scena!",
+"Dal vivo!"
+],
+[
+"Ahi!",
+"Stop!",
+"Non era nel copione!",
+"Uff!",
+"La controfigura!"
+],
+[
+"Montaggio Frenetico",
+"Tutto in un ciac!"
+],
+[
+"Buona la prima!",
+"Questa scena la tengo.",
+"Il copione diceva così."
+],
+[
+"Tagliate... tagliate...",
+"Dov'è la controfigura?"
+],
+[
+"Bruno Tritolo"
+]
+],
+"p_poltroni": [
+[
+"Mi consenta!",
+"Permesso!",
+"Ecco!",
+"Voti!",
+"Oplà!"
+],
+[
+"Valanga di Scartoffie",
+"Salto della Poltrona",
+"Voto di Fiducia",
+"Lo dice la legge!",
+"A verbale!"
+],
+[
+"Ohi!",
+"Fazioso!",
+"Mi dissocio!",
+"Complotto!",
+"Ahi, la poltrona!"
+],
+[
+"Decreto Omnibus",
+"Approvato in blocco!"
+],
+[
+"Sono stato frainteso dal suo mento.",
+"Ringrazio gli elettori.",
+"Da qui non mi alzo."
+],
+[
+"Mi dimetto...",
+"No comment..."
+],
+[
+"Onorevole Poltroni!"
+]
+],
+"p_kevin": [
+[
+"Raga!",
+"Bella!",
+"Boom!",
+"Seguimi!",
+"Top!"
+],
+[
+"Pioggia di Like",
+"Balletto Virale",
+"Trend in Salita",
+"Questo va virale!",
+"Guardate qua!"
+],
+[
+"Ahia, raga!",
+"Il telefono!",
+"No, il ciuffo!",
+"Ehi!",
+"Ti segnalo!"
+],
+[
+"Diretta Senza Filtri",
+"Siamo in diretta!"
+],
+[
+"Lasciate un like al KO.",
+"Link in bio, dolore qui.",
+"Contenuto sponsorizzato."
+],
+[
+"Mi hanno bannato...",
+"Batteria scarica..."
+],
+[
+"Kevin Virale"
+]
+],
+"p_furio": [
+[
+"Muoviti!",
+"Taglia!",
+"Sale!",
+"Pepe!",
+"Assaggia!"
+],
+[
+"Pizza Volante",
+"Flambé",
+"Fuori dalla Cucina",
+"Fuoco alto!",
+"È crudo!"
+],
+[
+"Ahi!",
+"Mi scotto!",
+"Disgustoso!",
+"Chi ha toccato il sugo?",
+"Ma no!"
+],
+[
+"Servizio per Cento",
+"Tutti a tavola!"
+],
+[
+"Cotto a puntino.",
+"Manca di sale. E di guardia.",
+"Il prossimo!"
+],
+[
+"La cucina... è chiusa...",
+"Il soufflé... si è sgonfiato..."
+],
+[
+"Chef Furio"
+]
+],
+"p_nives": [
+[
+"Raffica!",
+"Vento!",
+"Piove!",
+"Attento!",
+"Zac!"
+],
+[
+"Allerta Arancione",
+"Alta Pressione",
+"Tromba d'Aria",
+"In peggioramento!",
+"Copritevi!"
+],
+[
+"Brr!",
+"Che grandine!",
+"Ahi!",
+"Non era previsto!",
+"Uh!"
+],
+[
+"Temporale in Arrivo",
+"Allerta rossa!"
+],
+[
+"Domani: lividi sparsi.",
+"Vi avevo detto di coprirvi.",
+"Schiarite solo per me."
+],
+[
+"Cielo coperto...",
+"Si rasserena... forse..."
+],
+[
+"Nives Tempesta"
+]
+],
+"p_rombo": [
+[
+"Yo!",
+"Senti!",
+"Bam!",
+"Ehi!",
+"Flow!"
+],
+[
+"Disco Rotto",
+"Bassi Pesanti",
+"Windmill",
+"Questa spacca!",
+"Alza i bassi!"
+],
+[
+"Ehi, frà!",
+"Oh!",
+"Fuori tempo!",
+"Ahi!",
+"La collana!"
+],
+[
+"Disco di Piombo",
+"Senti che pezzo!"
+],
+[
+"Questo era solo l'intro.",
+"Rima baciata, faccia pestata.",
+"Alza il volume."
+],
+[
+"Fine traccia...",
+"Spegnete... il microfono..."
+],
+[
+"Emme Ci Rombo!"
+]
+],
+"p_ada": [
+[
+"No!",
+"Respinto!",
+"Silenzio!",
+"Avanti!",
+"Bocciato!"
+],
+[
+"Respinto!",
+"Ordine del Giorno",
+"Linea Dura",
+"Ordine in aula!",
+"Decido io!"
+],
+[
+"Inaudito!",
+"Ahi!",
+"Protesto!",
+"Come osa!",
+"Oh!"
+],
+[
+"Maggioranza Assoluta",
+"Si vota!"
+],
+[
+"Seduta tolta.",
+"Emendamento approvato.",
+"Protocollato."
+],
+[
+"La seduta... è sospesa...",
+"Chiedo... la verifica..."
+],
+[
+"Ministra Decreti"
+]
+],
+"p_tonino": [
+[
+"Passa!",
+"Tira!",
+"Mia!",
+"Vai!",
+"Tacco!"
+],
+[
+"Tiro a Giro",
+"Rovesciata",
+"Contropiede",
+"Al volo!",
+"Che palla!"
+],
+[
+"Arbitro!",
+"Fallo!",
+"Ahia, la caviglia!",
+"Era rosso!",
+"Ohi!"
+],
+[
+"Gol al Novantesimo",
+"Goool!"
+],
+[
+"Era rigore netto.",
+"Dedico la vittoria alla mamma.",
+"Il VAR conferma."
+],
+[
+"Cambio... chiedo il cambio...",
+"Ai supplementari... no..."
+],
+[
+"Tonino Rovesciata"
+]
+],
+"p_cavillo": [
+[
+"Obiezione!",
+"A norma!",
+"Comma uno!",
+"Ecco!",
+"Firmi!"
+],
+[
+"Ricorso Urgente",
+"Cavillo Volante",
+"Obiezione!",
+"Ci vediamo in aula!",
+"Articolo quinto!"
+],
+[
+"La querelo!",
+"Ahi!",
+"Mi oppongo!",
+"È agli atti!",
+"Danni morali!"
+],
+[
+"Sentenza Definitiva",
+"La corte ha deciso!"
+],
+[
+"La parcella arriva domani.",
+"Obiezione accolta.",
+"Il mio cliente è innocente. Io no."
+],
+[
+"Farò... ricorso...",
+"Mi avvalgo... della facoltà..."
+],
+[
+"Avvocato Cavillo!"
+]
+],
+"p_lola": [
+[
+"Uno, due!",
+"Ehi!",
+"Su!",
+"Ballate!",
+"Ta-dà!"
+],
+[
+"Ritornello",
+"Coreografia",
+"Nota Alta",
+"Tutti insieme!",
+"Le mani!"
+],
+[
+"Ahi!",
+"La voce!",
+"Ehi, le ciglia!",
+"Uh!",
+"Stonato!"
+],
+[
+"Tormentone Estivo",
+"Cantate con me!"
+],
+[
+"Grazie, siete stati un pubblico meraviglioso!",
+"Questa era la versione acustica.",
+"Lo trovate su tutte le piattaforme."
+],
+[
+"Era... in playback...",
+"Il tour... è annullato..."
+],
+[
+"Lola Melodia"
+]
+],
+"p_teresa": [
+[
+"Tieni!",
+"Mangia!",
+"Birbante!",
+"Toh!",
+"Giù le mani!"
+],
+[
+"Tè delle Cinque",
+"Scappellotto",
+"Corsa al Mercato",
+"Vieni qui, giovanotto!",
+"Ti sistemo io!"
+],
+[
+"Ahi, la schiena!",
+"Maleducato!",
+"Gesù!",
+"I miei occhiali!",
+"Ohi ohi!"
+],
+[
+"Pranzo della Domenica",
+"A tavola, è pronto!"
+],
+[
+"Mangia, che sei sciupato.",
+"Ai miei tempi si picchiava meglio.",
+"Risposta esatta!"
+],
+[
+"Vado... a riposare...",
+"Era meglio... la televisione..."
+],
+[
+"Nonna Teresa"
+]
+],
+"p_ercole": [
+[
+"Spingi!",
+"Su!",
+"Uno!",
+"Due!",
+"Forza!"
+],
+[
+"Lancio del Manubrio",
+"Stacco da Terra",
+"Ultima Ripetuta",
+"Senti il bicipite!",
+"Non mollare!"
+],
+[
+"Uff!",
+"Non fa male!",
+"Ahi, il crampo!",
+"Bravo, ancora!",
+"Oh!"
+],
+[
+"Allenamento Brutale",
+"Massimo carico!"
+],
+[
+"Ancora dieci!",
+"Niente scuse, solo risultati.",
+"Bevi acqua e stretching."
+],
+[
+"Riposo... tra le serie...",
+"Ho saltato... le gambe..."
+],
+[
+"Ercole Panca"
+]
+],
+"p_pixel": [
+[
+"Hit!",
+"Presa!",
+"Livello su!",
+"Easy!",
+"Pam!"
+],
+[
+"Notifica",
+"Combo da Tastiera",
+"Salto di Livello",
+"Combo!",
+"Chat, guarda!"
+],
+[
+"Lag!",
+"Ehi, è un bug!",
+"Ahi!",
+"Nerfatelo!",
+"No, no!"
+],
+[
+"Chat Impazzita",
+"Ultima mossa caricata!"
+],
+[
+"GG, niente di personale.",
+"Clip salvata.",
+"Iscrivetevi, ce n'è per tutti."
+],
+[
+"Partita finita...",
+"Disconnessa..."
+],
+[
+"Pixel"
+]
+],
+"p_bislacco": [
+[
+"Puf!",
+"Sim sala!",
+"Bim!",
+"Voilà!",
+"Oplà!"
+],
+[
+"Scegli una Carta",
+"Sparizione",
+"Abracadabra",
+"Nulla nella manica!",
+"Guardi bene!"
+],
+[
+"Il cilindro!",
+"Ahi!",
+"Trucco scoperto!",
+"Oh, il coniglio!",
+"Uh!"
+],
+[
+"Mazzo Truccato",
+"Il gran finale!"
+],
+[
+"Era nella sua tasca, guardi.",
+"Il trucco c'è e si vede.",
+"E ora, il coniglio."
+],
+[
+"E ora... sparisco...",
+"Il trucco... non è riuscito..."
+],
+[
+"Mago Bislacco"
+]
+],
+"p_ringo": [
+[
+"Yeah!",
+"Vai!",
+"Senti qua!",
+"Rock!",
+"Pesta!"
+],
+[
+"Assolo Infuocato",
+"Headbanging",
+"Pogo",
+"Volume a undici!",
+"Si suona!"
+],
+[
+"Ahi!",
+"La chitarra!",
+"Oh, piano!",
+"Il chiodo nuovo!",
+"Uoh!"
+],
+[
+"Bis Infernale",
+"Bis, bis, bis!"
+],
+[
+"Rock is not dead!",
+"Grazie Borgo San Nessuno!",
+"Un altro giro di basso."
+],
+[
+"Si è rotta... una corda...",
+"Concerto... finito..."
+],
+[
+"Ringo Ruggine"
+]
+],
+"p_galassia": [
+[
+"Marte!",
+"Venere!",
+"Saturno!",
+"Lo sapevo!",
+"Ecco!"
+],
+[
+"Oroscopo",
+"Luna Storta",
+"Ascendente",
+"Era scritto!",
+"Le stelle comandano!"
+],
+[
+"Mercurio!",
+"Ahi, che transito!",
+"Non l'avevo previsto!",
+"Oh!",
+"Quadratura!"
+],
+[
+"Allineamento dei Pianeti",
+"Allineatevi, pianeti!"
+],
+[
+"Le stelle me l'avevano detto.",
+"Mercurio era contro di te.",
+"Settimana difficile per il tuo segno."
+],
+[
+"Una stella... si spegne...",
+"Dovevo... leggere l'oroscopo..."
+],
+[
+"Gianni Galassia"
+]
+],
+"p_gelida": [
+[
+"Scostati!",
+"Plebe!",
+"Prego!",
+"Che noia!",
+"Via!"
+],
+[
+"Sguardo Glaciale",
+"Valzer di Ghiaccio",
+"Naso all'Insù",
+"Si inchini!",
+"Quanta fretta!"
+],
+[
+"Che modi!",
+"Il visone!",
+"Ah!",
+"Lei non sa chi sono!",
+"Sgarbato!"
+],
+[
+"Eredità Gelata",
+"Assaporate il gelo!"
+],
+[
+"Che volgarità.",
+"Lo dirò al maggiordomo.",
+"Il resto mancia."
+],
+[
+"Il tè... si è raffreddato...",
+"Chiamate... l'autista..."
+],
+[
+"Contessa Gelida"
+]
+],
+"p_gino": [
+[
+"Uno!",
+"Due!",
+"Destro!",
+"Sinistro!",
+"Toh!"
+],
+[
+"Uno-Due",
+"Montante della Nonna",
+"Gancio Girevole",
+"Guardia alta!",
+"Come ai bei tempi!"
+],
+[
+"Oh, le costole!",
+"Ahi!",
+"Bel colpo!",
+"Il dente!",
+"Ci sono, ci sono!"
+],
+[
+"Quindicesimo Round",
+"Ultima ripresa!"
+],
+[
+"Suona ancora la campana?",
+"Mi alleno solo la domenica.",
+"Ai punti? No, al tappeto."
+],
+[
+"Getto... la spugna...",
+"Suonate... la campana..."
+],
+[
+"Gino Gancio"
+]
+],
+"p_mattonella": [
+[
+"Ià!",
+"Hop!",
+"Hai!",
+"Concentrati!",
+"Uno!"
+],
+[
+"Tavoletta di Riserva",
+"Calcio a Elica",
+"Gru con le Borse",
+"Schiena dritta!",
+"Attenta la guardia!"
+],
+[
+"Uh!",
+"Buona tecnica!",
+"Ahi!",
+"Ancora in piedi!",
+"La borsa!"
+],
+[
+"Cento Mattonelle",
+"Rompo tutto!"
+],
+[
+"Respira. Poi rialzati.",
+"Lezione di prova gratuita.",
+"Inchino. Doccia. Cena."
+],
+[
+"Il maestro... è l'allievo...",
+"Mi inchino..."
+],
+[
+"Maestra Mattonella"
+]
+],
+"p_katia": [
+[
+"Occhio!",
+"Giù!",
+"Su!",
+"Martella!",
+"Spostati!"
+],
+[
+"Consegna a Domicilio",
+"Martello Pneumatico",
+"Collaudo Statico",
+"Lavori in corso!",
+"Alza il carico!"
+],
+[
+"Il casco!",
+"Ahi!",
+"Ma chi ti ha assunto?",
+"Oh, piano!",
+"Infortunio!"
+],
+[
+"Crollo Controllato",
+"Si demolisce!"
+],
+[
+"Lavoro finito, resta la fattura.",
+"Attento allo scalino.",
+"Si consegna quando si consegna."
+],
+[
+"Cantiere... chiuso...",
+"Era... abusivo..."
+],
+[
+"Katia Ponteggio"
+]
+],
+"p_nevio": [
+[
+"Hop!",
+"Curva!",
+"Via!",
+"Porta!",
+"Giù!"
+],
+[
+"Discesa Libera",
+"Palla di Neve",
+"Slalom Gigante",
+"A tutta velocità!",
+"Occhio alla pista!"
+],
+[
+"Brr!",
+"Ahi!",
+"Il palo!",
+"Fuori pista!",
+"Lo scarpone!"
+],
+[
+"Seconda Manche",
+"Seconda manche, si parte!"
+],
+[
+"Pista libera!",
+"Cioccolata calda per tutti.",
+"Ti ho lasciato a monte."
+],
+[
+"Chiamate... il gatto delle nevi...",
+"Slavina..."
+],
+[
+"Nevio Slavina"
+]
+],
+"p_cerotti": [
+[
+"Respiri!",
+"Fermo!",
+"Il prossimo!",
+"Tossisca!",
+"Ecco fatto!"
+],
+[
+"Cerotto Volante",
+"Riflesso del Ginocchio",
+"Visita a Domicilio",
+"Non farà male!",
+"Prenda appuntamento!"
+],
+[
+"Ahi!",
+"Serve un punto!",
+"Il camice!",
+"Oh, cielo!",
+"Mi curo da sola!"
+],
+[
+"Pronto Intervento",
+"Codice rosso!"
+],
+[
+"Riposo assoluto. Il tuo.",
+"Dica trentatré.",
+"La ricetta è semplice: schivare."
+],
+[
+"Mi faccio... la ricetta...",
+"C'è... un dottore?"
+],
+[
+"Dottoressa Cerotti!"
+]
+],
+"p_tex": [
+[
+"Ià!",
+"Bang!",
+"Fermo lì!",
+"Straniero!",
+"Oh!"
+],
+[
+"Ferro di Cavallo",
+"Galoppo",
+"Porta del Saloon",
+"Mani in alto!",
+"Al galoppo!"
+],
+[
+"La stella!",
+"Ahi!",
+"Il cappello!",
+"Tiro mancino!",
+"Per mille bisonti!"
+],
+[
+"Mezzogiorno in Punto",
+"È mezzogiorno!"
+],
+[
+"Questa piazza è troppo piccola per due.",
+"Il cavallo l’avrebbe fatto meglio.",
+"Si cavalca al tramonto."
+],
+[
+"Seppellitemi... con gli stivali...",
+"Il tramonto..."
+],
+[
+"Tex Polverone"
+]
+],
+"p_wanda": [
+[
+"Un, due, tre!",
+"Zan!",
+"Gira!",
+"Olé!",
+"Passo!"
+],
+[
+"Mazurka Rovente",
+"Rosa tra i Denti",
+"Casqué",
+"Balla, caro!",
+"Con sentimento!"
+],
+[
+"Il tacco!",
+"Ahi, i lustrini!",
+"Mi pesti i piedi!",
+"Uh!",
+"Fuori tempo!"
+],
+[
+"Gran Galà del Liscio",
+"Musica, maestro!"
+],
+[
+"Un altro giro, giovanotto?",
+"La pista è mia.",
+"Chi mi accompagna al buffet?"
+],
+[
+"L'ultimo... valzer...",
+"Mi gira... la testa..."
+],
+[
+"Wanda Lustrini"
+]
+],
+"p_ciro": [
+[
+"Domanda!",
+"Permesso!",
+"Una foto!",
+"Ecco!",
+"Dica!"
+],
+[
+"Fonte Anonima",
+"Piedi nella Porta",
+"Scoop Montante",
+"In esclusiva!",
+"I lettori vogliono sapere!"
+],
+[
+"Ahi, la fonte!",
+"Libertà di stampa!",
+"Il taccuino!",
+"Ehi!",
+"Lo scrivo!"
+],
+[
+"Rassegna Stampa",
+"Fermi tutti, ho lo scoop!"
+],
+[
+"Posso citarla?",
+"Domani in edicola.",
+"Nessun commento? Lo scrivo io."
+],
+[
+"Rettifica... rettifica...",
+"A pagina... trentadue..."
+],
+[
+"Ciro Soffiata"
+]
+],
+"p_greta": [
+[
+"Banale!",
+"Già visto!",
+"Tagliare!",
+"Noia!",
+"Zero!"
+],
+[
+"Mezza Stella",
+"Stroncatura",
+"Piano Sequenza",
+"Regia pessima!",
+"Senza ritmo!"
+],
+[
+"Scontato!",
+"Ahi!",
+"Troppo realistico!",
+"I miei occhiali!",
+"Uffa!"
+],
+[
+"Finale Svelato",
+"Vi racconto il finale!"
+],
+[
+"Trama debole, finale scontato.",
+"Muore il cattivo. Cioè tu.",
+"Due stelle, e sono generosa."
+],
+[
+"Titoli... di coda...",
+"Finale... aperto..."
+],
+[
+"Greta Spoiler"
+]
+],
+"p_remo": [
+[
+"Tira!",
+"Abbocca!",
+"Issa!",
+"Toh!",
+"Molla!"
+],
+[
+"Pescato del Giorno",
+"Onda Anomala",
+"Amo Traditore",
+"È bello grosso!",
+"Alza la canna!"
+],
+[
+"Oh, l'onda!",
+"Ahi, l'amo!",
+"Il secchiello!",
+"Acqua!",
+"Uh!"
+],
+[
+"Rete Piena",
+"Tirate su la rete!"
+],
+[
+"Questo lo ributto in mare.",
+"Era grande così, giuro.",
+"Abboccato."
+],
+[
+"Mi è scappato...",
+"Bassa... marea..."
+],
+[
+"Remo Bonaccia"
+]
+],
+"p_zoe": [
+[
+"Drop!",
+"Su!",
+"Vai!",
+"Beat!",
+"Ancora!"
+],
+[
+"Lato C",
+"Loop Infinito",
+"Il Drop",
+"Più forte!",
+"Mani in alto!"
+],
+[
+"Che stacco!",
+"Ahi!",
+"Le cuffie!",
+"Fuori ritmo!",
+"Ehi!"
+],
+[
+"Cassa Dritta",
+"Salta tutto il lido!"
+],
+[
+"Traccia finita. Anche tu.",
+"Mani in alto! Le tue.",
+"Prossimo pezzo."
+],
+[
+"Spegnete... le casse...",
+"After... annullato..."
+],
+[
+"Zoe Sottovuoto"
+]
+],
+"p_lavastov": [
+[
+"Bip!",
+"Risciacquo!",
+"Avvio!",
+"Brillantante!",
+"Clac!"
+],
+[
+"Ciclo Delicato",
+"Centrifuga 1400 Giri",
+"Braccio Meccanico",
+"Programma intensivo!",
+"Macchia rilevata!"
+],
+[
+"Errore!",
+"Sportello aperto!",
+"Perdita d'acqua!",
+"Manca il sale!",
+"Ahi, cioè, bip!"
+],
+[
+"Corto Circuito",
+"Potenza al massimo!"
+],
+[
+"Lavaggio completato.",
+"Errore 404: avversario non trovato.",
+"Garanzia scaduta. La tua."
+],
+[
+"Spegnimento... in corso...",
+"Chiamare... l'assistenza..."
+],
+[
+"Lavastov tremila!"
+]
+],
+"p_zorp": [
+[
+"Zip!",
+"Zorp!",
+"Bzz!",
+"Terrestre!",
+"Saluti!"
+],
+[
+"Passaggio Radente",
+"Raggio Traente",
+"Rientro nell’Atmosfera",
+"Raggio amichevole!",
+"Prelevo un campione!"
+],
+[
+"Zork!",
+"Ahi, le antenne!",
+"Ostile!",
+"Scortese!",
+"Blorp!"
+],
+[
+"Flotta al Completo",
+"Chiamo la flotta!"
+],
+[
+"Veniamo in pace. Circa.",
+"Il vostro pianeta è omologato.",
+"Zorp telefona, tu dormi."
+],
+[
+"Zorp... telefona... casa...",
+"Decollo... rimandato..."
+],
+[
+"Zorp"
+]
+],
+"p_mascella": [
+[
+"Miao!",
+"Mao!",
+"Pfff!",
+"Zampata!",
+"Graffio!"
+],
+[
+"Avanzo di Lisca",
+"Sette Vite",
+"Agguato dal Tetto",
+"Le unghie!",
+"Preso, topolino!"
+],
+[
+"Miaoo!",
+"Ahi, la coda!",
+"Non sul pelo!",
+"Pfff!",
+"Meno una vita!"
+],
+[
+"Notte in Bianco",
+"Tutto il vicolo canta!"
+],
+[
+"Me ne restano sei.",
+"Il divano adesso è mio.",
+"Prrr. Avanti il prossimo."
+],
+[
+"Mi restano... sei vite...",
+"Vado... sotto al divano..."
+],
+[
+"Micio Mascella"
+]
+],
+"p_mannaggia": [
+[
+"Grr!",
+"Azzanno!",
+"Fame!",
+"Uh!",
+"Mio!"
+],
+[
+"Caccia Grossa",
+"Osso Duro",
+"Ululato",
+"Sento odore di bistecca!",
+"Che fame!"
+],
+[
+"Caì!",
+"La coda!",
+"Ahi, la zampa!",
+"Grrr!",
+"Mannaggia!"
+],
+[
+"Luna Piena",
+"Auuuuuu!"
+],
+[
+"Auuuh. Scusate, è la luna.",
+"Avevo solo fame.",
+"Domattina non ricorderò niente."
+],
+[
+"La luna... tramonta...",
+"Torno... a cuccia..."
+],
+[
+"Lupo Mannaggia"
+]
+],
+"p_costola": [
+[
+"Crac!",
+"Bu!",
+"Osso!",
+"Clac!",
+"Toc toc!"
+],
+[
+"Prestito Personale",
+"Danza Macabra",
+"Anta che Sbatte",
+"Ti do una mano!",
+"Balliamo!"
+],
+[
+"La costola!",
+"Mi sono smontato!",
+"Crac!",
+"Non ho pelle per questo!",
+"Oh!"
+],
+[
+"Tutto lo Scheletro",
+"Ossa, a rapporto!"
+],
+[
+"Niente di personale: sono solo ossa.",
+"A pelle mi eri antipatico.",
+"Torno nell’armadio."
+],
+[
+"Riposo... in pace...",
+"Chiudete... l'armadio..."
+],
+[
+"Don Costola"
+]
+],
+"p_piumino": [
+[
+"Uh!",
+"Neve!",
+"Bum!",
+"Freddo!",
+"Pesto!"
+],
+[
+"Palla di Neve",
+"Valanga Personale",
+"Orme Giganti",
+"Valanga in arrivo!",
+"Abbraccio!"
+],
+[
+"Uuh!",
+"Il pelo!",
+"Mi fai il solletico!",
+"Oh!",
+"Bua!"
+],
+[
+"Bufera Improvvisa",
+"Bufera, vieni!"
+],
+[
+"Niente foto, grazie.",
+"Ho lasciato solo un’orma.",
+"Fa caldo qui da voi."
+],
+[
+"Mi sciolgo...",
+"Torno... in montagna..."
+],
+[
+"Yeti Piumino"
+]
+],
+"p_brace": [
+[
+"Fuoco!",
+"Fsss!",
+"Scotta!",
+"Gira!",
+"Vampa!"
+],
+[
+"Ben Cotto",
+"Colpo di Coda",
+"Fiammata Dolce",
+"Ti cuocio!",
+"Senti che calore!"
+],
+[
+"La coda!",
+"Ahi, le squame!",
+"Acqua no!",
+"Mi spengo!",
+"Ehi!"
+],
+[
+"Grigliata di Ferragosto",
+"Accendete la griglia!"
+],
+[
+"Al sangue o ben cotto?",
+"Il carbone lo porto io.",
+"Assaggia, scotta."
+],
+[
+"Solo... cenere...",
+"Fumo..."
+],
+[
+"Draghetta Brace"
+]
+],
+"p_tentacoli": [
+[
+"Primo!",
+"Secondo!",
+"Terzo!",
+"Ergo!",
+"Dunque!"
+],
+[
+"Teoria delle Bolle",
+"Otto Argomenti",
+"Ventosa",
+"Prenda appunti!",
+"Lo dimostro!"
+],
+[
+"Blub!",
+"Ahi, un tentacolo!",
+"Errore!",
+"Che ignoranza!",
+"L'inchiostro!"
+],
+[
+"Lezione a Otto Mani",
+"Lezione magistrale!"
+],
+[
+"Come volevasi dimostrare.",
+"Interrogato, insufficiente.",
+"Ho otto ragioni, tu zero."
+],
+[
+"Lezione... finita...",
+"Mi contraddico..."
+],
+[
+"Professor Tentacoli!"
+]
+],
+"p_direttore": [
+[
+"Titolo!",
+"Taglia!",
+"Riscrivi!",
+"Stampa!",
+"Licenziato!"
+],
+[
+"Edizione Straordinaria",
+"Titolo a Nove Colonne",
+"In Stampa!",
+"In prima pagina!",
+"Voglio il sangue, in rosso!"
+],
+[
+"Censura!",
+"Ahi!",
+"Smentisco!",
+"Chi ha scritto questo?",
+"Il sigaro!"
+],
+[
+"Fermate le Rotative",
+"Fermate tutto!"
+],
+[
+"Titolo: «Umiliato». Corpo 120.",
+"La notizia la faccio io.",
+"Domani ti hanno già dimenticato."
+],
+[
+"Edizione... chiusa...",
+"Necrologio... a pagina due..."
+],
+[
+"Il Direttore"
+]
+],
+"p_m1": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_m2": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_m3": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_m4": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_f1": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_f2": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_f3": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"p_f4": [
+[
+"Hop!",
+"Tiè!",
+"Prendi!",
+"Toh!",
+"Ecco!"
+],
+[
+"Prendi questa!",
+"Adesso basta!",
+"Eccoti servito!",
+"Questa è per te!",
+"Guarda qua!"
+],
+[
+"Ahi!",
+"Ohi!",
+"Uff!",
+"Ehi!",
+"Che botta!"
+],
+[
+"Ora si fa sul serio!",
+"Tutto o niente!"
+],
+[
+"Ho vinto io!",
+"Facile, facile!",
+"Alla prossima!"
+],
+[
+"Basta... basta...",
+"Non ci credo..."
+],
+[]
+],
+"v_max": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_fulvia": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_olaf": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_bruno": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_poltroni": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_kevin": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_furio": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_nives": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_rombo": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_ada": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_tonino": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_cavillo": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_lola": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_teresa": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_ercole": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_pixel": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_bislacco": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_ringo": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_galassia": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_gelida": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_gino": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_mattonella": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_katia": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_nevio": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_cerotti": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_tex": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_wanda": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_ciro": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_greta": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_remo": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_zoe": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_lavastov": [
+[
+"Bip!",
+"Bzz!",
+"Clac!",
+"Tic!",
+"Bop!"
+],
+[
+"Biiiip!",
+"Bzzzzzt!",
+"Vruuuum!",
+"Zuuuup!",
+"Clang!"
+],
+[
+"Bzzt!",
+"Errr!",
+"Clonk!",
+"Bip bip!"
+],
+[
+"Biiiiiiiiip!",
+"Vruuuuuuuum!"
+],
+[
+"Bip bip bip!",
+"Ah. Ah. Ah.",
+"Ding dong!"
+],
+[
+"Biiiuuuu...",
+"Bzzz..."
+],
+[
+"Bip!"
+]
+],
+"v_zorp": [
+[
+"Zi!",
+"Blip!",
+"Zop!",
+"Wii!",
+"Bla!"
+],
+[
+"Zwiiiio!",
+"Blibliblaaa!",
+"Wuuuuiii!",
+"Zoooorp!",
+"Wiiiiah!"
+],
+[
+"Iih!",
+"Blo!",
+"Wuuh!",
+"Zork!"
+],
+[
+"Zoooooorp!",
+"Wuuuuuuiiiii!"
+],
+[
+"Blih blih blih!",
+"Zihihihi!",
+"Wiiii!"
+],
+[
+"Zooorp...",
+"Bluuu..."
+],
+[
+"Zorp!"
+]
+],
+"v_mascella": [
+[
+"Mao!",
+"Mrau!",
+"Pfff!",
+"Miao!",
+"Mr!"
+],
+[
+"Miaaaao!",
+"Mraaaau!",
+"Miaaaauuu!",
+"Grrraaau!",
+"Maaaao!"
+],
+[
+"Mau!",
+"Miai!",
+"Mrrau!",
+"Pfff!"
+],
+[
+"Miaaaaaaooooo!",
+"Mraaaaaaauuuu!"
+],
+[
+"Purrr purrr!",
+"Mieheheh!",
+"Mrrrow!"
+],
+[
+"Miaaaaoo...",
+"Mauuu..."
+],
+[
+"Miao!"
+]
+],
+"v_mannaggia": [
+[
+"Grr!",
+"Rau!",
+"Arf!",
+"Wof!",
+"Grah!"
+],
+[
+"Graaaah!",
+"Rauuuuh!",
+"Auuuuu!",
+"Raaaah!",
+"Grrraaau!"
+],
+[
+"Cai!",
+"Arf!",
+"Cai cai!",
+"Uuh!"
+],
+[
+"Auuuuuuuuuuu!",
+"Grrraaaaaaah!"
+],
+[
+"Auuu auuu!",
+"Arf arf arf!",
+"Eheheh!"
+],
+[
+"Caaaiii...",
+"Uuuuuh..."
+],
+[
+"Grrrr!"
+]
+],
+"v_costola": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_piumino": [
+[
+"Uh!",
+"Muh!",
+"Ohr!",
+"Brr!",
+"Uah!"
+],
+[
+"Uaaaargh!",
+"Bruuuuh!",
+"Roooooh!",
+"Uuuuurgh!",
+"Maaaaah!"
+],
+[
+"Uuh!",
+"Ohu!",
+"Muuh!",
+"Uoh!"
+],
+[
+"Uaaaaaaaargh!",
+"Roooooooooh!"
+],
+[
+"Uh uh uh!",
+"Oh oh oh!",
+"Uaaah!"
+],
+[
+"Uuuuuh...",
+"Ohhhh..."
+],
+[
+"Uh!"
+]
+],
+"v_brace": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_tentacoli": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_direttore": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_m1": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_m2": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_m3": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_m4": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Hyah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Uaaaah!",
+"Raaaah!",
+"Hoooop!"
+],
+[
+"Uff!",
+"Ahi!",
+"Ugh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Uooooooh!"
+],
+[
+"Ahahahah!",
+"Eheheh!",
+"Uhuuu!"
+],
+[
+"Aaaargh...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_f1": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_f2": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_f3": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+],
+"v_f4": [
+[
+"Hah!",
+"Hop!",
+"Tah!",
+"Iah!",
+"Eh!"
+],
+[
+"Haaaah!",
+"Yaaaah!",
+"Kiaaai!",
+"Uaaah!",
+"Iiiaaah!"
+],
+[
+"Ah!",
+"Ahi!",
+"Uh!",
+"Ohh!"
+],
+[
+"Aaaaaaaah!",
+"Iaaaaaaah!"
+],
+[
+"Ahahahah!",
+"Ihihih!",
+"Uhuuu!"
+],
+[
+"Aaaah...",
+"Ohhhh..."
+],
+[
+"Mh-hm!"
+]
+]
+},
+"voci": [
+[
+{
+"index": 0,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "max battute",
+"dialogue": [
+{
+"text": "[over the top game show host, Italian accent] [shouting] Risposta! [long pause] [shouting] Applausi! [long pause] [shouting] Prego! [long pause] [shouting] Esatto! [long pause] [shouting] Gira! [long pause] [over the top game show host, Italian accent] [shouting powerfully] Domanda da un Milione [long pause] [shouting powerfully] Pubblicità! [long pause] [shouting powerfully] Ruota della Fortuna [long pause] [shouting] Attenzione, concorrente! [long pause] [shouting] Che emozione! [long pause] [over the top game show host, Italian accent] [in pain] Sbagliato! [long pause] [angry] Ahi! [long pause] [in pain] Regia! [long pause] [in pain] Oh, oh! [long pause] [groaning] Il gobbo! [long pause] [over the top game show host, Italian accent] [screaming battle cry] Montepremi [long pause] [screaming triumphantly] Signore e signori, il montepremi! [long pause] [over the top game show host, Italian accent] [smug] È la sua risposta definitiva? [long pause] [laughing] Ci vediamo dopo la pubblicità! [long pause] [proud] Applausi! [long pause] [over the top game show host, Italian accent] [exhausted, weak] A voi... studio... [long pause] [dying voice] La linea... alla pubblicità... [long pause] [over the top game show host, Italian accent] [proudly announcing] Max Sorriso",
+"voice_type": "preset",
+"voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+}
+]
+}
+},
+{
+"index": 1,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "fulvia battute",
+"dialogue": [
+{
+"text": "[melodramatic theatre diva, Italian accent] [shouting] Prego! [long pause] [shouting] Ah! [long pause] [shouting] Atto primo! [long pause] [shouting] Voilà! [long pause] [shouting] Tieni! [long pause] [melodramatic theatre diva, Italian accent] [shouting powerfully] Applausi e Spine [long pause] [shouting powerfully] Acuto Finale [long pause] [shouting powerfully] Giro di Sipario [long pause] [shouting] Che interpretazione! [long pause] [shouting] Dramma! [long pause] [melodramatic theatre diva, Italian accent] [in pain] Oh, cielo! [long pause] [angry] Barbaro! [long pause] [in pain] Il trucco! [long pause] [in pain] Ohimè! [long pause] [groaning] Ah! [long pause] [melodramatic theatre diva, Italian accent] [screaming battle cry] Standing Ovation [long pause] [screaming triumphantly] In piedi, tutti! [long pause] [melodramatic theatre diva, Italian accent] [smug] Il pubblico è in piedi. Lei no. [long pause] [laughing] Bis? Volentieri. [long pause] [proud] Chiudete il sipario. [long pause] [melodramatic theatre diva, Italian accent] [exhausted, weak] Muoio... in scena... [long pause] [dying voice] Sipario... [long pause] [melodramatic theatre diva, Italian accent] [proudly announcing] Fulvia Sipario",
+"voice_type": "preset",
+"voice_id": "9d3128b8-dd25-5158-9bdb-2e69ac8998b9"
+}
+]
+}
+},
+{
+"index": 2,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "olaf battute",
+"dialogue": [
+{
+"text": "[booming viking, Italian accent] [shouting] Oh! [long pause] [shouting] Per Odino! [long pause] [shouting] Remate! [long pause] [shouting] Tiè! [long pause] [shouting] Birra! [long pause] [booming viking, Italian accent] [shouting powerfully] Aringa del Nord [long pause] [shouting powerfully] Assalto dal Drakkar [long pause] [shouting powerfully] Testa di Ariete [long pause] [shouting] All'arrembaggio! [long pause] [shouting] Per il cinghiale! [long pause] [booming viking, Italian accent] [in pain] Uh! [long pause] [angry] La barba! [long pause] [in pain] Ahi, l'elmo! [long pause] [in pain] Più forte! [long pause] [groaning] Solletico! [long pause] [booming viking, Italian accent] [screaming battle cry] Furia del Fiordo [long pause] [screaming triumphantly] Tremate, fiordi! [long pause] [booming viking, Italian accent] [smug] Stasera cinghiale per tutti! [long pause] [laughing] Ho remato fin qui per questo? [long pause] [proud] Portami un corno più grande. [long pause] [booming viking, Italian accent] [exhausted, weak] Portatemi... nel Valhalla... [long pause] [dying voice] Il corno... è vuoto... [long pause] [booming viking, Italian accent] [proudly announcing] Olaf Spaccaporte",
+"voice_type": "preset",
+"voice_id": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+}
+]
+}
+},
+{
+"index": 48,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "max versi",
+"dialogue": [
+{
+"text": "[over the top game show host, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [over the top game show host, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [over the top game show host, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [over the top game show host, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [over the top game show host, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [over the top game show host, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [over the top game show host, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+}
+]
+}
+},
+{
+"index": 49,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "fulvia versi",
+"dialogue": [
+{
+"text": "[melodramatic theatre diva, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [melodramatic theatre diva, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [melodramatic theatre diva, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [melodramatic theatre diva, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [melodramatic theatre diva, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [melodramatic theatre diva, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [melodramatic theatre diva, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "9d3128b8-dd25-5158-9bdb-2e69ac8998b9"
+}
+]
+}
+},
+{
+"index": 50,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "olaf versi",
+"dialogue": [
+{
+"text": "[booming viking, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [booming viking, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [booming viking, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [booming viking, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [booming viking, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [booming viking, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [booming viking, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "549ff70a-3ee7-4f04-a4d9-89a24fab7709"
+}
+]
+}
+}
+],
+[
+{
+"index": 3,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bruno battute",
+"dialogue": [
+{
+"text": "[gruff action stuntman, Italian accent] [shouting] Hop! [long pause] [shouting] Azione! [long pause] [shouting] Ciac! [long pause] [shouting] Tiè! [long pause] [shouting] Ancora! [long pause] [gruff action stuntman, Italian accent] [shouting powerfully] Effetto Speciale [long pause] [shouting powerfully] Senza Controfigura [long pause] [shouting powerfully] Entrata in Scena [long pause] [shouting] Occhio alla scena! [long pause] [shouting] Dal vivo! [long pause] [gruff action stuntman, Italian accent] [in pain] Ahi! [long pause] [angry] Stop! [long pause] [in pain] Non era nel copione! [long pause] [in pain] Uff! [long pause] [groaning] La controfigura! [long pause] [gruff action stuntman, Italian accent] [screaming battle cry] Montaggio Frenetico [long pause] [screaming triumphantly] Tutto in un ciac! [long pause] [gruff action stuntman, Italian accent] [smug] Buona la prima! [long pause] [laughing] Questa scena la tengo. [long pause] [proud] Il copione diceva così. [long pause] [gruff action stuntman, Italian accent] [exhausted, weak] Tagliate... tagliate... [long pause] [dying voice] Dov'è la controfigura? [long pause] [gruff action stuntman, Italian accent] [proudly announcing] Bruno Tritolo",
+"voice_type": "preset",
+"voice_id": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+}
+]
+}
+},
+{
+"index": 4,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "poltroni battute",
+"dialogue": [
+{
+"text": "[pompous old politician, Italian accent] [shouting] Mi consenta! [long pause] [shouting] Permesso! [long pause] [shouting] Ecco! [long pause] [shouting] Voti! [long pause] [shouting] Oplà! [long pause] [pompous old politician, Italian accent] [shouting powerfully] Valanga di Scartoffie [long pause] [shouting powerfully] Salto della Poltrona [long pause] [shouting powerfully] Voto di Fiducia [long pause] [shouting] Lo dice la legge! [long pause] [shouting] A verbale! [long pause] [pompous old politician, Italian accent] [in pain] Ohi! [long pause] [angry] Fazioso! [long pause] [in pain] Mi dissocio! [long pause] [in pain] Complotto! [long pause] [groaning] Ahi, la poltrona! [long pause] [pompous old politician, Italian accent] [screaming battle cry] Decreto Omnibus [long pause] [screaming triumphantly] Approvato in blocco! [long pause] [pompous old politician, Italian accent] [smug] Sono stato frainteso dal suo mento. [long pause] [laughing] Ringrazio gli elettori. [long pause] [proud] Da qui non mi alzo. [long pause] [pompous old politician, Italian accent] [exhausted, weak] Mi dimetto... [long pause] [dying voice] No comment... [long pause] [pompous old politician, Italian accent] [proudly announcing] Onorevole Poltroni!",
+"voice_type": "preset",
+"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+}
+]
+}
+},
+{
+"index": 5,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "kevin battute",
+"dialogue": [
+{
+"text": "[hyper young influencer, Italian accent] [shouting] Raga! [long pause] [shouting] Bella! [long pause] [shouting] Boom! [long pause] [shouting] Seguimi! [long pause] [shouting] Top! [long pause] [hyper young influencer, Italian accent] [shouting powerfully] Pioggia di Like [long pause] [shouting powerfully] Balletto Virale [long pause] [shouting powerfully] Trend in Salita [long pause] [shouting] Questo va virale! [long pause] [shouting] Guardate qua! [long pause] [hyper young influencer, Italian accent] [in pain] Ahia, raga! [long pause] [angry] Il telefono! [long pause] [in pain] No, il ciuffo! [long pause] [in pain] Ehi! [long pause] [groaning] Ti segnalo! [long pause] [hyper young influencer, Italian accent] [screaming battle cry] Diretta Senza Filtri [long pause] [screaming triumphantly] Siamo in diretta! [long pause] [hyper young influencer, Italian accent] [smug] Lasciate un like al KO. [long pause] [laughing] Link in bio, dolore qui. [long pause] [proud] Contenuto sponsorizzato. [long pause] [hyper young influencer, Italian accent] [exhausted, weak] Mi hanno bannato... [long pause] [dying voice] Batteria scarica... [long pause] [hyper young influencer, Italian accent] [proudly announcing] Kevin Virale",
+"voice_type": "preset",
+"voice_id": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+}
+]
+}
+},
+{
+"index": 6,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "furio battute",
+"dialogue": [
+{
+"text": "[furious chef, Italian accent] [shouting] Muoviti! [long pause] [shouting] Taglia! [long pause] [shouting] Sale! [long pause] [shouting] Pepe! [long pause] [shouting] Assaggia! [long pause] [furious chef, Italian accent] [shouting powerfully] Pizza Volante [long pause] [shouting powerfully] Flambé [long pause] [shouting powerfully] Fuori dalla Cucina [long pause] [shouting] Fuoco alto! [long pause] [shouting] È crudo! [long pause] [furious chef, Italian accent] [in pain] Ahi! [long pause] [angry] Mi scotto! [long pause] [in pain] Disgustoso! [long pause] [in pain] Chi ha toccato il sugo? [long pause] [groaning] Ma no! [long pause] [furious chef, Italian accent] [screaming battle cry] Servizio per Cento [long pause] [screaming triumphantly] Tutti a tavola! [long pause] [furious chef, Italian accent] [smug] Cotto a puntino. [long pause] [laughing] Manca di sale. E di guardia. [long pause] [proud] Il prossimo! [long pause] [furious chef, Italian accent] [exhausted, weak] La cucina... è chiusa... [long pause] [dying voice] Il soufflé... si è sgonfiato... [long pause] [furious chef, Italian accent] [proudly announcing] Chef Furio",
+"voice_type": "preset",
+"voice_id": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+}
+]
+}
+},
+{
+"index": 7,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nives battute",
+"dialogue": [
+{
+"text": "[dramatic weather presenter, Italian accent] [shouting] Raffica! [long pause] [shouting] Vento! [long pause] [shouting] Piove! [long pause] [shouting] Attento! [long pause] [shouting] Zac! [long pause] [dramatic weather presenter, Italian accent] [shouting powerfully] Allerta Arancione [long pause] [shouting powerfully] Alta Pressione [long pause] [shouting powerfully] Tromba d'Aria [long pause] [shouting] In peggioramento! [long pause] [shouting] Copritevi! [long pause] [dramatic weather presenter, Italian accent] [in pain] Brr! [long pause] [angry] Che grandine! [long pause] [in pain] Ahi! [long pause] [in pain] Non era previsto! [long pause] [groaning] Uh! [long pause] [dramatic weather presenter, Italian accent] [screaming battle cry] Temporale in Arrivo [long pause] [screaming triumphantly] Allerta rossa! [long pause] [dramatic weather presenter, Italian accent] [smug] Domani: lividi sparsi. [long pause] [laughing] Vi avevo detto di coprirvi. [long pause] [proud] Schiarite solo per me. [long pause] [dramatic weather presenter, Italian accent] [exhausted, weak] Cielo coperto... [long pause] [dying voice] Si rasserena... forse... [long pause] [dramatic weather presenter, Italian accent] [proudly announcing] Nives Tempesta",
+"voice_type": "preset",
+"voice_id": "3c2b83c0-2e0a-5ae8-998a-a5fe71b7eccd"
+}
+]
+}
+},
+{
+"index": 8,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "rombo battute",
+"dialogue": [
+{
+"text": "[deep voiced rapper, Italian accent] [shouting] Yo! [long pause] [shouting] Senti! [long pause] [shouting] Bam! [long pause] [shouting] Ehi! [long pause] [shouting] Flow! [long pause] [deep voiced rapper, Italian accent] [shouting powerfully] Disco Rotto [long pause] [shouting powerfully] Bassi Pesanti [long pause] [shouting powerfully] Windmill [long pause] [shouting] Questa spacca! [long pause] [shouting] Alza i bassi! [long pause] [deep voiced rapper, Italian accent] [in pain] Ehi, frà! [long pause] [angry] Oh! [long pause] [in pain] Fuori tempo! [long pause] [in pain] Ahi! [long pause] [groaning] La collana! [long pause] [deep voiced rapper, Italian accent] [screaming battle cry] Disco di Piombo [long pause] [screaming triumphantly] Senti che pezzo! [long pause] [deep voiced rapper, Italian accent] [smug] Questo era solo l'intro. [long pause] [laughing] Rima baciata, faccia pestata. [long pause] [proud] Alza il volume. [long pause] [deep voiced rapper, Italian accent] [exhausted, weak] Fine traccia... [long pause] [dying voice] Spegnete... il microfono... [long pause] [deep voiced rapper, Italian accent] [proudly announcing] Emme Ci Rombo!",
+"voice_type": "preset",
+"voice_id": "8911390e-4b59-459b-ba84-19010917e1df"
+}
+]
+}
+}
+],
+[
+{
+"index": 9,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ada battute",
+"dialogue": [
+{
+"text": "[stern minister, Italian accent] [shouting] No! [long pause] [shouting] Respinto! [long pause] [shouting] Silenzio! [long pause] [shouting] Avanti! [long pause] [shouting] Bocciato! [long pause] [stern minister, Italian accent] [shouting powerfully] Respinto! [long pause] [shouting powerfully] Ordine del Giorno [long pause] [shouting powerfully] Linea Dura [long pause] [shouting] Ordine in aula! [long pause] [shouting] Decido io! [long pause] [stern minister, Italian accent] [in pain] Inaudito! [long pause] [angry] Ahi! [long pause] [in pain] Protesto! [long pause] [in pain] Come osa! [long pause] [groaning] Oh! [long pause] [stern minister, Italian accent] [screaming battle cry] Maggioranza Assoluta [long pause] [screaming triumphantly] Si vota! [long pause] [stern minister, Italian accent] [smug] Seduta tolta. [long pause] [laughing] Emendamento approvato. [long pause] [proud] Protocollato. [long pause] [stern minister, Italian accent] [exhausted, weak] La seduta... è sospesa... [long pause] [dying voice] Chiedo... la verifica... [long pause] [stern minister, Italian accent] [proudly announcing] Ministra Decreti",
+"voice_type": "preset",
+"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+}
+]
+}
+},
+{
+"index": 10,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tonino battute",
+"dialogue": [
+{
+"text": "[excited football player, Italian accent] [shouting] Passa! [long pause] [shouting] Tira! [long pause] [shouting] Mia! [long pause] [shouting] Vai! [long pause] [shouting] Tacco! [long pause] [excited football player, Italian accent] [shouting powerfully] Tiro a Giro [long pause] [shouting powerfully] Rovesciata [long pause] [shouting powerfully] Contropiede [long pause] [shouting] Al volo! [long pause] [shouting] Che palla! [long pause] [excited football player, Italian accent] [in pain] Arbitro! [long pause] [angry] Fallo! [long pause] [in pain] Ahia, la caviglia! [long pause] [in pain] Era rosso! [long pause] [groaning] Ohi! [long pause] [excited football player, Italian accent] [screaming battle cry] Gol al Novantesimo [long pause] [screaming triumphantly] Goool! [long pause] [excited football player, Italian accent] [smug] Era rigore netto. [long pause] [laughing] Dedico la vittoria alla mamma. [long pause] [proud] Il VAR conferma. [long pause] [excited football player, Italian accent] [exhausted, weak] Cambio... chiedo il cambio... [long pause] [dying voice] Ai supplementari... no... [long pause] [excited football player, Italian accent] [proudly announcing] Tonino Rovesciata",
+"voice_type": "preset",
+"voice_id": "b847bc29-f184-583a-8ad9-d1f1e16d1a60"
+}
+]
+}
+},
+{
+"index": 11,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cavillo battute",
+"dialogue": [
+{
+"text": "[smug lawyer, Italian accent] [shouting] Obiezione! [long pause] [shouting] A norma! [long pause] [shouting] Comma uno! [long pause] [shouting] Ecco! [long pause] [shouting] Firmi! [long pause] [smug lawyer, Italian accent] [shouting powerfully] Ricorso Urgente [long pause] [shouting powerfully] Cavillo Volante [long pause] [shouting powerfully] Obiezione! [long pause] [shouting] Ci vediamo in aula! [long pause] [shouting] Articolo quinto! [long pause] [smug lawyer, Italian accent] [in pain] La querelo! [long pause] [angry] Ahi! [long pause] [in pain] Mi oppongo! [long pause] [in pain] È agli atti! [long pause] [groaning] Danni morali! [long pause] [smug lawyer, Italian accent] [screaming battle cry] Sentenza Definitiva [long pause] [screaming triumphantly] La corte ha deciso! [long pause] [smug lawyer, Italian accent] [smug] La parcella arriva domani. [long pause] [laughing] Obiezione accolta. [long pause] [proud] Il mio cliente è innocente. Io no. [long pause] [smug lawyer, Italian accent] [exhausted, weak] Farò... ricorso... [long pause] [dying voice] Mi avvalgo... della facoltà... [long pause] [smug lawyer, Italian accent] [proudly announcing] Avvocato Cavillo!",
+"voice_type": "preset",
+"voice_id": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+}
+]
+}
+},
+{
+"index": 12,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lola battute",
+"dialogue": [
+{
+"text": "[bubbly pop star, Italian accent] [shouting] Uno, due! [long pause] [shouting] Ehi! [long pause] [shouting] Su! [long pause] [shouting] Ballate! [long pause] [shouting] Ta-dà! [long pause] [bubbly pop star, Italian accent] [shouting powerfully] Ritornello [long pause] [shouting powerfully] Coreografia [long pause] [shouting powerfully] Nota Alta [long pause] [shouting] Tutti insieme! [long pause] [shouting] Le mani! [long pause] [bubbly pop star, Italian accent] [in pain] Ahi! [long pause] [angry] La voce! [long pause] [in pain] Ehi, le ciglia! [long pause] [in pain] Uh! [long pause] [groaning] Stonato! [long pause] [bubbly pop star, Italian accent] [screaming battle cry] Tormentone Estivo [long pause] [screaming triumphantly] Cantate con me! [long pause] [bubbly pop star, Italian accent] [smug] Grazie, siete stati un pubblico meraviglioso! [long pause] [laughing] Questa era la versione acustica. [long pause] [proud] Lo trovate su tutte le piattaforme. [long pause] [bubbly pop star, Italian accent] [exhausted, weak] Era... in playback... [long pause] [dying voice] Il tour... è annullato... [long pause] [bubbly pop star, Italian accent] [proudly announcing] Lola Melodia",
+"voice_type": "preset",
+"voice_id": "f6448975-768e-4327-b932-1b7c973d58e9"
+}
+]
+}
+},
+{
+"index": 13,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "teresa battute",
+"dialogue": [
+{
+"text": "[feisty old grandmother, Italian accent] [shouting] Tieni! [long pause] [shouting] Mangia! [long pause] [shouting] Birbante! [long pause] [shouting] Toh! [long pause] [shouting] Giù le mani! [long pause] [feisty old grandmother, Italian accent] [shouting powerfully] Tè delle Cinque [long pause] [shouting powerfully] Scappellotto [long pause] [shouting powerfully] Corsa al Mercato [long pause] [shouting] Vieni qui, giovanotto! [long pause] [shouting] Ti sistemo io! [long pause] [feisty old grandmother, Italian accent] [in pain] Ahi, la schiena! [long pause] [angry] Maleducato! [long pause] [in pain] Gesù! [long pause] [in pain] I miei occhiali! [long pause] [groaning] Ohi ohi! [long pause] [feisty old grandmother, Italian accent] [screaming battle cry] Pranzo della Domenica [long pause] [screaming triumphantly] A tavola, è pronto! [long pause] [feisty old grandmother, Italian accent] [smug] Mangia, che sei sciupato. [long pause] [laughing] Ai miei tempi si picchiava meglio. [long pause] [proud] Risposta esatta! [long pause] [feisty old grandmother, Italian accent] [exhausted, weak] Vado... a riposare... [long pause] [dying voice] Era meglio... la televisione... [long pause] [feisty old grandmother, Italian accent] [proudly announcing] Nonna Teresa",
+"voice_type": "preset",
+"voice_id": "fa64fba4-ad02-405e-99d0-1f085d87c706"
+}
+]
+}
+},
+{
+"index": 14,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ercole battute",
+"dialogue": [
+{
+"text": "[macho bodybuilder, Italian accent] [shouting] Spingi! [long pause] [shouting] Su! [long pause] [shouting] Uno! [long pause] [shouting] Due! [long pause] [shouting] Forza! [long pause] [macho bodybuilder, Italian accent] [shouting powerfully] Lancio del Manubrio [long pause] [shouting powerfully] Stacco da Terra [long pause] [shouting powerfully] Ultima Ripetuta [long pause] [shouting] Senti il bicipite! [long pause] [shouting] Non mollare! [long pause] [macho bodybuilder, Italian accent] [in pain] Uff! [long pause] [angry] Non fa male! [long pause] [in pain] Ahi, il crampo! [long pause] [in pain] Bravo, ancora! [long pause] [groaning] Oh! [long pause] [macho bodybuilder, Italian accent] [screaming battle cry] Allenamento Brutale [long pause] [screaming triumphantly] Massimo carico! [long pause] [macho bodybuilder, Italian accent] [smug] Ancora dieci! [long pause] [laughing] Niente scuse, solo risultati. [long pause] [proud] Bevi acqua e stretching. [long pause] [macho bodybuilder, Italian accent] [exhausted, weak] Riposo... tra le serie... [long pause] [dying voice] Ho saltato... le gambe... [long pause] [macho bodybuilder, Italian accent] [proudly announcing] Ercole Panca",
+"voice_type": "preset",
+"voice_id": "6f98d3dd-324f-4845-8c28-c1d1647a06cd"
+}
+]
+}
+}
+],
+[
+{
+"index": 15,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "pixel battute",
+"dialogue": [
+{
+"text": "[excited gamer girl, Italian accent] [shouting] Hit! [long pause] [shouting] Presa! [long pause] [shouting] Livello su! [long pause] [shouting] Easy! [long pause] [shouting] Pam! [long pause] [excited gamer girl, Italian accent] [shouting powerfully] Notifica [long pause] [shouting powerfully] Combo da Tastiera [long pause] [shouting powerfully] Salto di Livello [long pause] [shouting] Combo! [long pause] [shouting] Chat, guarda! [long pause] [excited gamer girl, Italian accent] [in pain] Lag! [long pause] [angry] Ehi, è un bug! [long pause] [in pain] Ahi! [long pause] [in pain] Nerfatelo! [long pause] [groaning] No, no! [long pause] [excited gamer girl, Italian accent] [screaming battle cry] Chat Impazzita [long pause] [screaming triumphantly] Ultima mossa caricata! [long pause] [excited gamer girl, Italian accent] [smug] GG, niente di personale. [long pause] [laughing] Clip salvata. [long pause] [proud] Iscrivetevi, ce n'è per tutti. [long pause] [excited gamer girl, Italian accent] [exhausted, weak] Partita finita... [long pause] [dying voice] Disconnessa... [long pause] [excited gamer girl, Italian accent] [proudly announcing] Pixel",
+"voice_type": "preset",
+"voice_id": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+}
+]
+}
+},
+{
+"index": 16,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bislacco battute",
+"dialogue": [
+{
+"text": "[theatrical magician, Italian accent] [shouting] Puf! [long pause] [shouting] Sim sala! [long pause] [shouting] Bim! [long pause] [shouting] Voilà! [long pause] [shouting] Oplà! [long pause] [theatrical magician, Italian accent] [shouting powerfully] Scegli una Carta [long pause] [shouting powerfully] Sparizione [long pause] [shouting powerfully] Abracadabra [long pause] [shouting] Nulla nella manica! [long pause] [shouting] Guardi bene! [long pause] [theatrical magician, Italian accent] [in pain] Il cilindro! [long pause] [angry] Ahi! [long pause] [in pain] Trucco scoperto! [long pause] [in pain] Oh, il coniglio! [long pause] [groaning] Uh! [long pause] [theatrical magician, Italian accent] [screaming battle cry] Mazzo Truccato [long pause] [screaming triumphantly] Il gran finale! [long pause] [theatrical magician, Italian accent] [smug] Era nella sua tasca, guardi. [long pause] [laughing] Il trucco c'è e si vede. [long pause] [proud] E ora, il coniglio. [long pause] [theatrical magician, Italian accent] [exhausted, weak] E ora... sparisco... [long pause] [dying voice] Il trucco... non è riuscito... [long pause] [theatrical magician, Italian accent] [proudly announcing] Mago Bislacco",
+"voice_type": "preset",
+"voice_id": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+}
+]
+}
+},
+{
+"index": 17,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ringo battute",
+"dialogue": [
+{
+"text": "[raspy rock singer, Italian accent] [shouting] Yeah! [long pause] [shouting] Vai! [long pause] [shouting] Senti qua! [long pause] [shouting] Rock! [long pause] [shouting] Pesta! [long pause] [raspy rock singer, Italian accent] [shouting powerfully] Assolo Infuocato [long pause] [shouting powerfully] Headbanging [long pause] [shouting powerfully] Pogo [long pause] [shouting] Volume a undici! [long pause] [shouting] Si suona! [long pause] [raspy rock singer, Italian accent] [in pain] Ahi! [long pause] [angry] La chitarra! [long pause] [in pain] Oh, piano! [long pause] [in pain] Il chiodo nuovo! [long pause] [groaning] Uoh! [long pause] [raspy rock singer, Italian accent] [screaming battle cry] Bis Infernale [long pause] [screaming triumphantly] Bis, bis, bis! [long pause] [raspy rock singer, Italian accent] [smug] Rock is not dead! [long pause] [laughing] Grazie Borgo San Nessuno! [long pause] [proud] Un altro giro di basso. [long pause] [raspy rock singer, Italian accent] [exhausted, weak] Si è rotta... una corda... [long pause] [dying voice] Concerto... finito... [long pause] [raspy rock singer, Italian accent] [proudly announcing] Ringo Ruggine",
+"voice_type": "preset",
+"voice_id": "6705e465-7b52-5915-a1d8-b1222885e01d"
+}
+]
+}
+},
+{
+"index": 18,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "galassia battute",
+"dialogue": [
+{
+"text": "[mystic astrologer, Italian accent] [shouting] Marte! [long pause] [shouting] Venere! [long pause] [shouting] Saturno! [long pause] [shouting] Lo sapevo! [long pause] [shouting] Ecco! [long pause] [mystic astrologer, Italian accent] [shouting powerfully] Oroscopo [long pause] [shouting powerfully] Luna Storta [long pause] [shouting powerfully] Ascendente [long pause] [shouting] Era scritto! [long pause] [shouting] Le stelle comandano! [long pause] [mystic astrologer, Italian accent] [in pain] Mercurio! [long pause] [angry] Ahi, che transito! [long pause] [in pain] Non l'avevo previsto! [long pause] [in pain] Oh! [long pause] [groaning] Quadratura! [long pause] [mystic astrologer, Italian accent] [screaming battle cry] Allineamento dei Pianeti [long pause] [screaming triumphantly] Allineatevi, pianeti! [long pause] [mystic astrologer, Italian accent] [smug] Le stelle me l'avevano detto. [long pause] [laughing] Mercurio era contro di te. [long pause] [proud] Settimana difficile per il tuo segno. [long pause] [mystic astrologer, Italian accent] [exhausted, weak] Una stella... si spegne... [long pause] [dying voice] Dovevo... leggere l'oroscopo... [long pause] [mystic astrologer, Italian accent] [proudly announcing] Gianni Galassia",
+"voice_type": "preset",
+"voice_id": "ed69c516-92d2-4b30-a967-617737a342e5"
+}
+]
+}
+},
+{
+"index": 19,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gelida battute",
+"dialogue": [
+{
+"text": "[cold haughty countess, Italian accent] [shouting] Scostati! [long pause] [shouting] Plebe! [long pause] [shouting] Prego! [long pause] [shouting] Che noia! [long pause] [shouting] Via! [long pause] [cold haughty countess, Italian accent] [shouting powerfully] Sguardo Glaciale [long pause] [shouting powerfully] Valzer di Ghiaccio [long pause] [shouting powerfully] Naso all'Insù [long pause] [shouting] Si inchini! [long pause] [shouting] Quanta fretta! [long pause] [cold haughty countess, Italian accent] [in pain] Che modi! [long pause] [angry] Il visone! [long pause] [in pain] Ah! [long pause] [in pain] Lei non sa chi sono! [long pause] [groaning] Sgarbato! [long pause] [cold haughty countess, Italian accent] [screaming battle cry] Eredità Gelata [long pause] [screaming triumphantly] Assaporate il gelo! [long pause] [cold haughty countess, Italian accent] [smug] Che volgarità. [long pause] [laughing] Lo dirò al maggiordomo. [long pause] [proud] Il resto mancia. [long pause] [cold haughty countess, Italian accent] [exhausted, weak] Il tè... si è raffreddato... [long pause] [dying voice] Chiamate... l'autista... [long pause] [cold haughty countess, Italian accent] [proudly announcing] Contessa Gelida",
+"voice_type": "preset",
+"voice_id": "57ccb351-84d7-54ba-afd4-26b566ca6023"
+}
+]
+}
+},
+{
+"index": 20,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gino battute",
+"dialogue": [
+{
+"text": "[old retired boxer, Italian accent] [shouting] Uno! [long pause] [shouting] Due! [long pause] [shouting] Destro! [long pause] [shouting] Sinistro! [long pause] [shouting] Toh! [long pause] [old retired boxer, Italian accent] [shouting powerfully] Uno-Due [long pause] [shouting powerfully] Montante della Nonna [long pause] [shouting powerfully] Gancio Girevole [long pause] [shouting] Guardia alta! [long pause] [shouting] Come ai bei tempi! [long pause] [old retired boxer, Italian accent] [in pain] Oh, le costole! [long pause] [angry] Ahi! [long pause] [in pain] Bel colpo! [long pause] [in pain] Il dente! [long pause] [groaning] Ci sono, ci sono! [long pause] [old retired boxer, Italian accent] [screaming battle cry] Quindicesimo Round [long pause] [screaming triumphantly] Ultima ripresa! [long pause] [old retired boxer, Italian accent] [smug] Suona ancora la campana? [long pause] [laughing] Mi alleno solo la domenica. [long pause] [proud] Ai punti? No, al tappeto. [long pause] [old retired boxer, Italian accent] [exhausted, weak] Getto... la spugna... [long pause] [dying voice] Suonate... la campana... [long pause] [old retired boxer, Italian accent] [proudly announcing] Gino Gancio",
+"voice_type": "preset",
+"voice_id": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+}
+]
+}
+}
+],
+[
+{
+"index": 21,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mattonella battute",
+"dialogue": [
+{
+"text": "[fierce karate master, Italian accent] [shouting] Ià! [long pause] [shouting] Hop! [long pause] [shouting] Hai! [long pause] [shouting] Concentrati! [long pause] [shouting] Uno! [long pause] [fierce karate master, Italian accent] [shouting powerfully] Tavoletta di Riserva [long pause] [shouting powerfully] Calcio a Elica [long pause] [shouting powerfully] Gru con le Borse [long pause] [shouting] Schiena dritta! [long pause] [shouting] Attenta la guardia! [long pause] [fierce karate master, Italian accent] [in pain] Uh! [long pause] [angry] Buona tecnica! [long pause] [in pain] Ahi! [long pause] [in pain] Ancora in piedi! [long pause] [groaning] La borsa! [long pause] [fierce karate master, Italian accent] [screaming battle cry] Cento Mattonelle [long pause] [screaming triumphantly] Rompo tutto! [long pause] [fierce karate master, Italian accent] [smug] Respira. Poi rialzati. [long pause] [laughing] Lezione di prova gratuita. [long pause] [proud] Inchino. Doccia. Cena. [long pause] [fierce karate master, Italian accent] [exhausted, weak] Il maestro... è l'allievo... [long pause] [dying voice] Mi inchino... [long pause] [fierce karate master, Italian accent] [proudly announcing] Maestra Mattonella",
+"voice_type": "preset",
+"voice_id": "caeba733-3c17-43db-863e-69c7025512cd"
+}
+]
+}
+},
+{
+"index": 22,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "katia battute",
+"dialogue": [
+{
+"text": "[tough construction foreman woman, Italian accent] [shouting] Occhio! [long pause] [shouting] Giù! [long pause] [shouting] Su! [long pause] [shouting] Martella! [long pause] [shouting] Spostati! [long pause] [tough construction foreman woman, Italian accent] [shouting powerfully] Consegna a Domicilio [long pause] [shouting powerfully] Martello Pneumatico [long pause] [shouting powerfully] Collaudo Statico [long pause] [shouting] Lavori in corso! [long pause] [shouting] Alza il carico! [long pause] [tough construction foreman woman, Italian accent] [in pain] Il casco! [long pause] [angry] Ahi! [long pause] [in pain] Ma chi ti ha assunto? [long pause] [in pain] Oh, piano! [long pause] [groaning] Infortunio! [long pause] [tough construction foreman woman, Italian accent] [screaming battle cry] Crollo Controllato [long pause] [screaming triumphantly] Si demolisce! [long pause] [tough construction foreman woman, Italian accent] [smug] Lavoro finito, resta la fattura. [long pause] [laughing] Attento allo scalino. [long pause] [proud] Si consegna quando si consegna. [long pause] [tough construction foreman woman, Italian accent] [exhausted, weak] Cantiere... chiuso... [long pause] [dying voice] Era... abusivo... [long pause] [tough construction foreman woman, Italian accent] [proudly announcing] Katia Ponteggio",
+"voice_type": "preset",
+"voice_id": "b57b22a0-f287-405b-bc82-6f08f5e6bb1f"
+}
+]
+}
+},
+{
+"index": 23,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nevio battute",
+"dialogue": [
+{
+"text": "[energetic skier, Italian accent] [shouting] Hop! [long pause] [shouting] Curva! [long pause] [shouting] Via! [long pause] [shouting] Porta! [long pause] [shouting] Giù! [long pause] [energetic skier, Italian accent] [shouting powerfully] Discesa Libera [long pause] [shouting powerfully] Palla di Neve [long pause] [shouting powerfully] Slalom Gigante [long pause] [shouting] A tutta velocità! [long pause] [shouting] Occhio alla pista! [long pause] [energetic skier, Italian accent] [in pain] Brr! [long pause] [angry] Ahi! [long pause] [in pain] Il palo! [long pause] [in pain] Fuori pista! [long pause] [groaning] Lo scarpone! [long pause] [energetic skier, Italian accent] [screaming battle cry] Seconda Manche [long pause] [screaming triumphantly] Seconda manche, si parte! [long pause] [energetic skier, Italian accent] [smug] Pista libera! [long pause] [laughing] Cioccolata calda per tutti. [long pause] [proud] Ti ho lasciato a monte. [long pause] [energetic skier, Italian accent] [exhausted, weak] Chiamate... il gatto delle nevi... [long pause] [dying voice] Slavina... [long pause] [energetic skier, Italian accent] [proudly announcing] Nevio Slavina",
+"voice_type": "preset",
+"voice_id": "e18664a7-ee4f-5273-acf8-533eb24cd366"
+}
+]
+}
+},
+{
+"index": 24,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cerotti battute",
+"dialogue": [
+{
+"text": "[brisk doctor, Italian accent] [shouting] Respiri! [long pause] [shouting] Fermo! [long pause] [shouting] Il prossimo! [long pause] [shouting] Tossisca! [long pause] [shouting] Ecco fatto! [long pause] [brisk doctor, Italian accent] [shouting powerfully] Cerotto Volante [long pause] [shouting powerfully] Riflesso del Ginocchio [long pause] [shouting powerfully] Visita a Domicilio [long pause] [shouting] Non farà male! [long pause] [shouting] Prenda appuntamento! [long pause] [brisk doctor, Italian accent] [in pain] Ahi! [long pause] [angry] Serve un punto! [long pause] [in pain] Il camice! [long pause] [in pain] Oh, cielo! [long pause] [groaning] Mi curo da sola! [long pause] [brisk doctor, Italian accent] [screaming battle cry] Pronto Intervento [long pause] [screaming triumphantly] Codice rosso! [long pause] [brisk doctor, Italian accent] [smug] Riposo assoluto. Il tuo. [long pause] [laughing] Dica trentatré. [long pause] [proud] La ricetta è semplice: schivare. [long pause] [brisk doctor, Italian accent] [exhausted, weak] Mi faccio... la ricetta... [long pause] [dying voice] C'è... un dottore? [long pause] [brisk doctor, Italian accent] [proudly announcing] Dottoressa Cerotti!",
+"voice_type": "preset",
+"voice_id": "984ddbed-83d3-5388-84ce-02fe6c24befa"
+}
+]
+}
+},
+{
+"index": 25,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tex battute",
+"dialogue": [
+{
+"text": "[slow western sheriff, Italian accent] [shouting] Ià! [long pause] [shouting] Bang! [long pause] [shouting] Fermo lì! [long pause] [shouting] Straniero! [long pause] [shouting] Oh! [long pause] [slow western sheriff, Italian accent] [shouting powerfully] Ferro di Cavallo [long pause] [shouting powerfully] Galoppo [long pause] [shouting powerfully] Porta del Saloon [long pause] [shouting] Mani in alto! [long pause] [shouting] Al galoppo! [long pause] [slow western sheriff, Italian accent] [in pain] La stella! [long pause] [angry] Ahi! [long pause] [in pain] Il cappello! [long pause] [in pain] Tiro mancino! [long pause] [groaning] Per mille bisonti! [long pause] [slow western sheriff, Italian accent] [screaming battle cry] Mezzogiorno in Punto [long pause] [screaming triumphantly] È mezzogiorno! [long pause] [slow western sheriff, Italian accent] [smug] Questa piazza è troppo piccola per due. [long pause] [laughing] Il cavallo l’avrebbe fatto meglio. [long pause] [proud] Si cavalca al tramonto. [long pause] [slow western sheriff, Italian accent] [exhausted, weak] Seppellitemi... con gli stivali... [long pause] [dying voice] Il tramonto... [long pause] [slow western sheriff, Italian accent] [proudly announcing] Tex Polverone",
+"voice_type": "preset",
+"voice_id": "c2acff45-84b2-4974-892d-89fa2d4e5598"
+}
+]
+}
+},
+{
+"index": 26,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "wanda battute",
+"dialogue": [
+{
+"text": "[passionate dancer, Italian accent] [shouting] Un, due, tre! [long pause] [shouting] Zan! [long pause] [shouting] Gira! [long pause] [shouting] Olé! [long pause] [shouting] Passo! [long pause] [passionate dancer, Italian accent] [shouting powerfully] Mazurka Rovente [long pause] [shouting powerfully] Rosa tra i Denti [long pause] [shouting powerfully] Casqué [long pause] [shouting] Balla, caro! [long pause] [shouting] Con sentimento! [long pause] [passionate dancer, Italian accent] [in pain] Il tacco! [long pause] [angry] Ahi, i lustrini! [long pause] [in pain] Mi pesti i piedi! [long pause] [in pain] Uh! [long pause] [groaning] Fuori tempo! [long pause] [passionate dancer, Italian accent] [screaming battle cry] Gran Galà del Liscio [long pause] [screaming triumphantly] Musica, maestro! [long pause] [passionate dancer, Italian accent] [smug] Un altro giro, giovanotto? [long pause] [laughing] La pista è mia. [long pause] [proud] Chi mi accompagna al buffet? [long pause] [passionate dancer, Italian accent] [exhausted, weak] L'ultimo... valzer... [long pause] [dying voice] Mi gira... la testa... [long pause] [passionate dancer, Italian accent] [proudly announcing] Wanda Lustrini",
+"voice_type": "preset",
+"voice_id": "75e72cd5-011b-4130-a474-e8b1ab341f04"
+}
+]
+}
+}
+],
+[
+{
+"index": 27,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ciro battute",
+"dialogue": [
+{
+"text": "[frantic reporter, Italian accent] [shouting] Domanda! [long pause] [shouting] Permesso! [long pause] [shouting] Una foto! [long pause] [shouting] Ecco! [long pause] [shouting] Dica! [long pause] [frantic reporter, Italian accent] [shouting powerfully] Fonte Anonima [long pause] [shouting powerfully] Piedi nella Porta [long pause] [shouting powerfully] Scoop Montante [long pause] [shouting] In esclusiva! [long pause] [shouting] I lettori vogliono sapere! [long pause] [frantic reporter, Italian accent] [in pain] Ahi, la fonte! [long pause] [angry] Libertà di stampa! [long pause] [in pain] Il taccuino! [long pause] [in pain] Ehi! [long pause] [groaning] Lo scrivo! [long pause] [frantic reporter, Italian accent] [screaming battle cry] Rassegna Stampa [long pause] [screaming triumphantly] Fermi tutti, ho lo scoop! [long pause] [frantic reporter, Italian accent] [smug] Posso citarla? [long pause] [laughing] Domani in edicola. [long pause] [proud] Nessun commento? Lo scrivo io. [long pause] [frantic reporter, Italian accent] [exhausted, weak] Rettifica... rettifica... [long pause] [dying voice] A pagina... trentadue... [long pause] [frantic reporter, Italian accent] [proudly announcing] Ciro Soffiata",
+"voice_type": "preset",
+"voice_id": "a7b8abe9-47f1-553e-a9df-87945a7e5bc8"
+}
+]
+}
+},
+{
+"index": 28,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "greta battute",
+"dialogue": [
+{
+"text": "[bored sarcastic critic, Italian accent] [shouting] Banale! [long pause] [shouting] Già visto! [long pause] [shouting] Tagliare! [long pause] [shouting] Noia! [long pause] [shouting] Zero! [long pause] [bored sarcastic critic, Italian accent] [shouting powerfully] Mezza Stella [long pause] [shouting powerfully] Stroncatura [long pause] [shouting powerfully] Piano Sequenza [long pause] [shouting] Regia pessima! [long pause] [shouting] Senza ritmo! [long pause] [bored sarcastic critic, Italian accent] [in pain] Scontato! [long pause] [angry] Ahi! [long pause] [in pain] Troppo realistico! [long pause] [in pain] I miei occhiali! [long pause] [groaning] Uffa! [long pause] [bored sarcastic critic, Italian accent] [screaming battle cry] Finale Svelato [long pause] [screaming triumphantly] Vi racconto il finale! [long pause] [bored sarcastic critic, Italian accent] [smug] Trama debole, finale scontato. [long pause] [laughing] Muore il cattivo. Cioè tu. [long pause] [proud] Due stelle, e sono generosa. [long pause] [bored sarcastic critic, Italian accent] [exhausted, weak] Titoli... di coda... [long pause] [dying voice] Finale... aperto... [long pause] [bored sarcastic critic, Italian accent] [proudly announcing] Greta Spoiler",
+"voice_type": "preset",
+"voice_id": "c3204739-4084-41a3-9dc5-c805b307ec18"
+}
+]
+}
+},
+{
+"index": 29,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "remo battute",
+"dialogue": [
+{
+"text": "[old fisherman, Italian accent] [shouting] Tira! [long pause] [shouting] Abbocca! [long pause] [shouting] Issa! [long pause] [shouting] Toh! [long pause] [shouting] Molla! [long pause] [old fisherman, Italian accent] [shouting powerfully] Pescato del Giorno [long pause] [shouting powerfully] Onda Anomala [long pause] [shouting powerfully] Amo Traditore [long pause] [shouting] È bello grosso! [long pause] [shouting] Alza la canna! [long pause] [old fisherman, Italian accent] [in pain] Oh, l'onda! [long pause] [angry] Ahi, l'amo! [long pause] [in pain] Il secchiello! [long pause] [in pain] Acqua! [long pause] [groaning] Uh! [long pause] [old fisherman, Italian accent] [screaming battle cry] Rete Piena [long pause] [screaming triumphantly] Tirate su la rete! [long pause] [old fisherman, Italian accent] [smug] Questo lo ributto in mare. [long pause] [laughing] Era grande così, giuro. [long pause] [proud] Abboccato. [long pause] [old fisherman, Italian accent] [exhausted, weak] Mi è scappato... [long pause] [dying voice] Bassa... marea... [long pause] [old fisherman, Italian accent] [proudly announcing] Remo Bonaccia",
+"voice_type": "preset",
+"voice_id": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
+}
+]
+}
+},
+{
+"index": 30,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zoe battute",
+"dialogue": [
+{
+"text": "[club dj, Italian accent] [shouting] Drop! [long pause] [shouting] Su! [long pause] [shouting] Vai! [long pause] [shouting] Beat! [long pause] [shouting] Ancora! [long pause] [club dj, Italian accent] [shouting powerfully] Lato C [long pause] [shouting powerfully] Loop Infinito [long pause] [shouting powerfully] Il Drop [long pause] [shouting] Più forte! [long pause] [shouting] Mani in alto! [long pause] [club dj, Italian accent] [in pain] Che stacco! [long pause] [angry] Ahi! [long pause] [in pain] Le cuffie! [long pause] [in pain] Fuori ritmo! [long pause] [groaning] Ehi! [long pause] [club dj, Italian accent] [screaming battle cry] Cassa Dritta [long pause] [screaming triumphantly] Salta tutto il lido! [long pause] [club dj, Italian accent] [smug] Traccia finita. Anche tu. [long pause] [laughing] Mani in alto! Le tue. [long pause] [proud] Prossimo pezzo. [long pause] [club dj, Italian accent] [exhausted, weak] Spegnete... le casse... [long pause] [dying voice] After... annullato... [long pause] [club dj, Italian accent] [proudly announcing] Zoe Sottovuoto",
+"voice_type": "preset",
+"voice_id": "bb9db352-f345-59f3-90b3-fa9432bcff91"
+}
+]
+}
+},
+{
+"index": 31,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lavastov battute",
+"dialogue": [
+{
+"text": "[flat monotone robot, Italian accent] [shouting] Bip! [long pause] [shouting] Risciacquo! [long pause] [shouting] Avvio! [long pause] [shouting] Brillantante! [long pause] [shouting] Clac! [long pause] [flat monotone robot, Italian accent] [shouting powerfully] Ciclo Delicato [long pause] [shouting powerfully] Centrifuga 1400 Giri [long pause] [shouting powerfully] Braccio Meccanico [long pause] [shouting] Programma intensivo! [long pause] [shouting] Macchia rilevata! [long pause] [flat monotone robot, Italian accent] [in pain] Errore! [long pause] [angry] Sportello aperto! [long pause] [in pain] Perdita d'acqua! [long pause] [in pain] Manca il sale! [long pause] [groaning] Ahi, cioè, bip! [long pause] [flat monotone robot, Italian accent] [screaming battle cry] Corto Circuito [long pause] [screaming triumphantly] Potenza al massimo! [long pause] [flat monotone robot, Italian accent] [smug] Lavaggio completato. [long pause] [laughing] Errore 404: avversario non trovato. [long pause] [proud] Garanzia scaduta. La tua. [long pause] [flat monotone robot, Italian accent] [exhausted, weak] Spegnimento... in corso... [long pause] [dying voice] Chiamare... l'assistenza... [long pause] [flat monotone robot, Italian accent] [proudly announcing] Lavastov tremila!",
+"voice_type": "preset",
+"voice_id": "27c04473-84a9-4b60-a41f-c8e8458bd4f1"
+}
+]
+}
+},
+{
+"index": 32,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zorp battute",
+"dialogue": [
+{
+"text": "[weird squeaky alien, Italian accent] [shouting] Zip! [long pause] [shouting] Zorp! [long pause] [shouting] Bzz! [long pause] [shouting] Terrestre! [long pause] [shouting] Saluti! [long pause] [weird squeaky alien, Italian accent] [shouting powerfully] Passaggio Radente [long pause] [shouting powerfully] Raggio Traente [long pause] [shouting powerfully] Rientro nell’Atmosfera [long pause] [shouting] Raggio amichevole! [long pause] [shouting] Prelevo un campione! [long pause] [weird squeaky alien, Italian accent] [in pain] Zork! [long pause] [angry] Ahi, le antenne! [long pause] [in pain] Ostile! [long pause] [in pain] Scortese! [long pause] [groaning] Blorp! [long pause] [weird squeaky alien, Italian accent] [screaming battle cry] Flotta al Completo [long pause] [screaming triumphantly] Chiamo la flotta! [long pause] [weird squeaky alien, Italian accent] [smug] Veniamo in pace. Circa. [long pause] [laughing] Il vostro pianeta è omologato. [long pause] [proud] Zorp telefona, tu dormi. [long pause] [weird squeaky alien, Italian accent] [exhausted, weak] Zorp... telefona... casa... [long pause] [dying voice] Decollo... rimandato... [long pause] [weird squeaky alien, Italian accent] [proudly announcing] Zorp",
+"voice_type": "preset",
+"voice_id": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+}
+]
+}
+}
+],
+[
+{
+"index": 33,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mascella battute",
+"dialogue": [
+{
+"text": "[sly cat, Italian accent] [shouting] Miao! [long pause] [shouting] Mao! [long pause] [shouting] Pfff! [long pause] [shouting] Zampata! [long pause] [shouting] Graffio! [long pause] [sly cat, Italian accent] [shouting powerfully] Avanzo di Lisca [long pause] [shouting powerfully] Sette Vite [long pause] [shouting powerfully] Agguato dal Tetto [long pause] [shouting] Le unghie! [long pause] [shouting] Preso, topolino! [long pause] [sly cat, Italian accent] [in pain] Miaoo! [long pause] [angry] Ahi, la coda! [long pause] [in pain] Non sul pelo! [long pause] [in pain] Pfff! [long pause] [groaning] Meno una vita! [long pause] [sly cat, Italian accent] [screaming battle cry] Notte in Bianco [long pause] [screaming triumphantly] Tutto il vicolo canta! [long pause] [sly cat, Italian accent] [smug] Me ne restano sei. [long pause] [laughing] Il divano adesso è mio. [long pause] [proud] Prrr. Avanti il prossimo. [long pause] [sly cat, Italian accent] [exhausted, weak] Mi restano... sei vite... [long pause] [dying voice] Vado... sotto al divano... [long pause] [sly cat, Italian accent] [proudly announcing] Micio Mascella",
+"voice_type": "preset",
+"voice_id": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+}
+]
+}
+},
+{
+"index": 34,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mannaggia battute",
+"dialogue": [
+{
+"text": "[growling werewolf, Italian accent] [shouting] Grr! [long pause] [shouting] Azzanno! [long pause] [shouting] Fame! [long pause] [shouting] Uh! [long pause] [shouting] Mio! [long pause] [growling werewolf, Italian accent] [shouting powerfully] Caccia Grossa [long pause] [shouting powerfully] Osso Duro [long pause] [shouting powerfully] Ululato [long pause] [shouting] Sento odore di bistecca! [long pause] [shouting] Che fame! [long pause] [growling werewolf, Italian accent] [in pain] Caì! [long pause] [angry] La coda! [long pause] [in pain] Ahi, la zampa! [long pause] [in pain] Grrr! [long pause] [groaning] Mannaggia! [long pause] [growling werewolf, Italian accent] [screaming battle cry] Luna Piena [long pause] [screaming triumphantly] Auuuuuu! [long pause] [growling werewolf, Italian accent] [smug] Auuuh. Scusate, è la luna. [long pause] [laughing] Avevo solo fame. [long pause] [proud] Domattina non ricorderò niente. [long pause] [growling werewolf, Italian accent] [exhausted, weak] La luna... tramonta... [long pause] [dying voice] Torno... a cuccia... [long pause] [growling werewolf, Italian accent] [proudly announcing] Lupo Mannaggia",
+"voice_type": "preset",
+"voice_id": "e5666b9c-99a2-4fac-8b4e-abee078b186d"
+}
+]
+}
+},
+{
+"index": 35,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "costola battute",
+"dialogue": [
+{
+"text": "[spooky skeleton, Italian accent] [shouting] Crac! [long pause] [shouting] Bu! [long pause] [shouting] Osso! [long pause] [shouting] Clac! [long pause] [shouting] Toc toc! [long pause] [spooky skeleton, Italian accent] [shouting powerfully] Prestito Personale [long pause] [shouting powerfully] Danza Macabra [long pause] [shouting powerfully] Anta che Sbatte [long pause] [shouting] Ti do una mano! [long pause] [shouting] Balliamo! [long pause] [spooky skeleton, Italian accent] [in pain] La costola! [long pause] [angry] Mi sono smontato! [long pause] [in pain] Crac! [long pause] [in pain] Non ho pelle per questo! [long pause] [groaning] Oh! [long pause] [spooky skeleton, Italian accent] [screaming battle cry] Tutto lo Scheletro [long pause] [screaming triumphantly] Ossa, a rapporto! [long pause] [spooky skeleton, Italian accent] [smug] Niente di personale: sono solo ossa. [long pause] [laughing] A pelle mi eri antipatico. [long pause] [proud] Torno nell’armadio. [long pause] [spooky skeleton, Italian accent] [exhausted, weak] Riposo... in pace... [long pause] [dying voice] Chiudete... l'armadio... [long pause] [spooky skeleton, Italian accent] [proudly announcing] Don Costola",
+"voice_type": "preset",
+"voice_id": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+}
+]
+}
+},
+{
+"index": 36,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "piumino battute",
+"dialogue": [
+{
+"text": "[huge gentle yeti, Italian accent] [shouting] Uh! [long pause] [shouting] Neve! [long pause] [shouting] Bum! [long pause] [shouting] Freddo! [long pause] [shouting] Pesto! [long pause] [huge gentle yeti, Italian accent] [shouting powerfully] Palla di Neve [long pause] [shouting powerfully] Valanga Personale [long pause] [shouting powerfully] Orme Giganti [long pause] [shouting] Valanga in arrivo! [long pause] [shouting] Abbraccio! [long pause] [huge gentle yeti, Italian accent] [in pain] Uuh! [long pause] [angry] Il pelo! [long pause] [in pain] Mi fai il solletico! [long pause] [in pain] Oh! [long pause] [groaning] Bua! [long pause] [huge gentle yeti, Italian accent] [screaming battle cry] Bufera Improvvisa [long pause] [screaming triumphantly] Bufera, vieni! [long pause] [huge gentle yeti, Italian accent] [smug] Niente foto, grazie. [long pause] [laughing] Ho lasciato solo un’orma. [long pause] [proud] Fa caldo qui da voi. [long pause] [huge gentle yeti, Italian accent] [exhausted, weak] Mi sciolgo... [long pause] [dying voice] Torno... in montagna... [long pause] [huge gentle yeti, Italian accent] [proudly announcing] Yeti Piumino",
+"voice_type": "preset",
+"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+}
+]
+}
+},
+{
+"index": 37,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "brace battute",
+"dialogue": [
+{
+"text": "[fiery dragon girl, Italian accent] [shouting] Fuoco! [long pause] [shouting] Fsss! [long pause] [shouting] Scotta! [long pause] [shouting] Gira! [long pause] [shouting] Vampa! [long pause] [fiery dragon girl, Italian accent] [shouting powerfully] Ben Cotto [long pause] [shouting powerfully] Colpo di Coda [long pause] [shouting powerfully] Fiammata Dolce [long pause] [shouting] Ti cuocio! [long pause] [shouting] Senti che calore! [long pause] [fiery dragon girl, Italian accent] [in pain] La coda! [long pause] [angry] Ahi, le squame! [long pause] [in pain] Acqua no! [long pause] [in pain] Mi spengo! [long pause] [groaning] Ehi! [long pause] [fiery dragon girl, Italian accent] [screaming battle cry] Grigliata di Ferragosto [long pause] [screaming triumphantly] Accendete la griglia! [long pause] [fiery dragon girl, Italian accent] [smug] Al sangue o ben cotto? [long pause] [laughing] Il carbone lo porto io. [long pause] [proud] Assaggia, scotta. [long pause] [fiery dragon girl, Italian accent] [exhausted, weak] Solo... cenere... [long pause] [dying voice] Fumo... [long pause] [fiery dragon girl, Italian accent] [proudly announcing] Draghetta Brace",
+"voice_type": "preset",
+"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+}
+]
+}
+},
+{
+"index": 38,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tentacoli battute",
+"dialogue": [
+{
+"text": "[bubbling pedantic professor, Italian accent] [shouting] Primo! [long pause] [shouting] Secondo! [long pause] [shouting] Terzo! [long pause] [shouting] Ergo! [long pause] [shouting] Dunque! [long pause] [bubbling pedantic professor, Italian accent] [shouting powerfully] Teoria delle Bolle [long pause] [shouting powerfully] Otto Argomenti [long pause] [shouting powerfully] Ventosa [long pause] [shouting] Prenda appunti! [long pause] [shouting] Lo dimostro! [long pause] [bubbling pedantic professor, Italian accent] [in pain] Blub! [long pause] [angry] Ahi, un tentacolo! [long pause] [in pain] Errore! [long pause] [in pain] Che ignoranza! [long pause] [groaning] L'inchiostro! [long pause] [bubbling pedantic professor, Italian accent] [screaming battle cry] Lezione a Otto Mani [long pause] [screaming triumphantly] Lezione magistrale! [long pause] [bubbling pedantic professor, Italian accent] [smug] Come volevasi dimostrare. [long pause] [laughing] Interrogato, insufficiente. [long pause] [proud] Ho otto ragioni, tu zero. [long pause] [bubbling pedantic professor, Italian accent] [exhausted, weak] Lezione... finita... [long pause] [dying voice] Mi contraddico... [long pause] [bubbling pedantic professor, Italian accent] [proudly announcing] Professor Tentacoli!",
+"voice_type": "preset",
+"voice_id": "30fc8796-ceb6-4a66-b3a7-4a145ef7f346"
+}
+]
+}
+}
+],
+[
+{
+"index": 39,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "direttore battute",
+"dialogue": [
+{
+"text": "[menacing powerful boss, Italian accent] [shouting] Titolo! [long pause] [shouting] Taglia! [long pause] [shouting] Riscrivi! [long pause] [shouting] Stampa! [long pause] [shouting] Licenziato! [long pause] [menacing powerful boss, Italian accent] [shouting powerfully] Edizione Straordinaria [long pause] [shouting powerfully] Titolo a Nove Colonne [long pause] [shouting powerfully] In Stampa! [long pause] [shouting] In prima pagina! [long pause] [shouting] Voglio il sangue, in rosso! [long pause] [menacing powerful boss, Italian accent] [in pain] Censura! [long pause] [angry] Ahi! [long pause] [in pain] Smentisco! [long pause] [in pain] Chi ha scritto questo? [long pause] [groaning] Il sigaro! [long pause] [menacing powerful boss, Italian accent] [screaming battle cry] Fermate le Rotative [long pause] [screaming triumphantly] Fermate tutto! [long pause] [menacing powerful boss, Italian accent] [smug] Titolo: «Umiliato». Corpo 120. [long pause] [laughing] La notizia la faccio io. [long pause] [proud] Domani ti hanno già dimenticato. [long pause] [menacing powerful boss, Italian accent] [exhausted, weak] Edizione... chiusa... [long pause] [dying voice] Necrologio... a pagina due... [long pause] [menacing powerful boss, Italian accent] [proudly announcing] Il Direttore",
+"voice_type": "preset",
+"voice_id": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+}
+]
+}
+},
+{
+"index": 40,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m1 battute",
+"dialogue": [
+{
+"text": "[fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "dc1c0a41-53cd-53af-aec5-ab637840505f"
+}
+]
+}
+},
+{
+"index": 41,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m2 battute",
+"dialogue": [
+{
+"text": "[fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "6b528d43-c056-4a2f-9d82-1591a7ba13b0"
+}
+]
+}
+},
+{
+"index": 42,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m3 battute",
+"dialogue": [
+{
+"text": "[young fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [young fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [young fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [young fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [young fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [young fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+}
+]
+}
+},
+{
+"index": 43,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m4 battute",
+"dialogue": [
+{
+"text": "[deep voiced fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [deep voiced fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [deep voiced fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [deep voiced fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [deep voiced fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [deep voiced fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "f1e8226e-2248-4d5f-b43c-0a79e9949dbf"
+}
+]
+}
+},
+{
+"index": 44,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f1 battute",
+"dialogue": [
+{
+"text": "[female fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [female fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [female fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [female fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [female fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [female fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "ca83ca7f-c186-493d-bd69-0d765fa861b2"
+}
+]
+}
+}
+],
+[
+{
+"index": 45,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f2 battute",
+"dialogue": [
+{
+"text": "[female fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [female fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [female fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [female fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [female fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [female fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "d081b915-6623-4a44-bacf-80d0f1c90a03"
+}
+]
+}
+},
+{
+"index": 46,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f3 battute",
+"dialogue": [
+{
+"text": "[young female fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [young female fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [young female fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [young female fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [young female fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [young female fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "41023a48-71ab-478a-bea7-c7b5a78f6b36"
+}
+]
+}
+},
+{
+"index": 47,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f4 battute",
+"dialogue": [
+{
+"text": "[stern female fighter, Italian accent] [shouting] Hop! [long pause] [shouting] Tiè! [long pause] [shouting] Prendi! [long pause] [shouting] Toh! [long pause] [shouting] Ecco! [long pause] [stern female fighter, Italian accent] [shouting powerfully] Prendi questa! [long pause] [shouting powerfully] Adesso basta! [long pause] [shouting powerfully] Eccoti servito! [long pause] [shouting] Questa è per te! [long pause] [shouting] Guarda qua! [long pause] [stern female fighter, Italian accent] [in pain] Ahi! [long pause] [angry] Ohi! [long pause] [in pain] Uff! [long pause] [in pain] Ehi! [long pause] [groaning] Che botta! [long pause] [stern female fighter, Italian accent] [screaming battle cry] Ora si fa sul serio! [long pause] [screaming triumphantly] Tutto o niente! [long pause] [stern female fighter, Italian accent] [smug] Ho vinto io! [long pause] [laughing] Facile, facile! [long pause] [proud] Alla prossima! [long pause] [stern female fighter, Italian accent] [exhausted, weak] Basta... basta... [long pause] [dying voice] Non ci credo...",
+"voice_type": "preset",
+"voice_id": "3811e986-0891-47cf-a1f5-78a1d62a547a"
+}
+]
+}
+},
+{
+"index": 51,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bruno versi",
+"dialogue": [
+{
+"text": "[gruff action stuntman, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [gruff action stuntman, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [gruff action stuntman, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [gruff action stuntman, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [gruff action stuntman, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [gruff action stuntman, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [gruff action stuntman, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "195e386a-cb61-5c1b-a53b-0e2f0669c408"
+}
+]
+}
+},
+{
+"index": 52,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "poltroni versi",
+"dialogue": [
+{
+"text": "[pompous old politician, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [pompous old politician, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [pompous old politician, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [pompous old politician, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [pompous old politician, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [pompous old politician, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [pompous old politician, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "573e5163-59b3-4926-aab1-951ef2985f81"
+}
+]
+}
+},
+{
+"index": 53,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "kevin versi",
+"dialogue": [
+{
+"text": "[hyper young influencer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [hyper young influencer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [hyper young influencer, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [hyper young influencer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [hyper young influencer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [hyper young influencer, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [hyper young influencer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "bd072316-f77c-588b-b6e5-e46b9b03d008"
+}
+]
+}
+}
+],
+[
+{
+"index": 54,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "furio versi",
+"dialogue": [
+{
+"text": "[furious chef, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [furious chef, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [furious chef, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [furious chef, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [furious chef, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [furious chef, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [furious chef, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "d603a8cd-3fe1-55e0-9245-617a2589131e"
+}
+]
+}
+},
+{
+"index": 55,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nives versi",
+"dialogue": [
+{
+"text": "[dramatic weather presenter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [dramatic weather presenter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [dramatic weather presenter, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [dramatic weather presenter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [dramatic weather presenter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [dramatic weather presenter, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [dramatic weather presenter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "3c2b83c0-2e0a-5ae8-998a-a5fe71b7eccd"
+}
+]
+}
+},
+{
+"index": 56,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "rombo versi",
+"dialogue": [
+{
+"text": "[deep voiced rapper, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [deep voiced rapper, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [deep voiced rapper, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [deep voiced rapper, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [deep voiced rapper, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [deep voiced rapper, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [deep voiced rapper, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "8911390e-4b59-459b-ba84-19010917e1df"
+}
+]
+}
+},
+{
+"index": 57,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ada versi",
+"dialogue": [
+{
+"text": "[stern minister, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [stern minister, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [stern minister, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [stern minister, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [stern minister, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [stern minister, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [stern minister, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "0c51919f-0756-5f8d-8169-026a339d8fd7"
+}
+]
+}
+},
+{
+"index": 58,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tonino versi",
+"dialogue": [
+{
+"text": "[excited football player, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [excited football player, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [excited football player, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [excited football player, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [excited football player, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [excited football player, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [excited football player, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "b847bc29-f184-583a-8ad9-d1f1e16d1a60"
+}
+]
+}
+},
+{
+"index": 59,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cavillo versi",
+"dialogue": [
+{
+"text": "[smug lawyer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [smug lawyer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [smug lawyer, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [smug lawyer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [smug lawyer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [smug lawyer, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [smug lawyer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "d9d5c263-f84e-4752-97b5-3750fcc6fd2f"
+}
+]
+}
+}
+],
+[
+{
+"index": 60,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lola versi",
+"dialogue": [
+{
+"text": "[bubbly pop star, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [bubbly pop star, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [bubbly pop star, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [bubbly pop star, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [bubbly pop star, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [bubbly pop star, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [bubbly pop star, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "f6448975-768e-4327-b932-1b7c973d58e9"
+}
+]
+}
+},
+{
+"index": 61,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "teresa versi",
+"dialogue": [
+{
+"text": "[feisty old grandmother, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [feisty old grandmother, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [feisty old grandmother, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [feisty old grandmother, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [feisty old grandmother, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [feisty old grandmother, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [feisty old grandmother, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "fa64fba4-ad02-405e-99d0-1f085d87c706"
+}
+]
+}
+},
+{
+"index": 62,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ercole versi",
+"dialogue": [
+{
+"text": "[macho bodybuilder, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [macho bodybuilder, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [macho bodybuilder, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [macho bodybuilder, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [macho bodybuilder, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [macho bodybuilder, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [macho bodybuilder, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "6f98d3dd-324f-4845-8c28-c1d1647a06cd"
+}
+]
+}
+},
+{
+"index": 63,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "pixel versi",
+"dialogue": [
+{
+"text": "[excited gamer girl, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [excited gamer girl, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [excited gamer girl, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [excited gamer girl, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [excited gamer girl, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [excited gamer girl, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [excited gamer girl, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "0178ef57-ada4-43d9-992b-8d9221045bb4"
+}
+]
+}
+},
+{
+"index": 64,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "bislacco versi",
+"dialogue": [
+{
+"text": "[theatrical magician, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [theatrical magician, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [theatrical magician, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [theatrical magician, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [theatrical magician, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [theatrical magician, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [theatrical magician, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "ef70cc83-3015-4bad-9359-0ea968c43ec0"
+}
+]
+}
+},
+{
+"index": 65,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ringo versi",
+"dialogue": [
+{
+"text": "[raspy rock singer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [raspy rock singer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [raspy rock singer, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [raspy rock singer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [raspy rock singer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [raspy rock singer, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [raspy rock singer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "6705e465-7b52-5915-a1d8-b1222885e01d"
+}
+]
+}
+}
+],
+[
+{
+"index": 66,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "galassia versi",
+"dialogue": [
+{
+"text": "[mystic astrologer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [mystic astrologer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [mystic astrologer, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [mystic astrologer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [mystic astrologer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [mystic astrologer, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [mystic astrologer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "ed69c516-92d2-4b30-a967-617737a342e5"
+}
+]
+}
+},
+{
+"index": 67,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gelida versi",
+"dialogue": [
+{
+"text": "[cold haughty countess, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [cold haughty countess, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [cold haughty countess, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [cold haughty countess, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [cold haughty countess, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [cold haughty countess, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [cold haughty countess, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "57ccb351-84d7-54ba-afd4-26b566ca6023"
+}
+]
+}
+},
+{
+"index": 68,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "gino versi",
+"dialogue": [
+{
+"text": "[old retired boxer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [old retired boxer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [old retired boxer, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [old retired boxer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [old retired boxer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [old retired boxer, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [old retired boxer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "ca12fd00-218c-5198-b10c-7d36e768c12c"
+}
+]
+}
+},
+{
+"index": 69,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mattonella versi",
+"dialogue": [
+{
+"text": "[fierce karate master, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [fierce karate master, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [fierce karate master, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [fierce karate master, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [fierce karate master, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [fierce karate master, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [fierce karate master, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "caeba733-3c17-43db-863e-69c7025512cd"
+}
+]
+}
+},
+{
+"index": 70,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "katia versi",
+"dialogue": [
+{
+"text": "[tough construction foreman woman, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [tough construction foreman woman, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [tough construction foreman woman, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [tough construction foreman woman, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [tough construction foreman woman, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [tough construction foreman woman, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [tough construction foreman woman, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "b57b22a0-f287-405b-bc82-6f08f5e6bb1f"
+}
+]
+}
+},
+{
+"index": 71,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "nevio versi",
+"dialogue": [
+{
+"text": "[energetic skier, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [energetic skier, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [energetic skier, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [energetic skier, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [energetic skier, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [energetic skier, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [energetic skier, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "e18664a7-ee4f-5273-acf8-533eb24cd366"
+}
+]
+}
+}
+],
+[
+{
+"index": 72,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "cerotti versi",
+"dialogue": [
+{
+"text": "[brisk doctor, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [brisk doctor, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [brisk doctor, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [brisk doctor, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [brisk doctor, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [brisk doctor, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [brisk doctor, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "984ddbed-83d3-5388-84ce-02fe6c24befa"
+}
+]
+}
+},
+{
+"index": 73,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tex versi",
+"dialogue": [
+{
+"text": "[slow western sheriff, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [slow western sheriff, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [slow western sheriff, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [slow western sheriff, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [slow western sheriff, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [slow western sheriff, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [slow western sheriff, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "c2acff45-84b2-4974-892d-89fa2d4e5598"
+}
+]
+}
+},
+{
+"index": 74,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "wanda versi",
+"dialogue": [
+{
+"text": "[passionate dancer, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [passionate dancer, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [passionate dancer, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [passionate dancer, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [passionate dancer, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [passionate dancer, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [passionate dancer, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "75e72cd5-011b-4130-a474-e8b1ab341f04"
+}
+]
+}
+},
+{
+"index": 75,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "ciro versi",
+"dialogue": [
+{
+"text": "[frantic reporter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [frantic reporter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [frantic reporter, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [frantic reporter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [frantic reporter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [frantic reporter, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [frantic reporter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "a7b8abe9-47f1-553e-a9df-87945a7e5bc8"
+}
+]
+}
+},
+{
+"index": 76,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "greta versi",
+"dialogue": [
+{
+"text": "[bored sarcastic critic, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [bored sarcastic critic, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [bored sarcastic critic, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [bored sarcastic critic, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [bored sarcastic critic, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [bored sarcastic critic, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [bored sarcastic critic, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "c3204739-4084-41a3-9dc5-c805b307ec18"
+}
+]
+}
+},
+{
+"index": 77,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "remo versi",
+"dialogue": [
+{
+"text": "[old fisherman, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [old fisherman, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [old fisherman, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [old fisherman, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [old fisherman, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [old fisherman, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [old fisherman, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "e2a2d2e6-9ed2-59cd-82af-feaa27f8a678"
+}
+]
+}
+}
+],
+[
+{
+"index": 78,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zoe versi",
+"dialogue": [
+{
+"text": "[club dj, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [club dj, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [club dj, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [club dj, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [club dj, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [club dj, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [club dj, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "bb9db352-f345-59f3-90b3-fa9432bcff91"
+}
+]
+}
+},
+{
+"index": 79,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "lavastov versi",
+"dialogue": [
+{
+"text": "[flat monotone robot, Italian accent] [short fighting grunt] Bip! [long pause] [short fighting grunt] Bzz! [long pause] [short fighting grunt] Clac! [long pause] [short fighting grunt] Tic! [long pause] [short fighting grunt] Bop! [long pause] [flat monotone robot, Italian accent] [loud attack yell] Biiiip! [long pause] [loud attack yell] Bzzzzzt! [long pause] [loud attack yell] Vruuuum! [long pause] [loud attack yell] Zuuuup! [long pause] [loud attack yell] Clang! [long pause] [flat monotone robot, Italian accent] [cries out in pain] Bzzt! [long pause] [cries out in pain] Errr! [long pause] [cries out in pain] Clonk! [long pause] [cries out in pain] Bip bip! [long pause] [flat monotone robot, Italian accent] [screaming long battle cry] Biiiiiiiiip! [long pause] [screaming long battle cry] Vruuuuuuuum! [long pause] [flat monotone robot, Italian accent] [laughs] Bip bip bip! [long pause] [chuckles] Ah. Ah. Ah. [long pause] [cheering] Ding dong! [long pause] [flat monotone robot, Italian accent] [long dying groan] Biiiuuuu... [long pause] [weak groan] Bzzz... [long pause] [flat monotone robot, Italian accent] [confident hum] Bip!",
+"voice_type": "preset",
+"voice_id": "27c04473-84a9-4b60-a41f-c8e8458bd4f1"
+}
+]
+}
+},
+{
+"index": 80,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "zorp versi",
+"dialogue": [
+{
+"text": "[weird squeaky alien, Italian accent] [short fighting grunt] Zi! [long pause] [short fighting grunt] Blip! [long pause] [short fighting grunt] Zop! [long pause] [short fighting grunt] Wii! [long pause] [short fighting grunt] Bla! [long pause] [weird squeaky alien, Italian accent] [loud attack yell] Zwiiiio! [long pause] [loud attack yell] Blibliblaaa! [long pause] [loud attack yell] Wuuuuiii! [long pause] [loud attack yell] Zoooorp! [long pause] [loud attack yell] Wiiiiah! [long pause] [weird squeaky alien, Italian accent] [cries out in pain] Iih! [long pause] [cries out in pain] Blo! [long pause] [cries out in pain] Wuuh! [long pause] [cries out in pain] Zork! [long pause] [weird squeaky alien, Italian accent] [screaming long battle cry] Zoooooorp! [long pause] [screaming long battle cry] Wuuuuuuiiiii! [long pause] [weird squeaky alien, Italian accent] [laughs] Blih blih blih! [long pause] [chuckles] Zihihihi! [long pause] [cheering] Wiiii! [long pause] [weird squeaky alien, Italian accent] [long dying groan] Zooorp... [long pause] [weak groan] Bluuu... [long pause] [weird squeaky alien, Italian accent] [confident hum] Zorp!",
+"voice_type": "preset",
+"voice_id": "e6f9b893-51b1-51d3-afe9-9e0482cb7ac1"
+}
+]
+}
+},
+{
+"index": 81,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mascella versi",
+"dialogue": [
+{
+"text": "[sly cat, Italian accent] [short fighting grunt] Mao! [long pause] [short fighting grunt] Mrau! [long pause] [short fighting grunt] Pfff! [long pause] [short fighting grunt] Miao! [long pause] [short fighting grunt] Mr! [long pause] [sly cat, Italian accent] [loud attack yell] Miaaaao! [long pause] [loud attack yell] Mraaaau! [long pause] [loud attack yell] Miaaaauuu! [long pause] [loud attack yell] Grrraaau! [long pause] [loud attack yell] Maaaao! [long pause] [sly cat, Italian accent] [cries out in pain] Mau! [long pause] [cries out in pain] Miai! [long pause] [cries out in pain] Mrrau! [long pause] [cries out in pain] Pfff! [long pause] [sly cat, Italian accent] [screaming long battle cry] Miaaaaaaooooo! [long pause] [screaming long battle cry] Mraaaaaaauuuu! [long pause] [sly cat, Italian accent] [laughs] Purrr purrr! [long pause] [chuckles] Mieheheh! [long pause] [cheering] Mrrrow! [long pause] [sly cat, Italian accent] [long dying groan] Miaaaaoo... [long pause] [weak groan] Mauuu... [long pause] [sly cat, Italian accent] [confident hum] Miao!",
+"voice_type": "preset",
+"voice_id": "b9c5c5db-4eb7-468a-a0b7-d06423af0335"
+}
+]
+}
+},
+{
+"index": 82,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "mannaggia versi",
+"dialogue": [
+{
+"text": "[growling werewolf, Italian accent] [short fighting grunt] Grr! [long pause] [short fighting grunt] Rau! [long pause] [short fighting grunt] Arf! [long pause] [short fighting grunt] Wof! [long pause] [short fighting grunt] Grah! [long pause] [growling werewolf, Italian accent] [loud attack yell] Graaaah! [long pause] [loud attack yell] Rauuuuh! [long pause] [loud attack yell] Auuuuu! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Grrraaau! [long pause] [growling werewolf, Italian accent] [cries out in pain] Cai! [long pause] [cries out in pain] Arf! [long pause] [cries out in pain] Cai cai! [long pause] [cries out in pain] Uuh! [long pause] [growling werewolf, Italian accent] [screaming long battle cry] Auuuuuuuuuuu! [long pause] [screaming long battle cry] Grrraaaaaaah! [long pause] [growling werewolf, Italian accent] [laughs] Auuu auuu! [long pause] [chuckles] Arf arf arf! [long pause] [cheering] Eheheh! [long pause] [growling werewolf, Italian accent] [long dying groan] Caaaiii... [long pause] [weak groan] Uuuuuh... [long pause] [growling werewolf, Italian accent] [confident hum] Grrrr!",
+"voice_type": "preset",
+"voice_id": "e5666b9c-99a2-4fac-8b4e-abee078b186d"
+}
+]
+}
+},
+{
+"index": 83,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "costola versi",
+"dialogue": [
+{
+"text": "[spooky skeleton, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [spooky skeleton, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [spooky skeleton, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [spooky skeleton, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [spooky skeleton, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [spooky skeleton, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [spooky skeleton, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "d8ba9f14-8a24-44db-932b-99e16c45bd32"
+}
+]
+}
+}
+],
+[
+{
+"index": 84,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "piumino versi",
+"dialogue": [
+{
+"text": "[huge gentle yeti, Italian accent] [short fighting grunt] Uh! [long pause] [short fighting grunt] Muh! [long pause] [short fighting grunt] Ohr! [long pause] [short fighting grunt] Brr! [long pause] [short fighting grunt] Uah! [long pause] [huge gentle yeti, Italian accent] [loud attack yell] Uaaaargh! [long pause] [loud attack yell] Bruuuuh! [long pause] [loud attack yell] Roooooh! [long pause] [loud attack yell] Uuuuurgh! [long pause] [loud attack yell] Maaaaah! [long pause] [huge gentle yeti, Italian accent] [cries out in pain] Uuh! [long pause] [cries out in pain] Ohu! [long pause] [cries out in pain] Muuh! [long pause] [cries out in pain] Uoh! [long pause] [huge gentle yeti, Italian accent] [screaming long battle cry] Uaaaaaaaargh! [long pause] [screaming long battle cry] Roooooooooh! [long pause] [huge gentle yeti, Italian accent] [laughs] Uh uh uh! [long pause] [chuckles] Oh oh oh! [long pause] [cheering] Uaaah! [long pause] [huge gentle yeti, Italian accent] [long dying groan] Uuuuuh... [long pause] [weak groan] Ohhhh... [long pause] [huge gentle yeti, Italian accent] [confident hum] Uh!",
+"voice_type": "preset",
+"voice_id": "563f728c-e249-5a85-97ab-8461e8c09da6"
+}
+]
+}
+},
+{
+"index": 85,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "brace versi",
+"dialogue": [
+{
+"text": "[fiery dragon girl, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [fiery dragon girl, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [fiery dragon girl, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [fiery dragon girl, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [fiery dragon girl, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [fiery dragon girl, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [fiery dragon girl, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "1c3a4775-9afb-52c1-a2bf-b6543231a9a1"
+}
+]
+}
+},
+{
+"index": 86,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "tentacoli versi",
+"dialogue": [
+{
+"text": "[bubbling pedantic professor, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [bubbling pedantic professor, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [bubbling pedantic professor, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [bubbling pedantic professor, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [bubbling pedantic professor, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [bubbling pedantic professor, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [bubbling pedantic professor, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "30fc8796-ceb6-4a66-b3a7-4a145ef7f346"
+}
+]
+}
+},
+{
+"index": 87,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "direttore versi",
+"dialogue": [
+{
+"text": "[menacing powerful boss, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [menacing powerful boss, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [menacing powerful boss, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [menacing powerful boss, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [menacing powerful boss, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [menacing powerful boss, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [menacing powerful boss, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "dc382508-c8bd-443c-8cb2-46e57b8d2e6f"
+}
+]
+}
+},
+{
+"index": 88,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m1 versi",
+"dialogue": [
+{
+"text": "[fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [fighter, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [fighter, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "dc1c0a41-53cd-53af-aec5-ab637840505f"
+}
+]
+}
+},
+{
+"index": 89,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m2 versi",
+"dialogue": [
+{
+"text": "[fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [fighter, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [fighter, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "6b528d43-c056-4a2f-9d82-1591a7ba13b0"
+}
+]
+}
+}
+],
+[
+{
+"index": 90,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m3 versi",
+"dialogue": [
+{
+"text": "[young fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [young fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [young fighter, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [young fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [young fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [young fighter, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [young fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "76fe86d8-bf3a-5ed8-ba52-f793b29cf71f"
+}
+]
+}
+},
+{
+"index": 91,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "m4 versi",
+"dialogue": [
+{
+"text": "[deep voiced fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Hyah! [long pause] [short fighting grunt] Eh! [long pause] [deep voiced fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Uaaaah! [long pause] [loud attack yell] Raaaah! [long pause] [loud attack yell] Hoooop! [long pause] [deep voiced fighter, Italian accent] [cries out in pain] Uff! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Ugh! [long pause] [cries out in pain] Ohh! [long pause] [deep voiced fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Uooooooh! [long pause] [deep voiced fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Eheheh! [long pause] [cheering] Uhuuu! [long pause] [deep voiced fighter, Italian accent] [long dying groan] Aaaargh... [long pause] [weak groan] Ohhhh... [long pause] [deep voiced fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "f1e8226e-2248-4d5f-b43c-0a79e9949dbf"
+}
+]
+}
+},
+{
+"index": 92,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f1 versi",
+"dialogue": [
+{
+"text": "[female fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [female fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [female fighter, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [female fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [female fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [female fighter, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [female fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "ca83ca7f-c186-493d-bd69-0d765fa861b2"
+}
+]
+}
+},
+{
+"index": 93,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f2 versi",
+"dialogue": [
+{
+"text": "[female fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [female fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [female fighter, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [female fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [female fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [female fighter, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [female fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "d081b915-6623-4a44-bacf-80d0f1c90a03"
+}
+]
+}
+},
+{
+"index": 94,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f3 versi",
+"dialogue": [
+{
+"text": "[young female fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [young female fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [young female fighter, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [young female fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [young female fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [young female fighter, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [young female fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "41023a48-71ab-478a-bea7-c7b5a78f6b36"
+}
+]
+}
+},
+{
+"index": 95,
+"params": {
+"model": "elevenlabs_v4",
+"prompt": "f4 versi",
+"dialogue": [
+{
+"text": "[stern female fighter, Italian accent] [short fighting grunt] Hah! [long pause] [short fighting grunt] Hop! [long pause] [short fighting grunt] Tah! [long pause] [short fighting grunt] Iah! [long pause] [short fighting grunt] Eh! [long pause] [stern female fighter, Italian accent] [loud attack yell] Haaaah! [long pause] [loud attack yell] Yaaaah! [long pause] [loud attack yell] Kiaaai! [long pause] [loud attack yell] Uaaah! [long pause] [loud attack yell] Iiiaaah! [long pause] [stern female fighter, Italian accent] [cries out in pain] Ah! [long pause] [cries out in pain] Ahi! [long pause] [cries out in pain] Uh! [long pause] [cries out in pain] Ohh! [long pause] [stern female fighter, Italian accent] [screaming long battle cry] Aaaaaaaah! [long pause] [screaming long battle cry] Iaaaaaaah! [long pause] [stern female fighter, Italian accent] [laughs] Ahahahah! [long pause] [chuckles] Ihihih! [long pause] [cheering] Uhuuu! [long pause] [stern female fighter, Italian accent] [long dying groan] Aaaah... [long pause] [weak groan] Ohhhh... [long pause] [stern female fighter, Italian accent] [confident hum] Mh-hm!",
+"voice_type": "preset",
+"voice_id": "3811e986-0891-47cf-a1f5-78a1d62a547a"
+}
+]
+}
+}
+]
+]
+}
