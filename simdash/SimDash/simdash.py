@@ -640,18 +640,23 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Connection", "keep-alive")
         self.end_headers()
-        last = -1
+        last, sent = -1, 0.0
         hz = max(5, min(60, int(CONFIG.get("hz", 30))))
         me = object()
+        try:   # un tablet sparito senza chiudere (WiFi in standby) non deve bloccare questo collegamento per sempre
+            self.connection.settimeout(20)
+        except OSError:
+            pass
         with clients_lock:
             CLIENTS[me] = self.client_address[0]
         try:
             while True:
                 with state_lock:
                     v = STATE_VERSION[0]
-                    data = json.dumps(STATE, ensure_ascii=False) if v != last else None
+                    # dati nuovi, oppure almeno uno al secondo: così la pagina sa che il collegamento è vivo
+                    data = json.dumps(STATE, ensure_ascii=False) if (v != last or time.time() - sent > 1.0) else None
                 if data:
-                    last = v
+                    last, sent = v, time.time()
                     self.wfile.write(("data: " + data + "\n\n").encode("utf-8"))
                     self.wfile.flush()
                 time.sleep(1.0 / hz)

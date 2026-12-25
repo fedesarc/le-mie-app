@@ -1296,13 +1296,32 @@ function onState(st){
   if(CFG && !editing) refreshScreen(false);
 }
 function frame(){ if(CFG && screenId){ if(view==="dash") updateAll(); else if(view==="tele") drawTele(); else drawData(); } requestAnimationFrame(frame); }
+// collegamento con il PC: si riapre da solo. Safari, se il PC non risponde anche solo per un attimo
+// (SimDash che si aggiorna e riparte, WiFi che si riaggancia, iPad in standby), chiude il collegamento
+// e non riprova più: qui un controllo ogni secondo lo riapre finché il PC non risponde di nuovo.
+let ES=null, lastMsg=0, lastTry=0, lostAt=0;
 function connect(){
-  const es=new EventSource("/stream");
-  es.onmessage=e=>{ try{ onState(JSON.parse(e.data)); }catch(err){ console.error(err); } };
-  es.onerror=()=>{ $("dot").classList.remove("on"); $("carname").textContent="PC non raggiungibile, riprovo…"; };
+  lastTry=Date.now();
+  if(ES){ try{ ES.close(); }catch(e){} }
+  const es=ES=new EventSource("/stream");
+  es.onmessage=e=>{ if(es!==ES) return; lastMsg=Date.now();
+    if(lostAt){ const long=Date.now()-lostAt>3000; lostAt=0; if(long) loadConfig().then(()=>refreshScreen(true)).catch(()=>{}); }
+    try{ onState(JSON.parse(e.data)); }catch(err){ console.error(err); } };
+  es.onerror=()=>{ if(es!==ES) return; if(!lostAt) lostAt=Date.now(); $("dot").classList.remove("on"); $("carname").textContent="PC non raggiungibile, riprovo…"; };
 }
+function linkCheck(force){
+  const quiet=Date.now()-lastMsg>3500, closed=!ES||ES.readyState===2;
+  if((force||quiet||closed) && Date.now()-lastTry>2500){ if(!lostAt) lostAt=Date.now(); connect(); }
+}
+setInterval(()=>linkCheck(false),1000);
+["online","pageshow","focus"].forEach(ev=>window.addEventListener(ev,()=>linkCheck(true)));
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) linkCheck(true); });
 function loadConfig(){
-  return fetch("/config").then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
+  return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
 }
 applyMode();
-loadConfig().then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); });
+function start(){   // se il PC non risponde all'apertura della pagina, riprovo finché non risponde
+  loadConfig().then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); })
+    .catch(()=>{ $("carname").textContent="PC non raggiungibile, riprovo…"; setTimeout(start,2000); });
+}
+start();
