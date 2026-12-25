@@ -56,7 +56,7 @@ const BRACCIA={
  alto:(s,c)=>[86,-222+s*8,-74,-214-s*8],redini:(s,c)=>[76,-160+s*14,58,-150+s*14],funambolo:(s,c)=>[92,-186+s*26,-90,-186-s*26],spada:(s,c)=>[88+c*7,-176,-58,-214+s*6],nuoto:(s,c)=>[92,-176+s*26,-52,-140-s*26],
  schiena:(s,c)=>[66-s*8,-134,-46,-124],karate:(s,c)=>[84-s*10,-168,22+s*20,-142],belva:(s,c)=>[86-s*46,-56-Math.max(0,c)*30,48+s*46,-56-Math.max(0,-c)*30],chele:(s,c)=>[80+c*6,-208,-66-c*6,-208],saluta:(s,c)=>[64+s*9,-224,-34+s*24,-124]
 };
-const passoOf=c=>PASSI[movOf(c).walk]||PASSI.deciso,strideOf=c=>passoOf(c).s;
+const passoOf=c=>PASSI[movOf(c).walk]||PASSI.deciso,/* falcata: chi va a passettini li allunga un poco, altrimenti a questa velocità sembra che tremi */strideOf=c=>1.3+(passoOf(c).s-.56)*.5;
 const ACCOVACCI={
  base:P.crouch,ginocchio:[-6,-58,.18,8,4,0,60,-128,20,-104,46,0,-46,0,0],belva:[-12,-56,.72,20,12,-.34,74,-18,34,-22,34,0,-50,0,0],palla:[-4,-54,.5,10,10,.1,34,-94,18,-84,26,0,-24,0,0],
  sumo:[0,-54,.1,4,5,0,58,-74,-46,-74,66,0,-66,0,0],ragno:[-10,-50,.02,8,6,0,88,-110,-62,-150,84,0,-32,0,0],inchino:[-10,-64,.5,10,8,.1,60,-150,-52,-124,36,0,-44,0,0],rana:[0,-50,.34,10,6,-.16,20,-12,-6,-12,54,0,-54,0,0]
@@ -243,7 +243,7 @@ const MOV_CASA={
  lavastov:'robot robot palla soldato croce vite duemani sopra siluro razzo trottola testa 3 3 scia scivolo calmo mogio discesa | cross testata dritto mulo cintura',
  zorp:'fluttua fluttua ragno spettro palmo braccia dito vortice siluro razzo ruota trapano 3 2 fluttuo spavento molla seduto discesa | pinza spinta laterale saltato fluttua',
  mascella:'belva furtivo belva capriola schiena saltello basso sotto rotola calcio artigli falco 2 1 rotola flic reni offeso caduta | colpetto artiglio ginocchio balzo ombra',
- mannaggia:'belva quattro belva volo spalla barcolla urlo spalle zampata cornata artigli panzata 2 3 quattro salto belva ginocchia urlo | gomito artiglio pestone doppiapedata ruggito',
+ mannaggia:'belva quattro belva volo spalla barcolla urlo spalle zampata cornata artigli panzata 2 3 slancio salto belva ginocchia urlo | gomito artiglio pestone doppiapedata ruggito',
  costola:'pendolo trascina ragno spettro lama vite piroetta vortice mulinello doppio verticale testa 1 2 scia spavento molla disperato stiracchio | frusta ventaglio falce cancan zombi',
  piumino:'gorilla pesante sumo rana testa piegato alto spalle doppio ginocchio mulino panzata 0 3 slancio scivolo ginocchio affanno urlo | sberla martello pestone ascia ruggito',
  brace:'spavaldo papera sumo rana ginocchio saltello urlo gancio ariete cornata artigli sedere 3 0 balzo salto calmo ginocchia sfida | colpetto pancia tacco tiro assaggio',
@@ -257,8 +257,8 @@ function movOf(c){const casa=CASA[c.id];if(casa)return casa;const key=(c.style||
 {const s0=schoolOf,w0=winOf;hitDi=(c,mv)=>HITS[CASA[c.id]?.h?.[mv]||s0(c)[mv]];vinceDi=c=>WINS[CASA[c.id]?.win]||w0(c)}
 var hitDi,vinceDi;
 idlePose=function(f,time){const G=GUARDIE[movOf(f.c).idle]||GUARDIE.pugile;let a=time*G[0]+(f.i||0)*2;if(G[5])a=Math.round(a/.8)*.8;const p=osc(G[1],a,G[2],G[3]);p[11]=Math.min(0,p[11]);p[13]=Math.min(0,p[13]);return p};
-walkPose=function(f,time,ph,fwd){const G=passoOf(f.c),a=ph*TAU,h=(fwd?STRIDE*.58:STRIDE*.5)*G.s,l=fwd?G.l:G.l*.6,p=P.idle.slice(),s=Math.cos(a),c=Math.sin(a),B4=(BRACCIA[G.a]||BRACCIA.guardia)(fwd?s:s*.55,c);
- if(G.fl){const w=Math.sin(time*.08);p[10]=-22+w*4;p[11]=-34-w*6;p[12]=-46;p[13]=-26+w*8;p[1]=-122+w*7;p.fa=[.7,.8]}else{const A=footAt(ph,h,l),C=footAt(ph+.5,h,l);p[10]=A[0]+5;p[11]=A[1];p[12]=C[0]-5;p[13]=C[1];p.fa=[A[2],C[2]];p[1]=-104+(G.y||0)+Math.cos(a*2+.7)*G.b}
+walkPose=function(f,time,ph,fwd){const G=passoOf(f.c),a=ph*TAU,h=(fwd?STRIDE*.58:STRIDE*.5)*strideOf(f.c),l=fwd?G.l:G.l*.6,p=P.idle.slice(),s=Math.cos(a),c=Math.sin(a),B4=(BRACCIA[G.a]||BRACCIA.guardia)(fwd?s:s*.55,c);
+ if(G.fl){const w=Math.sin(time*.08);p[10]=-22+w*4;p[11]=-34-w*6;p[12]=-46;p[13]=-26+w*8;p[1]=-122+w*7;p.fa=[.7,.8]}else{const A=footAt(ph,h,l),C=footAt(ph+.5,h,l);p[10]=A[0]+5;p[11]=A[1];p[12]=C[0]-5;p[13]=C[1];p.fa=[A[2],C[2]];p[1]=-102+(G.y||0)+Math.cos(a*2+.7)*G.b*.55}
  p[0]=-2+c*(G.sw||0)*30;p[2]=G.le*(fwd?1:-.4)+c*(G.sw||0);p[3]=4+p[2]*14;p[4]=Math.cos(a*2)*2;p[5]=c*.035-(G.sw||0)*c*.7-Math.max(0,G.le-.3)*.5;[p[6],p[7],p[8],p[9]]=B4;if(G.a==='robot')p[5]=Math.sign(c)*.08;return p};
 {const vai=(P1,mv)=>typeof P1==='string'?P[P1]:P1,p0=poseOf,ult=(m,t)=>{const o=['slp','shk','shp','slk'][Math.floor(t/5)%4];return o};
 poseOf=function(f,time,ph=0){const t=f.t,c=f.c,m=movOf(c),I=()=>idlePose(f,time);if(c.dummy)return p0(f,time,ph);

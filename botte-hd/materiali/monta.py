@@ -36,7 +36,7 @@ def scrivi(p,a,br):
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',br,p],input=a.astype('f').tobytes(),check=True)
 T={'v':{},'p':{},'e':{}};TS={'v':{},'p':{},'e':{}}  # TS e scorta/: lottatori ancora da creare
 for f in sorted(glob.glob('tagli/*.json'),key=lambda s:int(s[6:-5])):
-    i=int(f[6:-5]);d=json.load(open(f));z,k=d['k'].split('_');sc=i>=150
+    i=int(f[6:-5]);d=json.load(open(f));z,k=d['k'].split('_');sc=False
     if z!='v' and k[0] in'mf' and k[1:].isdigit():continue  # i creati fanno solo versi
     a=carattere(k,sosfilt(HP,rd(f'voci/{i}.mp3')));t=.12;b=[np.zeros(int(.12*SR))];G=[[] for _ in range(7)]
     for g,_,txt,o in d['righe']:

@@ -1,0 +1,370 @@
+{
+"{0}: «{1}»": [
+"{0}: “{1}”",
+"{0}: «{1}»",
+"{0} : « {1} »",
+"{0}: „{1}“",
+"{0}：“{1}”",
+"{0}「{1}」"
+],
+"Arena": [
+"Arena",
+"Escenario",
+"Arène",
+"Arena",
+"场地",
+"ステージ"
+],
+"a sorpresa": [
+"surprise",
+"sorpresa",
+"surprise",
+"Überraschung",
+"随机",
+"おまかせ"
+],
+"a caso": [
+"random",
+"al azar",
+"au hasard",
+"zufällig",
+"随机",
+"ランダム"
+],
+"Scegli {0}": [
+"Choose {0}",
+"Elegir a {0}",
+"Choisir {0}",
+"{0} wählen",
+"选择 {0}",
+"{0}を選ぶ"
+],
+"Lingua del gioco": [
+"Game language",
+"Idioma del juego",
+"Langue du jeu",
+"Spielsprache",
+"游戏语言",
+"ゲームの言語"
+],
+"tastiera": [
+"keyboard",
+"teclado",
+"clavier",
+"Tastatur",
+"键盘",
+"キーボード"
+],
+"Tastiera": [
+"Keyboard",
+"Teclado",
+"Clavier",
+"Tastatur",
+"键盘",
+"キーボード"
+],
+"{0}, nessun altro schermo": [
+"{0}, no other screens",
+"{0}, ninguna otra pantalla",
+"{0}, aucun autre écran",
+"{0}, kein weiterer Bildschirm",
+"{0}，没有其他屏幕",
+"{0}、他の画面なし"
+],
+"{0}, altri schermi collegati": [
+"{0}, other screens connected",
+"{0}, otras pantallas conectadas",
+"{0}, autres écrans connectés",
+"{0}, weitere Bildschirme verbunden",
+"{0}，还连接了其他屏幕",
+"{0}、他の画面も接続中"
+],
+"Il gioco disegna a {0}: {1}": [
+"The game draws at {0}: {1}",
+"El juego dibuja a {0}: {1}",
+"Le jeu affiche en {0} : {1}",
+"Das Spiel zeichnet in {0}: {1}",
+"游戏渲染分辨率 {0}：{1}",
+"描画解像度 {0}：{1}"
+],
+"la risoluzione reale dello schermo": [
+"the screen's real resolution",
+"la resolución real de la pantalla",
+"la résolution réelle de l'écran",
+"die echte Bildschirmauflösung",
+"屏幕的真实分辨率",
+"画面の実解像度"
+],
+"i punti reali della finestra": [
+"the window's real pixels",
+"los píxeles reales de la ventana",
+"les pixels réels de la fenêtre",
+"die echten Pixel des Fensters",
+"窗口的真实像素",
+"ウィンドウの実ピクセル"
+],
+"FAVOREVOLI {0}": [
+"IN FAVOUR {0}",
+"A FAVOR {0}",
+"POUR {0}",
+"DAFÜR {0}",
+"赞成 {0}",
+"賛成 {0}"
+],
+"CONTRARI {0}": [
+"AGAINST {0}",
+"EN CONTRA {0}",
+"CONTRE {0}",
+"DAGEGEN {0}",
+"反对 {0}",
+"反対 {0}"
+],
+"CASSA {0}": [
+"TILL {0}",
+"CAJA {0}",
+"CAISSE {0}",
+"KASSE {0}",
+"收银台 {0}",
+"レジ {0}"
+],
+"giugno 1987": [
+"June 1987",
+"junio de 1987",
+"juin 1987",
+"Juni 1987",
+"1987年6月",
+"1987年6月"
+],
+"{0} fotocamere trovate": [
+"{0} cameras found",
+"{0} cámaras encontradas",
+"{0} caméras trouvées",
+"{0} Kameras gefunden",
+"找到 {0} 个相机",
+"カメラが{0}台見つかりました"
+],
+"Mascella": [
+"Jaw",
+"Mandíbula",
+"Mâchoire",
+"Kiefer",
+"下巴",
+"あご"
+],
+"capelli corti": [
+"short hair",
+"pelo corto",
+"cheveux courts",
+"kurze Haare",
+"短发",
+"短い髪"
+],
+"capelli lunghi": [
+"long hair",
+"pelo largo",
+"cheveux longs",
+"lange Haare",
+"长发",
+"長い髪"
+],
+"capelli voluminosi": [
+"big hair",
+"pelo voluminoso",
+"cheveux volumineux",
+"volle Haare",
+"蓬松头发",
+"ボリュームのある髪"
+],
+"ciuffo alto": [
+"high quiff",
+"tupé alto",
+"houppe haute",
+"hohe Tolle",
+"高耸刘海",
+"高い前髪"
+],
+"testa rasata": [
+"shaved head",
+"cabeza rapada",
+"tête rasée",
+"rasierter Kopf",
+"光头",
+"坊主頭"
+],
+"occhiali da sole": [
+"sunglasses",
+"gafas de sol",
+"lunettes de soleil",
+"Sonnenbrille",
+"墨镜",
+"サングラス"
+],
+"giacca aperta": [
+"open jacket",
+"chaqueta abierta",
+"veste ouverte",
+"offene Jacke",
+"敞开的外套",
+"開いたジャケット"
+],
+"maglia a righe": [
+"striped top",
+"camiseta de rayas",
+"haut rayé",
+"gestreiftes Shirt",
+"条纹上衣",
+"縞のシャツ"
+],
+"abito fuori campo": [
+"clothes out of frame",
+"ropa fuera de plano",
+"vêtements hors champ",
+"Kleidung außerhalb des Bildes",
+"衣服未入镜",
+"服は写真の外"
+],
+"APPROVATO!": [
+"APPROVED!",
+"¡APROBADO!",
+"APPROUVÉ !",
+"GENEHMIGT!",
+"通过！",
+"可決！"
+],
+"A TAVOLA!": [
+"DINNER'S READY!",
+"¡A LA MESA!",
+"À TABLE !",
+"ZU TISCH!",
+"开饭了！",
+"ごはんよ！"
+],
+"GOL!": [
+"GOAL!",
+"¡GOL!",
+"BUT !",
+"TOR!",
+"进球！",
+"ゴール！"
+],
+"CROLLO!": [
+"COLLAPSE!",
+"¡DERRUMBE!",
+"ÉCROULEMENT !",
+"EINSTURZ!",
+"坍塌！",
+"崩落！"
+],
+"ZERO!": [
+"ZERO!",
+"¡CERO!",
+"ZÉRO !",
+"NULL!",
+"零分！",
+"ゼロ！"
+],
+"BUFERA!": [
+"BLIZZARD!",
+"¡VENTISCA!",
+"BLIZZARD !",
+"SCHNEESTURM!",
+"暴雪！",
+"吹雪！"
+],
+"APPROVATA": [
+"APPROVED",
+"APROBADA",
+"APPROUVÉE",
+"GENEHMIGT",
+"通过",
+"可決"
+],
+"Pronti": [
+"Ready",
+"Listos",
+"Prêts",
+"Bereit",
+"已就绪",
+"準備完了"
+],
+"Computer": [
+"Computer",
+"Ordenador",
+"Ordinateur",
+"Computer",
+"电脑",
+"コンピューター"
+],
+"Local Multiplayer": [
+"Local Multiplayer",
+"Multijugador local",
+"Multijoueur local",
+"Lokaler Mehrspieler",
+"本地多人",
+"ローカル対戦"
+],
+"Super": [
+"Super",
+"Súper",
+"Super",
+"Super",
+"超必杀",
+"超必殺技"
+],
+"SUPER": [
+"SUPER",
+"SÚPER",
+"SUPER",
+"SUPER",
+"超必杀",
+"超必殺技"
+],
+"Combo": [
+"Combo",
+"Combo",
+"Combo",
+"Combo",
+"连击",
+"コンボ"
+],
+"Arcade": [
+"Arcade",
+"Arcade",
+"Arcade",
+"Arcade",
+"街机模式",
+"アーケード"
+],
+"IL SALOTTO": [
+"THE THURSDAY",
+"EL SALÓN",
+"LE SALON",
+"DER SALON",
+"周四",
+"木曜の"
+],
+"DEL GIOVEDÌ": [
+"LOUNGE",
+"DEL JUEVES",
+"DU JEUDI",
+"VOM DONNERSTAG",
+"客厅",
+"サロン"
+],
+"Password: {0}": [
+"Password: {0}",
+"Contraseña: {0}",
+"Mot de passe : {0}",
+"Passwort: {0}",
+"密码：{0}",
+"パスワード：{0}"
+],
+"VS": [
+"VS",
+"VS",
+"VS",
+"VS",
+"VS",
+"VS"
+]
+}

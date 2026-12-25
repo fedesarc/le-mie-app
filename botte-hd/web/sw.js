@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 73b817a8ae
-const CACHE = 'botte-hd-73b817a8ae';
+// Service worker di Botte! HD - versione 301c0ef94a
+const CACHE = 'botte-hd-301c0ef94a';
 const CORE = [
   "./",
   "index.html",
@@ -65,7 +65,6 @@ const CORE = [
   "js/visi.js",
   "js/urti.js",
   "js/tre-gente.js",
-  "img/gente.webp",
   "js/tre-panni.js",
   "js/tagli.js",
   "js/suoni.js",
@@ -104,7 +103,19 @@ const CORE = [
   "img/cieli/stadio.webp",
   "img/cieli/tetti.webp",
   "img/cieli/vulcano.webp",
-  "img/cieli/western.webp"
+  "img/cieli/western.webp",
+  "img/folla.webp",
+  "img/folla.bin",
+  "js/lingua.js",
+  "js/arrivi.js",
+  "js/arrivi2.js",
+  "js/arrivi3.js",
+  "lingue/de.json",
+  "lingue/en.json",
+  "lingue/es.json",
+  "lingue/fr.json",
+  "lingue/ja.json",
+  "lingue/zh.json"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 

@@ -17,3 +17,8 @@ Non usati nel gioco (scorta): cuoio, lana, kimono, tartan, oro, ruggine, piume, 
 `nuovi.py` ha i copioni di quattro personaggi. Con le voci già registrate: Otto Sifone (idraulico) e Nina Turbina (pilota acrobatica): originali in `originali/scorta`, file pronti in `scorta/` con le posizioni in `scorta/tagli.json`. Solo copione: Pino Semaforo (vigile) e Preside Bacchetta.
 
 I lottatori creati nell'editor usano solo versi: le battute comuni (m1-m4, f1-f4) restano negli originali e `monta.py` le salta.
+
+## Versione 1.1.40
+- Otto Sifone, Pino Semaforo, Preside Bacchetta, Nina Turbina e Gran Colombella sono lottatori fissi: voci in `versi/` e `parole/`, copioni in `nuovi.py`. La cartella scorta non serve più.
+- `lingue/`: testi del gioco (`L.json` italiano, `T.json` e `extra.json` traduzioni en, es, fr, de, zh, ja). `fai.py` riscrive `web/lingue/*.json`.
+- `pubblico/`: come si fa il pubblico in 3D (`folla1.js` fotografa dodici abitanti e registra i movimenti, `pack.mjs` li alleggerisce in `img/folla.bin`, `atl.py` fa `img/folla.webp`).
