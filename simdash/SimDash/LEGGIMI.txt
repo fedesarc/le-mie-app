@@ -277,6 +277,15 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
   In ✎ Modifica > display > Proprietà scegli il colore e quali dati vedere in
   ogni posizione di ogni pagina ("— nessuno —" per lasciarla vuota).
   Il display si aggiunge anche a qualsiasi schermata: "Display digitale".
+- "Automatica · Display a colori (TFT)": display a colori come quelli AiM /
+  PDM delle auto preparate: cornice in alluminio con 10 LED cambio colorati e
+  LED di stato ai lati, barra dei giri a colori, 6 riquadri dati (fino a 3
+  pagine, tocca per cambiare) e spie stradali in basso (frecce, luci,
+  abbaglianti, benzina, olio, acqua, batteria, freno a mano, ABS, TC,
+  limitatore). Un riquadro diventa rosso quando il valore è in allarme.
+  In ✎ Modifica > display > Proprietà: colore, spie sì/no, cornice sì/no e
+  i dati di ogni pagina. Si aggiunge a qualsiasi schermata:
+  "Display a colori (TFT con spie)".
 - "Automatica · Tecnico": le schermate di sempre.
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.

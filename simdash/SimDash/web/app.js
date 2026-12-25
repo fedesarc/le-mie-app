@@ -78,9 +78,10 @@ const MATCH_BY_CLASS={gara:{prototipo:"stile-prototipo", turismo:"display-pista"
   stradale:{drift:"stile-drift", fuoristrada:"stile-fuoristrada", supercar:"stile-supercar", storica:"stile-ottanta"},
   formula:{storica:"stile-classica"}};
 const MATCH_BY_GAME={ats:{camion:"stile-usa"}};
-const DIGITAL_SCREENS={formula:"display-formula", gara:"display-pista", rally:"display-rally"};
+const DIGITAL_SCREENS={formula:"display-formula", gara:"display-pista", rally:"display-rally", stradale:"display-colori-strada"};
+const COLOR_SCREENS={formula:"display-colori-pista", gara:"display-colori-pista", rally:"display-colori-rally", stradale:"display-colori-strada"};
 let fromAuto=false;
-function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||STYLES[v] ? v : "abbinato"; }
+function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||v==="colori"||STYLES[v] ? v : "abbinato"; }
 function pickScreen(){
   if(!CFG) return null;
   fromAuto=false;
@@ -99,8 +100,8 @@ function autoScreen(){
     const id=(MATCH_BY_GAME[S.gameId]||{})[type] || (MATCH_BY_CLASS[type]||{})[S.autoClass] || MATCH_SCREENS[type];
     return CFG.screens[id] ? id : base;
   }
-  if(fam==="digitale"){
-    const id=DIGITAL_SCREENS[type];
+  if(fam==="digitale"||fam==="colori"){
+    const id=(fam==="colori"?COLOR_SCREENS:DIGITAL_SCREENS)[type];
     return CFG.screens[id] ? id : base;
   }
   // una schermata disegnata per questo stile e questo tipo di veicolo, se c'è
@@ -112,7 +113,7 @@ function themeOf(s){
   const t=(s&&s.theme)||{};
   if(!fromAuto || editing) return t;
   const fam=autoStyle();
-  if(fam==="tecnico" || fam==="abbinato" || fam==="digitale" || t.style===fam || !STYLES[fam]) return t;
+  if(fam==="tecnico" || fam==="abbinato" || fam==="digitale" || fam==="colori" || t.style===fam || !STYLES[fam]) return t;
   const P=STYLES[fam];
   return {bg:P.bg,tile:P.tile,text:P.text,accent:P.accent,button:P.button,font:P.font,radius:P.radius,gap:P.gap,style:fam};
 }
@@ -134,9 +135,55 @@ const DIGI_SHORT={lapCur:"GIRO",lapLast:"ULTIMO",lapBest:"MIGLIORE",delta:"DELTA
 const DIGI_PROPS=[{k:"color",label:"Colore del display",type:"select",opts:[["verde","Verde"],["ambra","Ambra"],["ciano","Ciano"],["bianco","Bianco"]]},
   {k:"showSpeed",label:"Velocità sotto la marcia",type:"check",def:true},
   ...[0,1,2].flatMap(p=>[0,1,2,3,4,5].map(i=>({k:"p"+(p+1)+"f"+(i+1),label:`Pagina ${p+1} · ${i<3?"sinistra":"destra"} ${i%3+1}`,type:"field",empty:true,def:DIGI_DEFAULT[p][i]})))];
-function digiPages(w){
-  const pages=[0,1,2].map(p=>[0,1,2,3,4,5].map(i=>{ const v=w["p"+(p+1)+"f"+(i+1)]; return v===undefined?DIGI_DEFAULT[p][i]:v; }));
-  const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[DIGI_DEFAULT[0]];
+function digiPages(w,D){ D=D||(w.type==="tft"?TFT_DEFAULT:DIGI_DEFAULT);
+  const pages=[0,1,2].map(p=>[0,1,2,3,4,5].map(i=>{ const v=w["p"+(p+1)+"f"+(i+1)]; return v===undefined?D[p][i]:v; }));
+  const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[D[0]];
+}
+// ----- display TFT a colori (stile AiM / PDM con spie "road"): cornice in alluminio, 10 LED cambio RGB,
+//       LED di stato ai lati, barra giri a colori, 6 riquadri dati configurabili, spie stradali in basso -----
+const TFT_DEFAULT=[["speed","waterTemp","oilTemp","fuel","turbo","lapCur"],["lapLast","lapBest","delta","brakeBias","tc","abs"],["fuelRange","fuelAvg","airPressure","engineMap","gLat","gLon"]];
+const TFT_ICONS=["signalL","lights","highBeam","warnFuel","warnOil","warnWater","warnBattery","handbrake","absActive","tcActive","pitLimiter","signalR"];
+const TFT_SIDE=[["signalL","pitLimiter","tcActive"],["signalR","absActive","revLimiter"]];
+const TFT_PROPS=[{k:"accent",label:"Colore dei riquadri",type:"select",opts:[["blu","Blu"],["rosso","Rosso"],["verde","Verde"],["arancio","Arancio"],["bianco","Bianco"]]},
+  {k:"icons",label:"Spie stradali in basso",type:"check",def:true},
+  {k:"case",label:"Cornice in alluminio con LED",type:"check",def:true},
+  ...[0,1,2].flatMap(p=>[0,1,2,3,4,5].map(i=>({k:"p"+(p+1)+"f"+(i+1),label:`Pagina ${p+1} · ${i<3?"sinistra":"destra"} ${i%3+1}`,type:"field",empty:true,def:TFT_DEFAULT[p][i]})))];
+function tftHTML(w){
+  const box=i=>`<div class="tf-box" data-ds="${i}"><span class="tf-l"></span><span class="tf-v">—</span></div>`;
+  const side=a=>`<div class="tf-side">${a.map(k=>`<i class="tf-st ${LAMP_COLORS[k]||""}" data-lamp="${k}"></i>`).join("")}</div>`;
+  const icons=w.icons!==false ? `<div class="tf-icons">${TFT_ICONS.map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>` : "";
+  return `<div class="tft tf-${w.accent||"blu"} ${w.case===false?"tf-nocase":""}">
+    ${w.case!==false?`<div class="tf-leds">${'<i></i>'.repeat(10)}</div>`:""}
+    <div class="tf-body">${w.case!==false?side(TFT_SIDE[0]):""}
+      <div class="tf-screen">
+        <div class="tf-rpm"><div class="tf-rpmbar"><i data-rf></i></div><div class="tf-ticks"></div></div>
+        <div class="tf-mid"><div class="tf-col">${box(0)+box(1)+box(2)}</div>
+          <div class="tf-center"><div class="tf-gear" data-tg>N</div><div class="tf-rpmn"><b data-tr>0</b> rpm</div></div>
+          <div class="tf-col">${box(3)+box(4)+box(5)}</div></div>
+        ${icons}<div class="tf-pg" data-dgp>1/1</div>
+      </div>${w.case!==false?side(TFT_SIDE[1]):""}</div></div>`;
+}
+function updTft(el,w){
+  const pages=digiPages(w), pg=(el._pg||0)%pages.length, f=pages[pg];
+  el.querySelectorAll("[data-ds]").forEach(bx=>{ const k=f[+bx.dataset.ds], l=bx.firstChild, v=bx.lastChild;
+    bx.style.visibility=k?"":"hidden"; if(!k) return;
+    const lab=(FIELDS[k]?FIELDS[k][0]:k); if(l.textContent!==lab) l.textContent=lab;
+    const val=derived(k), t=fmtField(k,val), u=FIELDS[k]&&FIELDS[k][1]&&FIELDS[k][3]!=="t"&&FIELDS[k][3]!=="b"?FIELDS[k][1]:"";
+    v.innerHTML = t==null ? "—" : escapeHtml(t)+(u?`<small> ${escapeHtml(u)}</small>`:"");
+    const alarm=(k==="waterTemp"&&val>108)||(k==="oilTemp"&&val>130)||(k==="fuelLaps"&&val!=null&&val<2)||(k==="fuel"&&S.fuelMax&&val!=null&&val/S.fuelMax<0.1);
+    bx.classList.toggle("tf-alarm",!!alarm);
+    v.classList.toggle("tf-good",k==="delta"&&typeof val==="number"&&val<0); v.classList.toggle("tf-bad",k==="delta"&&typeof val==="number"&&val>0); });
+  const g=el.querySelector("[data-tg]"), gt=S.gear==null?"N":String(S.gear); if(g.textContent!==gt) g.textContent=gt;
+  const st=shiftState(w); g.classList.toggle("tf-shift",st>0);
+  el.querySelector("[data-tr]").textContent=S.rpm==null?"—":Math.round(S.rpm);
+  const mx=S.maxRpm||8000, r=Math.max(0,Math.min(1,(S.rpm||0)/mx));
+  const bar=el.querySelector("[data-rf]"); bar.style.width=(r*100)+"%"; bar.style.backgroundSize=(bar.parentNode.clientWidth||1)+"px 100%"; bar.classList.toggle("tf-redline",st>0);
+  const step=[1000,2000,2500,5000].find(x=>mx/x<=9)||5000, tk=el.querySelector(".tf-ticks"), sig=mx+"|"+step;
+  if(tk.dataset.sig!==sig){ tk.dataset.sig=sig; let h=""; for(let v=0;v<=mx+1;v+=step) h+=`<span style="left:${v/mx*100}%">${v/1000}</span>`; tk.innerHTML=h; }
+  el.querySelector("[data-dgp]").textContent = pages.length>1 ? (pg+1)+"/"+pages.length : "";
+  const lit=r<0.75?0:Math.ceil((r-0.75)/0.25*10);
+  el.querySelectorAll(".tf-leds i").forEach((i,n)=>{ i.className = st===2 ? ((Date.now()/120|0)%2?"on b":"") : n<lit ? (n<4?"on g":n<7?"on y":"on r") : ""; });
+  el.querySelectorAll("[data-lamp]").forEach(i=>i.classList.toggle("on",lampState(i.dataset.lamp)===1));
 }
 function digiHTML(w){
   const slot=i=>`<div class="dg-slot" data-ds="${i}"><span class="dg-l"></span><span class="dg-v">—</span></div>`;
@@ -220,6 +267,7 @@ const WT = {
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
   digi:{name:"Display digitale (gara/rally)",size:[16,8],props:DIGI_PROPS,html:digiHTML,upd:updDigi},
+  tft:{name:"Display a colori (TFT con spie)",size:[18,9],props:TFT_PROPS,html:tftHTML,upd:updTft},
   value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],
     html:w=>{ const f=FIELDS[w.field]||["?","",0]; return `<div class="lbl">${escapeHtml(w.label||f[0])}</div><div class="big" style="text-align:left;font-size:min(48cqh,${Math.max(14,80/Math.max(3,(f[1]||"").length+4))}cqw)"><span data-v="1"></span><span style="font-size:.4em;color:var(--dim)"> ${escapeHtml(f[1])}</span></div>`; },
     upd:(el,w)=>{ let v=derived(w.field); if(w.abs && typeof v==="number") v=Math.abs(v); const t=fmtField(w.field,v); const s=el.querySelector("[data-v]"); s.textContent=t==null?"—":t; s.classList.toggle("na",t==null); }},
@@ -429,7 +477,7 @@ function render(){
   updateEdbar();
 }
 function attach(el,w,w0){
-  if(w.type==="digi") el.addEventListener("click",()=>{ if(editing) return; el._pg=((el._pg||0)+1)%digiPages(w).length; updDigi(el,w); });
+  if(w.type==="digi"||w.type==="tft") el.addEventListener("click",()=>{ if(editing) return; el._pg=((el._pg||0)+1)%digiPages(w).length; (w.type==="tft"?updTft:updDigi)(el,w); });
   if(w.type==="button"){
     el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake();
       if(el.classList.contains("nocap")){ openSwap(w0||w); return; }   // comando che il veicolo non ha: proponi un'altra funzione
@@ -969,7 +1017,7 @@ function buildScreenSelect(){
   const styleName=k=>STYLES[k].name.split(" (")[0];
   const TYPES=[["formula","Formula"],["gara","Gara / GT"],["rally","Rally"],["stradale","Stradale"],["camion","Camion"]];
   const ids=Object.keys(CFG.screens), typed=new Set(TYPES.map(t=>t[0]));
-  sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option>`+
+  sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option><option value="auto:colori">Automatica · Display a colori (TFT)</option>`+
     Object.keys(STYLES).map(k=>`<option value="auto:${k}">Automatica · ${escapeHtml(styleName(k))}</option>`).join("")+`</optgroup>`+
     TYPES.map(([t,n])=>{ const l=ids.filter(k=>CFG.screens[k].type===t); return l.length?`<optgroup label="${n}">${l.map(opt).join("")}</optgroup>`:""; }).join("")+
     (ids.some(k=>!typed.has(CFG.screens[k].type)) ? `<optgroup label="Altre">${ids.filter(k=>!typed.has(CFG.screens[k].type)).map(opt).join("")}</optgroup>` : "");
@@ -981,7 +1029,7 @@ function buildScreenSelect(){
 function labelAuto(){
   const sel=$("scrSel"); if(!sel) return;
   for(const o of sel.options){ if(!o.value.startsWith("auto:")) continue;
-    const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : "Automatica · "+STYLES[f].name.split(" (")[0];
+    const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : f==="colori" ? "Automatica · Display a colori (TFT)" : "Automatica · "+STYLES[f].name.split(" (")[0];
     const t = o.value===sel.value ? base+" — "+screenName(autoScreen()) : base;
     if(o.textContent!==t) o.textContent=t; }
 }
