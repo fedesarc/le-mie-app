@@ -19,6 +19,7 @@ Non usati nel gioco (scorta): cuoio, lana, kimono, tartan, oro, ruggine, piume, 
 I lottatori creati nell'editor usano solo versi: le battute comuni (m1-m4, f1-f4) restano negli originali e `monta.py` le salta.
 ## Cronista e voci anziane (1.1.43)
 `originali/cronista`: voce del cronista in italiano e inglese e nonna Teresa rifatta con voce molto anziana (ElevenLabs v4 su Higgsfield). `cronista_it.json` e `anziana.json` dicono dove comincia ogni frase; `ascolta.py` le ritrascrive.
+Nonna Teresa in inglese (1.1.44): 7 battute con la voce scelta dall'utente (`anziana_en.json`), le altre avvicinate a quel timbro (`somiglia` in `vecchi.py`).
 `vecchi.py` invecchia le battute già registrate (tremolio, fiato, parlata più lenta): i valori di ogni personaggio sono in `VECCHI`.
 ## Pubblico
 `pubblico/gente.js`: chi c'è in ogni ambiente e come è vestito. `folla2.js` costruisce le persone, `pack.mjs` le alleggerisce, `atl.py` impagina i colori.
