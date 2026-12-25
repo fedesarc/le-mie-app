@@ -15,6 +15,8 @@ O = {
     "throttle": 1500, "brake": 1508, "clutch": 1516, "steer": 1524,
     "abs": 1536, "tc": 1540, "drs_equipped": 1556, "drs_available": 1560,
     "drs_engaged": 1568, "pit_limiter": 1572, "brake_bias": 1596,
+    "battery_soc": 1608, "abs_setting": 1616, "headlights": 1620,
+    "tc_setting": 1936, "engine_map_setting": 1940, "tc_percent": 1948,
     "tire_temp": 1744, "brake_temp": 1856,
 }
 RPS_TO_RPM = 60.0 / (2 * math.pi)
@@ -71,9 +73,20 @@ class RaceRoomReader:
         f["fuelPerLap"] = fpl if fpl > 0 else None
         bb = fl("brake_bias")  # quota verso il POSTERIORE
         f["brakeBias"] = (1 - bb) * 100 if 0 < bb < 1 else None
+        # "tc"/"abs" sono gli aiuti (-1 = no, 0 = spento, 1 = acceso, 5 = sta intervenendo);
+        # il livello scelto in macchina è in traction_control_setting / abs_setting
         tc, ab = i("tc"), i("abs")
-        f["tc"] = None if tc < 0 else tc
-        f["abs"] = None if ab < 0 else ab
+        tcs, abss = i("tc_setting"), i("abs_setting")
+        f["tc"] = tcs if tcs >= 0 else (None if tc < 0 else ("OFF" if tc == 0 else "ON"))
+        f["abs"] = abss if abss >= 0 else (None if ab < 0 else ("OFF" if ab == 0 else "ON"))
+        f["tcActive"] = tc == 5 if tc >= 0 else None
+        f["absActive"] = ab == 5 if ab >= 0 else None
+        em = i("engine_map_setting")
+        f["engineMap"] = em if em >= 0 else None
+        soc = fl("battery_soc")
+        f["ers"] = soc / 100 if soc >= 0 else None
+        hl = i("headlights")
+        f["lights"] = None if hl < 0 else hl >= 1
         if i("drs_equipped") == 1:
             f["drs"] = i("drs_engaged") == 1
             f["drsAvail"] = i("drs_available") == 1
