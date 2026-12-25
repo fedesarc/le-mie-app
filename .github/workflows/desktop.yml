@@ -17,6 +17,10 @@ on:
 permissions:
   contents: write
 
+# le azioni di GitHub girano con Node 24
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -49,7 +53,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: lts/*
+          node-version: 24
       - run: npm install
       - run: npx electron-builder --publish never
         env:
