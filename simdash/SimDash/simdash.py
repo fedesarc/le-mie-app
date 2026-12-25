@@ -838,6 +838,15 @@ def setup_tls():
 
 class DualServer(ThreadingHTTPServer):
     """Sulla stessa porta risponde sia in http sia in https: guarda il primo byte."""
+    # su Windows "riusa indirizzo" permette a DUE programmi di ascoltare sulla stessa porta
+    # (vecchia e nuova versione durante l'aggiornamento): i tablet finirebbero su quella che sta chiudendo
+    allow_reuse_address = not IS_WIN
+
+    def server_bind(self):
+        if IS_WIN and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
     def finish_request(self, request, client_address):
         ctx = TLS["ctx"]
         if ctx:
@@ -1265,9 +1274,15 @@ def main():
         wait_old_instance(port)
     elif already_running(port):
         return  # c'era già: abbiamo solo riaperto la sua finestra
-    try:
-        server = DualServer(("0.0.0.0", port), Handler)
-    except OSError:
+    # dopo un aggiornamento la versione vecchia può tenere la porta ancora qualche secondo: riprovo
+    server = None
+    for k in range(60 if "--aggiornato" in sys.argv else 3):
+        try:
+            server = DualServer(("0.0.0.0", port), Handler)
+            break
+        except OSError:
+            time.sleep(1)
+    if server is None:
         message_box("La porta %d è usata da un altro programma, quindi SimDash non può partire.\n"
                     "Chiudi quel programma oppure cambia \"port\" nel file config.json." % port)
         return

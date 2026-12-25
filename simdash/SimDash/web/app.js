@@ -1318,9 +1318,14 @@ function connect(){
     try{ onState(JSON.parse(e.data)); }catch(err){ console.error(err); } };
   es.onerror=()=>{ if(es!==ES) return; if(!lostAt) lostAt=Date.now(); $("dot").classList.remove("on"); $("carname").textContent="PC non raggiungibile, riprovo…"; };
 }
+let probing=false;
 function linkCheck(force){
   const quiet=Date.now()-lastMsg>3500, closed=!ES||ES.readyState===2;
   if((force||quiet||closed) && Date.now()-lastTry>2500){ if(!lostAt) lostAt=Date.now(); connect(); }
+  // il PC risponde ma i dati non arrivano da più di 12 secondi (es. dopo un aggiornamento): ricarico la pagina
+  if(lostAt && Date.now()-lostAt>12000 && !probing && !editing){ probing=true;
+    fetch("/indirizzi",{cache:"no-store"}).then(r=>{ if(r.ok && Date.now()-lastMsg>12000) location.reload(); })
+      .catch(()=>{}).finally(()=>{ probing=false; lostAt=Date.now()-6000; }); }
 }
 setInterval(()=>linkCheck(false),1000);
 ["online","pageshow","focus"].forEach(ev=>window.addEventListener(ev,()=>linkCheck(true)));
