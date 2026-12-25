@@ -94,7 +94,12 @@ function pickScreen(){
   const has = id => id && CFG.screens[id];
   if(editing && has(screenId)) return screenId;
   fromVehicle=false;
-  const dev=store("screen"); if(has(dev)) return dev;
+  const dev=store("screen");
+  if(has(dev) || has(S.manualScreen)){   // schermata scelta a mano: se l'hai modificata per questo veicolo, quella
+    const m=has(dev)?dev:S.manualScreen, v=vehicleScreen();
+    if(v && CFG.screens[v].vehicle.base===m){ fromVehicle=true; return v; }
+  }
+  if(has(dev)) return dev;
   if(has(S.manualScreen)) return S.manualScreen;
   if(has(S.carScreen)) return S.carScreen;
   fromVehicle=false;
@@ -644,7 +649,8 @@ const NOT_FOR={
   stradale:["drs","ers-down","ers-up","boost","retarder-down","retarder-up","trailer","lift-axle","beacon","pit","radio","map-down","map-up","bias-up","bias-down"],
   camion:["drs","ers-down","ers-up","boost","tc-down","tc","tc-up","abs-down","abs","abs-up","bias-up","bias-down","map-down","map-up","limiter","pit","radio","handbrake"]};
 function autoKeysPref(){ return store("autoTasti")!=="0"; }   // interruttore del dispositivo (⚙)
-function autoLayoutOn(){ const s=scr(); return !!(s && autoKeysPref() && s.autoLayout!==false && !editing && S.connected && S.gameId); }
+function autoLayoutWanted(s){ return !!(s && autoKeysPref() && s.autoLayout!==false && S.connected && S.gameId); }
+function autoLayoutOn(){ return !editing && autoLayoutWanted(scr()); }
 // comandi del gioco letti dal file: allora so con certezza quali funzioni hanno un tasto della tastiera
 function keysKnown(){ return !!(BIND.ok && BIND.game===S.gameId && (BIND.actions||[]).length); }
 // una funzione si può usare dall'app solo se nel gioco ha un tasto della tastiera
@@ -809,9 +815,12 @@ function saveScreen(now){ clearTimeout(saveT);
   if(now) return go(); saveT=setTimeout(go,400); }
 // in modifica con la schermata automatica: si lavora su una copia per questo veicolo, con i tasti che vedi
 function startVehicleCopy(){
-  if(!semiAuto() || !fromAuto || !S.connected || !vehicleKey() || isVehicleScr(screenId)) return;
-  const base=scr(); if(!base) return;
-  const shown=(autoLayoutOn() ? autoLayout(base.widgets.map(withAlt)) : base.widgets.map(withAlt))
+  const base=scr(); if(!base || !S.connected || !vehicleKey() || isVehicleScr(screenId)) return;
+  const auto=autoLayoutWanted(base);
+  // copia per il veicolo: con la schermata automatica in Semi-Auto, oppure quando i tasti sono disposti in automatico
+  // (così in modifica vedi solo i tasti che vedi guidando, mai quelli nascosti)
+  if(!(auto || (semiAuto() && fromAuto))) return;
+  const shown=(auto ? autoLayout(base.widgets.map(withAlt)) : base.widgets.map(withAlt))
     .map(w=>{ const c=JSON.parse(JSON.stringify(w)); delete c._auto; delete c._alt; delete c.alt; return c; });
   let h=0; for(const ch of vehicleKey()) h=(h*31+ch.charCodeAt(0))>>>0;
   const id="veicolo-"+h.toString(36);
@@ -1165,7 +1174,7 @@ function refreshScreen(force){
   const autoSel=!S.manualScreen && !store("screen");
   $("semi").style.display=autoSel?"block":"none";
   const st=semiAuto()?"SEMI-AUTO":"AUTO"; if($("semi").textContent!==st) $("semi").textContent=st; $("semi").classList.toggle("on",semiAuto());
-  const vb=autoSel && fromVehicle && isVehicleScr(screenId); $("vbadge").style.display=vb?"block":"none";
+  const vb=fromVehicle && isVehicleScr(screenId); $("vbadge").style.display=vb?"block":"none";
 }
 $("semi").onclick=()=>{ store("semiAuto",semiAuto()?"0":"1"); refreshScreen(true);
   hint(semiAuto()?"Semi-Auto: schermata automatica, ma i veicoli che modifichi restano come li hai lasciati":"Auto: sempre la schermata automatica (le modifiche dei veicoli restano salvate, tornano con Semi-Auto)",4500); };
