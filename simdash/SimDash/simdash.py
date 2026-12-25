@@ -385,6 +385,7 @@ def reader_loop():
         frame["cfgVer"] = CONFIG_VERSION[0]
         frame["appVer"] = APP_VERSION
         frame["appLabel"] = version_label()
+        frame["updState"] = UPDATE.get("stato", "")
         frame["appDir"] = BASE_DIR
         with clients_lock:
             frame["clients"] = len(CLIENTS)
@@ -1088,7 +1089,7 @@ def restart_after_update():
 
 
 def updater_loop():
-    """Controlla gli aggiornamenti all'avvio e ogni 3 ore; aggiorna senza chiedere."""
+    """Controlla gli aggiornamenti all'avvio e ogni 15 minuti; aggiorna senza chiedere (mai durante la guida)."""
     import aggiornamento
     if CONFIG.get("aggiornamentiAutomatici", True) is False:
         UPDATE["stato"] = "spento in config.json (aggiornamentiAutomatici)"
@@ -1110,7 +1111,7 @@ def updater_loop():
     tentativi = 0
     while True:
         UPDATE_NOW.clear()
-        attesa = 3 * 3600
+        attesa = 15 * 60
         try:
             UPDATE["stato"] = "controllo in corso…"
             v = aggiornamento.nuova_versione(BASE_DIR, sito)
@@ -1130,7 +1131,7 @@ def updater_loop():
             tentativi += 1                   # il sito non ha ancora lo zip nuovo: riprovo tra poco
             UPDATE["stato"] = "il sito si sta aggiornando, riprovo tra qualche minuto"
             print("Aggiornamento rimandato:", e)
-            attesa = 300 if tentativi < 8 else 3 * 3600
+            attesa = 300 if tentativi < 8 else 15 * 60
         except Exception as e:
             UPDATE["stato"] = "non riuscito: %s" % e
             print("Controllo aggiornamenti non riuscito:", repr(e))

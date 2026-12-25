@@ -227,3 +227,39 @@ def running_processes():
     finally:
         k32.CloseHandle(ctypes.c_void_p(snap))
     return names
+
+
+class DeltaTracker:
+    """Delta sul giro migliore per i giochi che non lo danno: confronta il tempo del giro in corso
+    con quello del giro migliore (fatto in questa sessione) allo stesso punto della pista."""
+    def __init__(self):
+        self.key, self.cur, self.best, self.best_t, self.prev = None, [], None, None, (-1.0, -1.0)
+
+    def update(self, key, dist, t):
+        if key != self.key:
+            self.__init__()
+            self.key = key
+        if dist is None or t is None or t <= 0 or dist < 0:
+            return None
+        pd, pt = self.prev
+        if t + 0.5 < pt or dist + 200 < pd:      # giro nuovo: tempo o distanza ripartiti da zero
+            lap_t = pt
+            if len(self.cur) > 20 and self.cur[0][0] < 50 and (self.best_t is None or lap_t < self.best_t):
+                self.best, self.best_t = self.cur, lap_t
+            self.cur = []
+        if not self.cur or dist > self.cur[-1][0] + 1:
+            self.cur.append((dist, t))
+        self.prev = (dist, t)
+        if not self.best or dist > self.best[-1][0]:
+            return None
+        b = self.best
+        lo, hi = 0, len(b) - 1
+        while hi - lo > 1:                        # ricerca del punto nel giro migliore
+            mid = (lo + hi) // 2
+            if b[mid][0] <= dist:
+                lo = mid
+            else:
+                hi = mid
+        (d0, t0), (d1, t1) = b[lo], b[hi]
+        tb = t0 if d1 == d0 else t0 + (t1 - t0) * (dist - d0) / (d1 - d0)
+        return round(t - tb, 3)

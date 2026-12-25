@@ -4,7 +4,7 @@
 (TelemInfoV01 dell'SDK ISI/Studio 397)."""
 import math
 
-from .base import Buf, SharedMem, Staleness, bias_front, empty_frame, fmt_s, gear_str
+from .base import Buf, DeltaTracker, SharedMem, Staleness, bias_front, empty_frame, fmt_s, gear_str
 
 # Telemetria di un veicolo (1888 byte)
 VT = dict(mID=0, mElapsedTime=12, mLapNumber=20, mLapStartET=24, mVehicleName=32,
@@ -21,7 +21,7 @@ VT_LMU = dict(mDeltaBest=696, mBattery=704, mLapInvalidated=745, mABSActive=746,
 WHEEL_SIZE = 260
 WHEEL = dict(mBrakeTemp=24, mPressure=120, mTemperature=128)
 # Classifica di un veicolo (584 byte)
-VS = dict(mID=0, mVehicleName=36, mTotalLaps=100, mBestLapTime=144, mLastLapTime=168,
+VS = dict(mID=0, mVehicleName=36, mTotalLaps=100, mLapDist=104, mBestLapTime=144, mLastLapTime=168,
           mIsPlayer=196, mPlace=199, mLapStartET=256, mVehicleClass=200)
 VS_SIZE = 584
 SCORING_INFO_NUMVEH = 104
@@ -150,6 +150,7 @@ class RF2Reader:
         self.tel = SharedMem("$rFactor2SMMP_Telemetry$")
         self.sco = SharedMem("$rFactor2SMMP_Scoring$")
         self.st = Staleness()
+        self.delta = DeltaTracker()   # rFactor 2 non dà il delta: lo calcolo io
 
     def close(self):
         self.tel.close()
@@ -180,5 +181,7 @@ class RF2Reader:
                     return None
                 f = vehicle_frame(t, self.name, "rf2", False)
                 add_scoring(f, me)
+                cur = t.d64(VT["mElapsedTime"]) - t.d64(VT["mLapStartET"])
+                f["delta"] = self.delta.update(f["carKey"], me.d64(VS["mLapDist"]), cur)
                 return f
         return None

@@ -6,7 +6,8 @@ from .base import Buf, SharedMem, Staleness, empty_frame, fmt_ms, gear_str
 
 O = {
     "version_major": 0, "game_paused": 20, "game_in_menus": 24,
-    "ticks": 44, "position": 988, "completed_laps": 1028,
+    "ticks": 44, "position": 988, "completed_laps": 1028, "current_lap_valid": 1032,
+    "delta_best_self": 1132, "turbo_pressure": 1496, "tire_pressure": 1712,
     "lap_best": 1068, "lap_prev": 1084, "lap_cur": 1100,
     "car_name": 1196, "model_id": 1268,
     "car_speed": 1392, "engine_rps": 1396, "max_engine_rps": 1400, "upshift_rps": 1404,
@@ -106,4 +107,13 @@ class RaceRoomReader:
         f["lapCur"] = fmt_ms(fl("lap_cur") * 1000)
         f["lapLast"] = fmt_ms(fl("lap_prev") * 1000)
         f["lapBest"] = fmt_ms(fl("lap_best") * 1000)
+        d = fl("delta_best_self")             # -1000 = non disponibile
+        f["delta"] = round(d, 3) if -900 < d < 900 and f["lapBest"] else None
+        f["lapInvalid"] = i("current_lap_valid") == 0
+        tb = fl("turbo_pressure")             # bar
+        f["turbo"] = tb if tb > 0 else None
+        tp = [fl("tire_pressure", n * 4) for n in range(4)]   # kPa
+        if tp[0] > 0:
+            f["tyrePress"] = [round(x * 0.145038, 1) for x in tp]
+            f["pressUnit"] = "psi"
         return f

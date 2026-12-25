@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Automobilista 2 - memoria condivisa in formato Project CARS 2 ("$pcars2$").
 Nel gioco: Opzioni > Sistema > Memoria condivisa = Project CARS 2."""
-from .base import Buf, SharedMem, Staleness, bias_front, empty_frame, fmt_s, gear_str
+from .base import Buf, DeltaTracker, SharedMem, Staleness, bias_front, empty_frame, fmt_s, gear_str
 
 O = dict(gameState=8, viewed=20, numPart=24, participants=28, carName=6444,
          carClass=6508, bestLap=6716, lastLap=6720, curTime=6724, carFlags=6816,
@@ -10,7 +10,7 @@ O = dict(gameState=8, viewed=20, numPart=24, participants=28, carName=6444,
          gear=6876, absActive=6888, boost=6904, localAcc=6956, tyreTemp=7072, brakeTemp=7184,
          seq=7320, airPressure=7372, brakeBias=19380, turboPressure=19384)
 PART_SIZE = 100
-PART = dict(position=84, lapsDone=88, curLap=92)
+PART = dict(lapDist=80, position=84, lapsDone=88, curLap=92)
 NEED = 19388
 # mGameState: 2 in gara, 3 in pausa, 4 nel menu col tempo che scorre
 IN_GAME = (2, 3, 4)
@@ -26,6 +26,7 @@ class AMS2Reader:
     def __init__(self):
         self.mem = SharedMem("$pcars2$")
         self.st = Staleness(5)
+        self.delta = DeltaTracker()   # AMS2 non dà il delta: lo calcolo io
 
     def close(self):
         self.mem.close()
@@ -86,4 +87,5 @@ class AMS2Reader:
             pbase = O["participants"] + v * PART_SIZE
             f["position"] = b.u(pbase + PART["position"]) or None
             f["lap"] = b.u(pbase + PART["curLap"]) or None
+            f["delta"] = self.delta.update(f["carKey"], b.f(pbase + PART["lapDist"]), b.f(O["curTime"]))
         return f

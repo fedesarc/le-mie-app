@@ -37,7 +37,7 @@ const FIELDS = {
   retarder:["Retarder","",0,"n"], retarderMax:["Livelli retarder","",0,"n"], engineBrake:["Freno motore","",0,"b"], airPressure:["Aria freni","psi",0,"n"],
   diffLock:["Blocco differenziale","",0,"b"], beacon:["Lampeggianti","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
 };
-const HIDDEN = new Set(["ts","cfgVer","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct"]);
+const HIDDEN = new Set(["ts","cfgVer","updState","appDir","appLabel","appVer","has","autoClass","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct"]);
 function derived(k){ if(k==="fuelLaps") return (S.fuelPerLap && S.fuel!=null) ? S.fuel/S.fuelPerLap : null; return S[k]; }
 function fmtField(k, v){
   const f=FIELDS[k]; if(v===null||v===undefined||v==="") return null;
@@ -1286,7 +1286,7 @@ function onState(st){
   { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
   checkAltRender();
   if(S.appLabel && $("ver") && $("ver").textContent!==S.appLabel){ $("ver").textContent=S.appLabel; }
-  if(S.appLabel && $("verinfo")) $("verinfo").textContent="SimDash "+S.appLabel+" · cartella sul PC: "+(S.appDir||"");
+  if(S.appLabel && $("verinfo")) $("verinfo").textContent="SimDash "+S.appLabel+" · aggiornamenti: "+(S.updState||"—")+" · cartella sul PC: "+(S.appDir||"");
   if(S.appVer!==undefined){ if(window._appVer===undefined) window._appVer=S.appVer; else if(S.appVer!==window._appVer && !editing) location.reload(); }
   if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
   while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();

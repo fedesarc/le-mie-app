@@ -3,7 +3,7 @@
 "acpmf_") e Assetto Corsa EVO (memoria "acevo_pmf_").
 Le posizioni dei dati vengono dalla documentazione ufficiale Kunos
 della memoria condivisa (AC 1.x, ACC 1.8.12, ACE v1)."""
-from .base import (Buf, SharedMem, Staleness, bias_front, empty_frame, fmt_ms,
+from .base import (Buf, DeltaTracker, SharedMem, Staleness, bias_front, empty_frame, fmt_ms,
                    gear_str, kelvin_fix)
 
 # ---- pagina "physics" (uguale nei 4 giochi per questa parte) ----
@@ -14,7 +14,7 @@ P = dict(packetId=0, gas=4, brake=8, fuel=12, gear=16, rpms=20, steer=24, speed=
 
 # ---- pagina "graphics" di AC / ACC / Rally (stringhe UTF-16) ----
 G = dict(status=4, completedLaps=132, position=136, iCurrentTime=140, iLastTime=144,
-         iBestTime=148)
+         iBestTime=148, normalizedCarPosition=248)
 G_ACC = dict(TC=1268, EngineMap=1276, ABS=1280, fuelXLap=1284, rainLights=1288, flashingLights=1292,
              lightsStage=1296, wiperLV=1304, iDeltaLapTime=1360,
              directionLightsLeft=1492, directionLightsRight=1496)
@@ -69,6 +69,7 @@ class AssettoReader:
         self.sta = SharedMem("Local\\acpmf_static")
         self.st = Staleness()
         self.name = "Assetto Corsa"
+        self.delta = DeltaTracker()   # Assetto Corsa (il primo) non dà il delta: lo calcolo io
 
     def close(self):
         for m in (self.phy, self.gfx, self.sta):
@@ -149,8 +150,14 @@ class AssettoReader:
             wt = p.f(P["waterTemp"]) if len(p.d) >= 716 else 0
             f["waterTemp"] = kelvin_fix(wt) if wt > 0 else None
         else:
+            # Assetto Corsa (il primo) dà solo se TC/ABS sono attivi, non il livello
             f["tc"] = "ON" if p.f(P["tc"]) > 0 else "OFF"
             f["abs"] = "ON" if p.f(P["abs"]) > 0 else "OFF"
+            if len(g.d) >= 252:
+                pos = g.f(G["normalizedCarPosition"])
+                ct = g.i(G["iCurrentTime"])
+                if 0 <= pos <= 1:
+                    f["delta"] = self.delta.update(f["carKey"], pos * 10000, ct / 1000.0)
         if rally:
             f["drs"] = f["drsAvail"] = None
         return f
