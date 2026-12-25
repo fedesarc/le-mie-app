@@ -6,11 +6,11 @@ const VISO0={cl:1,ca:1,fr:0,zi:.3,gu:0,mL:1,mA:0,ml:1,mS:0,mH:0,fo:0,dm:0,nP:1,n
 // Bocche, una per una. lC arco di Cupido · lP labbra piene al centro (1) o fino agli angoli (0) · lE angoli affusolati · lM linea ondulata (sotto zero: a sorriso rovesciato) · lA storta · lX spostata · lG solco nel labbro sotto
 // lT colore delle labbra (0 come la pelle) · lS_ lI_ quanto sporgono sopra e sotto · dt denti (vedi arcata) · oro dente d'oro
 const BOCCHE={
- bruno:{bW:1.18,bS:.5,bI:1.15,lC:.2,lP:.15,lE:.2,lM:.7,lA:.5,lT:.7,lI_:1.4},poltroni:{bW:.74,bS:.55,bI:1.7,lC:0,lP:.9,lE:.1,lM:-.9,lT:.9,lI_:2,dt:5},fulvia:{bW:1.06,bS:0.98,bI:1.05,lC:1.3,lP:0.45,lE:0.9,lM:.5,lG:.4},
- kevin:{bW:1.02,bS:.95,bI:.8,lC:.9,lP:.5,lE:.8,lM:.4,lA:.7,lT:.8,dt:2},furio:{bW:1.0,bS:.6,bI:1.5,lC:0,lP:.4,lE:0,lM:-.7,lT:1.1,lI_:1.6,dt:4},nives:{bW:1.12,bS:1.08,bI:1.15,lC:1,lP:0.35,lE:0.85,lM:0.6,lG:.5,lS_:1.1,lI_:1.1},
+ bruno:{bW:1.18,bS:.5,bI:1.15,lC:.2,lP:.15,lE:.2,lM:.7,lA:.5,lT:.7,lI_:1.4},poltroni:{bW:.74,bS:.55,bI:1.7,lC:0,lP:.9,lE:.1,lM:-.9,lT:.9,lI_:2,dt:5},fulvia:{bW:1.0,bS:.78,bI:.86,lC:.75,lP:.3,lE:.6,lM:0,lT:.95},
+ kevin:{bW:1.02,bS:.95,bI:.8,lC:.9,lP:.5,lE:.8,lM:.4,lA:.7,lT:.8,dt:2},furio:{bW:1.0,bS:.6,bI:1.5,lC:0,lP:.4,lE:0,lM:-.7,lT:1.1,lI_:1.6,dt:4},nives:{bW:1.04,bS:.86,bI:1.0,lC:.55,lP:.25,lE:.55,lM:0,lT:.9},
  rombo:{bW:1.24,bS:1.55,bI:1.55,lC:.2,lP:.05,lE:.1,lM:.1,lG:.7,lS_:1.5,lI_:1.4,oro:5},ada:{bW:.8,bS:.42,bI:.6,lC:.9,lP:.6,lE:1,lM:-.5,bC:-.8,lT:.7},tonino:{bW:1.1,bS:.9,bI:.7,lC:.6,lP:.2,lE:.6,lM:.6,lA:-.5,lT:.7,dt:2},
- cavillo:{bW:.96,bS:.32,bI:.55,lC:.1,lP:.2,lE:1,lM:-.2,lA:.9,lT:.4},lola:{bW:1.04,bS:0.92,bI:0.98,lC:1.5,lP:0.4,lE:0.85,lM:0.8,lG:.2,lS_:1.1},teresa:{bW:.86,bS:.3,bI:.42,lC:.2,lP:.3,lE:.9,lM:-.3,lT:.5,lS_:.5,lI_:.7,dt:4},
- ercole:{bW:1.06,bS:.8,bI:1.3,lC:.3,lP:.1,lE:0,lM:-.4,lT:.7,lI_:1.3,dt:5},max:{bW:1.42,bS:.6,bI:.8,lC:.5,lP:.05,lE:.3,lM:.2,bC:.7,lT:.85,dt:1},pixel:{bW:0.94,bS:0.75,bI:0.95,lC:1.4,lP:0.4,lE:0.85,lM:0.8,lT:1,dt:5},
+ cavillo:{bW:.96,bS:.32,bI:.55,lC:.1,lP:.2,lE:1,lM:-.2,lA:.9,lT:.4},lola:{bW:.98,bS:.72,bI:.84,lC:.9,lP:.35,lE:.65,lM:0,lT:1},teresa:{bW:.86,bS:.3,bI:.42,lC:.2,lP:.3,lE:.9,lM:-.3,lT:.5,lS_:.5,lI_:.7,dt:4},
+ ercole:{bW:1.06,bS:.8,bI:1.3,lC:.3,lP:.1,lE:0,lM:-.4,lT:.7,lI_:1.3,dt:5},max:{bW:1.42,bS:.6,bI:.8,lC:.5,lP:.05,lE:.3,lM:.2,bC:.7,lT:.85,dt:1},pixel:{bW:.86,bS:.6,bI:.74,lC:.65,lP:.35,lE:.6,lM:0,lT:.95},
  bislacco:{bW:1.14,bS:.42,bI:.6,lC:1.1,lP:.5,lE:1,lM:.9,lA:-.7,lT:.6},ringo:{bW:1.2,bS:.85,bI:1.45,lC:.3,lP:.3,lE:.3,lM:.2,lA:.9,lT:1,lI_:1.7,dt:4},galassia:{bW:.9,bS:.6,bI:.9,lC:.4,lP:.6,lE:.6,lM:.5,lT:.7},
  gelida:{bW:0.92,bS:1.05,bI:.8,lC:2.2,lP:0.5,lE:1,lM:-.6,bC:-.5,lS_:1.2},gino:{bW:1.12,bS:1.1,bI:1.2,lC:0,lP:0,lE:0,lM:-.2,lA:1,lX:.9,lT:1,lS_:1.4,dt:3},mattonella:{bW:.92,bS:.95,bI:1.15,lC:1.2,lP:.7,lE:.7,lM:.1,lT:.8},
  olaf:{bW:1.16,bS:.7,bI:1.4,lC:0,lP:.2,lE:.1,lM:.4,lT:.8,dt:3},katia:{bW:1.1,bS:.75,bI:1.2,lC:.5,lP:.35,lE:.5,lM:.5,lA:.6,lT:.6,dt:2},nevio:{bW:.98,bS:.7,bI:.9,lC:.7,lP:.4,lE:.7,lM:.6,lT:.9},
@@ -19,9 +19,9 @@ const BOCCHE={
  zoe:{bW:1.22,bS:1.1,bI:1.3,lC:.9,lP:0.2,lE:0.8,lM:.9,lG:.4,lI_:1.1,dt:2},direttore:{bW:1.0,bS:.6,bI:1.3,lC:0,lP:.1,lE:.1,lM:-1.1,bC:-1.1,lT:.9,lI_:1.8}};
 // La faccia che ognuno porta a riposo: nessuna è uguale a un'altra (bI bO bC bA sopracciglia, eU eL palpebre, gx gy sguardo, m* bocca)
 const INDOLI={
- bruno:{bI:-.45,bA:.6,bC:.3,eU:.86,eL:.3,mS:.18,mA:1.1},poltroni:{bO:.7,bI:.3,eU:.62,eL:.25,mS:-.35,gy:-.12},fulvia:{bO:.6,bA:.4,eU:.95,eL:.1,mS:.55,mO:.06,mU:.5,gy:.05},kevin:{bO:.35,eU:1.12,mS:.75,mO:.24,mU:.9,mW:.12,mA:.6},
- furio:{bI:-1,bC:1,eU:1.02,eL:.35,nS:.8,mS:-.6,mO:.1,mL:.6},nives:{bO:.4,bI:.15,eU:1.1,mS:.7,mO:.08,mU:.75},rombo:{bI:-.2,bA:.8,eU:.62,eL:.4,mS:.15,mA:.7},ada:{bI:-.6,bC:.7,eU:.78,eL:.35,mS:-.5,gy:.1},tonino:{bO:.45,bI:.2,eU:1.2,mS:.6,mO:.3,mU:.8},
- cavillo:{bA:1.1,bI:-.2,eU:.74,eL:.45,mS:.3,mA:1.3},lola:{bO:.55,bI:.15,eU:1.12,mS:.85,mO:.18,mU:.9},teresa:{bI:.55,bO:.25,eU:.72,eL:.5,mS:.45},ercole:{bI:-.8,bC:.8,eU:.92,eL:.35,nS:.5,mO:.16,mU:.85,mL:.8,mW:.18},max:{bO:.75,bA:.7,eU:1.08,eL:.3,mS:1,mO:.42,mU:1,mW:.3},
+ bruno:{bI:-.45,bA:.6,bC:.3,eU:.86,eL:.3,mS:.18,mA:1.1},poltroni:{bO:.7,bI:.3,eU:.62,eL:.25,mS:-.35,gy:-.12},fulvia:{bO:.6,bA:.4,eU:.95,eL:.1,mS:.42,mO:.06,mU:.5,gy:.05},kevin:{bO:.35,eU:1.12,mS:.75,mO:.24,mU:.9,mW:.12,mA:.6},
+ furio:{bI:-1,bC:1,eU:1.02,eL:.35,nS:.8,mS:-.6,mO:.1,mL:.6},nives:{bO:.4,bI:.15,eU:1.1,mS:.5,mO:.08,mU:.75},rombo:{bI:-.2,bA:.8,eU:.62,eL:.4,mS:.15,mA:.7},ada:{bI:-.6,bC:.7,eU:.78,eL:.35,mS:-.5,gy:.1},tonino:{bO:.45,bI:.2,eU:1.2,mS:.6,mO:.3,mU:.8},
+ cavillo:{bA:1.1,bI:-.2,eU:.74,eL:.45,mS:.3,mA:1.3},lola:{bO:.55,bI:.15,eU:1.12,mS:.6,mO:.18,mU:.9},teresa:{bI:.55,bO:.25,eU:.72,eL:.5,mS:.45},ercole:{bI:-.8,bC:.8,eU:.92,eL:.35,nS:.5,mO:.16,mU:.85,mL:.8,mW:.18},max:{bO:.75,bA:.7,eU:1.08,eL:.3,mS:1,mO:.42,mU:1,mW:.3},
  pixel:{bO:.3,bI:.3,eU:1.15,mO:.14,mW:0,qu:0,mS:0.3},bislacco:{bI:-.7,bA:1.1,eU:1,eL:.4,mS:.65,mA:.9},ringo:{bI:.2,bO:.2,eU:.52,eL:.35,mO:.16,mS:.1,mA:.9,mU:.4},galassia:{bO:.55,bI:.35,eU:.58,mS:.3,gy:.45},gelida:{bO:.8,bA:.5,eU:.56,eL:.1,mS:-.3,gy:-.22},
  gino:{bI:-.35,bC:.5,eU:.86,eL:.4,mS:-.12,mA:-.9},mattonella:{bI:-.4,bC:.35,eU:.78,eL:.3,mS:.05},olaf:{bI:-.8,bC:.6,eU:1.1,eL:.15,nS:.6,mS:.5,mO:.34,mU:.8,mL:.6},katia:{bI:-.5,bA:.4,eU:.88,eL:.4,mS:.35,mA:-.9},nevio:{bO:.4,eU:1,mS:.7,mO:.2,mU:.8},
  cerotti:{bI:.35,bA:.5,eU:.85,eL:.2,mS:.25},tex:{bI:-.55,bC:.3,eU:.84,eL:.5,mS:-.05,mA:-1.2},wanda:{bO:.95,eU:1.05,mS:.9,mO:.45,mU:.95,mW:.1},ciro:{bO:.6,bI:.15,eU:1.28,mO:.22,mS:.2,mU:.4,gx:.35},greta:{bA:.9,bI:-.15,eU:.55,eL:.2,mS:-.5,mA:.6,gy:-.1},

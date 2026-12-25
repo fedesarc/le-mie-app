@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione e4deda6f4b
-const CACHE = 'botte-hd-e4deda6f4b';
+// Service worker di Botte! HD - versione 451034b14e
+const CACHE = 'botte-hd-451034b14e';
 const CORE = [
   "./",
   "index.html",
@@ -50,7 +50,6 @@ const CORE = [
   "js/tre-arene.js",
   "js/tre-oggetti.js",
   "js/tre-luoghi.js",
-  "js/tre-luoghi2.js",
   "js/tre-scena.js",
   "js/album3.js",
   "js/unici.js",
@@ -104,8 +103,6 @@ const CORE = [
   "img/cieli/tetti.webp",
   "img/cieli/vulcano.webp",
   "img/cieli/western.webp",
-  "img/folla.webp",
-  "img/folla.bin",
   "js/lingua.js",
   "js/arrivi.js",
   "js/arrivi2.js",
@@ -117,7 +114,26 @@ const CORE = [
   "lingue/ja.json",
   "lingue/zh.json",
   "js/mosse.js",
-  "js/tre-chiome.js"
+  "js/tre-chiome.js",
+  "js/tre-ambiente.js",
+  "js/tre-arredi.js",
+  "js/tre-luce.js",
+  "js/tre-luoghi3.js",
+  "js/tre-luoghi4.js",
+  "js/tre-luoghi5.js",
+  "js/tre-luoghi6.js",
+  "js/tre-luoghi7.js",
+  "js/tre-luoghi8.js",
+  "js/tre-luoghi9.js",
+  "js/tre-luoghi10.js",
+  "js/tre-luoghi11.js",
+  "js/ambienti-dati.js",
+  "js/ambienza.js",
+  "js/abiti.js",
+  "img/terra.webp",
+  "img/terra2.webp",
+  "img/gente/citta.webp",
+  "img/gente/citta.bin"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 

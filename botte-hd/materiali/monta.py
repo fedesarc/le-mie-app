@@ -1,7 +1,8 @@
 # dai tagli ai file del gioco: versi/<id>.mp3, parole/it|en/<id>.mp3, suoni.mp3 e js/tagli.js
 import json,os,sys,glob,subprocess,numpy as np
 from scipy.signal import butter,sosfilt
-from taglia import rd
+from taglia import rd,pezzi
+from vecchi import vecchio
 SR=44100;OUT=sys.argv[1];V=json.load(open('voci.json'));E=json.load(open('inglese.json'))
 HP=butter(2,75,'hp',fs=SR,output='sos')
 # corporature: abbassa o alza la gola senza cambiare la durata (semitoni)
@@ -40,8 +41,10 @@ for f in sorted(glob.glob('tagli/*.json'),key=lambda s:int(s[6:-5])):
     i=int(f[6:-5]);d=json.load(open(f));z,k=d['k'].split('_');sc=False
     if z!='v' and k[0] in'mf' and k[1:].isdigit():continue  # i creati fanno solo versi
     a=carattere(k,sosfilt(HP,rd(f'voci/{i}.mp3')));t=.12;b=[np.zeros(int(.12*SR))];G=[[] for _ in range(7)]
+    NT=json.load(open('anziana.json')) if k=='teresa' and z=='p' else {};an=sosfilt(HP,rd('originali/battute_italiano/teresa_anziana.mp3')) if NT else None
     for g,_,txt,o in d['righe']:
-        s=pezzo(a,o[0],o[1],g,z=='v');G[g].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
+        n_=NT.get(txt)  # nonna Teresa rifatta con voce molto anziana; le righe mancanti restano le vecchie, invecchiate
+        s=vecchio('teresa_n',pezzo(an,n_[0],n_[1],g,False)) if n_ else vecchio(k,pezzo(a,o[0],o[1],g,z=='v'));G[g].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
     if z in'pe':  # mossa nuova e speciale segreta: gruppo 7
         N=[]
         for i2,(lg,R2) in MO.items():
@@ -49,10 +52,18 @@ for f in sorted(glob.glob('tagli/*.json'),key=lambda s:int(s[6:-5])):
             for id2,w,txt,o in R2:
                 if id2==k:
                     if i2 not in CA:CA[i2]=sosfilt(HP,rd(f'voci/{i2}.mp3'))
-                    x,y=int(max(0,o[0]-.3)*SR),int((o[1]+.4)*SR);a2=carattere(k,CA[i2][x:y]);s=pezzo(a2,o[0]-x/SR,o[1]-x/SR,3,False);N.append((w,s))
+                    x,y=int(max(0,o[0]-.3)*SR),int((o[1]+.4)*SR);a2=carattere(k,CA[i2][x:y]);s=vecchio(k,pezzo(a2,o[0]-x/SR,o[1]-x/SR,3,False));N.append((w,s))
         N.sort(key=lambda q:q[0]);G.append([])
         for w,s in N:G[7].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
     scrivi((OUT if not sc else 'scorta/')+{'v':'versi','p':'parole/it','e':'parole/en'}[z]+f'/{k}.mp3',np.concatenate(b),'80k');(TS if sc else T)[z][k]=G
+# cronista: una voce sola, in italiano o in inglese, per tutto il gioco
+CR=['round1','round2','ultimo','rissa','ko','perfetto','tempo','pareggio','super','combo','legnata','rimonta'];CT={}
+for l,f in(('it','italiano'),('en','inglese')):
+    a=tono(sosfilt(HP,rd(f'originali/cronista/{f}.mp3')),-2.4);P=[p for p in pezzi(a,gap=.22)]
+    if l=='it':P=json.load(open('cronista_it.json'))
+    assert len(P)==12,(l,P);t=.12;b=[np.zeros(int(.12*SR))];CT[l]={}
+    for k,(x,y) in zip(CR,P):s=pezzo(a,x,y,1,False)*1.25;s=np.clip(s,-.97,.97);CT[l][k]=[round(t,3),round(len(s)/SR,3)];b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
+    scrivi(OUT+f'parole/{l}/cronista.mp3',np.concatenate(b),'80k')
 # effetti: (file, inizio cercato, durata massima, livello)
 FX={'hit0':[(0,1,.3,.75),(10,0,.25,.75),(11,0,.25,.75)],'hit1':[(1,0,.45,.95),(12,0,.45,.95)],'hit2':[(2,0,.9,1),(13,0,.6,1),(15,0,1.1,1)],'colpofinale':[(14,0,1.6,1)],'block':[(3,0,.3,.7),(16,0,.4,.7)],'swing':[(17,0,.35,.35),(18,0,.55,.32)],'jump':[(19,0,.4,.35)],'land':[(20,0,.45,.55)],'thud':[(4,1.2,.6,.9),(56,0,1.1,.95)],'shoot':[(21,0,1.1,.55)],'esplosione':[(57,0,1.6,.8)],'boom':[(22,0,1.1,1)],'special':[(48,0,1.1,.6)],'super':[(5,0,2.6,.75)],'ko':[(49,0,2.7,1)],'bell':[(50,0,1.6,.75)],'move':[(51,0,.18,.3)],'ok':[(52,0,.6,.45)],'no':[(53,0,.45,.45)],'folla':[(54,0,3.9,.6)],'ooh':[(55,0,2.2,.6)]}
 for i,k in enumerate('carta campana digit clang tuono tamburo legno pelle magia corda vetro ceramica cemento neve gomma frusta tacco scatto acqua latta laser graffio osso fuoco pressa'.split()):
@@ -67,5 +78,5 @@ for k,L in FX.items():
         S[k].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.1*SR))];t+=len(s)/SR+int(.1*SR)/SR
 scrivi(OUT+'suoni.mp3',np.concatenate(b),'128k')
 J=lambda o:json.dumps(o,separators=(',',':'))
-open(OUT+'js/tagli.js','w').write('// Dove comincia e quanto dura ogni suono nei file audio (lo scrive materiali/monta.py). Gruppi: leggero, forte (prime tre = speciali), colpito, super, vittoria, KO, presentazione\nconst VERSI='+J(T['v'])+';\nconst PAROLE={it:'+J(T['p'])+',en:'+J(T['e'])+'};\nconst SUONI='+J(S)+';\n')
+open(OUT+'js/tagli.js','w').write('// Dove comincia e quanto dura ogni suono nei file audio (lo scrive materiali/monta.py). Gruppi: leggero, forte (prime tre = speciali), colpito, super, vittoria, KO, presentazione\nconst VERSI='+J(T['v'])+';\nconst PAROLE={it:'+J(T['p'])+',en:'+J(T['e'])+'};\nconst CRONISTA='+J(CT)+';\nconst SUONI='+J(S)+';\n')
 json.dump(TS,open('scorta/tagli.json','w'));print({z:len(q) for z,q in T.items()},f'effetti {t:.0f}s');subprocess.run(f'du -sh {OUT}versi {OUT}parole/* {OUT}suoni.mp3 {OUT}js/tagli.js',shell=True)
