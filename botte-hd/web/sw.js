@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 301c0ef94a
-const CACHE = 'botte-hd-301c0ef94a';
+// Service worker di Botte! HD - versione fb0e08e29a
+const CACHE = 'botte-hd-fb0e08e29a';
 const CORE = [
   "./",
   "index.html",
@@ -115,7 +115,9 @@ const CORE = [
   "lingue/es.json",
   "lingue/fr.json",
   "lingue/ja.json",
-  "lingue/zh.json"
+  "lingue/zh.json",
+  "js/mosse.js",
+  "js/tre-chiome.js"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 

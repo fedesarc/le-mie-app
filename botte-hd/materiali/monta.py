@@ -34,6 +34,7 @@ def pezzo(a,x,y,g,v):
 def scrivi(p,a,br):
     os.makedirs(os.path.dirname(p),exist_ok=True)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',br,p],input=a.astype('f').tobytes(),check=True)
+MO=json.load(open('tagli_mosse.json'));CA={}
 T={'v':{},'p':{},'e':{}};TS={'v':{},'p':{},'e':{}}  # TS e scorta/: lottatori ancora da creare
 for f in sorted(glob.glob('tagli/*.json'),key=lambda s:int(s[6:-5])):
     i=int(f[6:-5]);d=json.load(open(f));z,k=d['k'].split('_');sc=False
@@ -41,6 +42,16 @@ for f in sorted(glob.glob('tagli/*.json'),key=lambda s:int(s[6:-5])):
     a=carattere(k,sosfilt(HP,rd(f'voci/{i}.mp3')));t=.12;b=[np.zeros(int(.12*SR))];G=[[] for _ in range(7)]
     for g,_,txt,o in d['righe']:
         s=pezzo(a,o[0],o[1],g,z=='v');G[g].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
+    if z in'pe':  # mossa nuova e speciale segreta: gruppo 7
+        N=[]
+        for i2,(lg,R2) in MO.items():
+            if lg!={'p':'it','e':'en'}[z]:continue
+            for id2,w,txt,o in R2:
+                if id2==k:
+                    if i2 not in CA:CA[i2]=sosfilt(HP,rd(f'voci/{i2}.mp3'))
+                    x,y=int(max(0,o[0]-.3)*SR),int((o[1]+.4)*SR);a2=carattere(k,CA[i2][x:y]);s=pezzo(a2,o[0]-x/SR,o[1]-x/SR,3,False);N.append((w,s))
+        N.sort(key=lambda q:q[0]);G.append([])
+        for w,s in N:G[7].append([round(t,3),round(len(s)/SR,3)]);b+=[s,np.zeros(int(.16*SR))];t+=len(s)/SR+int(.16*SR)/SR
     scrivi((OUT if not sc else 'scorta/')+{'v':'versi','p':'parole/it','e':'parole/en'}[z]+f'/{k}.mp3',np.concatenate(b),'80k');(TS if sc else T)[z][k]=G
 # effetti: (file, inizio cercato, durata massima, livello)
 FX={'hit0':[(0,1,.3,.75),(10,0,.25,.75),(11,0,.25,.75)],'hit1':[(1,0,.45,.95),(12,0,.45,.95)],'hit2':[(2,0,.9,1),(13,0,.6,1),(15,0,1.1,1)],'colpofinale':[(14,0,1.6,1)],'block':[(3,0,.3,.7),(16,0,.4,.7)],'swing':[(17,0,.35,.35),(18,0,.55,.32)],'jump':[(19,0,.4,.35)],'land':[(20,0,.45,.55)],'thud':[(4,1.2,.6,.9),(56,0,1.1,.95)],'shoot':[(21,0,1.1,.55)],'esplosione':[(57,0,1.6,.8)],'boom':[(22,0,1.1,1)],'special':[(48,0,1.1,.6)],'super':[(5,0,2.6,.75)],'ko':[(49,0,2.7,1)],'bell':[(50,0,1.6,.75)],'move':[(51,0,.18,.3)],'ok':[(52,0,.6,.45)],'no':[(53,0,.45,.45)],'folla':[(54,0,3.9,.6)],'ooh':[(55,0,2.2,.6)]}

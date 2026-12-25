@@ -26,7 +26,7 @@ class Scultura{
  static val(P,x,y,z){let d=1e9;for(let i=0;i<P.length;i++){const p=P[i],e=Scultura.di(p,x,y,z),k=p.k;if(p.sub){const h=Math.max(k-Math.abs(-e-d),0)/k;d=Math.max(d,-e)+h*h*k*.25}else{const h=Math.max(k-Math.abs(e-d),0)/k;d=Math.min(d,e)-h*h*k*.25}}return d}
  // Superficie: griglia rada + reti di superficie. f(d,x,y,z) ritocca il campo (tagli, pieghe, spessore)
  superficie(res,o={}){const P=o.P||this.P,f=o.f,off=o.off||0;if(!P.length)return null;let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of P){if(p.sub)continue;const pts=p.t===0?[[p.a,p.r1],[p.b,p.r2]]:[[p.c,p.m?Math.max(...p.r):0]];for(const[c,r]of pts)for(let i=0;i<3;i++){const q=p.t&&!p.m?p.r[i]:r;lo[i]=Math.min(lo[i],c[i]-q);hi[i]=Math.max(hi[i],c[i]+q)}}
-  if(o.lim)for(let i=0;i<3;i++){lo[i]=Math.max(lo[i],o.lim[0][i]);hi[i]=Math.min(hi[i],o.lim[1][i])}const m=off+res*2+(o.agio||0);for(let i=0;i<3;i++){lo[i]-=m;hi[i]+=m}
+  if(o.lim)for(let i=0;i<3;i++){lo[i]=Math.max(lo[i],o.lim[0][i]);hi[i]=Math.min(hi[i],o.lim[1][i])}const m=off+res*2+(o.agio||0)+(f?5:2);/* aria attorno: una forma che si gonfia non deve toccare il bordo, o resta un buco */for(let i=0;i<3;i++){lo[i]-=m;hi[i]+=m}
   const B=6,n=[0,1,2].map(i=>Math.max(1,Math.ceil((hi[i]-lo[i])/res/B))*B+1),[nx,ny,nz]=n;if(!(nx*ny*nz<9e6)){console.warn('scultura troppo grande',nx,ny,nz);return null}const G=new Float32Array(nx*ny*nz).fill(1e3),br=B*res*.87;const act=[];
   for(let bz=0;bz<nz-1;bz+=B)for(let by=0;by<ny-1;by+=B)for(let bx=0;bx<nx-1;bx+=B){const cx=lo[0]+(bx+B/2)*res,cy=lo[1]+(by+B/2)*res,cz=lo[2]+(bz+B/2)*res;let dm=1e9;const ds=[];for(let i=0;i<P.length;i++){const e=Scultura.di(P[i],cx,cy,cz);ds.push(e);if(!P[i].sub&&e<dm)dm=e}
    if(dm-off>br*1.5+4){continue}const Q=[];for(let i=0;i<P.length;i++)if(P[i].sub?ds[i]<br*2+P[i].k:ds[i]<dm+br*2.4+P[i].k)Q.push(P[i]);const all=Scultura.val(Q,cx,cy,cz)-off,inn=all<-br*1.7-6&&!f;
@@ -63,11 +63,11 @@ const Trama={c:{},fa:{
  pelo:(x,y)=>.5+.9*(fbm(x*26,y*6,4,0)-.5),
  metallo:(x,y)=>.5+.12*(fbm(x*60,y*4,2,0)-.5)+.1*(fbm(x*5,y*5,3,5)-.5),
  liscio:(x,y)=>.5+.08*(fbm(x*6,y*6,2,6)-.5),
- squame:(x,y)=>{const u=x*14,v=y*18,r=Math.floor(v),q=(u+(r%2)*.5)%1-.5,h=v-r;return Math.max(0,1-Math.hypot(q*1.7,h-.15))},
+ squame:(x,y)=>{/* scaglie rotonde sovrapposte, ognuna un poco diversa */const N=10,u=x*N,v=y*N;let h=0;for(let k=1;k>=-1;k--){const r=Math.floor(v)+k,of=(((r%2)+2)%2)*.5,c=Math.round(u-of),cu=c+of,q=u-cu,w=v-r,d=Math.hypot(q*1.08,w*.86-.12),z=_rn[((((c%N)+N)%N)*157+(((r%N)+N)%N)*31)&4095];if(d<.74)h=Math.max(h,(.55+.45*(1-w*.5))*Math.sqrt(1-(d/.74)**2)*(.86+.14*z))}return .16+.8*h},
  rugoso:(x,y)=>fbm(x*10,y*10,5,10)},
  di(k){if(this.c[k])return this.c[k];const n=['pelle','stoffa','saia','jeans','maglia','cuoio','capelli','pelo'].includes(k)?512:256,d=new Uint8Array(n*n*4),f0=this.fa[k]||this.fa.stoffa,/* i bordi si fondono: la trama si ripete senza giunte */ft=u=>{const t=clamp((u-.82)/.18,0,1);return t*t*(3-2*t)},f=['capelli','pelo','pieghe','metallo'].includes(k)?(x,y)=>{const a=ft(x),b=ft(y),L=y1=>a?lerp(f0(x,y1),f0(x-1,y1),a):f0(x,y1);return b?lerp(L(y),L(y-1),b):L(y)}:f0;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const v=clamp(f(i/n,j/n),0,1)*255,q=(j*n+i)*4;d[q]=d[q+1]=d[q+2]=v;d[q+3]=255}const t=new T3.DataTexture(d,n,n,T3.RGBAFormat);t.wrapS=t.wrapT=T3.RepeatWrapping;t.magFilter=T3.LinearFilter;t.minFilter=T3.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=TRE.aniso;t.needsUpdate=true;return this.c[k]=t}};
 // tipo: [ruvidità, metallo, scala della trama, forza del rilievo, variazione di colore, bordo di luce]
-const TIPI={stoffa:[.88,0,34,.42,.13,.35],saia:[.8,0,30,.34,.12,.35],seta:[.36,0,40,.14,.06,.7],maglia:[.95,0,26,.7,.3,.4],jeans:[.86,0,26,.5,.34,.35],pelle:[.56,0,30,.20,.07,.45],cuoio:[.44,0,30,.38,.12,.45],capelli:[.5,0,30,.7,.5,.5],pelo:[.92,0,30,.85,.6,.9],metallo:[.2,.96,60,.12,.08,.35],oro:[.2,1,60,.08,.05,.4],gomma:[.5,0,40,.16,.05,.35],vernice:[.2,.05,70,.06,.03,.5],squame:[.5,0,26,1.5,.3,.7],osso:[.62,0,40,.7,.22,.4],legno:[.7,0,60,.6,.3,.3],vetro:[.05,0,80,0,0,1]};
+const TIPI={stoffa:[.88,0,34,.42,.13,.35],saia:[.8,0,30,.34,.12,.35],seta:[.36,0,40,.14,.06,.7],maglia:[.95,0,26,.7,.3,.4],jeans:[.86,0,26,.5,.34,.35],pelle:[.56,0,30,.20,.07,.45],cuoio:[.44,0,30,.38,.12,.45],capelli:[.5,0,30,.7,.5,.5],pelo:[.92,0,30,.85,.6,.9],metallo:[.2,.96,60,.12,.08,.35],oro:[.2,1,60,.08,.05,.4],gomma:[.5,0,40,.16,.05,.35],vernice:[.2,.05,70,.06,.03,.5],squame:[.46,0,46,.95,.22,.6],osso:[.62,0,40,.7,.22,.4],legno:[.7,0,60,.6,.3,.3],vetro:[.05,0,80,0,0,1]};
 // strato in più per le macchine capaci: [vernice trasparente, sua ruvidità, peluria della stoffa, sua ruvidità, forza dei riflessi]
 const STRATI={stoffa:[0,0,.3,.6,.65],saia:[0,0,.4,.45,.75],seta:[.22,.28,.8,.3,1.25],maglia:[0,0,.55,.75,.55],jeans:[0,0,.2,.7,.65],pelle:[.20,.42,0,0,.85],cuoio:[.6,.24,0,0,1.15],gomma:[.4,.3,0,0,1],vernice:[1,.05,0,0,1.3],squame:[.55,.22,0,0,1.1],metallo:[.25,.12,0,0,1.55],oro:[.2,.1,0,0,1.5],osso:[.15,.4,0,0,.8],legno:[.3,.3,0,0,.9]};
 const CREASE={stoffa:.34,saia:.28,seta:.5,maglia:.2,jeans:.34,cuoio:.22};
@@ -86,7 +86,15 @@ uniform sampler2D uTe;uniform vec4 uTb;
 #endif
 float trH(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(4.));w/=w.x+w.y+w.z;
 #ifdef FILI
- vec2 s=vec2(1.,.22);return texture2D(uTr,vec2(p.x+p.z*.8,p.y)*s/uT.x).r;
+#ifdef RICCI
+ return texture2D(uTr,p.zy/uT.x*2.2).r*w.x+texture2D(uTr,p.xz/uT.x*2.2).r*w.y+texture2D(uTr,p.xy/uT.x*2.2).r*w.z;
+#endif
+#ifdef PELO
+ vec2 s=vec2(1.,.45)/uT.x;return texture2D(uTr,p.zy*s).r*w.x+texture2D(uTr,p.xz*s).r*w.y+texture2D(uTr,p.xy*s).r*w.z;
+#else
+ /* le ciocche girano attorno alla testa: niente cerchi da legno sulla nuca */
+ float N=max(1.,floor(150./uT.x+.5))/6.2831853,a1=atan(p.x,p.z),a2=atan(-p.x,-p.z);float u=fwidth(a1)<fwidth(a2)+1e-4?a1:a2+3.1415927;return texture2D(uTr,vec2(u*N+p.y*.004,p.y*.22/uT.x)).r;
+#endif
 #endif
  return texture2D(uTr,p.zy/uT.x).r*w.x+texture2D(uTr,p.xz/uT.x).r*w.y+texture2D(uTr,p.xy/uT.x).r*w.z;}
 #ifdef PIEGHE
@@ -120,7 +128,9 @@ vec3 bmp(vec3 P,vec3 N,float h,float fd){vec3 sx=dFdx(P),sy=dFdy(P),r1=cross(sy,
 #ifdef PIEGHE
 +pH*uPk*3.2
 #endif
-,fd);}`)
+,fd);}
+ /* sul contorno la normale non guarda mai dall'altra parte: niente righe bianche lungo braccia e gomiti */
+ {vec3 Vb=normalize(vViewPosition);float nv=dot(normal,Vb);normal=normalize(normal+Vb*max(0.,.20-nv));nonPerturbedNormal=normalize(nonPerturbedNormal+Vb*max(0.,.30-dot(nonPerturbedNormal,Vb)));}`)
  .replace('#include <aomap_fragment>',`#include <aomap_fragment>
  {vec3 ao=mix(vec3(1.),AOC,vO);reflectedLight.indirectDiffuse*=ao;reflectedLight.directDiffuse*=mix(vec3(1.),ao,.55);reflectedLight.indirectSpecular*=1.-vO*.8;reflectedLight.directSpecular*=1.-vO*.5;}`)
  .replace('#include <opaque_fragment>',`
@@ -138,7 +148,7 @@ vec3 bmp(vec3 P,vec3 N,float h,float fd){vec3 sx=dFdx(P),sy=dFdy(P),r1=cross(sy,
 #include <opaque_fragment>`)}
 const NERO_=()=>new T3.Color(0,0,0);
 // materiale: tipo, colore, opzioni {tela, lim, luce(uniform condivisi), v: colori per vertice}
-function mat3(tipo,col,o={}){const q=TIPI[tipo]||TIPI.stoffa,W=QUAL.tre>1&&!o.povero&&STRATI[tipo],m=new T3[W?'MeshPhysicalMaterial':'MeshStandardMaterial']({color:o.v?'#ffffff':col,roughness:o.r??q[0],metalness:o.m??q[1],vertexColors:!!o.v,side:o.due?T3.DoubleSide:T3.FrontSide,transparent:!!o.tr,opacity:o.a??1,envMapIntensity:o.env??(W?W[4]:q[1]?1.25:.75)});if(W){if(W[0]){m.clearcoat=o.cc??W[0];m.clearcoatRoughness=W[1]}if(W[2]&&!o.tr){m.sheen=W[2];m.sheenRoughness=W[3];m.sheenColor=new T3.Color(col).lerp(new T3.Color('#ffffff'),.14)}}m.userData.u={uSf:{value:tipo==='stoffa'?190:tipo==='saia'||tipo==='jeans'?150:tipo==='pelle'||tipo==='cuoio'?80:tipo==='maglia'?62:36},uTr:{value:Trama.di({seta:'raso',vernice:'liscio',oro:'liscio',gomma:'liscio',vetro:'liscio',osso:'rugoso',legno:'capelli'}[tipo]||tipo)},uT:{value:new T3.Vector4(o.sc||q[2],o.b??q[3],q[4],q[5])},uFl:o.fl||{value:NERO_()},uOr:o.or||{value:new T3.Color(.5,.45,.4)}};m.defines={AOC:tipo==='pelle'?'vec3(.50,.27,.22)':'vec3(.30,.30,.34)'};if(tipo==='capelli'||tipo==='pelo')m.defines.FILI=1;/* ai livelli più leggeri niente ciocche, pieghe e luce nella pelle: costano a ogni pixel */const ricco=QUAL.tre>1;if(ricco&&tipo==='capelli'&&!o.ricci)m.defines.CIOCCA=1;if(CREASE[tipo]&&!o.liscio&&ricco){m.defines.PIEGHE=1;m.userData.u.uPg={value:Trama.di('pieghe')};m.userData.u.uPk={value:o.pk??CREASE[tipo]}}if(ricco&&tipo==='pelle')m.defines.PELLEV=1;
- if(o.tela){m.defines.TELA=1;if(o.fronte)m.defines.TELAF=1;if(o.solo)m.defines.TELAU=1;m.userData.u.uTe={value:o.tela};m.userData.u.uTb={value:new T3.Vector4(...o.lim)}}if(o.em){m.emissive.set(o.em);m.emissiveIntensity=o.ei??1}m.onBeforeCompile=s=>tinto(s,m);m.customProgramCacheKey=()=>'tinto'+JSON.stringify(m.defines);return m}
+function mat3(tipo,col,o={}){const q=TIPI[tipo]||TIPI.stoffa,W=QUAL.tre>1&&!o.povero&&STRATI[tipo],m=new T3[W?'MeshPhysicalMaterial':'MeshStandardMaterial']({color:o.v?'#ffffff':col,roughness:o.r??q[0],metalness:o.m??q[1],vertexColors:!!o.v,side:o.due?T3.DoubleSide:T3.FrontSide,transparent:!!o.tr,opacity:o.a??1,envMapIntensity:o.env??(W?W[4]:q[1]?1.25:.75)});if(W){if(W[0]){m.clearcoat=o.cc??W[0];m.clearcoatRoughness=W[1]}if(W[2]&&!o.tr){m.sheen=W[2];m.sheenRoughness=W[3];m.sheenColor=new T3.Color(col).lerp(new T3.Color('#ffffff'),.14)}}m.userData.u={uSf:{value:tipo==='stoffa'?190:tipo==='saia'||tipo==='jeans'?150:tipo==='pelle'||tipo==='cuoio'?80:tipo==='maglia'?62:36},uTr:{value:Trama.di({seta:'raso',vernice:'liscio',oro:'liscio',gomma:'liscio',vetro:'liscio',osso:'rugoso',legno:'capelli'}[tipo]||tipo)},uT:{value:new T3.Vector4(o.sc||q[2],o.b??q[3],q[4],q[5])},uFl:o.fl||{value:NERO_()},uOr:o.or||{value:new T3.Color(.5,.45,.4)}};m.defines={AOC:tipo==='pelle'?'vec3(.50,.27,.22)':'vec3(.30,.30,.34)'};if(tipo==='capelli'||tipo==='pelo')m.defines.FILI=1;if(tipo==='pelo')m.defines.PELO=1;if(o.ricci){m.defines.RICCI=1;m.userData.u.uTr={value:Trama.di('cuoio')}}/* ai livelli più leggeri niente ciocche, pieghe e luce nella pelle: costano a ogni pixel */const ricco=QUAL.tre>1;if(ricco&&tipo==='capelli'&&!o.ricci)m.defines.CIOCCA=1;if(CREASE[tipo]&&!o.liscio&&ricco){m.defines.PIEGHE=1;m.userData.u.uPg={value:Trama.di('pieghe')};m.userData.u.uPk={value:o.pk??CREASE[tipo]}}if(ricco&&tipo==='pelle')m.defines.PELLEV=1;
+ if(o.tela){m.defines.TELA=1;if(o.fronte)m.defines.TELAF=1;if(o.solo)m.defines.TELAU=1;m.userData.u.uTe={value:o.tela};m.userData.u.uTb={value:new T3.Vector4(...o.lim)}}if(o.em){m.emissive.set(o.em);m.emissiveIntensity=o.ei??1}m.onBeforeCompile=s=>tinto(s,m);m.customProgramCacheKey=()=>'tinto'+JSON.stringify(m.defines);m._rifai=()=>mat3(tipo,col,o);return m}
 function tela3(w,h,f){const c=mk(w,h),g=c.getContext('2d');f(g,w,h);const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=TRE.aniso;t.premultiplyAlpha=true;t.needsUpdate=true;return t}
 const G3={box:(w,h,d)=>new T3.BoxGeometry(w,h,d),cil:(r1,r2,h,n=24,ap=false)=>new T3.CylinderGeometry(r1,r2,h,n,1,ap),sfe:(r,a=24,b=16)=>new T3.SphereGeometry(r,a,b),tor:(r,t,a=28,b=10,arc=TAU)=>new T3.TorusGeometry(r,t,b,a,arc),con:(r,h,n=20)=>new T3.ConeGeometry(r,h,n),pia:(w,h,a=1,b=1)=>new T3.PlaneGeometry(w,h,a,b),tor2:(pt,n=28)=>new T3.LatheGeometry(pt.map(p=>new T3.Vector2(p[0],p[1])),n),tubo:(pt,r,n=24,m=8,ch=false)=>new T3.TubeGeometry(new T3.CatmullRomCurve3(pt.map(p=>v3(...p)),ch),n,r,m,ch)};

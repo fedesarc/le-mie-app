@@ -1,6 +1,8 @@
 // ---------- Voci: battute recitate (italiano o inglese) e versi, un file per lottatore ----------
 // Dove comincia ogni suono è scritto in tagli.js: VERSI, PAROLE.it, PAROLE.en
-const Voci={b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
+// TONO_VARIO: la stessa battuta ripetuta torna ogni volta con un'altezza e una cadenza un poco diverse. Mettere 0 per toglierlo
+const TONO_VARIO=1;
+const Voci={giri:{},tono(id){const n=this.giri[id]=(this.giri[id]??-1)+1;if(!n)return[.992+Math.random()*.016,1];const T=[[1.06,1.03],[.945,.98],[1.02,.95],[1.095,.99],[.915,1.04],[.985,1.06],[1.04,.96]][(n-1)%7];return[T[0]*(.992+Math.random()*.016),T[1]]},b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
  modo:(m=>['it','en','versi','no'].includes(m)?m:'it')(store.get('voci','it')),
  metti(m){this.modo=m;store.set('voci',m);for(const v of this.vivi.values())try{v.s.stop()}catch{}this.vivi.clear()},
  parole(){return PAROLE[this.modo]||null},
@@ -20,14 +22,14 @@ const Voci={b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
  di(c,i,forza=1,pan=0,sp=-1){if(this.modo==='no')return true;const w=this.chi(c),x=Snd.ctx;if(!w||!x)return true;
   const now=x.currentTime,imp=sp>=0||i>2,mio=this.vivi.get(w.k);
   if(!imp){let q=0;for(const v of this.vivi.values())if(v.f>now)q++;if(q||mio&&now-mio.t<[2.4,1.7,1.8][i])return true}
-  if(sp>=0&&Math.random()<.2)sp=-1;
+  if(sp>=0&&sp<3&&Math.random()<.2)sp=-1;
   // parola o verso: se il file delle parole non è pronto si ripiega sul verso
   const T=w.casa&&this.parole()?.[w.k],np=T&&this.file(this.url(w.k,1)),nv=this.file(this.url(w.k)),p=!!(np?.buf&&T[i].length&&(sp>=0||Math.random()<this.QUOTA[i]||!nv.buf)),n=p?np:nv,B=p?T:VERSI[w.k];
   if(!n.buf){if(n.no)return false;this.decodifica(n);return true}if(!B[i].length)return true;
   if(mio&&mio.f>now){mio.g.gain.cancelScheduledValues(now);mio.g.gain.setTargetAtTime(0,now,.018);mio.s.stop(now+.12)}
-  let l=B[i].map((_,j)=>[i,j]);if(i===1&&sp<0){if(p&&w.casa)l=l.slice(3).concat(B[0].map((_,j)=>[0,j]))}else if(i===1&&p&&w.casa)l=[[1,sp]];
+  let l=B[i].map((_,j)=>[i,j]);if(i===1&&sp<0){if(p&&w.casa)l=l.slice(3).concat(B[0].map((_,j)=>[0,j]))}else if(i===1&&p&&w.casa)l=sp>2?(B[7]?.[sp-3]?[[7,sp-3]]:l.slice(3)):[[1,sp]];
   const[gr,j]=this.pesca(w.k,(p?this.modo:'v')+i+(sp>=0&&p?'s'+sp:''),l),[a,d]=B[gr][j];if(i===4)p?this.frasi.set(c.id,j):this.frasi.delete(c.id);
-  const s=x.createBufferSource(),g=x.createGain(),r=w.r*(p?.985+Math.random()*.03:.95+Math.random()*.1);s.buffer=n.buf;s.playbackRate.value=r;g.gain.value=1.55*forza;s.connect(g);const P=x.createStereoPanner?.();if(P){P.pan.value=clamp(pan,-.6,.6);g.connect(P).connect(Snd.sg)}else g.connect(Snd.sg);s.start(now+.005,Math.max(0,a+n.off-.01),d+.08);this.vivi.set(w.k,{s,g,t:now,f:now+d/r,p});return true},
+  const s=x.createBufferSource(),g=x.createGain(),V_=TONO_VARIO?this.tono(w.k+(p?this.modo:'v')+gr+'.'+j):[p?.985+Math.random()*.03:.95+Math.random()*.1,1],r=w.r*V_[0];s.buffer=n.buf;s.playbackRate.value=r;if(V_[1]!==1){s.playbackRate.setValueAtTime(r,now+.005);s.playbackRate.linearRampToValueAtTime(r*V_[1],now+.005+d/r)}g.gain.value=1.55*forza;s.connect(g);const P=x.createStereoPanner?.();if(P){P.pan.value=clamp(pan,-.6,.6);g.connect(P).connect(Snd.sg)}else g.connect(Snd.sg);s.start(now+.005,Math.max(0,a+n.off-.01),d+.08);this.vivi.set(w.k,{s,g,t:now,f:now+d/r,p});return true},
  // la frase scritta in copertina è quella appena detta
  frase(c){const j=this.chi(c)?.casa?this.frasi.get(c.id):undefined;return c.win[j]||pick(c.win)}};
 {const u0=unicoDi;unicoDi=function(c){const u=u0(c);if(u)u._c=c;return u};const v0=Snd.voce;Snd.voce=function(u,i,forza=1,pan=0,sp=-1){if(!u||!this.ctx)return;if(u._c&&Voci.di(u._c,i,forza,pan,sp)!==false)return;v0.call(this,u,i,forza,pan)}}
