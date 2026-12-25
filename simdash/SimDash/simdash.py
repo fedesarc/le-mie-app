@@ -674,6 +674,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": body.get("key") in SCANCODES})
             ok = key_action(body.get("action", "tap"), body.get("key"), body.get("mods"))
             return self._json({"ok": ok})
+        if path == "/impostazioni":
+            with cfg_lock:
+                if "assegnaTastiAuto" in body:
+                    CONFIG["assegnaTastiAuto"] = bool(body["assegnaTastiAuto"])
+                save_config(CONFIG)
+                CONFIG_VERSION[0] += 1
+            return self._json({"ok": True})
         if path == "/comandi-assegna":
             return self._json(assign_missing_keys(body.get("game")))
         if path == "/comandi-aggiungi":
@@ -1195,12 +1202,37 @@ def bindings_setup():
                 if r and w.get("type") == "button" and w.get("key") and r not in roles:
                     roles[r] = [w["key"], w.get("mods") or []]
         comandi.set_defaults(game, roles)
-    while True:
+    auto_on = lambda: CONFIG.get("assegnaTastiAuto", True) is not False
+
+    def auto_assign(game=None):
         try:
-            comandi.CONNECTED[:] = [(d["vid"], d["pid"]) for d in volanti.devices()]
+            r = assign_missing_keys(game)
+            for g in r["giochi"]:
+                if g.get("assegnati"):
+                    print("Tasti assegnati in %s: %s" % (g["game"], ", ".join("%s=%s" % (n, k) for n, k in g["assegnati"])))
+        except Exception as e:
+            print("Assegnazione automatica dei tasti non riuscita:", e)
+    if auto_on():
+        auto_assign()           # all'avvio, nei giochi chiusi
+    was, n = set(), 0
+    while True:
+        if n % 3 == 0:
+            try:
+                comandi.CONNECTED[:] = [(d["vid"], d["pid"]) for d in volanti.devices()]
+            except Exception:
+                pass
+        n += 1
+        # quando chiudi un gioco: aspetto che salvi i suoi comandi, poi do un tasto a quelli che non ce l'hanno
+        try:
+            now = {g for g in comandi.EDITABLE if game_running(g)}
         except Exception:
-            pass
-        time.sleep(30)
+            now = was
+        for g in was - now:
+            if auto_on():
+                time.sleep(6)
+                auto_assign(g)
+        was = now
+        time.sleep(10)
 
 
 def main():

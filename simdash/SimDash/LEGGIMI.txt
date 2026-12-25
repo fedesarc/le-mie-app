@@ -224,6 +224,19 @@ sul volante, per usarlo anche dall'app assegnagli nel gioco un tasto della
 tastiera al posto del pulsante (o usa un comando diverso).
 Ai comandi LIBERI (senza niente assegnato) SimDash può dare un tasto da solo.
 
+CONFIGURAZIONE AUTOMATICA DEI TASTI (⚙ > Tasti, si attiva e disattiva)
+Quando è attiva vedi SOLO i tasti che puoi usare: la funzione deve esserci
+sul veicolo e nel gioco deve avere un tasto della tastiera. Se una funzione
+è solo sul volante e il gioco non permette di aggiungerle un tasto
+(RaceRoom, rFactor 2, Le Mans Ultimate: es. il ripartitore), il tasto non
+compare e spariscono anche le frecce ▲▼ del riquadro ripartitore.
+Ogni tasto usa il tasto che c'è davvero nel gioco.
+Spenta: tornano i tasti della schermata come li hai disposti tu.
+"Assegna da solo nei giochi i tasti che mancano" (attiva di partenza):
+all'avvio di SimDash e ogni volta che chiudi un gioco, SimDash dà un tasto
+libero della tastiera a tutte le funzioni utili che non ne hanno, così
+compaiono anche sull'app la volta dopo.
+
 ASSEGNA I TASTI MANCANTI
 Nella finestra di SimDash (riquadro Simulatori) o in ⚙ sull'app c'è
 "Assegna i tasti mancanti": per ogni funzione utile che nel gioco non ha

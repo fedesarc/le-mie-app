@@ -198,7 +198,10 @@ const WT = {
     html:w=>`<div class="lbl">Ripartitore freni</div><div class="kv"><b class="mono" data-b="v" style="font-size:min(30cqh,16cqw)">—</b><span data-b="r" style="font-size:min(9cqh,10px);color:var(--dim);text-align:right"></span></div><div class="bar" style="margin-top:3%;overflow:visible"><i data-b="m" style="width:4px;left:50%;background:var(--blue)"></i></div><div class="bias2"><button data-bias="down">▼ dietro</button><button data-bias="up">▲ avanti</button></div>`,
     upd:(el)=>{ const v=el.querySelector('[data-b="v"]'), r=el.querySelector('[data-b="r"]'), m=el.querySelector('[data-b="m"]');
       if(S.brakeBias!=null){ v.textContent=n(S.brakeBias,1)+"%"; v.classList.remove("na"); r.innerHTML="ant. "+n(S.brakeBias,1)+"<br>post. "+n(100-S.brakeBias,1); m.style.left=Math.max(0,Math.min(100,(S.brakeBias-40)/30*100))+"%"; }
-      else { v.textContent="—"; v.classList.add("na"); r.textContent="non disponibile"; } }},
+      else { v.textContent="—"; v.classList.add("na"); r.textContent="non disponibile"; }
+      const b2=el.querySelector(".bias2"); if(b2){ const hide=autoLayoutOn() && keysKnown(); 
+        b2.querySelectorAll("[data-bias]").forEach(b=>{ b.style.display = hide && !roleUsable("bias-"+b.dataset.bias) ? "none" : ""; });
+        b2.style.display = [...b2.children].every(b=>b.style.display==="none") ? "none" : ""; } }},
   fuel:{name:"Carburante",size:[4,4],html:()=>`<div class="lbl">Carburante</div><div class="big" style="text-align:left;font-size:min(26cqh,18cqw)" data-fu="v">—</div><div class="bar" style="margin:3% 0"><i data-fu="b"></i></div><div class="kv" style="font-size:min(12cqh,11cqw)"><span class="lbl" data-fu="l">Giri rimasti</span><b data-fu="x">—</b></div>`,
     upd:(el)=>{ const f=S.fuel,mx=S.fuelMax, v=el.querySelector('[data-fu="v"]'), b=el.querySelector('[data-fu="b"]'), x=el.querySelector('[data-fu="x"]'), l=el.querySelector('[data-fu="l"]');
       v.textContent = f==null ? "—" : (S.fuelPct ? n(f)+" %" : n(f,1)+" L"); v.classList.toggle("na",f==null);
@@ -437,7 +440,8 @@ function attach(el,w,w0){
     el.querySelectorAll("[data-bias]").forEach(b=>{
       b.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); const d=b.dataset.bias; const key=w[d+"Key"], mods=w[d+"Mods"];
         if(!key && !S.demo){ hint("Imposta il tasto del ripartitore: ✎ Modifica, tocca il ripartitore, Proprietà"); return; }
-        b.classList.add("down"); sendKey("tap",key,mods,d==="up"?"biasUp":"biasDown"); });
+        const gk=BIND.roles&&BIND.roles["bias-"+d]; const k2=gk?gk[0]:key, m2=gk?(gk[1]||[]):mods;
+        b.classList.add("down"); sendKey("tap",k2,m2,d==="up"?"biasUp":"biasDown"); });
       ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove("down")));
     });
   }
@@ -497,9 +501,16 @@ const NOT_FOR={
   rally:["drs","ers-down","ers-up","beacon","retarder-down","retarder-up","cruise","trailer","lift-axle","engine-brake","engine-brake-down","engine-brake-up","pit","radio"],
   stradale:["drs","ers-down","ers-up","boost","retarder-down","retarder-up","trailer","lift-axle","beacon","pit","radio","map-down","map-up","bias-up","bias-down"],
   camion:["drs","ers-down","ers-up","boost","tc-down","tc","tc-up","abs-down","abs","abs-up","bias-up","bias-down","map-down","map-up","limiter","pit","radio","handbrake"]};
-function autoLayoutOn(){ const s=scr(); return !!(s && s.autoLayout!==false && !editing && S.connected && S.gameId); }
+function autoKeysPref(){ return store("autoTasti")!=="0"; }   // interruttore del dispositivo (⚙)
+function autoLayoutOn(){ const s=scr(); return !!(s && autoKeysPref() && s.autoLayout!==false && !editing && S.connected && S.gameId); }
+// comandi del gioco letti dal file: allora so con certezza quali funzioni hanno un tasto della tastiera
+function keysKnown(){ return !!(BIND.ok && BIND.game===S.gameId && (BIND.actions||[]).length); }
+// una funzione si può usare dall'app solo se nel gioco ha un tasto della tastiera
+// (se è solo sul volante e il gioco non permette di aggiungerne uno, il tasto sull'app non servirebbe a niente)
+function roleUsable(r){ return !keysKnown() || !!(BIND.roles && BIND.roles[r]); }
 function defaultKeyFor(role){
   if(BIND.roles && BIND.roles[role]) return BIND.roles[role];
+  if(keysKnown()) return null;
   const ids=Object.values((CFG.gameScreens||{})[S.gameId]||{}).concat([screenId]);
   for(const id of ids) for(const b of ((CFG.screens[id]||{}).widgets||[]))
     if(b.type==="button" && b.key && roleOf(b)===role) return [b.key,b.mods||[]];
@@ -519,7 +530,8 @@ function autoLayout(ws){
   let cw=med(btns.map(b=>b.w)), ch=med(btns.map(b=>b.h)), rows=grid(cw,ch);
   // candidati: i tasti della schermata che funzionano + i comandi utili per il veicolo che mancano
   const roleOfW=new Map(), items=[], seen=new Set();
-  const usable=w=>{ const k=effKey(w); return !!(k.key) && k.src!=="wheelmiss"; };
+  const usable=w=>{ const r=roleOf(w); if(r && !w.joy && !roleUsable(r)) return false;
+    const k=effKey(r && !w.joy && keysKnown() ? {...w, def:true} : w); return !!(k.key) && k.src!=="wheelmiss"; };
   const prio=PROFILE_ROLES[prof];
   for(const b of btns){
     const r=roleOf(b);
@@ -527,7 +539,7 @@ function autoLayout(ws){
     if(!usable(b)) continue;                                  // nessun tasto che funzioni
     if(r) seen.add(r);
     const p = r && prio.includes(r) ? prio.indexOf(r) : (r ? 50 : 30);   // i tuoi tasti personali restano in mezzo
-    items.push({w:b, role:r, p});
+    items.push({w: r && !b.joy && keysKnown() ? {...b, def:true} : b, role:r, p});   // usa il tasto che c'è nel gioco
   }
   // tutti i comandi utilizzabili del veicolo: prima quelli importanti per il tipo di mezzo, poi gli altri
   const extra=Object.keys(ROLE_LABEL).filter(r=>!prio.includes(r) && !(NOT_FOR[prof]||[]).includes(r));
@@ -658,6 +670,9 @@ function setEditing(on){
   render();
 }
 $("hint").onclick=()=>{ $("hint").style.display="none"; };
+$("autoTasti").checked=autoKeysPref();
+$("autoTasti").onchange=()=>{ store("autoTasti",$("autoTasti").checked?"1":"0"); altKey=""; render(); };
+$("autoAssign").onchange=()=>{ post("/impostazioni",{assegnaTastiAuto:$("autoAssign").checked}).catch(()=>{}); if(CFG) CFG.assegnaTastiAuto=$("autoAssign").checked; };
 $("assignKeys").onclick=()=>{ $("assignRes").textContent="Assegno…";
   post("/comandi-assegna",{}).then(r=>{ $("assignRes").textContent=(r.giochi||[]).map(g=>((GAMES[g.game]||{}).name||g.game)+": "+g.msg).join(" · ")||"Nessun gioco da sistemare.";
     bindGame=null; }).catch(()=>{ $("assignRes").textContent="Errore di collegamento con il PC"; }); };   // un tocco chiude l'avviso
@@ -1113,7 +1128,7 @@ function connect(){
   es.onerror=()=>{ $("dot").classList.remove("on"); $("carname").textContent="PC non raggiungibile, riprovo…"; };
 }
 function loadConfig(){
-  return fetch("/config").then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); });
+  return fetch("/config").then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
 }
 applyMode();
 loadConfig().then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); });

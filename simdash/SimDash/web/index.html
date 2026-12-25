@@ -517,8 +517,10 @@ body[data-style="supercar"]{--dial-tick:#f6f6f2;--dial-num:#f6f6f2;--dial-red:#f
     <option value="forte">Forte (sempre acceso, può mettere in pausa la musica di altre app)</option>
     <option value="sistema">Solo il sistema del browser</option>
   </select>
-  <label>Tasti nei giochi</label>
-  <div class="actions" style="justify-content:flex-start"><button type="button" id="assignKeys">Assegna i tasti mancanti nei giochi</button></div>
+  <label>Tasti</label>
+  <div class="chk"><label><input type="checkbox" id="autoTasti"> Configurazione automatica dei tasti: mostra solo i tasti che il veicolo ha e che funzionano davvero (questo dispositivo)</label></div>
+  <div class="chk"><label><input type="checkbox" id="autoAssign"> Assegna da solo nei giochi i tasti che mancano (quando chiudi il gioco e all'avvio di SimDash)</label></div>
+  <div class="actions" style="justify-content:flex-start"><button type="button" id="assignKeys">Assegna ora i tasti mancanti nei giochi</button></div>
   <p class="note" id="assignRes">Dà un tasto della tastiera ai comandi utili che non ne hanno (i giochi devono essere chiusi; SimDash salva prima una copia dei file).</p>
   <p class="note" id="verinfo"></p>
     <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}</style>
