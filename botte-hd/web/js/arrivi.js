@@ -2,7 +2,7 @@
 // Personaggi inventati, nessuna persona reale. Qui scheda, cappelli e accessori in 2D; il resto (movenze, oggetti, visi) in arrivi3.js
 {const E=(k,c,c2,aura,scia,imp,w='',q=2)=>({k,c,c2,aura,scia,imp,q,w});
 ROSTER.splice(ROSTER.findIndex(c=>c.boss),0,
-{id:'otto',name:'Otto Sifone',role:"L'idraulico d'emergenza",build:'tondo',size:.97,bulk:1.16,belly:.85,skin:'#dba27c',hair:{s:'frate',c:'#8a7a6a'},beard:{s:'basettoni',c:'#8a7a6a'},nose:1.5,jaw:1.1,brow:1.4,style:'forza',
+{id:'otto',name:'Otto Sifone',role:"L'idraulico d'emergenza",build:'tondo',size:.97,bulk:1.16,belly:.85,skin:'#dba27c',hair:{s:'frate',c:'#8a7a6a'},beard:{s:'basettoni',c:'#8a7a6a'},nose:1.22,jaw:1.1,brow:1.4,style:'forza',
  out:{t:'tee',print:'stripe',c1:'#f1ead8',c2:'#2f7f8a',pants:'#5b6472',shoes:'#e8b51f',glove:'#d8582a'},acc:['attrezzi'],accC:'#6b4a2f',fx:E('bolle','#3aa8e0','#e8f8ff','vortice','doppia','schizzo','STURA!',3),
  sp:[{k:'rush',name:'Colpo di Sturalavandini'},{k:'proj',art:'bolla',name:'Doccia Gelata'},{k:'upper',name:'Chiave Inglese'}],sup:{k:'barrage',art:'bolla',name:'Rottura della Condotta'},spd:.9,pow:1.1,def:1.1,
  win:['Fanno trecento euro. Più la chiamata.','Ti ho sturato per bene.','Il preventivo era sbagliato, le botte no.']},
@@ -18,7 +18,7 @@ ROSTER.splice(ROSTER.findIndex(c=>c.boss),0,
  out:{t:'jacket',c1:'#8a5630',c2:'#f3e2b8',pants:'#b59a6a',shoes:'#4a2a18',glove:'#5a3520'},acc:['scarf'],accC:'#f7f1e2',fx:E('fumo','#ff7a3a','#ffffff','vento','doppia','nuvola','DECOLLO!',3),
  sp:[{k:'dive',name:'Picchiata'},{k:'spin',name:'Giro della Morte'},{k:'proj',art:'boomerang',name:'Elica Rovente'}],sup:{k:'barrage',art:'boomerang',name:'Squadriglia Acrobatica'},spd:1.14,pow:.96,def:.93,
  win:["Atterraggio perfetto. Il tuo un po' meno.",'Grazie per aver volato con me.','Dal cielo sembravi già steso.']},
-{id:'colombella',name:'Gran Colombella',role:"L'illusionista da crociera",build:'mingherlino',size:1.03,bulk:.92,belly:0,skin:'#f0c3a4',hair:{s:'long',c:'#231512'},beard:{s:'handlebar',c:'#231512'},hat:{s:'tophat',c:'#2b1230'},glasses:'monocle',nose:1.2,jaw:.98,brow:1.3,style:'magia',
+{id:'colombella',name:'Gran Colombella',role:"L'illusionista da crociera",build:'mingherlino',size:1.03,bulk:.92,belly:0,skin:'#f0c3a4',hair:{s:'treccia',c:'#231512'},beard:{s:'handlebar',c:'#231512'},hat:{s:'tophat',c:'#2b1230'},glasses:'monocle',nose:1.2,jaw:.98,brow:1.3,style:'magia',
  out:{t:'suit',c1:'#4a2378',c2:'#fff6dc',c3:'#ffd400',pants:'#2b1230',shoes:'#17130f',glove:'#ffffff'},acc:['cape','colomba'],accC:'#c9962a',fx:E('stelle','#b58cff','#ffd400','orbite','stelline','girandola','VOILÀ!',3),
  sp:[{k:'proj',art:'asso',name:'Carta Magica'},{k:'dive',name:'Scomparsa'},{k:'upper',name:'Levitazione'}],sup:{k:'barrage',art:'stella',name:'Gran Finale'},spd:1.02,pow:1,def:.99,
  win:['Ora lo vedi, ora dormi.','Niente trucco, solo lividi.','Il coniglio ringrazia.']})}

@@ -1,7 +1,7 @@
 // ---------- Lingue del gioco ----------
 // I testi nascono in italiano. Qui si traducono nel momento in cui compaiono: nella pagina (nodi di testo ed etichette) e nei disegni (scritte sulle tele).
 // Vocabolari in lingue/<sigla>.json: testo italiano -> traduzione; {0}, {1}… sono le parti che cambiano (nomi, numeri).
-const VERSIONE='1.1.41';
+const VERSIONE='1.1.42';
 const Lingua={LL:['it','en','es','fr','de','zh','ja'],l:'it',D:null,U:null,P:[],m:new Map(),nodi:new WeakMap(),manca:null,
  async metti(l,scelta){if(!this.LL.includes(l))l='it';let D=null;if(l!=='it')try{const r=await fetch('lingue/'+l+'.json');if(!r.ok)throw r.status;D=await r.json()}catch(e){console.warn('lingua',l,e);if(scelta)UI.toast('Collegamento non riuscito. Controlla la connessione e riprova.');return false}
   this.l=l;this.D=D;this.U=new Map();this.P=[];this.m.clear();for(const k in D||{}){if(/\{\d\}/.test(k)){const g=[];this.P.push([new RegExp('^'+k.split(/(\{\d\})/).map(q=>/^\{\d\}$/.test(q)?(g.push(q),'(.*?)'):q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$','s'),D[k],g,k.replace(/\{\d\}/g,'').length])}else{const u=k.toUpperCase();if(u!==k&&!D[u])this.U.set(u,D[k].toUpperCase())}}

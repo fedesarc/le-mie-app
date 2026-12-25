@@ -279,7 +279,7 @@ function drawFighter(g,c,p,o={}){ // origine ai piedi, guarda a destra
  const sF=[sh[0]+S*.3,sh[1]+16],sB=[sh[0]-S*.62,sh[1]+14],hF=[p[6],p[7]],hB=[p[8],p[9]],fF=[p[10],p[11]-12],fB=[p[12],p[13]-12];
  const ak=fem?.86:1,aw=b.aw.map(v=>v*bf*ak),lw=b.lw.map(v=>v*bf),r=b.r*(fem?.88:1);
  const eF=ik(sF,hF,53,51,1),eB=ik(sB,hB,53,51,1),lF=[hip[0]+H*.42,hip[1]],lB=[hip[0]-H*.42,hip[1]],kF=ik(lF,fF,53,51,-1),kB=ik(lB,fB,53,51,-1);
- const longS=['suit','tailleur','coat','jacket','hoodie','chef','sweater','cardigan','gi'].includes(T)||!!X.l,short=T==='tee'||!!X.s,nude=T==='boxer'||T==='vest'||!!X.n,topC=X.c?O[X.c]:O.c1;
+ const longS=['suit','tailleur','coat','jacket','hoodie','chef','sweater','cardigan','gi'].includes(T)||!!X.l,short=T==='tee'||!!X.s,nude=(T==='boxer'||T==='vest'||!!X.n)&&sexOf(c)!=='f',topC=X.c?O[X.c]:O.c1;
  const up=longS?O.c1:skin,fore=longS&&T!=='gi'?O.c1:skin,hd=O.glove||skin,skirt=T==='dress'||T==='tailleur'||T==='cardigan'||O.skirt||X.k,shorts=O.shorts||T==='boxer',bare=skirt||shorts,lc=bare?skin:O.pants,heel=T==='dress'||T==='tailleur';
  const aB=Math.atan2(hB[1]-eB[1],hB[0]-eB[0]),aF=Math.atan2(hF[1]-eF[1],hF[0]-eF[0]),fr=p.fa||[0,0];
  const fa=(f,k,x)=>{if(x)return x;const u=clamp((-f[1]-14)/34,0,1);return u*(Math.atan2(f[1]-k[1],f[0]-k[0])-Math.PI/2)};
