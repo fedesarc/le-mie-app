@@ -1,0 +1,982 @@
+{
+"300": [
+"it",
+[
+[
+"bruno",
+0,
+"Porta Sfondata"
+],
+[
+"bruno",
+1,
+"Esplosione alle Mie Spalle"
+],
+[
+"poltroni",
+0,
+"Interrogazione Parlamentare"
+],
+[
+"poltroni",
+1,
+"Legge ad Personam"
+],
+[
+"fulvia",
+0,
+"Scena Madre"
+],
+[
+"fulvia",
+1,
+"La Morte del Cigno"
+],
+[
+"kevin",
+0,
+"Filtro Bellezza"
+],
+[
+"kevin",
+1,
+"Un Milione di Follower"
+],
+[
+"furio",
+0,
+"Impiattamento"
+],
+[
+"furio",
+1,
+"Inferno in Cucina"
+],
+[
+"nives",
+0,
+"Grandinata"
+],
+[
+"nives",
+1,
+"Occhio del Ciclone"
+]
+]
+],
+"301": [
+"it",
+[
+[
+"rombo",
+0,
+"Colpo di Cassa"
+],
+[
+"rombo",
+1,
+"Terremoto Sonoro"
+],
+[
+"ada",
+0,
+"Timbro Rosso"
+],
+[
+"ada",
+1,
+"Crisi di Governo"
+],
+[
+"tonino",
+0,
+"Tunnel"
+],
+[
+"tonino",
+1,
+"Tripletta"
+],
+[
+"cavillo",
+0,
+"Postilla"
+],
+[
+"cavillo",
+1,
+"Processo per Direttissima"
+],
+[
+"lola",
+0,
+"Giravolta Glitter"
+],
+[
+"lola",
+1,
+"Disco di Diamante"
+],
+[
+"teresa",
+0,
+"Ciabatta Volante"
+],
+[
+"teresa",
+1,
+"Segreto della Nonna"
+]
+]
+],
+"302": [
+"it",
+[
+[
+"ercole",
+0,
+"Plank Assassino"
+],
+[
+"ercole",
+1,
+"Massa Critica"
+],
+[
+"max",
+0,
+"La Busta Numero Tre"
+],
+[
+"max",
+1,
+"Gran Finale di Stagione"
+],
+[
+"pixel",
+0,
+"Codice Segreto"
+],
+[
+"pixel",
+1,
+"Boss Finale"
+],
+[
+"bislacco",
+0,
+"Fazzoletti Infiniti"
+],
+[
+"bislacco",
+1,
+"Uomo Tagliato in Due"
+],
+[
+"ringo",
+0,
+"Schitarrata"
+],
+[
+"ringo",
+1,
+"Autostrada per Teramo"
+],
+[
+"galassia",
+0,
+"Congiunzione Astrale"
+],
+[
+"galassia",
+1,
+"Buco Nero"
+]
+]
+],
+"303": [
+"it",
+[
+[
+"gelida",
+0,
+"Ventaglio di Ghiaccio"
+],
+[
+"gelida",
+1,
+"Inverno Eterno"
+],
+[
+"gino",
+0,
+"Sinistro della Domenica"
+],
+[
+"gino",
+1,
+"L'Ultimo Campione"
+],
+[
+"mattonella",
+0,
+"Muro Portante"
+],
+[
+"mattonella",
+1,
+"Maestra dei Mille Dan"
+],
+[
+"olaf",
+0,
+"Martello del Tuono"
+],
+[
+"olaf",
+1,
+"Valhalla"
+],
+[
+"katia",
+0,
+"Colata di Cemento"
+],
+[
+"katia",
+1,
+"Gru Impazzita"
+],
+[
+"nevio",
+0,
+"Fuoripista"
+],
+[
+"nevio",
+1,
+"Medaglia d'Oro"
+]
+]
+],
+"304": [
+"it",
+[
+[
+"cerotti",
+0,
+"Puntura Indolore"
+],
+[
+"cerotti",
+1,
+"Operazione a Cuore Aperto"
+],
+[
+"tex",
+0,
+"Lazo"
+],
+[
+"tex",
+1,
+"Stella di Latta"
+],
+[
+"wanda",
+0,
+"Tango Proibito"
+],
+[
+"wanda",
+1,
+"Ultimo Valzer"
+],
+[
+"ciro",
+0,
+"Flash Accecante"
+],
+[
+"ciro",
+1,
+"Scoop del Secolo"
+],
+[
+"greta",
+0,
+"Titoli di Coda"
+],
+[
+"greta",
+1,
+"Zero Stelle"
+],
+[
+"remo",
+0,
+"Colpo di Remo"
+],
+[
+"remo",
+1,
+"Il Grande Tonno"
+]
+]
+],
+"305": [
+"it",
+[
+[
+"zoe",
+0,
+"Scratch"
+],
+[
+"zoe",
+1,
+"Alba in Pista"
+],
+[
+"lavastov",
+0,
+"Ammorbidente"
+],
+[
+"lavastov",
+1,
+"Autodistruzione"
+],
+[
+"zorp",
+0,
+"Cerchi nel Grano"
+],
+[
+"zorp",
+1,
+"Rapimento Alieno"
+],
+[
+"mascella",
+0,
+"Palla di Pelo"
+],
+[
+"mascella",
+1,
+"Furia Felina"
+],
+[
+"mannaggia",
+0,
+"Morso alla Luna"
+],
+[
+"mannaggia",
+1,
+"Branco di Mezzanotte"
+],
+[
+"costola",
+0,
+"Assolo di Costole"
+],
+[
+"costola",
+1,
+"Giorno dei Morti"
+]
+]
+],
+"306": [
+"it",
+[
+[
+"piumino",
+0,
+"Palla di Neve Gigante"
+],
+[
+"piumino",
+1,
+"Era Glaciale"
+],
+[
+"brace",
+0,
+"Spiedino"
+],
+[
+"brace",
+1,
+"Drago Ancestrale"
+],
+[
+"tentacoli",
+0,
+"Nuvola d'Inchiostro"
+],
+[
+"tentacoli",
+1,
+"Kraken"
+],
+[
+"direttore",
+0,
+"Smentita"
+],
+[
+"direttore",
+1,
+"Fine delle Trasmissioni"
+],
+[
+"otto",
+0,
+"Pressione Massima"
+],
+[
+"otto",
+1,
+"Diluvio Universale"
+],
+[
+"pino",
+0,
+"Rimozione Forzata"
+],
+[
+"pino",
+1,
+"Ingorgo Totale"
+]
+]
+],
+"307": [
+"it",
+[
+[
+"bacchetta",
+0,
+"Dietro la Lavagna"
+],
+[
+"bacchetta",
+1,
+"Esame di Maturità"
+],
+[
+"nina",
+0,
+"Virata a Coltello"
+],
+[
+"nina",
+1,
+"Muro del Suono"
+],
+[
+"colombella",
+0,
+"Volo di Colombe"
+],
+[
+"colombella",
+1,
+"Il Grande Escapista"
+]
+]
+],
+"308": [
+"en",
+[
+[
+"bruno",
+0,
+"Breach the Door"
+],
+[
+"bruno",
+1,
+"Explosion Behind Me"
+],
+[
+"poltroni",
+0,
+"Point of Order"
+],
+[
+"poltroni",
+1,
+"Tailor Made Law"
+],
+[
+"fulvia",
+0,
+"Big Dramatic Scene"
+],
+[
+"fulvia",
+1,
+"Death of the Swan"
+],
+[
+"kevin",
+0,
+"Beauty Filter"
+],
+[
+"kevin",
+1,
+"One Million Followers"
+],
+[
+"furio",
+0,
+"Plate It Up"
+],
+[
+"furio",
+1,
+"Kitchen Inferno"
+],
+[
+"nives",
+0,
+"Hailstorm"
+],
+[
+"nives",
+1,
+"Eye of the Storm"
+]
+]
+],
+"309": [
+"en",
+[
+[
+"rombo",
+0,
+"Kick Drum"
+],
+[
+"rombo",
+1,
+"Sonic Earthquake"
+],
+[
+"ada",
+0,
+"Red Stamp"
+],
+[
+"ada",
+1,
+"Government Crisis"
+],
+[
+"tonino",
+0,
+"Nutmeg"
+],
+[
+"tonino",
+1,
+"Hat Trick"
+],
+[
+"cavillo",
+0,
+"Fine Print"
+],
+[
+"cavillo",
+1,
+"Instant Trial"
+],
+[
+"lola",
+0,
+"Glitter Spin"
+],
+[
+"lola",
+1,
+"Diamond Record"
+],
+[
+"teresa",
+0,
+"Flying Slipper"
+],
+[
+"teresa",
+1,
+"Grandma's Secret"
+]
+]
+],
+"310": [
+"en",
+[
+[
+"ercole",
+0,
+"Killer Plank"
+],
+[
+"ercole",
+1,
+"Critical Mass"
+],
+[
+"max",
+0,
+"Envelope Number Three"
+],
+[
+"max",
+1,
+"Grand Season Finale"
+],
+[
+"pixel",
+0,
+"Cheat Code"
+],
+[
+"pixel",
+1,
+"Final Boss"
+],
+[
+"bislacco",
+0,
+"Endless Handkerchiefs"
+],
+[
+"bislacco",
+1,
+"Sawn in Half"
+],
+[
+"ringo",
+0,
+"Wild Strum"
+],
+[
+"ringo",
+1,
+"Highway to Teramo"
+],
+[
+"galassia",
+0,
+"Astral Conjunction"
+],
+[
+"galassia",
+1,
+"Black Hole"
+]
+]
+],
+"311": [
+"en",
+[
+[
+"gelida",
+0,
+"Ice Fan"
+],
+[
+"gelida",
+1,
+"Eternal Winter"
+],
+[
+"gino",
+0,
+"Sunday Left Hook"
+],
+[
+"gino",
+1,
+"The Last Champion"
+],
+[
+"mattonella",
+0,
+"Load Bearing Wall"
+],
+[
+"mattonella",
+1,
+"Master of a Thousand Dans"
+],
+[
+"olaf",
+0,
+"Hammer of Thunder"
+],
+[
+"olaf",
+1,
+"Valhalla"
+],
+[
+"katia",
+0,
+"Cement Pour"
+],
+[
+"katia",
+1,
+"Crane Gone Wild"
+],
+[
+"nevio",
+0,
+"Off Piste"
+],
+[
+"nevio",
+1,
+"Gold Medal"
+]
+]
+],
+"312": [
+"en",
+[
+[
+"cerotti",
+0,
+"Painless Injection"
+],
+[
+"cerotti",
+1,
+"Open Heart Surgery"
+],
+[
+"tex",
+0,
+"Lasso"
+],
+[
+"tex",
+1,
+"Tin Star"
+],
+[
+"wanda",
+0,
+"Forbidden Tango"
+],
+[
+"wanda",
+1,
+"The Last Waltz"
+],
+[
+"ciro",
+0,
+"Blinding Flash"
+],
+[
+"ciro",
+1,
+"Scoop of the Century"
+],
+[
+"greta",
+0,
+"End Credits"
+],
+[
+"greta",
+1,
+"Zero Stars"
+],
+[
+"remo",
+0,
+"Oar Smash"
+],
+[
+"remo",
+1,
+"The Great Tuna"
+]
+]
+],
+"313": [
+"en",
+[
+[
+"zoe",
+0,
+"Scratch"
+],
+[
+"zoe",
+1,
+"Sunrise on the Dance Floor"
+],
+[
+"lavastov",
+0,
+"Fabric Softener"
+],
+[
+"lavastov",
+1,
+"Self Destruct"
+],
+[
+"zorp",
+0,
+"Crop Circles"
+],
+[
+"zorp",
+1,
+"Alien Abduction"
+],
+[
+"mascella",
+0,
+"Hairball"
+],
+[
+"mascella",
+1,
+"Feline Fury"
+],
+[
+"mannaggia",
+0,
+"Moon Bite"
+],
+[
+"mannaggia",
+1,
+"Midnight Pack"
+],
+[
+"costola",
+0,
+"Rib Solo"
+],
+[
+"costola",
+1,
+"Day of the Dead"
+]
+]
+],
+"314": [
+"en",
+[
+[
+"piumino",
+0,
+"Giant Snowball"
+],
+[
+"piumino",
+1,
+"The Ice Age"
+],
+[
+"brace",
+0,
+"Skewer"
+],
+[
+"brace",
+1,
+"Ancestral Dragon"
+],
+[
+"tentacoli",
+0,
+"Ink Cloud"
+],
+[
+"tentacoli",
+1,
+"Kraken"
+],
+[
+"direttore",
+0,
+"Flat Denial"
+],
+[
+"direttore",
+1,
+"End of Transmission"
+],
+[
+"otto",
+0,
+"Maximum Pressure"
+],
+[
+"otto",
+1,
+"The Great Flood"
+],
+[
+"pino",
+0,
+"Tow Away"
+],
+[
+"pino",
+1,
+"Total Gridlock"
+]
+]
+],
+"315": [
+"en",
+[
+[
+"bacchetta",
+0,
+"Stand in the Corner"
+],
+[
+"bacchetta",
+1,
+"Final Exams"
+],
+[
+"nina",
+0,
+"Knife Edge Turn"
+],
+[
+"nina",
+1,
+"Sound Barrier"
+],
+[
+"colombella",
+0,
+"Flight of Doves"
+],
+[
+"colombella",
+1,
+"The Great Escape Artist"
+]
+]
+]
+}
