@@ -222,6 +222,16 @@ sul volante) funziona con Euro Truck, American Truck e Assetto Corsa.
 In rFactor 2, Le Mans Ultimate e RaceRoom ogni comando ha una sola assegnazione: se è
 sul volante, per usarlo anche dall'app assegnagli nel gioco un tasto della
 tastiera al posto del pulsante (o usa un comando diverso).
+Ai comandi LIBERI (senza niente assegnato) SimDash può dare un tasto da solo.
+
+ASSEGNA I TASTI MANCANTI
+Nella finestra di SimDash (riquadro Simulatori) o in ⚙ sull'app c'è
+"Assegna i tasti mancanti": per ogni funzione utile che nel gioco non ha
+nessun tasto (Push to pass, Reset auto, clacson, frecce, mappe, TC...),
+SimDash sceglie un tasto libero della tastiera e lo scrive nei comandi del
+gioco (Euro Truck, American Truck, Assetto Corsa, RaceRoom, rFactor 2,
+Le Mans Ultimate). I comandi che hai già sul volante non vengono toccati.
+I giochi devono essere chiusi; prima SimDash salva una copia (.bak).
 I tasti dell'app rimasti "predefinito" usano da soli il tasto che hai
 impostato nel gioco: sotto il nome compare "dal gioco".
 Per gli altri giochi valgono i tasti predefiniti (o quelli che imposti tu).
@@ -241,6 +251,19 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
   per le formula, Sportiva per gara/GT, Rally alluminio per i rally, Lusso
   per le auto stradali, Camion cabina per i camion (Camion americano con
   American Truck Simulator).
+  Dentro "gara" SimDash guarda anche la categoria dal nome dell'auto:
+  prototipi (LMP, Hypercar, Gruppo C) -> Endurance prototipo, GT3/GT4/Cup
+  -> Sportiva, turismo (DTM, TCR) -> Display digitale, storiche -> Classica,
+  supercar -> Supercar, drift -> Drift, fuoristrada -> Fuoristrada.
+  Così in RaceRoom cambiando vettura cambia anche il cruscotto.
+  ATTENZIONE: se scegli a mano una schermata dal menu, quella resta fissa
+  finché non rimetti una voce "Automatica".
+- "Automatica · Display digitale": schermi digitali come sulle auto da pista
+  e da rally (stile MoTeC/AiM): marcia al centro, luci cambio in alto e 6 dati
+  ai lati, fino a 3 pagine. Tocca il display per cambiare pagina.
+  In ✎ Modifica > display > Proprietà scegli il colore e quali dati vedere in
+  ogni posizione di ogni pagina ("— nessuno —" per lasciarla vuota).
+  Il display si aggiunge anche a qualsiasi schermata: "Display digitale".
 - "Automatica · Tecnico": le schermate di sempre.
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.

@@ -71,8 +71,8 @@ ROLE_RULES = [
     ("hazard", r"hazard|flasher4way|4way|fourway"),
     ("flash", r"flash|lighthorn|passing|headlightspulse"),
     ("rain-light", r"rainlight"),
-    ("signal-left", r"lblinker|leftindicator|indicatorleft|turnsignalleft|turnleft|leftsignal|signalleft|blinkerleft|leftturn"),
-    ("signal-right", r"rblinker|rightindicator|indicatorright|turnsignalright|turnright|rightsignal|signalright|blinkerright|rightturn"),
+    ("signal-left", r"lblinker|leftindicator|indicatorleft|turnsignalleft|leftsignal|signalleft|blinkerleft"),
+    ("signal-right", r"rblinker|rightindicator|indicatorright|turnsignalright|rightsignal|signalright|blinkerright"),
     ("low-beam", r"^light$|^lights$|headlight|lightcycle|carlight|lightstage|togglelights|^lighton$|lightswitch"),
     ("wiper", r"wiper"),
     ("horn", r"^horn$|^actionhorn$|^horn"),
@@ -81,7 +81,7 @@ ROLE_RULES = [
     ("starter", r"starter|startengine|enginestart|ignitionstrt"),
     ("ignition", r"ignition|^elect$|engineelect"),
     ("engine", r"^engine$|enginetoggle"),
-    ("limiter", r"limiter|pitlimit|speedlimit"),
+    ("limiter", r"pitlimit|speedlimit|pitspeed|^limiter$"),
     ("drs", r"drs"),
     ("tc-up", r"(^tc|tc$|tractioncontrol).*(up|inc|increase|plus|next)"),
     ("tc-down", r"(^tc|tc$|tractioncontrol).*(dn|down|dec|decrease|minus|prev)"),
@@ -95,7 +95,7 @@ ROLE_RULES = [
     ("map-down", r"(enginemap|engmap|^map|mix).*(dn|down|dec|decrease|minus|prev)"),
     ("ers-up", r"(^ers|ers$|mguk|^kers|kers$|deploy).*(up|inc|increase|plus|next)"),
     ("ers-down", r"(^ers|ers$|mguk|^kers|kers$|deploy).*(dn|down|dec|decrease|minus|prev)"),
-    ("boost", r"^kers$|overtake|pushtopass|boost"),
+    ("boost", r"^(?!.*(inc|dec|up$|down$|map)).*(^kers$|overtake|pushtopass|^ptp$|boost)"),
     ("engine-brake-up", r"(motorbrake|enginebrake|engbrake).*(up|inc|increase|plus)"),
     ("engine-brake-down", r"(motorbrake|enginebrake|engbrake).*(dn|down|dec|decrease|minus)"),
     ("engine-brake", r"^motorbrake$|^enginebrake$|engbraketog"),
@@ -610,6 +610,9 @@ def read_rf(game):
         if dev == 0:
             if code != 89 and code in DIK_NAMES:
                 keys.append([DIK_NAMES[code], []])
+            elif code == 89 and role_of(aid):
+                actions.append(_action(aid, [], [], writable=True, note="libero: SimDash può assegnargli un tasto"))
+                continue
         else:
             name, vid, pid = devs.get(dev, ("Volante/controller %d" % dev, "", ""))
             if code >= 32:
@@ -656,6 +659,9 @@ def read_r3e():
         if typ == 0:
             if code != 89 and code in DIK_NAMES:
                 keys.append([DIK_NAMES[code], []])
+            elif code == 89 and role_of(aid):
+                actions.append(_action(aid, [], [], writable=True, note="libero: SimDash può assegnargli un tasto"))
+                continue
         elif typ == 1 and kind == 8:
             name, vid, pid = devs.get(dev, ["Volante/controller %d" % (dev + 1), "", ""])
             if 141 <= code <= 144:
@@ -757,7 +763,7 @@ def read_beamng(connected=None):
 SUPPORTED = {"ets2": "Euro Truck Simulator 2", "ats": "American Truck Simulator", "ac": "Assetto Corsa",
              "acc": "Assetto Corsa Competizione", "beamng": "BeamNG.drive", "rf2": "rFactor 2",
              "lmu": "Le Mans Ultimate", "r3e": "RaceRoom"}
-EDITABLE = {"ets2", "ats", "ac"}
+EDITABLE = {"ets2", "ats", "ac", "r3e", "rf2", "lmu"}   # in r3e/rf2/lmu solo i comandi liberi
 DEFAULTS = {}         # gioco -> {funzione: [tasto, mod]}: tasti predefiniti del gioco (dalle schermate SimDash)
 CONNECTED = []        # [(vid, pid)] volanti collegati (dal server)
 
@@ -847,6 +853,58 @@ def free_key(game):
     return None
 
 
+def _dik_of(key):
+    for code, name in DIK_NAMES.items():
+        if name == key:
+            return code
+    raise ValueError("tasto non utilizzabile in questo gioco")
+
+
+def add_key_rf(game, aid, key):
+    """rFactor 2 / LMU: solo per un comando libero ([0, 89]), che diventa [0, <tasto>]."""
+    path = rf_file(game)
+    text, enc = _read_text(path)
+    rx = re.compile(r'("Control - ' + re.escape(aid) + r'"\s*:\s*\[\s*)0(\s*,\s*)89(\s*\])')
+    if not rx.search(text):
+        raise ValueError("in questo gioco il comando ha già un'assegnazione (una sola per comando)")
+    _write_text(path, rx.sub(lambda m: m.group(1) + "0" + m.group(2) + str(_dik_of(key)) + m.group(3), text, count=1), enc)
+    return path
+
+
+def add_key_r3e(aid, key):
+    """RaceRoom: solo per un comando libero "(0, 89, ...)", che diventa "(0, <tasto>, 0, 8)"."""
+    path = r3e_file()
+    text, enc = _read_text(path)
+    rx = re.compile(r'^(Control - ' + re.escape(aid) + r'=")\(0,\s*89,\s*-?\d+,\s*-?\d+\)', re.M)
+    if not rx.search(text):
+        raise ValueError("in questo gioco il comando ha già un'assegnazione (una sola per comando)")
+    _write_text(path, rx.sub(lambda m: m.group(1) + "(0, %d, 0, 8)" % _dik_of(key), text, count=1), enc)
+    return path
+
+
+def assign_missing(game):
+    """Dà un tasto libero a tutti i comandi con una funzione nota che non ne hanno uno
+    (e che il gioco permette di modificare). Ritorna [(nome comando, tasto)]."""
+    done = []
+    for _ in range(80):
+        r = read(game)
+        if not r.get("ok") or not r.get("editable"):
+            break
+        # una sola per funzione: quelle che non hanno ancora nessun comando con un tasto
+        todo = [a for a in r["actions"] if a["role"] and not a["keys"] and a["writable"] and a["role"] not in r["roles"]]
+        if not todo:
+            break
+        a = min(todo, key=lambda x: (len(x["id"]), x["id"]))   # il comando principale, non le varianti
+        try:
+            k = add_key(game, a["id"])
+        except Exception:
+            # non modificabile: lo segno per non riprovarlo in questo giro
+            a["writable"] = False
+            continue
+        done.append((a["name"], k))
+    return done
+
+
 def add_key(game, aid, key=None):
     """Aggiunge un tasto della tastiera al comando aid. Ritorna il tasto usato."""
     key = key or free_key(game)
@@ -858,6 +916,10 @@ def add_key(game, aid, key=None):
         add_key_ac(aid, key)
     elif game == "acc":
         add_key_acc(aid, key)
+    elif game in RF_DIRS:
+        add_key_rf(game, aid, key)
+    elif game == "r3e":
+        add_key_r3e(aid, key)
     else:
         raise ValueError("per questo gioco l'aggiunta si fa dalle opzioni del gioco")
     _cache.pop(game, None)

@@ -306,9 +306,11 @@ class Window:
         self.s_inst.pack(anchor="w")
         gb = tk.Frame(gm, bg=COL["card"])
         gb.pack(anchor="w", pady=(6, 0))
+        self._btn(gb, "Assegna i tasti mancanti", lambda: self.events.put("assign")).pack(side="left", padx=(0, 8))
         self._btn(gb, "Prepara i comandi per Claude", lambda: self.events.put("collect")).pack(side="left")
-        self.s_coll = self._lbl(gb, "", 9, "dim")
-        self.s_coll.pack(side="left", padx=10)
+        self.s_coll = self._lbl(gm, "", 9, "dim", justify="left")
+        self.s_coll.configure(wraplength=560)
+        self.s_coll.pack(anchor="w", pady=(4, 0))
         self._inst_t = 0
 
         up = tk.Frame(outer, bg=COL["card"], highlightthickness=1, highlightbackground=COL["line"], padx=12, pady=8)
@@ -434,6 +436,9 @@ class Window:
                 if self.app.get("update_now"):
                     self.app["update_now"]()
                     self.s_upd.configure(text="Controllo in corso…")
+            elif ev == "assign":
+                self.s_coll.configure(text="Assegno i tasti mancanti…")
+                threading.Thread(target=self._assign, daemon=True).start()
             elif ev == "collect":
                 self.s_coll.configure(text="Raccolgo i file dei comandi…")
                 threading.Thread(target=self._collect, daemon=True).start()
@@ -484,6 +489,16 @@ class Window:
                 txt += ("\n" if txt else "") + "Tasti predefiniti: " + ", ".join(no) + \
                        ". Con \"Prepara i comandi per Claude\" mandi i loro file a Claude per insegnare a SimDash a leggerli."
         self.root.after(0, lambda: self.s_inst.configure(text=txt))
+
+    def _assign(self):
+        try:
+            r = self.app["assign_keys"]()
+            names = {g["id"]: g["name"] for g in (self.app["installed"]() or [])}
+            parts = ["%s: %s" % (names.get(g["game"], g["game"]), g["msg"]) for g in r.get("giochi", [])]
+            msg = " · ".join(parts) or "Nessun gioco da sistemare."
+        except Exception as e:
+            msg = "Non riuscito: %s" % e
+        self.events.put(("collected", msg))
 
     def _collect(self):
         try:

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Dati finti per provare la pagina senza nessun gioco aperto."""
 import math
+import os
 import time
 
 from .base import empty_frame, fmt_ms
@@ -31,7 +32,8 @@ class DemoReader:
         gear = 1 + int((t % 36) / 6)
         f = empty_frame()
         f.update({
-            "game": "Demo", "gameId": "demo", "car": "Auto di prova", "carKey": "demo",
+            "game": "Demo", "gameId": "demo", "car": os.environ.get("SIMDASH_DEMO_CAR", "Auto di prova"),
+            "carKey": os.environ.get("SIMDASH_DEMO_CAR", "demo"),
             "rpm": 4000 + 7500 * cyc, "maxRpm": 12000, "shiftRpm": 11300,
             "gear": str(gear), "speed": 60 + gear * 35 + cyc * 30,
             "throttle": 1 if cyc < 0.85 else 0, "brake": 0.9 if cyc > 0.88 else 0,

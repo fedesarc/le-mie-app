@@ -198,6 +198,28 @@ TRUCK_WORDS = ("truck", "camion", "lorry", "semi", "t series", "tseries", "us_se
 RALLY_WORDS = ("rally", "wrc", "r5", "rally2", "rally1", "group b", "gr.b")
 
 
+CLASS_WORDS = [   # categoria dentro il tipo di veicolo, dal nome dell'auto e della classe
+    ("prototipo", ("lmp", "lmh", "lmdh", "hypercar", "prototype", "prototipo", "dpi", "group c", "gruppo c",
+                   "gr.c", "p1 ", "p2 ", "p3 ", "962c", "956", "919", "9x8", "499p", "gr010", "v-series.r")),
+    ("turismo", ("dtm", "tcr", "wtcc", "wtcr", "btcc", "stcc", "touring", "turismo", "supertouring", "tc1", "tc2")),
+    ("storica", ("historic", "classic", "storica", "vintage", "procar", "group 4", "gruppo 4", "group 5", "gruppo 5", "gr.5", "group 2", "196", "197")),
+    ("drift", ("drift",)),
+    ("fuoristrada", ("4x4", "offroad", "off-road", "pickup", "pick-up", "jeep", "trophy truck", "baja", "crawler",
+                     "d-series", "roamer", "pigeon", "gavril h", "bx-series")),
+    ("gt", ("gt3", "gtr", "trofeo", "challenge", "supercup", "cup car", "gt2", "gt4", "gte", "gt1", "gt500", "gt300", "cup", "rsr", " gt", "gt ")),
+    ("supercar", ("supercar", "lamborghini", "mclaren", "ferrari", "bugatti", "pagani", "koenigsegg", "civetta",
+                  "scintilla", "bolide", "huracan", "aventador", "sf90", "laferrari", "senna", "chiron")),
+]
+
+
+def car_class(f):
+    name = " " + ((f.get("car") or "") + " " + (f.get("carClass") or "")).lower() + " "
+    for cls, words in CLASS_WORDS:
+        if any(w in name for w in words):
+            return cls
+    return ""
+
+
 def auto_profile(f):
     gid = f.get("gameId")
     if gid in GAME_PROFILE:
@@ -212,7 +234,7 @@ def auto_profile(f):
         return "rally", "nome del veicolo"
     if gid != "beamng" and 0 < mx <= 3600:
         return "camion", "regime massimo basso"
-    if mx >= 10500:
+    if mx >= 10500 and car_class(f) not in ("prototipo", "gt", "turismo", "supercar", "storica"):
         return "formula", "regime massimo alto"
     if any(w in name for w in RACE_WORDS):
         return "gara", "nome del veicolo"
@@ -341,6 +363,7 @@ def reader_loop():
             frame["connected"] = True
             auto, why = auto_profile(frame)
             frame["autoProfile"], frame["autoWhy"] = auto, why
+            frame["autoClass"] = car_class(frame)
             frame["has"] = capabilities(frame)
             with cfg_lock:
                 frame["carScreen"] = CONFIG.get("carProfiles", {}).get(frame.get("carKey") or "")
@@ -651,6 +674,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": body.get("key") in SCANCODES})
             ok = key_action(body.get("action", "tap"), body.get("key"), body.get("mods"))
             return self._json({"ok": ok})
+        if path == "/comandi-assegna":
+            return self._json(assign_missing_keys(body.get("game")))
         if path == "/comandi-aggiungi":
             g, aid, key = body.get("game"), body.get("id"), body.get("key") or None
             if key and key not in SCANCODES:
@@ -1123,6 +1148,37 @@ def capabilities(f):
     return has
 
 
+GAME_EXES_EXTRA = {"ac": {"acs.exe", "acs_x86.exe"}}
+
+
+def game_running(g):
+    exes = set(GAMES.get(g, ("", ()))[1]) if g in GAMES else set()
+    exes |= GAME_EXES_EXTRA.get(g, set())
+    return IS_WIN and bool(exes & running_processes())
+
+
+def assign_missing_keys(game=None):
+    """Dà un tasto della tastiera ai comandi utili che non ne hanno (uno per funzione), nei giochi
+    installati (o in quello indicato) che sono chiusi. Prima di ogni modifica il file viene copiato."""
+    from giochi import installati
+    games = [game] if game else [g["id"] for g in installati.trova() if g["id"] in comandi.EDITABLE]
+    out = {"ok": True, "giochi": []}
+    for g in games:
+        if g not in comandi.EDITABLE:
+            out["giochi"].append({"game": g, "msg": "per questo gioco SimDash non modifica i comandi"})
+            continue
+        if game_running(g):
+            out["giochi"].append({"game": g, "msg": "il gioco è aperto: chiudilo e riprova"})
+            continue
+        try:
+            done = comandi.assign_missing(g)
+            out["giochi"].append({"game": g, "assegnati": done,
+                                  "msg": ("%d tasti assegnati" % len(done)) if done else "niente da assegnare"})
+        except Exception as e:
+            out["giochi"].append({"game": g, "msg": "non riuscito: %s" % e})
+    return out
+
+
 def bindings_setup():
     """Prepara la lettura dei comandi: codici dei tasti, tasti predefiniti dei giochi
     (dalle schermate di quel gioco) e volanti collegati (per BeamNG)."""
@@ -1189,6 +1245,7 @@ def main():
                            BASE_DIR, extra={"diagnosi-simdash.txt": diagnosi(), "simdash.log": os.path.join(BASE_DIR, "simdash.log")}),
                        update_info=lambda: dict(UPDATE, versione=version_label(), cartella=BASE_DIR, temp=in_temp_folder()),
                        update_now=UPDATE_NOW.set,
+                       assign_keys=assign_missing_keys,
                        show_at_start=show_first,
                        autostart_get=autostart_get, autostart_set=autostart_set)
             finestra.Window(APP).run()
