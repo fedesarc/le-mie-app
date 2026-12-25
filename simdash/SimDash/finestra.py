@@ -297,6 +297,9 @@ class Window:
         self.s_dev = self._stat(stats, "DISPOSITIVI COLLEGATI", "0")
         self.s_game = self._stat(stats, "GIOCO", "—")
         self.s_rec = self._stat(stats, "REGISTRAZIONE", "spenta")
+        self.s_conn = self._lbl(outer, "", 9, "dim", justify="left")
+        self.s_conn.configure(wraplength=620)
+        self.s_conn.pack(anchor="w", pady=(0, 8))
 
         gm = tk.Frame(outer, bg=COL["card"], highlightthickness=1, highlightbackground=COL["line"], padx=12, pady=8)
         gm.pack(fill="x", pady=(0, 10))
@@ -465,6 +468,13 @@ class Window:
         txt = (s.get("game") or "") + (" · " + s["car"] if s.get("car") else "") if on else (s.get("hint") or "In attesa di un gioco…")
         self.status.configure(text=txt[:70])
         self.s_dev.configure(text=str(s.get("clients", 0)))
+        try:
+            ci = self.app["conn_info"]() if "conn_info" in self.app else []
+        except Exception:
+            ci = []
+        ct = ("Ultimi dispositivi: " + " · ".join(ci)) if ci else "Nessun dispositivo ha ancora provato a collegarsi a questo PC."
+        if self.s_conn.cget("text") != ct:
+            self.s_conn.configure(text=ct, fg=COL["red"] if ci and "rifiuta" in ci[0] else COL["dim"])
         self.s_game.configure(text=(s.get("game") or "—")[:22] if on else "—")
         self.s_rec.configure(text="attiva" if s.get("logging") else "spenta", fg=COL["red"] if s.get("logging") else COL["text"])
         if self.tray:

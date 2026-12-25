@@ -153,17 +153,22 @@ def _pem(label, der):
 
 
 def ensure(folder, ips):
-    """Crea (se manca o se gli indirizzi sono cambiati) cert.pem e key.pem. Ritorna i percorsi."""
+    """Crea cert.pem e key.pem, e li tiene uguali il più a lungo possibile: il tablet ha accettato
+    QUEL certificato, uno nuovo gli farebbe rifiutare il collegamento (senza dirlo) finché non
+    riaccetti l'avviso. Si rifà solo se manca, sta per scadere o c'è un indirizzo nuovo del PC
+    (e allora tiene anche tutti i vecchi indirizzi)."""
     cert, keyf, tag = (os.path.join(folder, n) for n in ("simdash-cert.pem", "simdash-key.pem", "simdash-cert.ip"))
-    want = ",".join(sorted(ips))
+    ips = [ip for ip in ips if not ip.startswith("169.254.")]   # schede senza rete: vanno e vengono
     try:
         with open(tag, encoding="utf-8") as fh:
-            same = fh.read().strip() == want
+            old = set(x for x in fh.read().strip().split(",") if x)
     except OSError:
-        same = False
+        old = set()
     import time
-    if same and os.path.isfile(cert) and os.path.isfile(keyf) and time.time() - os.path.getmtime(cert) < 700 * 86400:
+    ok = os.path.isfile(cert) and os.path.isfile(keyf) and time.time() - os.path.getmtime(cert) < 700 * 86400
+    if ok and set(ips) <= old:
         return cert, keyf
+    allips = sorted(old | set(ips)) if ok else sorted(set(ips))
     k = None
     if os.path.isfile(keyf):
         k = _load_key(keyf)
@@ -172,9 +177,10 @@ def ensure(folder, ips):
         with open(keyf, "w", encoding="ascii") as fh:
             fh.write(_pem("RSA PRIVATE KEY", key_der(k)))
     with open(cert, "w", encoding="ascii") as fh:
-        fh.write(_pem("CERTIFICATE", make_cert(k, ips)))
+        fh.write(_pem("CERTIFICATE", make_cert(k, allips)))
     with open(tag, "w", encoding="utf-8") as fh:
-        fh.write(want)
+        fh.write(",".join(allips))
+    print("Certificato https nuovo per", ", ".join(allips))
     return cert, keyf
 
 

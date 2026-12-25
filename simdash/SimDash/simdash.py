@@ -650,6 +650,7 @@ class Handler(BaseHTTPRequestHandler):
             pass
         with clients_lock:
             CLIENTS[me] = self.client_address[0]
+        conn_note(self.client_address[0], "collegato (" + ("https" if hasattr(self.connection, "cipher") else "http") + ")")
         try:
             while True:
                 with state_lock:
@@ -666,6 +667,7 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             with clients_lock:
                 CLIENTS.pop(me, None)
+            conn_note(self.client_address[0], "scollegato")
 
     def do_POST(self):
         path = self.path.split("?")[0]
@@ -836,6 +838,27 @@ def setup_tls():
         print("https non disponibile:", e)
 
 
+CONN_LOG = {}      # ip del dispositivo -> (ora, come si è collegato / perché non ce l'ha fatta)
+
+
+def conn_note(ip, what):
+    if ip in ("127.0.0.1", "::1"):
+        return
+    prev = CONN_LOG.get(ip)
+    CONN_LOG[ip] = (time.time(), what)
+    if not prev or prev[1] != what:
+        print("Dispositivo %s: %s" % (ip, what))
+
+
+def conn_summary():
+    """Ultimi dispositivi visti (per la finestra del PC)."""
+    now, out = time.time(), []
+    for ip, (t, what) in sorted(CONN_LOG.items(), key=lambda x: -x[1][0])[:3]:
+        ago = int(now - t)
+        out.append("%s: %s (%s fa)" % (ip, what, ("%d s" % ago) if ago < 120 else ("%d min" % (ago // 60))))
+    return out
+
+
 class DualServer(ThreadingHTTPServer):
     """Sulla stessa porta risponde sia in http sia in https: guarda il primo byte."""
     # su Windows "riusa indirizzo" permette a DUE programmi di ascoltare sulla stessa porta
@@ -856,7 +879,12 @@ class DualServer(ThreadingHTTPServer):
                 if first == b"\x16":  # inizio di una connessione TLS
                     request = ctx.wrap_socket(request, server_side=True)
                 request.settimeout(None)
-            except Exception:
+            except Exception as e:
+                msg = str(e).lower()
+                if "unknown ca" in msg or "certificate unknown" in msg or "bad certificate" in msg or "alert" in msg:
+                    conn_note(client_address[0], "rifiuta il certificato https: riapri la pagina e accetta l'avviso, oppure usa l'indirizzo http")
+                elif "timed out" not in msg:
+                    conn_note(client_address[0], "collegamento https non riuscito (%s)" % str(e)[:60])
                 try:
                     request.close()
                 except Exception:
@@ -1314,6 +1342,7 @@ def main():
                        update_info=lambda: dict(UPDATE, versione=version_label(), cartella=BASE_DIR, temp=in_temp_folder()),
                        update_now=UPDATE_NOW.set,
                        assign_keys=assign_missing_keys,
+                       conn_info=conn_summary,
                        show_at_start=show_first,
                        autostart_get=autostart_get, autostart_set=autostart_set)
             finestra.Window(APP).run()
