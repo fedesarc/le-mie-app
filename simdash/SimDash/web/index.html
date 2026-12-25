@@ -570,6 +570,8 @@ body[data-style="supercar"]{--dial-tick:#f6f6f2;--dial-num:#f6f6f2;--dial-red:#f
 #stage .btn[data-bt="ottanta"] .hold,#stage .btn[data-bt="fuoristrada"] .hold,#stage .btn[data-bt="supercar"] .hold{top:13%;right:9%}
 #stage .btn[data-bt="ottanta"] .ic,#stage .btn[data-bt="ottanta"] .lab{color:#ffc078}
 #stage .w.nocap .btn[data-bt]{filter:grayscale(1) brightness(.62)}
+#semi{display:none;font-size:11px;letter-spacing:.06em;font-weight:800}#semi.on{color:#ffd23f;border-color:#ffd23f55}
+#vbadge{display:none;color:#ffd23f;border-color:#ffd23f88;background:#ffd23f18}
 </style>
 </head>
 <body>
@@ -578,6 +580,8 @@ body[data-style="supercar"]{--dial-tick:#f6f6f2;--dial-num:#f6f6f2;--dial-red:#f
   <div id="top">
     <div id="status"><div id="dot"></div><div id="carname">Connessione…</div><div id="ver"></div></div>
     <select id="scrSel" class="tsel" title="Schermata"></select>
+    <button class="tbtn" id="semi" title="Semi-Auto: automatica, ma ricorda i veicoli che modifichi">SEMI-AUTO</button>
+    <button class="tbtn" id="vbadge" title="Schermata modificata per questo veicolo: tocca per tornare all'automatica">✎ Modificata</button>
     <button class="tbtn" id="pin">📌 Ricorda</button>
     <div class="seg" id="views"><button data-v="dash" class="on">Cruscotto</button><button data-v="tele">Telemetria</button><button data-v="data">Dati</button></div>
     <button class="tbtn" id="rec">● REC</button>

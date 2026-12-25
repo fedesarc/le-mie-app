@@ -81,16 +81,24 @@ const MATCH_BY_GAME={ats:{camion:"stile-usa"}};
 const DIGITAL_SCREENS={formula:"display-formula", gara:"display-pista", rally:"display-rally", stradale:"display-colori-strada"};
 const RACING_SCREENS={formula:"display-racing-verde", gara:"display-racing-pista", rally:"display-racing-notte", stradale:"display-racing-strada"};
 const COLOR_SCREENS={formula:"display-colori-pista", gara:"display-colori-pista", rally:"display-colori-rally", stradale:"display-colori-strada"};
-let fromAuto=false;
+let fromAuto=false, fromVehicle=false, pendingVehicle=null;
+// Semi-Auto: la schermata resta automatica, ma i veicoli che modifichi vengono ricordati (gioco + veicolo)
+function semiAuto(){ return store("semiAuto")!=="0"; }
+function vehicleKey(){ return S.gameId && S.carKey ? S.gameId+"|"+S.carKey : ""; }
+function vehicleScreen(){ const k=vehicleKey(), id=k && (CFG.vehicleScreens||{})[k]; return id && CFG.screens[id] ? id : null; }
+function isVehicleScr(id){ return !!(CFG && CFG.screens[id] && CFG.screens[id].vehicle); }
 function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||v==="colori"||v==="racing"||STYLES[v] ? v : "abbinato"; }
 function pickScreen(){
   if(!CFG) return null;
   fromAuto=false;
   const has = id => id && CFG.screens[id];
   if(editing && has(screenId)) return screenId;
+  fromVehicle=false;
   const dev=store("screen"); if(has(dev)) return dev;
   if(has(S.manualScreen)) return S.manualScreen;
   if(has(S.carScreen)) return S.carScreen;
+  fromVehicle=false;
+  if(semiAuto()){ const v=vehicleScreen(); if(v){ fromVehicle=true; return v; } }
   fromAuto=true;
   return autoScreen();
 }
@@ -106,7 +114,7 @@ function autoScreen(){
     return CFG.screens[id] ? id : base;
   }
   // una schermata disegnata per questo stile e questo tipo di veicolo, se c'è
-  const own=Object.keys(CFG.screens).find(k=>{ const sc=CFG.screens[k]; return sc.type===type && (sc.theme||{}).style===fam; });
+  const own=Object.keys(CFG.screens).find(k=>{ const sc=CFG.screens[k]; return !sc.vehicle && sc.type===type && (sc.theme||{}).style===fam; });
   return own || base;
 }
 // con lo stile automatico, le schermate che non sono di quello stile lo prendono
@@ -793,14 +801,36 @@ function updateAll(){
 
 // ===================== modifica della schermata =====================
 let saveT=null;
-function saveScreen(now){ clearTimeout(saveT); const go=()=>post("/screen",{id:screenId,screen:scr()}).then(r=>{ if(!r.ok) hint("Salvataggio non riuscito"+(r.error?": "+r.error:"")); }); if(now) return go(); saveT=setTimeout(go,400); }
+function saveScreen(now){ clearTimeout(saveT);
+  if(pendingVehicle && screenId===pendingVehicle.id) pendingVehicle.dirty=true;
+  const go=()=>{ const id=screenId, pv=pendingVehicle && pendingVehicle.id===id ? pendingVehicle : null;
+    return post("/screen",{id,screen:scr()}).then(r=>{ if(!r.ok){ hint("Salvataggio non riuscito"+(r.error?": "+r.error:"")); return; }
+      if(pv){ pendingVehicle=null; CFG.vehicleScreens={...(CFG.vehicleScreens||{}),[pv.key]:id}; return post("/vehicle-screen",{key:pv.key,id}); } }); };
+  if(now) return go(); saveT=setTimeout(go,400); }
+// in modifica con la schermata automatica: si lavora su una copia per questo veicolo, con i tasti che vedi
+function startVehicleCopy(){
+  if(!semiAuto() || !fromAuto || !S.connected || !vehicleKey() || isVehicleScr(screenId)) return;
+  const base=scr(); if(!base) return;
+  const shown=(autoLayoutOn() ? autoLayout(base.widgets.map(withAlt)) : base.widgets.map(withAlt))
+    .map(w=>{ const c=JSON.parse(JSON.stringify(w)); delete c._auto; delete c._alt; delete c.alt; return c; });
+  let h=0; for(const ch of vehicleKey()) h=(h*31+ch.charCodeAt(0))>>>0;
+  const id="veicolo-"+h.toString(36);
+  const gname=(GAMES[S.gameId]||{}).name||S.game||S.gameId;
+  CFG.screens[id]={...JSON.parse(JSON.stringify(base)), name:(S.car||"Veicolo")+" · "+gname, theme:{...themeOf(base)}, widgets:shown, autoLayout:false,
+    vehicle:{game:S.gameId, carKey:S.carKey, car:S.car||"", base:screenId}};
+  pendingVehicle={id, key:vehicleKey(), prev:screenId, dirty:false};
+  screenId=id; fromAuto=false; fromVehicle=true;
+  hint("Modifiche solo per "+(S.car||"questo veicolo")+" in "+gname+": le ricordo la prossima volta (Semi-Auto). Aggiungi tasti con ＋ Aggiungi.",6000);
+}
 function selW(){ const s=scr(); return s && s.widgets.find(w=>w.id===selId); }
 function updateEdbar(){ ["eProp","eDup","eDel"].forEach(id=>$(id).disabled=!selW()); }
 function select(id){ selId=id; document.querySelectorAll(".w").forEach(e=>e.classList.toggle("sel",e.dataset.id===id)); updateEdbar(); }
 function setEditing(on){
   editing=on; document.body.classList.toggle("editing",on); $("edit").classList.toggle("on",on); $("edit").textContent=on?"✓ Fatto":"✎ Modifica";
-  if(on){ if(view!=="dash") setView("dash"); hint("Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa l'angolo giallo per ridimensionarlo. Doppio tocco = proprietà.",5000); }
-  else { selId=null; clearTimeout(saveT); saveScreen(true).then(()=>loadConfig()); }
+  if(on){ if(view!=="dash") setView("dash"); startVehicleCopy(); if(!pendingVehicle) hint("Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa l'angolo giallo per ridimensionarlo. Doppio tocco = proprietà.",5000); }
+  else { selId=null; clearTimeout(saveT);
+    if(pendingVehicle && !pendingVehicle.dirty){ delete CFG.screens[pendingVehicle.id]; screenId=pendingVehicle.prev; pendingVehicle=null; curScreenKey=""; }   // nessuna modifica: resta l'automatica
+    else saveScreen(true).then(()=>loadConfig()); }
   render();
 }
 $("hint").onclick=()=>{ $("hint").style.display="none"; };
@@ -1102,11 +1132,12 @@ function buildScreenSelect(){
   const opt=k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`;
   const styleName=k=>STYLES[k].name.split(" (")[0];
   const TYPES=[["formula","Formula"],["gara","Gara / GT"],["rally","Rally"],["stradale","Stradale"],["camion","Camion"]];
-  const ids=Object.keys(CFG.screens), typed=new Set(TYPES.map(t=>t[0]));
+  const allIds=Object.keys(CFG.screens), ids=allIds.filter(k=>!CFG.screens[k].vehicle), vids=allIds.filter(k=>CFG.screens[k].vehicle), typed=new Set(TYPES.map(t=>t[0]));
   sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option><option value="auto:colori">Automatica · Display a colori (TFT)</option><option value="auto:racing">Automatica · Display racing (banda curva)</option>`+
     Object.keys(STYLES).map(k=>`<option value="auto:${k}">Automatica · ${escapeHtml(styleName(k))}</option>`).join("")+`</optgroup>`+
     TYPES.map(([t,n])=>{ const l=ids.filter(k=>CFG.screens[k].type===t); return l.length?`<optgroup label="${n}">${l.map(opt).join("")}</optgroup>`:""; }).join("")+
-    (ids.some(k=>!typed.has(CFG.screens[k].type)) ? `<optgroup label="Altre">${ids.filter(k=>!typed.has(CFG.screens[k].type)).map(opt).join("")}</optgroup>` : "");
+    (ids.some(k=>!typed.has(CFG.screens[k].type)) ? `<optgroup label="Altre">${ids.filter(k=>!typed.has(CFG.screens[k].type)).map(opt).join("")}</optgroup>` : "")+
+    (vids.length ? `<optgroup label="Veicoli modificati (Semi-Auto)">${vids.map(opt).join("")}</optgroup>` : "");
   sel.value=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:"auto:"+autoStyle();
   labelAuto();
   $("devScr").innerHTML='<option value="">Come gli altri dispositivi</option>'+Object.keys(CFG.screens).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`).join("");
@@ -1116,7 +1147,7 @@ function labelAuto(){
   const sel=$("scrSel"); if(!sel) return;
   for(const o of sel.options){ if(!o.value.startsWith("auto:")) continue;
     const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : f==="colori" ? "Automatica · Display a colori (TFT)" : f==="racing" ? "Automatica · Display racing (banda curva)" : "Automatica · "+STYLES[f].name.split(" (")[0];
-    const t = o.value===sel.value ? base+" — "+screenName(autoScreen()) : base;
+    const t = o.value===sel.value ? base+" — "+(fromVehicle&&isVehicleScr(screenId) ? "✎ "+(S.car||"veicolo")+" (modificata)" : screenName(autoScreen())) : base;
     if(o.textContent!==t) o.textContent=t; }
 }
 $("scrSel").onchange=()=>{
@@ -1131,7 +1162,16 @@ function refreshScreen(force){
   if(force || key!==curScreenKey){ screenId=id; curScreenKey=key; render(); }
   const sel=$("scrSel"); if(document.activeElement!==sel){ const want=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:"auto:"+autoStyle(); if(sel.value!==want) sel.value=want; labelAuto(); }
   $("pin").style.display=(S.manualScreen && S.connected && S.carKey && S.carScreen!==S.manualScreen)?"block":"none";
+  const autoSel=!S.manualScreen && !store("screen");
+  $("semi").style.display=autoSel?"block":"none";
+  const st=semiAuto()?"SEMI-AUTO":"AUTO"; if($("semi").textContent!==st) $("semi").textContent=st; $("semi").classList.toggle("on",semiAuto());
+  const vb=autoSel && fromVehicle && isVehicleScr(screenId); $("vbadge").style.display=vb?"block":"none";
 }
+$("semi").onclick=()=>{ store("semiAuto",semiAuto()?"0":"1"); refreshScreen(true);
+  hint(semiAuto()?"Semi-Auto: schermata automatica, ma i veicoli che modifichi restano come li hai lasciati":"Auto: sempre la schermata automatica (le modifiche dei veicoli restano salvate, tornano con Semi-Auto)",4500); };
+$("vbadge").onclick=()=>{ const id=screenId; if(!isVehicleScr(id)) return;
+  if(!confirm("Questa schermata è stata modificata per "+(S.car||"questo veicolo")+".\nVuoi tornare a quella automatica? (le modifiche di questo veicolo vengono cancellate)")) return;
+  post("/screen-delete",{id}).then(()=>{ delete CFG.screens[id]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===id) delete vs[k]; buildScreenSelect(); refreshScreen(true); hint("Tornato alla schermata automatica"); }); };
 
 // ===================== viste =====================
 function setView(v){ view=v; document.body.classList.toggle("v-tele",v==="tele"); document.body.classList.toggle("v-data",v==="data");

@@ -302,6 +302,22 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
 
+SEMI-AUTO: OGNI VEICOLO CHE MODIFICHI RESTA COSÌ
+Con una schermata "Automatica" accanto al menu c'è il pulsante SEMI-AUTO
+(acceso di partenza). Se premi ✎ Modifica mentre guidi un veicolo, modifichi
+una copia SOLO per quel veicolo in quel gioco, con i tasti che stai vedendo
+(niente tasti nascosti). Puoi spostare, togliere, cambiare e aggiungere
+tasti con "＋ Aggiungi". La prossima volta che carichi lo stesso veicolo
+nello stesso gioco ritrovi la tua schermata; gli altri veicoli restano
+automatici. Se esci da Modifica senza cambiare niente, non viene salvato
+niente.
+Quando la schermata è una di queste compare "✎ Modificata": toccalo per
+cancellare le modifiche di quel veicolo e tornare all'automatica. Puoi
+modificarla ancora quando vuoi con ✎ Modifica.
+Tocca SEMI-AUTO per passare ad AUTO: si vede sempre la schermata
+automatica (le modifiche restano salvate e tornano con SEMI-AUTO).
+Nel menu le trovi anche nel gruppo "Veicoli modificati".
+
 TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
 Mentre guidi, SimDash sistema da solo i tasti per il veicolo:
 - mette i tasti di tutti i comandi utilizzabili del veicolo: quelli che

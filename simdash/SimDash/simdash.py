@@ -721,11 +721,26 @@ class Handler(BaseHTTPRequestHandler):
                 CONFIG["screens"][sid] = scr
                 save_config(CONFIG)
             return self._json({"ok": True})
+        if path == "/vehicle-screen":
+            # Semi-Auto: schermata personalizzata per un veicolo di un gioco ("gioco|veicolo" -> id)
+            key, sid = str(body.get("key") or "")[:200], body.get("id")
+            with cfg_lock:
+                vs = CONFIG.setdefault("vehicleScreens", {})
+                if sid and sid in CONFIG["screens"]:
+                    vs[key] = sid
+                else:
+                    vs.pop(key, None)
+                save_config(CONFIG)
+                CONFIG_VERSION[0] += 1
+            return self._json({"ok": True})
         if path == "/screen-delete":
             sid = body.get("id")
             with cfg_lock:
                 if sid in CONFIG["screens"] and len(CONFIG["screens"]) > 1:
                     CONFIG["screens"].pop(sid)
+                    vs = CONFIG.setdefault("vehicleScreens", {})
+                    for k in [k for k, v in vs.items() if v == sid]:
+                        vs.pop(k)
                     for m in CONFIG["gameScreens"].values():
                         for t in [t for t, v in m.items() if v == sid]:
                             m.pop(t)
