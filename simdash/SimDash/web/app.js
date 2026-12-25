@@ -79,9 +79,10 @@ const MATCH_BY_CLASS={gara:{prototipo:"stile-prototipo", turismo:"display-pista"
   formula:{storica:"stile-classica"}};
 const MATCH_BY_GAME={ats:{camion:"stile-usa"}};
 const DIGITAL_SCREENS={formula:"display-formula", gara:"display-pista", rally:"display-rally", stradale:"display-colori-strada"};
+const RACING_SCREENS={formula:"display-racing-verde", gara:"display-racing-pista", rally:"display-racing-notte", stradale:"display-racing-strada"};
 const COLOR_SCREENS={formula:"display-colori-pista", gara:"display-colori-pista", rally:"display-colori-rally", stradale:"display-colori-strada"};
 let fromAuto=false;
-function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||v==="colori"||STYLES[v] ? v : "abbinato"; }
+function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||v==="colori"||v==="racing"||STYLES[v] ? v : "abbinato"; }
 function pickScreen(){
   if(!CFG) return null;
   fromAuto=false;
@@ -100,8 +101,8 @@ function autoScreen(){
     const id=(MATCH_BY_GAME[S.gameId]||{})[type] || (MATCH_BY_CLASS[type]||{})[S.autoClass] || MATCH_SCREENS[type];
     return CFG.screens[id] ? id : base;
   }
-  if(fam==="digitale"||fam==="colori"){
-    const id=(fam==="colori"?COLOR_SCREENS:DIGITAL_SCREENS)[type];
+  if(fam==="digitale"||fam==="colori"||fam==="racing"){
+    const id=({colori:COLOR_SCREENS,racing:RACING_SCREENS,digitale:DIGITAL_SCREENS})[fam][type];
     return CFG.screens[id] ? id : base;
   }
   // una schermata disegnata per questo stile e questo tipo di veicolo, se c'è
@@ -113,7 +114,7 @@ function themeOf(s){
   const t=(s&&s.theme)||{};
   if(!fromAuto || editing) return t;
   const fam=autoStyle();
-  if(fam==="tecnico" || fam==="abbinato" || fam==="digitale" || fam==="colori" || t.style===fam || !STYLES[fam]) return t;
+  if(fam==="tecnico" || fam==="abbinato" || fam==="digitale" || fam==="colori" || fam==="racing" || t.style===fam || !STYLES[fam]) return t;
   const P=STYLES[fam];
   return {bg:P.bg,tile:P.tile,text:P.text,accent:P.accent,button:P.button,font:P.font,radius:P.radius,gap:P.gap,style:fam};
 }
@@ -138,6 +139,82 @@ const DIGI_PROPS=[{k:"color",label:"Colore del display",type:"select",opts:[["ve
 function digiPages(w,D){ D=D||(w.type==="tft"?TFT_DEFAULT:DIGI_DEFAULT);
   const pages=[0,1,2].map(p=>[0,1,2,3,4,5].map(i=>{ const v=w["p"+(p+1)+"f"+(i+1)]; return v===undefined?D[p][i]:v; }));
   const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[D[0]];
+}
+// ----- display racing a colori (stile MXS/MXG/PDM): banda dei giri curva, celle con etichetta sotto,
+//       LED a pillola in alto, LED o spie ai lati, spie stradali e riga info in basso -----
+const MX_DEFAULT=[["lap","lapCur","delta","waterTemp","oilTemp"],["position","lapLast","brakeBias","tc","abs"],["fuelLaps","lapBest","fuel","turbo","gLat"]];
+const MX_LEDS={road:["g","g","g","y","y","y","y","r","r","r"], race:["w","w","o","o","r","r","m","m","c","c"]};
+const MX_SIDE={road:[[["signals","signals","w"],["lights","low-beam","c"],["engineWarn","engine","m"]],[["warnFuel","fuel","y"],["warnOil","oil","r"],["warnWater","water","b"]]],
+  race:[[["drs","","m"],["revLimiter","","r"],["tcActive","","o"]],[["pitLimiter","","b"],["absActive","","c"],["drsAvail","","g"]]]};
+const MX_ICONS=[["warnBattery","battery","r"],["engineWarn","engine","y"],["warnOil","oil","r"],["handbrake","parking","r"],["absActive","abs","y"],["warnWater","water","r"],
+  ["tcActive","tc","y"],["pitLimiter","limiter","y"],["wipers","wiper","c"],["warnFuel","fuel","y"],["lights","low-beam","g"],["highBeam","high-beam","b"],["signalL","signal-left","g"],["signalR","signal-right","g"]];
+const MX_PROPS=[{k:"layout",label:"Disposizione",type:"select",opts:[["road","Stradale (marcia in alto a sinistra, spie)"],["race","Pista (marcia a destra, LED colorati)"]]},
+  {k:"theme",label:"Colore dello schermo",type:"select",opts:[["nero","Nero"],["acciaio","Acciaio chiaro"],["verde","Verde"],["notte","Blu notte"]]},
+  {k:"icons",label:"Spie stradali in basso",type:"check",def:true},
+  ...[0,1,2].flatMap(p=>["piccola sinistra","grande","in basso a sinistra","in basso al centro","in basso a destra"].map((n,i)=>({k:"p"+(p+1)+"c"+(i+1),label:`Pagina ${p+1} · cella ${n}`,type:"field",empty:true,def:MX_DEFAULT[p][i]})))];
+function mxPages(w){
+  const pages=[0,1,2].map(p=>[0,1,2,3,4].map(i=>{ const v=w["p"+(p+1)+"c"+(i+1)]; return v===undefined?MX_DEFAULT[p][i]:v; }));
+  const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[MX_DEFAULT[0]];
+}
+function mxLamp(k){ if(k==="signals") return lampState("signalL")===1||lampState("signalR")===1; if(k==="engineWarn") return !!(S.ignition&&S.engineOn===false); return lampState(k)===1; }
+function mxHTML(w){
+  const L=w.layout||"road", T=w.theme||(L==="road"?"nero":"acciaio");
+  const cell=(i,cls)=>`<div class="mx-cell ${cls}" data-mc="${i}"><div class="mx-box"><span class="mx-v">—</span></div><span class="mx-l"></span></div>`;
+  const side=list=>`<div class="mx-sidel">${list.map(([k,ic,c])=>ic? `<span class="mx-si mx-${c}" data-ml="${k}">${k==="signals"?iconHTML("lib:signal-left")+iconHTML("lib:signal-right"):iconHTML("lib:"+ic)}</span>`
+      : `<i class="mx-pill mx-${c}" data-ml="${k}"></i>`).join("")}</div>`;
+  const icons=(w.icons!==false && L==="road") ? `<div class="mx-icons">${MX_ICONS.map(([k,ic,c])=>`<span class="mx-ic mx-${c}" data-ml="${k}">${iconHTML("lib:"+ic)}</span>`).join("")}</div>` : "";
+  return `<div class="mx mx-${L} mx-t-${T}"><div class="mx-case">
+    <div class="mx-leds">${MX_LEDS[L].map(c=>`<i class="mx-${c}"></i>`).join("")}</div>
+    <div class="mx-left">${side(MX_SIDE[L][0])}<div class="mx-btns"><span>MENU<br>&laquo;</span><span>&raquo;</span></div></div>
+    <div class="mx-right">${side(MX_SIDE[L][1])}<div class="mx-btns"><span>MEM<br>OK</span><span>VIEW<br>QUIT</span></div></div>
+    <div class="mx-scr">
+      <svg class="mx-band" viewBox="0 0 100 100" preserveAspectRatio="none"><defs>
+        <clipPath id="mxc-${w.id}"><rect data-mclip x="0" y="0" width="0" height="100"/></clipPath>
+        <pattern id="mxp-${w.id}" width="1.2" height="100" patternUnits="userSpaceOnUse"><rect width="1.2" height="100" fill="#f4f6f8"/><rect x="1" width=".2" height="100" fill="#c9cfd6"/></pattern></defs>
+        <path class="mx-track" d="${L==="road"?MX_PATH.road:MX_PATH.race}"/>
+        <path class="mx-fill" d="${L==="road"?MX_PATH.road:MX_PATH.race}" fill="url(#mxp-${w.id})" clip-path="url(#mxc-${w.id})"/>
+        ${L==="road"?`<path class="mx-red" d="${MX_PATH.roadLine}"/>`:`<path class="mx-edge" d="${MX_PATH.raceLine}"/>`}</svg>
+      <div class="mx-nums"></div>
+      <div class="mx-gear"><b data-mg>N</b></div>
+      <div class="mx-spd"><b data-ms>0</b><small>km/h</small></div>
+      <div class="mx-rpm"><b data-mr>0</b>${L==="race"?"<small>rpm</small>":""}</div>
+      ${cell(0,"mx-c0")+cell(1,"mx-c1")+cell(2,"mx-c2")+cell(3,"mx-c3")+cell(4,"mx-c4")}
+      ${icons}
+      <div class="mx-info"><span data-mi1></span><span data-mi2></span></div>
+    </div></div></div>`;
+}
+const MX_PATH={
+  road:"M0,46 C6,28 12,15 28,15 L100,15 L100,29 L34,29 C22,29 12,40 5,52 L0,56 Z",
+  roadLine:"M5,52 C12,40 22,29 34,29 L100,29 L100,31 L34.3,31 C23,31 13.6,42 6.6,54 L0,58.5 L0,56 Z",
+  race:"M0,60 C5,42 10,12 26,12 L100,12 L100,22 L32,22 C20,22 13,44 6,65 L0,68 Z",
+  raceLine:"M6,65 C13,44 20,22 32,22 L100,22 L100,24.2 L32.3,24.2 C21.3,24.2 14.5,46 7.6,67 L0,70.5 L0,68 Z"};
+function mxNumPos(L,f){ const x=f*100;   // posizione dei numeri lungo la banda
+  if(L==="road") return [x, x>=34 ? 32.5 : 32.5+(34-x)*0.95];
+  return [x, x>=26 ? 4 : 4+(26-x)*1.9]; }
+function updMx(el,w){
+  const L=w.layout||"road", pages=mxPages(w), pg=(el._pg||0)%pages.length, f=pages[pg];
+  el.querySelectorAll("[data-mc]").forEach(c=>{ const k=f[+c.dataset.mc]; c.style.visibility=k?"":"hidden"; if(!k) return;
+    const l=c.lastChild, v=c.querySelector(".mx-v"), lab=(DIGI_SHORT[k]||(FIELDS[k]?FIELDS[k][0]:k)).toUpperCase(); if(l.textContent!==lab) l.textContent=lab;
+    const val=derived(k), t=fmtField(k,val), u=FIELDS[k]&&FIELDS[k][1]&&FIELDS[k][3]!=="t"&&FIELDS[k][3]!=="b"?FIELDS[k][1]:"";
+    v.innerHTML = t==null ? "—" : escapeHtml(t)+(u?`<small>${escapeHtml(u)}</small>`:"");
+    const alarm=(k==="waterTemp"&&val>108)||(k==="oilTemp"&&val>130)||(k==="fuelLaps"&&val!=null&&val<2);
+    c.classList.toggle("mx-alarm",!!alarm);
+    v.classList.toggle("mx-good",k==="delta"&&typeof val==="number"&&val<0); v.classList.toggle("mx-bad",k==="delta"&&typeof val==="number"&&val>0); });
+  const g=el.querySelector("[data-mg]"), gt=S.gear==null?"N":String(S.gear); if(g.textContent!==gt) g.textContent=gt;
+  const st=shiftState(w); el.querySelector(".mx-gear").classList.toggle("mx-shift",st>0);
+  el.querySelector("[data-ms]").textContent=S.speed==null?"—":Math.round(S.speed);
+  el.querySelector("[data-mr]").textContent=S.rpm==null?"—":Math.round(S.rpm);
+  const mx=S.maxRpm||8000, r=Math.max(0,Math.min(1,(S.rpm||0)/mx));
+  el.querySelector("[data-mclip]").setAttribute("width",(r*100).toFixed(1));
+  el.querySelector(".mx-fill").classList.toggle("mx-hot",st>0);
+  const step=[1000,2000,2500,5000].find(x=>mx/x<=9)||5000, nb=el.querySelector(".mx-nums"), sig=mx+"|"+step+"|"+L;
+  if(nb.dataset.sig!==sig){ nb.dataset.sig=sig; let h=""; for(let v=step;v<=mx+1;v+=step){ const [x,y]=mxNumPos(L,v/mx); h+=`<span style="left:${Math.min(97,x)}%;top:${y}%">${v/1000}</span>`; } nb.innerHTML=h; }
+  const lit=r<0.7?0:Math.ceil((r-0.7)/0.3*10);
+  el.querySelectorAll(".mx-leds i").forEach((i,n)=>i.classList.toggle("on", st===2 ? (Date.now()/120|0)%2===0 : n<lit));
+  el.querySelectorAll("[data-ml]").forEach(i=>i.classList.toggle("on",mxLamp(i.dataset.ml)));
+  const i1=el.querySelector("[data-mi1]"), t1=((S.game||"SimDash")+(S.car?" · "+S.car:"")).toUpperCase()+(pages.length>1?"   ·   PAGINA "+(pg+1)+"/"+pages.length:"");
+  if(i1.textContent!==t1) i1.textContent=t1;
+  const d=new Date(), t2=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); const i2=el.querySelector("[data-mi2]"); if(i2.textContent!==t2) i2.textContent=t2;
 }
 // ----- display TFT a colori (stile AiM / PDM con spie "road"): cornice in alluminio, 10 LED cambio RGB,
 //       LED di stato ai lati, barra giri a colori, 6 riquadri dati configurabili, spie stradali in basso -----
@@ -267,6 +344,7 @@ const WT = {
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
   digi:{name:"Display digitale (gara/rally)",size:[16,8],props:DIGI_PROPS,html:digiHTML,upd:updDigi},
+  mx:{name:"Display racing (banda giri curva)",size:[20,10],props:MX_PROPS,html:mxHTML,upd:updMx},
   tft:{name:"Display a colori (TFT con spie)",size:[18,9],props:TFT_PROPS,html:tftHTML,upd:updTft},
   value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],
     html:w=>{ const f=FIELDS[w.field]||["?","",0]; return `<div class="lbl">${escapeHtml(w.label||f[0])}</div><div class="big" style="text-align:left;font-size:min(48cqh,${Math.max(14,80/Math.max(3,(f[1]||"").length+4))}cqw)"><span data-v="1"></span><span style="font-size:.4em;color:var(--dim)"> ${escapeHtml(f[1])}</span></div>`; },
@@ -477,7 +555,8 @@ function render(){
   updateEdbar();
 }
 function attach(el,w,w0){
-  if(w.type==="digi"||w.type==="tft") el.addEventListener("click",()=>{ if(editing) return; el._pg=((el._pg||0)+1)%digiPages(w).length; (w.type==="tft"?updTft:updDigi)(el,w); });
+  if(w.type==="digi"||w.type==="tft"||w.type==="mx") el.addEventListener("click",()=>{ if(editing) return;
+    el._pg=((el._pg||0)+1)%(w.type==="mx"?mxPages(w):digiPages(w)).length; ({tft:updTft,mx:updMx,digi:updDigi})[w.type](el,w); });
   if(w.type==="button"){
     el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake();
       if(el.classList.contains("nocap")){ openSwap(w0||w); return; }   // comando che il veicolo non ha: proponi un'altra funzione
@@ -1017,7 +1096,7 @@ function buildScreenSelect(){
   const styleName=k=>STYLES[k].name.split(" (")[0];
   const TYPES=[["formula","Formula"],["gara","Gara / GT"],["rally","Rally"],["stradale","Stradale"],["camion","Camion"]];
   const ids=Object.keys(CFG.screens), typed=new Set(TYPES.map(t=>t[0]));
-  sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option><option value="auto:colori">Automatica · Display a colori (TFT)</option>`+
+  sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option><option value="auto:colori">Automatica · Display a colori (TFT)</option><option value="auto:racing">Automatica · Display racing (banda curva)</option>`+
     Object.keys(STYLES).map(k=>`<option value="auto:${k}">Automatica · ${escapeHtml(styleName(k))}</option>`).join("")+`</optgroup>`+
     TYPES.map(([t,n])=>{ const l=ids.filter(k=>CFG.screens[k].type===t); return l.length?`<optgroup label="${n}">${l.map(opt).join("")}</optgroup>`:""; }).join("")+
     (ids.some(k=>!typed.has(CFG.screens[k].type)) ? `<optgroup label="Altre">${ids.filter(k=>!typed.has(CFG.screens[k].type)).map(opt).join("")}</optgroup>` : "");
@@ -1029,7 +1108,7 @@ function buildScreenSelect(){
 function labelAuto(){
   const sel=$("scrSel"); if(!sel) return;
   for(const o of sel.options){ if(!o.value.startsWith("auto:")) continue;
-    const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : f==="colori" ? "Automatica · Display a colori (TFT)" : "Automatica · "+STYLES[f].name.split(" (")[0];
+    const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : f==="colori" ? "Automatica · Display a colori (TFT)" : f==="racing" ? "Automatica · Display racing (banda curva)" : "Automatica · "+STYLES[f].name.split(" (")[0];
     const t = o.value===sel.value ? base+" — "+screenName(autoScreen()) : base;
     if(o.textContent!==t) o.textContent=t; }
 }

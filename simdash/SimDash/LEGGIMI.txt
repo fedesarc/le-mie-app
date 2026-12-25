@@ -286,6 +286,13 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
   In ✎ Modifica > display > Proprietà: colore, spie sì/no, cornice sì/no e
   i dati di ogni pagina. Si aggiunge a qualsiasi schermata:
   "Display a colori (TFT con spie)".
+- "Automatica · Display racing (banda curva)": display da auto preparata con
+  la banda dei giri curva, LED a pillola in alto e LED o spie ai lati, celle
+  con l'etichetta sotto, riga info in basso. Due disposizioni: "Stradale"
+  (marcia in alto a sinistra, spie stradali) e "Pista" (numeri sopra la
+  banda, marcia a destra, LED colorati). Quattro colori di schermo: nero,
+  acciaio chiaro, verde, blu notte. Tocca per cambiare pagina (fino a 3);
+  in Proprietà scegli disposizione, colore e i dati di ogni cella.
 - "Automatica · Tecnico": le schermate di sempre.
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.
