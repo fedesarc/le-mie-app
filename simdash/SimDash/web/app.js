@@ -128,12 +128,16 @@ function autoScreenBase(){
 function screenName(id){ const s=CFG.screens[id]; return s ? s.name : id; }
 
 // ===================== tipi di elementi =====================
+// sfondo dello schermo rosso lampeggiante: al limitatore (predefinito), alla soglia di cambio, o mai
+const FLASH_PROP={k:"flash",label:"Sfondo rosso lampeggiante",type:"select",opts:[["limitatore","Al limitatore di giri"],["cambio","Dalla soglia di cambio marcia"],["no","No"]]};
+const CASE_PROP={k:"case",label:"Cornice (spenta = solo lo schermo)",type:"check",def:true};
+function flashOn(w,st){ const m=w.flash||"limitatore"; if(m==="no") return false; return (m==="cambio"?st>=1:st===2) && (Date.now()/110|0)%2===0; }
 // ----- display digitale stile MoTeC/AiM: marcia al centro, 6 dati ai lati, fino a 3 pagine (tocca per cambiare) -----
 const DIGI_DEFAULT=[["lapCur","lapLast","delta","brakeBias","tc","abs"],["waterTemp","oilTemp","fuel","fuelLaps","engineMap","position"],["lapBest","lap","turbo","ers","gLat","gLon"]];
 const DIGI_SHORT={lapCur:"GIRO",lapLast:"ULTIMO",lapBest:"MIGLIORE",delta:"DELTA",brakeBias:"BIAS",tc:"TC",abs:"ABS",engineMap:"MAPPA",
   waterTemp:"ACQUA",oilTemp:"OLIO",fuel:"BENZINA",fuelLaps:"GIRI BENZ.",position:"POS",lap:"GIRO N°",turbo:"TURBO",ers:"ERS",gLat:"G LAT",gLon:"G LONG",
   speed:"VEL",rpm:"GIRI",throttle:"GAS",brake:"FRENO",fuelRange:"AUTONOMIA",fuelPerLap:"CONSUMO",airPressure:"ARIA",retarder:"RETARDER",steer:"STERZO"};
-const DIGI_PROPS=[{k:"color",label:"Colore del display",type:"select",opts:[["verde","Verde"],["ambra","Ambra"],["ciano","Ciano"],["bianco","Bianco"]]},
+const DIGI_PROPS=[CASE_PROP,FLASH_PROP,{k:"color",label:"Colore del display",type:"select",opts:[["verde","Verde"],["ambra","Ambra"],["ciano","Ciano"],["bianco","Bianco"]]},
   {k:"showSpeed",label:"Velocità sotto la marcia",type:"check",def:true},
   ...[0,1,2].flatMap(p=>[0,1,2,3,4,5].map(i=>({k:"p"+(p+1)+"f"+(i+1),label:`Pagina ${p+1} · ${i<3?"sinistra":"destra"} ${i%3+1}`,type:"field",empty:true,def:DIGI_DEFAULT[p][i]})))];
 function digiPages(w,D){ D=D||(w.type==="tft"?TFT_DEFAULT:DIGI_DEFAULT);
@@ -148,7 +152,7 @@ const MX_SIDE={road:[[["signals","signals","w"],["lights","low-beam","c"],["engi
   race:[[["drs","","m"],["revLimiter","","r"],["tcActive","","o"]],[["pitLimiter","","b"],["absActive","","c"],["drsAvail","","g"]]]};
 const MX_ICONS=[["warnBattery","battery","r"],["engineWarn","engine","y"],["warnOil","oil","r"],["handbrake","parking","r"],["absActive","abs","y"],["warnWater","water","r"],
   ["tcActive","tc","y"],["pitLimiter","limiter","y"],["wipers","wiper","c"],["warnFuel","fuel","y"],["lights","low-beam","g"],["highBeam","high-beam","b"],["signalL","signal-left","g"],["signalR","signal-right","g"]];
-const MX_PROPS=[{k:"layout",label:"Disposizione",type:"select",opts:[["road","Stradale (marcia in alto a sinistra, spie)"],["race","Pista (marcia a destra, LED colorati)"]]},
+const MX_PROPS=[CASE_PROP,FLASH_PROP,{k:"layout",label:"Disposizione",type:"select",opts:[["road","Stradale (marcia in alto a sinistra, spie)"],["race","Pista (marcia a destra, LED colorati)"]]},
   {k:"theme",label:"Colore dello schermo",type:"select",opts:[["nero","Nero"],["acciaio","Acciaio chiaro"],["verde","Verde"],["notte","Blu notte"]]},
   {k:"icons",label:"Spie stradali in basso",type:"check",def:true},
   ...[0,1,2].flatMap(p=>["piccola sinistra","grande","in basso a sinistra","in basso al centro","in basso a destra"].map((n,i)=>({k:"p"+(p+1)+"c"+(i+1),label:`Pagina ${p+1} · cella ${n}`,type:"field",empty:true,def:MX_DEFAULT[p][i]})))];
@@ -163,7 +167,7 @@ function mxHTML(w){
   const side=list=>`<div class="mx-sidel">${list.map(([k,ic,c])=>ic? `<span class="mx-si mx-${c}" data-ml="${k}">${k==="signals"?iconHTML("lib:signal-left")+iconHTML("lib:signal-right"):iconHTML("lib:"+ic)}</span>`
       : `<i class="mx-pill mx-${c}" data-ml="${k}"></i>`).join("")}</div>`;
   const icons=(w.icons!==false && L==="road") ? `<div class="mx-icons">${MX_ICONS.map(([k,ic,c])=>`<span class="mx-ic mx-${c}" data-ml="${k}">${iconHTML("lib:"+ic)}</span>`).join("")}</div>` : "";
-  return `<div class="mx mx-${L} mx-t-${T}"><div class="mx-case">
+  return `<div class="mx mx-${L} mx-t-${T}${w.case===false?" mx-nocase":""}"><div class="mx-case">
     <div class="mx-leds">${MX_LEDS[L].map(c=>`<i class="mx-${c}"></i>`).join("")}</div>
     <div class="mx-left">${side(MX_SIDE[L][0])}<div class="mx-btns"><span>MENU<br>&laquo;</span><span>&raquo;</span></div></div>
     <div class="mx-right">${side(MX_SIDE[L][1])}<div class="mx-btns"><span>MEM<br>OK</span><span>VIEW<br>QUIT</span></div></div>
@@ -207,6 +211,7 @@ function updMx(el,w){
   const mx=S.maxRpm||8000, r=Math.max(0,Math.min(1,(S.rpm||0)/mx));
   el.querySelector("[data-mclip]").setAttribute("width",(r*100).toFixed(1));
   el.querySelector(".mx-fill").classList.toggle("mx-hot",st>0);
+  el.querySelector(".mx-scr").classList.toggle("scr-flash",flashOn(w,st));
   const step=[1000,2000,2500,5000].find(x=>mx/x<=9)||5000, nb=el.querySelector(".mx-nums"), sig=mx+"|"+step+"|"+L;
   if(nb.dataset.sig!==sig){ nb.dataset.sig=sig; let h=""; for(let v=step;v<=mx+1;v+=step){ const [x,y]=mxNumPos(L,v/mx); h+=`<span style="left:${Math.min(97,x)}%;top:${y}%">${v/1000}</span>`; } nb.innerHTML=h; }
   const lit=r<0.7?0:Math.ceil((r-0.7)/0.3*10);
@@ -221,9 +226,9 @@ function updMx(el,w){
 const TFT_DEFAULT=[["speed","waterTemp","oilTemp","fuel","turbo","lapCur"],["lapLast","lapBest","delta","brakeBias","tc","abs"],["fuelRange","fuelAvg","airPressure","engineMap","gLat","gLon"]];
 const TFT_ICONS=["signalL","lights","highBeam","warnFuel","warnOil","warnWater","warnBattery","handbrake","absActive","tcActive","pitLimiter","signalR"];
 const TFT_SIDE=[["signalL","pitLimiter","tcActive"],["signalR","absActive","revLimiter"]];
-const TFT_PROPS=[{k:"accent",label:"Colore dei riquadri",type:"select",opts:[["blu","Blu"],["rosso","Rosso"],["verde","Verde"],["arancio","Arancio"],["bianco","Bianco"]]},
+const TFT_PROPS=[FLASH_PROP,{k:"accent",label:"Colore dei riquadri",type:"select",opts:[["blu","Blu"],["rosso","Rosso"],["verde","Verde"],["arancio","Arancio"],["bianco","Bianco"]]},
   {k:"icons",label:"Spie stradali in basso",type:"check",def:true},
-  {k:"case",label:"Cornice in alluminio con LED",type:"check",def:true},
+  {k:"case",label:"Cornice in alluminio con LED (spenta = solo lo schermo)",type:"check",def:true},
   ...[0,1,2].flatMap(p=>[0,1,2,3,4,5].map(i=>({k:"p"+(p+1)+"f"+(i+1),label:`Pagina ${p+1} · ${i<3?"sinistra":"destra"} ${i%3+1}`,type:"field",empty:true,def:TFT_DEFAULT[p][i]})))];
 function tftHTML(w){
   const box=i=>`<div class="tf-box" data-ds="${i}"><span class="tf-l"></span><span class="tf-v">—</span></div>`;
@@ -254,6 +259,7 @@ function updTft(el,w){
   const st=shiftState(w); g.classList.toggle("tf-shift",st>0);
   el.querySelector("[data-tr]").textContent=S.rpm==null?"—":Math.round(S.rpm);
   const mx=S.maxRpm||8000, r=Math.max(0,Math.min(1,(S.rpm||0)/mx));
+  el.querySelector(".tf-screen").classList.toggle("scr-flash",flashOn(w,st));
   const bar=el.querySelector("[data-rf]"); bar.style.width=(r*100)+"%"; bar.style.backgroundSize=(bar.parentNode.clientWidth||1)+"px 100%"; bar.classList.toggle("tf-redline",st>0);
   const step=[1000,2000,2500,5000].find(x=>mx/x<=9)||5000, tk=el.querySelector(".tf-ticks"), sig=mx+"|"+step;
   if(tk.dataset.sig!==sig){ tk.dataset.sig=sig; let h=""; for(let v=0;v<=mx+1;v+=step) h+=`<span style="left:${v/mx*100}%">${v/1000}</span>`; tk.innerHTML=h; }
@@ -264,7 +270,7 @@ function updTft(el,w){
 }
 function digiHTML(w){
   const slot=i=>`<div class="dg-slot" data-ds="${i}"><span class="dg-l"></span><span class="dg-v">—</span></div>`;
-  return `<div class="digi dg-${w.color||"verde"}"><div class="dg-bar">${'<i></i>'.repeat(20)}</div>
+  return `<div class="digi dg-${w.color||"verde"}${w.case===false?" dg-nocase":""}"><div class="dg-bar">${'<i></i>'.repeat(20)}</div>
     <div class="dg-main"><div class="dg-col">${slot(0)+slot(1)+slot(2)}</div>
     <div class="dg-center"><div class="dg-gear" data-dgg>N</div>${w.showSpeed!==false?'<div class="dg-speed"><b data-dgs>0</b> km/h</div>':""}</div>
     <div class="dg-col">${slot(3)+slot(4)+slot(5)}</div></div>
@@ -284,6 +290,7 @@ function updDigi(el,w){
   const st=shiftState(w); g.classList.toggle("dg-shift",st>0); g.classList.toggle("shiftblink",st===2);
   const sp=el.querySelector("[data-dgs]"); if(sp) sp.textContent=S.speed==null?"—":Math.round(S.speed);
   el.querySelector("[data-dgp]").textContent=(pg+1)+"/"+pages.length;
+  el.querySelector(".digi").classList.toggle("scr-flash",flashOn(w,st));
   const r=S.maxRpm?Math.max(0,Math.min(1,(S.rpm||0)/S.maxRpm)):0, lit=r<0.7?0:Math.ceil((r-0.7)/0.3*20);
   el.querySelectorAll(".dg-bar i").forEach((i,n)=>{ i.className = n<lit ? (st===2?"on b":n<8?"on g":n<15?"on y":"on r") : ""; });
 }
@@ -343,9 +350,9 @@ const WT = {
   lights:{name:"Spie",size:[6,2],props:[{k:"set",label:"Quali spie",type:"select",opts:[["luci","Luci e frecce"],["motore","Motore e avvisi"],["assistenze","Assistenze e box"],["camion","Camion"]]}],
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
-  digi:{name:"Display digitale (gara/rally)",size:[16,8],props:DIGI_PROPS,html:digiHTML,upd:updDigi},
-  mx:{name:"Display racing (banda giri curva)",size:[20,10],props:MX_PROPS,html:mxHTML,upd:updMx},
-  tft:{name:"Display a colori (TFT con spie)",size:[18,9],props:TFT_PROPS,html:tftHTML,upd:updTft},
+  digi:{name:"Display digitale (gara/rally)",size:[16,8],props:[...DIGI_PROPS,...P_SHIFT],html:digiHTML,upd:updDigi},
+  mx:{name:"Display racing (banda giri curva)",size:[20,10],props:[...MX_PROPS.slice(0,2),...P_SHIFT,...MX_PROPS.slice(2)],html:mxHTML,upd:updMx},
+  tft:{name:"Display a colori (TFT con spie)",size:[18,9],props:[TFT_PROPS[0],...P_SHIFT,...TFT_PROPS.slice(1)],html:tftHTML,upd:updTft},
   value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],
     html:w=>{ const f=FIELDS[w.field]||["?","",0]; return `<div class="lbl">${escapeHtml(w.label||f[0])}</div><div class="big" style="text-align:left;font-size:min(48cqh,${Math.max(14,80/Math.max(3,(f[1]||"").length+4))}cqw)"><span data-v="1"></span><span style="font-size:.4em;color:var(--dim)"> ${escapeHtml(f[1])}</span></div>`; },
     upd:(el,w)=>{ let v=derived(w.field); if(w.abs && typeof v==="number") v=Math.abs(v); const t=fmtField(w.field,v); const s=el.querySelector("[data-v]"); s.textContent=t==null?"—":t; s.classList.toggle("na",t==null); }},

@@ -266,6 +266,21 @@ body.editing #hint{bottom:auto;top:calc(58px + env(safe-area-inset-top))}
 
 #ver{font-size:10px;opacity:.5;white-space:nowrap;margin-left:6px;align-self:center}
 @media (max-width:600px){#ver{display:none}}
+/* sfondo rosso lampeggiante al limitatore (display digitali) */
+.mx-scr.scr-flash,.tf-screen.scr-flash,.digi.scr-flash{background:#e3000f !important}
+.mx-scr.scr-flash .mx-box,.mx-scr.scr-flash .mx-gear,.tf-screen.scr-flash .tf-box,.tf-screen.scr-flash .tf-center{background:rgba(70,0,0,.55) !important}
+.mx-scr.scr-flash .mx-track{fill:rgba(60,0,0,.5)}.mx-scr.scr-flash .mx-l,.mx-scr.scr-flash .mx-nums span{color:#fff !important}
+.digi.scr-flash{--dg:#fff}.digi.scr-flash .dg-gear,.digi.scr-flash .dg-v{color:#fff !important;text-shadow:none !important}
+.mx-scr.scr-flash .mx-v,.mx-scr.scr-flash .mx-spd b,.mx-scr.scr-flash .mx-rpm b,.mx-scr.scr-flash .mx-gear b{color:#fff !important}
+.mx-scr.scr-flash .mx-v small,.mx-scr.scr-flash small{color:#ffd0d0 !important}
+.tf-screen.scr-flash .tf-gear,.tf-screen.scr-flash .tf-v{color:#fff !important;text-shadow:none !important}
+/* solo lo schermo, senza cornice */
+.mx-nocase .mx-case{aspect-ratio:auto;width:100%;background:none;clip-path:none;border-radius:0}
+.mx-nocase .mx-case::after,.mx-nocase .mx-leds,.mx-nocase .mx-left,.mx-nocase .mx-right{display:none}
+.mx-nocase .mx-scr{inset:0;border-radius:calc(var(--radius) * .6);box-shadow:none}
+.digi.dg-nocase{border:none;box-shadow:none;border-radius:calc(var(--radius) * .6)}
+.digi.dg-nocase::after{display:none}
+.tft.tf-nocase .tf-screen{border-radius:calc(var(--radius) * .6);box-shadow:none}
 /* ===== display racing (banda giri curva, stile MXS/MXG/PDM) ===== */
 .mx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .mx-case{position:relative;height:100%;aspect-ratio:2.05;max-width:100%;container-type:size;font-family:"Eurostile","Microgramma D Extended","Michroma","Arial Black","Arial",sans-serif;

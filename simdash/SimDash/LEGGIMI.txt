@@ -293,6 +293,10 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
   banda, marcia a destra, LED colorati). Quattro colori di schermo: nero,
   acciaio chiaro, verde, blu notte. Tocca per cambiare pagina (fino a 3);
   in Proprietà scegli disposizione, colore e i dati di ogni cella.
+- Per tutti i display (digitale, a colori, racing), in Proprietà:
+  "Cornice" spenta = vedi solo lo schermo, grande quanto il riquadro;
+  "Sfondo rosso lampeggiante": al limitatore di giri (di partenza), dalla
+  soglia di cambio marcia (la % che scegli, di solito 96) oppure mai.
 - "Automatica · Tecnico": le schermate di sempre.
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.
