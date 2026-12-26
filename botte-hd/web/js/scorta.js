@@ -6,7 +6,7 @@ const entro=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>0),pausa(ms)]);
 const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
  tatto:matchMedia('(pointer:coarse)').matches,
  // si lavora nei menu e sulla copertina di fine incontro, mai durante il gioco o in pausa
- libera(){return!!UI.scr&&(!UI.inGame||$('cover').classList.contains('on'))},
+ libera(){return!!UI.scr&&!UI.daPausa&&(!UI.inGame||$('cover').classList.contains('on'))},
  // connessione a consumo: si scarica solo quello che serve al prossimo incontro
  parca(){const c=navigator.connection;return!!c&&(c.saveData||c.type==='cellular'||/2g/.test(c.effectiveType||''))},
  get tela(){const a=$('cv');let c=this._t;if(!c||c.width!==a.width||c.height!==a.height){c=this._t=mk(a.width,a.height);this._g=c.getContext('2d')}return this._g},
