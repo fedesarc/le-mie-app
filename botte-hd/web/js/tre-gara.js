@@ -53,6 +53,7 @@ const _o3={x:0,y:0,z:0,rx:0,ry:0,rz:0,s:1,sq:0},_m3=()=>_m3.m||(_m3.m=new T3.Mat
 // Gli oggetti in scena: riusati di mossa in mossa
 const Attrezzi={L:new Map(),vivi:new Set(),
  inizio(){for(const g of this.vivi)g.visible=false;this.uso={}},
+ togli(k){for(const[q,g]of this.L)if(q.startsWith(k+'#')){g.parent?.remove(g);this.vivi.delete(g);this.L.delete(q);for(const I of g.I)I.dispose()}},
  prendi(k,n){const c=k+'#'+n,i=this.uso[c]=(this.uso[c]||0)+1,q=c+'#'+i;let g=this.L.get(q);if(!g){g=Cose3.tanti(k,n);this.L.set(q,g);Palco.LF.add(g);this.vivi.add(g)}if(g.parent!==Palco.LF)Palco.LF.add(g);g.visible=true;return g},
  // disegna la scena "nome oggetto" per un lottatore. fa = apparizione 0..1
  scena(sc,f,y,u,t,fa,giro=0){const[nm,k]=sc.split(' '),S=SCENA3[nm];if(!S||fa<=.01)return;const n=S.n,g=this.prendi(k,n),d=f.dir,cy=Math.cos(giro),sy=Math.sin(giro);for(let i=0;i<n;i++){const o=_o3;o.x=o.y=o.z=o.rx=o.ry=o.rz=o.sq=0;o.s=1;S.f(o,i,n,u,t);const s=Math.max(.0001,o.s*fa),x=o.x*cy+o.z*sy,z=-o.x*sy+o.z*cy;_e3().set(o.rx,(o.ry+giro)*d,o.rz*d);_q3().setFromEuler(_e3());const m=_m3().compose(v3(f.x+x*d,y+o.y-(o.sq?o.sq*30*s:0),z),_q3(),v3(s*(1+o.sq*.6),s*(1-o.sq),s*(1+o.sq*.6)));for(const I of g.I)I.setMatrixAt(i,m)}for(const I of g.I)I.instanceMatrix.needsUpdate=true},
