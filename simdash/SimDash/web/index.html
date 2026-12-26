@@ -278,6 +278,11 @@ body.editing #hint{bottom:auto;top:calc(58px + env(safe-area-inset-top))}
 
 #ver{font-size:10px;opacity:.5;white-space:nowrap;margin-left:6px;align-self:center}
 @media (max-width:600px){#ver{display:none}}
+/* grafica nuova: cornici fotografiche dei display (immagine con il vetro trasparente sopra lo schermo) */
+body.g2-racing .mx:not(.mx-nocase) .mx-case{background:url(pezzi/cornice-racing.webp) center/100% 100% no-repeat!important;clip-path:none!important;border-radius:0!important;box-shadow:none!important}
+body.g2-racing .mx:not(.mx-nocase) .mx-case::after{display:none}
+body.g2-racing .mx:not(.mx-nocase) .mx-btns{opacity:.75}
+body.g2-colori .tft:not(.tf-nocase){background:url(pezzi/cornice-colori.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
 /* sfondo rosso lampeggiante al limitatore (display digitali) */
 .mx-scr.scr-flash,.tf-screen.scr-flash,.digi.scr-flash{background:#e3000f !important}
 .mx-scr.scr-flash .mx-box,.mx-scr.scr-flash .mx-gear,.tf-screen.scr-flash .tf-box,.tf-screen.scr-flash .tf-center{background:rgba(70,0,0,.55) !important}

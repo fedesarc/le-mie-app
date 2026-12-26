@@ -306,7 +306,8 @@ La barra LED dei giri è alta 2 righe.
 
 GRAFICA NUOVA (PROVA, FATTA CON COMFYUI)
 In ⚙ > Grafica scegli "Attuale" (di partenza) o "Nuova (prova)": sfondi delle
-plance, materiali, quadranti e tasti fotografici rifatti con ComfyUI sul PC.
+plance, materiali, quadranti, tasti fotografici e cornici dei display racing
+e a colori, rifatti con ComfyUI sul PC.
 Vale solo per quel dispositivo e puoi tornare all'attuale quando vuoi.
 Le immagini nuove sono nella cartella web/grafica2; se una manca si usa
 quella di sempre.

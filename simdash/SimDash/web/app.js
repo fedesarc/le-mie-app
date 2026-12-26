@@ -525,6 +525,8 @@ function applyG2css(){
       const n=t.replace(/url\(("?)(pezzi\/[^)"]+)\1\)/g,(m,q,f)=>G2_FILES.has(f)?`url(${q}grafica2/${f}${q})`:m);
       if(n!==t) css.push(n); } }
   const st=document.createElement("style"); st.id="g2css"; st.textContent=css.join("\n"); document.head.appendChild(st);
+  if(G2_FILES.has("pezzi/cornice-racing.webp")) document.body.classList.add("g2-racing");
+  if(G2_FILES.has("pezzi/cornice-colori.webp")) document.body.classList.add("g2-colori");
 }
 const G2_READY = G2_ON ? fetch("grafica2/elenco.json",{cache:"no-store"}).then(r=>r.json()).then(l=>{ G2_FILES=new Set(l); applyG2css(); }).catch(()=>{}) : Promise.resolve();
 const DIAL_IMG=new Set(["sportivo","lusso","camion","classico","rally","ottanta","usa","monoposto","prototipo","drift","fuoristrada","supercar"]);
