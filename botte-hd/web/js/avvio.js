@@ -24,9 +24,11 @@ const Scolpi={rec:new Map(),att:new Map(),W:null,giri:0,
 function creaModello(c){const k=Scolpi.chiave(c),l=Scolpi.rec.get(k);let m=null;if(l){Scultura.rileggi={l,i:0};try{m=new Modello(c);if(Scultura.rileggi.i!==l.length)throw Error('scolpi diversi')}catch(e){console.warn('scolpi',c.name,e.message);m=null}Scultura.rileggi=null;Scolpi.rec.delete(k)}m=m||new Modello(c);m.g.traverse(q=>{const a=q.geometry?.attributes?.position?.array;if(a)for(let i=0;i<a.length;i++)if(a[i]!==a[i])a[i]=i>2?a[i-3]:0});try{fondiModello(m)}catch(e){console.warn('fusione',c.name,e.message)}return m}
 // Lo stesso modello, costruito a fettine: la pagina continua a rispondere. null se i dati scolpiti non ci sono o non tornano
 const fetta=()=>new Promise(r=>setTimeout(r,0));
-const aFette=async(g,vivo=()=>true,ms=6)=>{let t=performance.now();for(;;){if(g.next().done)return true;if(performance.now()-t>ms){await fetta();if(!vivo()){g.return();return false}t=performance.now()}}};
+// con un'anteprima in movimento sullo schermo: una fettina sola per fotogramma
+const respiro=()=>UI.scr==='select'&&!$('carico')?fotogramma().then(fetta):fetta();
+const aFette=async(g,vivo=()=>true,ms=6)=>{let t=performance.now();for(;;){if(g.next().done)return true;if(performance.now()-t>ms){await respiro();if(!vivo()){g.return();return false}t=performance.now()}}};
 async function creaPiano(c,vivo){const k=Scolpi.chiave(c),l=Scolpi.rec.get(k);if(!l)return null;const R={l,i:0};let m=null;const giro=f=>{Scultura.rileggi=R;try{return f()}finally{Scultura.rileggi=null}};
- try{m=giro(()=>new Modello(c,1));let t=performance.now();while(!giro(()=>m.passi.next()).done)if(performance.now()-t>6){await fetta();if(!vivo()){m.butta();return null}t=performance.now()}if(R.i!==l.length)throw Error('scolpi diversi')}catch(e){console.warn('scolpi',c.name,e.message);return null}
+ try{m=giro(()=>new Modello(c,1));let t=performance.now();while(!giro(()=>m.passi.next()).done)if(performance.now()-t>6){await respiro();if(!vivo()){m.butta();return null}t=performance.now()}if(R.i!==l.length)throw Error('scolpi diversi')}catch(e){console.warn('scolpi',c.name,e.message);return null}
  m.passi=null;Scolpi.rec.delete(k);await fetta();
  m.g.traverse(q=>{const a=q.geometry?.attributes?.position?.array;if(a)for(let i=0;i<a.length;i++)if(a[i]!==a[i])a[i]=i>2?a[i-3]:0});try{if(!await aFette(fondiPiano(m),vivo)){m.butta();return null}}catch(e){console.warn('fusione',c.name,e.message)}return m}
 const firmaMat=m=>{if(Array.isArray(m)||m.transparent||m.map||m.alphaTest||m.emissiveMap||m.morphTargets||m.defines?.TELA)return null;const u=m.userData.u;return[m.type,m.color?.getHexString(),m.roughness,m.metalness,m.side,m.envMapIntensity,m.clearcoat,m.clearcoatRoughness,m.sheen,m.sheenColor?.getHexString(),JSON.stringify(m.defines),m.vertexColors,m.flatShading,m.emissive?.getHexString(),m.emissiveIntensity,m.depthWrite,m.depthTest,m.polygonOffset,m.fog,m.toneMapped,u?[u.uTr?.value?.uuid,u.uT?.value?.toArray().join()].join():'',m.customProgramCacheKey?.()].join('|')};
@@ -75,8 +77,8 @@ const cvR=()=>$('cv').width;
 function schermataCarico(g,v,k){const m=v.m,main=g.canvas.id==='cv',c=g.canvas,W=c.width,H=c.height;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,'#3a0f18');q.addColorStop(.5,'#0c090e');q.addColorStop(1,'#0f2440');g.fillStyle=q;g.fillRect(0,0,W,H);if(main){g.scale(W/VW,W/VW);const n=m.fs.map(f=>f.c.name.toUpperCase()),a=n.filter((_,i)=>!m.fs[i].team).join(' + '),b=n.filter((_,i)=>m.fs[i].team).join(' + ');const T=(s,x,y,px,al)=>{g.font=px+'px Titolo';while(g.measureText(s).width>540&&px>20)g.font=(px-=3)+'px Titolo';TITOLO(g,s,x,y,px,'#ffffff','#e8d8c8',al,0)};T(a,560,340,64,'right');T(b,720,340,64,'left');TITOLO(g,'VS',640,346,58,'#ffcf4a','#ff5a2a','center',0);g.font='700 24px Testo';g.textAlign='center';g.fillStyle='#c9bcc6';g.fillText(STAGES.find(s=>s.id===v.stage)?.name||'',640,410);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(440,440,400,6);g.fillStyle='#ff3a48';g.fillRect(440,440,400*k,6)}g.restore()}
 // ---------- Caricamento del gioco ----------
 const Avvio={forte:0,
- async parti(){const box=$('carico'),bar=$('caricob'),tx=$('caricot'),via=()=>{box?.classList.add('via');setTimeout(()=>box?.remove(),500)};
-  if(/^#telefono-/.test(location.hash)||navigator.presentation?.receiver||!TRE.attivo()){via();return}
+ async parti(){const box=$('carico'),bar=$('caricob'),tx=$('caricot'),via=this.via=()=>{this.via=null;box?.classList.add('via');setTimeout(()=>box?.remove(),500)};
+  if(/^#telefono-/.test(location.hash)||navigator.presentation?.receiver){via();return}if(!TRE.attivo())return;
   const fia=()=>new Promise(r=>setTimeout(r,0)),dire=(s,k)=>{tx.textContent=s;bar.style.transform=`scaleX(${k})`};const T0=performance.now();
   try{const mem=navigator.deviceMemory??8,tocco=matchMedia('(pointer:coarse)').matches;this.forte=!tocco&&mem>=8&&Grafica.liv>=5?1:0;
    await Promise.race([Lingua.pronta,new Promise(r=>setTimeout(r,3000))]);dire('Apro il giornale',.02);await fia();Foto3.carica();if(Grafica.liv>1)Gente.carica();await Promise.race([Promise.all([...Foto3.att||[],Gente.pronta]),new Promise(r=>setTimeout(r,6000))]);
@@ -89,7 +91,14 @@ const Avvio={forte:0,
    this.tara=1;const G=$('cv').getContext('2d'),P=()=>Prova.passi(UI.ult3.cs,[0,1],UI.ult3.st,G);let L=P();const Tp=performance.now();for(let i=0;i<L.length;i++){if(i<L.length-1&&performance.now()-Tp>12000)continue;try{L[i]()}catch(e){console.warn('prova',e.message)}if(i%2)await fia();dire('Prova generale',.8+.14*i/L.length)}Prova.fatte.add(Prova.chiave(UI.ult3.cs,UI.ult3.st));
    if(Grafica.scelta==='auto'){dire('Regolo la grafica',.95);await fia();await Grafica.tara(()=>Prova.tempo(G),fia)}
    this.tara=0;Prova.v=Prova.m=null;dire('Si comincia',1);this.ms=performance.now()-T0|0}catch(e){console.error('avvio',e.message,e.stack?.split('\n')[1])}
-  Grafica.quiete(3000);via();setTimeout(()=>Scolpi.pulisci(),9000)}};
+  Grafica.quiete(3000);setTimeout(()=>Scolpi.pulisci(),9000)},
+ // la home si scopre solo quando il suo incontro animato è già in movimento; sotto, intanto, è già tutta al lavoro
+ async mostra(){if(!this.via)return;setTimeout(()=>this.via?.(),30000);const t=performance.now(),tx=$('caricot'),bar=$('caricob'),attendi=(f,ms)=>new Promise(r=>{const t=performance.now(),g=()=>f()||performance.now()-t>ms?r():setTimeout(g,30);g()});
+  try{if(tx){tx.textContent='Preparo la home';bar.style.transform='scaleX(.97)'}if(UI.scr==='menu'){await attendi(()=>UI.scr!=='menu'||UI.dv?.pre===2,20000);
+    // le due anteprime con cui si apre la selezione, se fanno in tempo
+    if(TRE.attivo()&&UI.scr==='menu'){const C=allChars();await Promise.race([(async()=>{for(const c of[C[0],C[3%C.length]])if(c.out?.t!=='tv')await Foto3.pronta(c)})(),new Promise(r=>setTimeout(r,this.forte?6000:3500))])}
+    if(!document.hidden)await new Promise(r=>{let n=3;const g=()=>--n?requestAnimationFrame(g):r();requestAnimationFrame(g);setTimeout(r,1500)})}}catch(e){console.warn('mostra',e.message)}
+  if(bar)bar.style.transform='scaleX(1)';Grafica.quiete(3000);this.attesaHome=performance.now()-t|0;this.via?.()}};
 // ---------- Grafica automatica: conta la fluidità in gioco, mai i caricamenti ----------
 Object.assign(Grafica,{
  quiete(ms){this.finoA=Math.max(this.finoA||0,performance.now()+ms);this.F=[];this.salta=6;this.male=0;this.lunghi=0},

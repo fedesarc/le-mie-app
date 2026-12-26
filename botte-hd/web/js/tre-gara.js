@@ -78,6 +78,8 @@ let LUCE3=1;
 V.reset=function(){re.call(this);this.yw=0;for(const f of this.m.fs)f._u=unicoDi(f.c)};
 // quali modelli servono: uno per lottatore, doppi se due sono uguali
 V.modelli=function(){if(this.mod&&this.mod.every(m=>m))return this.mod;const v={};this.mod=this.m.fs.map(f=>{const k=chiaveM(f.c),n=v[k]=(v[k]??-1)+1;return modelloDi(f.c,n)});for(const m of this.mod)m.inUso=1;return this.mod};
+// un lottatore già sceso in campo è pronto anche per le anteprime delle altre schermate
+{const d3=V.draw;V.draw=function(...a){const r=d3.apply(this,a);if(this.pre===2&&this.mod&&!this.vm){this.vf=(this.vf||0)+1;if(this.vf>3){this.vm=1;for(const m of this.mod)m.visto=1}}return r}}
 V.lascia=function(){for(const m of this.mod||[]){m.inUso=0;m.g.parent?.remove(m.g)}this.mod=null;Attrezzi.S=[]};
 const paint3=function(g,adv){LUCE3=.42;try{return paint3b.call(this,g,adv)}finally{LUCE3=1}};
 const paint3b=function(g,adv){const m=this.m,cid=g.canvas.id,main=cid!=='fxprev',cv=g.canvas,B=main?null:g.getTransform(),K=main?cv.width/VW:B.a,px=(cv.width/2-(B?B.e:0))/K,py=(cv.height/2-(B?B.f:0))/K,Zv=VH/(cv.height/K);fine(g);this.time+=adv;const T=this.time;this._adv=adv;

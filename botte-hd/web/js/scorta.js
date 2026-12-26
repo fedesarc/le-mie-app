@@ -23,9 +23,9 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
    /* gli attrezzi di chi combatte: prima i modelli veri, poi i pezzi */const at=[...new Set(ch.flatMap(c=>{const u=unicoDi(c);return u?[u.m,u.w[0],...Object.values(u.a||{}),...u.o.map(s=>s.split(' ')[1]),...u.u.map(s=>s.split(' ')[1])]:[]}))];
    P.push({ok:()=>Veri3.pronti(at),f:()=>entro(Promise.all(at.map(k=>Veri3.carica(k))),7000)});
    P.push({ok:()=>o.pz,f:()=>{o.pz=1;for(const z of at)Cose3.pezzi(z)}});
-   P.push({ok:()=>Palco.ar.has(st),f:()=>Palco.piano(st).then(()=>{Palco.arena(st)})});
-   P.push({ok:()=>Palco.ar.get(st)?.pronta===QUAL.tre,f:()=>Palco.completa(st)});
-   P.push({ok:()=>o.sc,f:()=>{o.sc=1;Palco.metti(st);Palco.luci([],900);return Palco.scalda([..._mod.values()].filter(m=>ch.some(c=>m.k?.startsWith(chiaveM(c)+'#'))))}})
+   P.push({pes:1,ok:()=>Palco.ar.has(st),f:()=>Palco.piano(st).then(()=>{Palco.arena(st)})});
+   P.push({pes:1,ok:()=>Palco.ar.get(st)?.pronta===QUAL.tre,f:()=>Palco.completa(st)});
+   P.push({pes:1,ok:()=>o.sc,f:()=>{o.sc=1;Palco.metti(st);Palco.luci([],900);return Palco.scalda([..._mod.values()].filter(m=>ch.some(c=>m.k?.startsWith(chiaveM(c)+'#'))))}})
   }else P.push({ok:()=>Trame2.pronte(st)||o.tr,f:()=>entro(Trame2.per(st),4000).then(()=>{if(!Trame2.pronte(st))o.tr=1})},{ok:()=>{const s=_scena[st];return s&&s.scala===scalaScena()&&(s.foto||o.tr)},f:()=>{const s=_scena[st];if(s&&!s.foto)delete _scena[st];scenaGiusta(st)}});
   // la prova generale: un pezzetto alla volta
   P.push({ok:()=>Prova.fatte.has(Prova.chiave(ch,st)),prova:1,f:g=>{const q=Prova.chiave(ch,st);if(o.pq!==q){o.pq=q;o.L=Prova.passi(ch,tm,st,g);o.i=0;o.T=0}
@@ -46,10 +46,10 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
    let o=null,p=null;const q=P.map(x=>x[2]+x[0].map(c=>c.id)).join();if(q!==k){k=q;da=performance.now()}
    // chi sta ancora scorrendo i lottatori non deve sentire rallentamenti: si aspetta che si fermi
    for(const x of P){o=this.incontro(...x);p=o.passo();if(p)break}
-   if(!p){if(!await this.tuttiPronti(da))await pausa(300);continue}/* mentre si sceglie contano solo le anteprime: arena e prova aspettano che ci si fermi davvero */const quieto=performance.now()-Math.max(da,this.tocco),sceglie=UI.scr==='select'&&UI.active()>=0;if(quieto<(sceglie?1300:450)){await pausa(120);continue}
-   Grafica.quiete(1500);const t=performance.now(),r=o.fai(p,this.tela);if(r)await r;else await pausa(clamp(performance.now()-t,16,160))}},
+   if(!p){if(!await this.tuttiPronti(da))await pausa(300);continue}/* mentre si sceglie contano solo le anteprime: arena e prova aspettano che ci si fermi davvero */const quieto=performance.now()-Math.max(da,this.tocco),sceglie=UI.scr==='select'&&UI.active()>=0;if(quieto<(sceglie?p.pes||p.prova?3500:1300:450)){await pausa(120);continue}
+   Grafica.quiete(1500);const t=performance.now(),r=o.fai(p,this.tela);if(r)await r;else await pausa(sceglie?clamp((performance.now()-t)*5,90,600):clamp(performance.now()-t,16,160))}},
  // sui computer potenti i modelli ci sono già tutti: con calma si mandano alla scheda grafica, così ogni anteprima parte all'istante
- async tuttiPronti(da){if(!Avvio.forte||!TRE.attivo()||!['menu','select'].includes(UI.scr)||performance.now()-Math.max(da,this.tocco)<700||Foto3.inp.size)return false;const c=allChars().find(c=>c.out?.t!=='tv'&&haModello(c)&&!Foto3.ok.has(chiaveM(c)));if(!c)return false;await Foto3.pronta(c);await pausa(30);return true},
+ async tuttiPronti(da){if(!Avvio.forte||!TRE.attivo()||!['menu','select'].includes(UI.scr)||performance.now()-Math.max(da,this.tocco)<700||Foto3.inp.size)return false;const c=allChars().find(c=>c.out?.t!=='tv'&&haModello(c)&&!Foto3.vivo(c));if(!c)return false;await Foto3.pronta(c);await pausa(UI.scr==='select'?400:60);return true},
  // --- tutti gli altri file, nell'ordine in cui si useranno ---
  tiepido:u=>fetch(u).then(r=>r.arrayBuffer()).catch(()=>0),
  elenco(){const L=[],a=(k,f)=>L.push([k,f]),tre=TRE.attivo();a('suoni',()=>Snd.scarica());if(this.parca())return L;const m=Voci.modo;if(Cronista.attivo())a('v:'+Cronista.url(),()=>Voci.scarica(Cronista.url()).p);
