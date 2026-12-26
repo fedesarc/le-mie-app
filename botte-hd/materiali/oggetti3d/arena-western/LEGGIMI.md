@@ -1,0 +1,1 @@
+`g.py` ricostruisce l'arena `western` in `js/tre-luoghi10.js` partendo da `luoghi10-prova2.js`: `case.js` edifici, `pezzi.js` oggetti e animali, `monti.js` montagne. I percorsi `/home/claude/...` nei file sono quelli della chat in cui sono nati: vanno adattati.

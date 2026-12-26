@@ -1,0 +1,1 @@
+cd /home/claude/t; (ROOT=/home/claude/pw2 T=300 SOLO=1 ./q.sh node ar5.js western /tmp/w3 400; for X in $@; do ROOT=/home/claude/pw2 T=300 SOLO=1 X=$X ./q.sh node ar6.js western /tmp/w3_$X 400;done) 2>&1 | grep "ERR\|CON\|ms"

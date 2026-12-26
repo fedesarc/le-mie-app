@@ -1,0 +1,3 @@
+const fs=require('fs');require('./shot.js')(async p=>{await p.evaluate(()=>{window.__stop=1;Grafica.scelta='3';Grafica.imposta(6);FOGA=.3;Gente.carica();return Gente.pronta});const I=await p.evaluate(()=>['western']);
+ for(const id of I){const d=await p.evaluate(async id=>{const c=mk(960,540),g=c.getContext('2d');Palco.metti(id);await new Promise(r=>setTimeout(r,2200));for(const f of Palco.ora.an)f(120,1);Palco.luci([],900);Palco.k.castShadow=true;Palco.mira(0,1,900,262);Palco.dipingi(g,960,540);return c.toDataURL('image/png')},id);fs.writeFileSync('alb/a_'+id+'.png',Buffer.from(d.split(',')[1],'base64'))}
+ console.log(I.length)},{wait:2000});

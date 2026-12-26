@@ -23,3 +23,5 @@ Nonna Teresa in inglese (1.1.44): 7 battute con la voce scelta dall'utente (`anz
 `vecchi.py` invecchia le battute già registrate (tremolio, fiato, parlata più lenta): i valori di ogni personaggio sono in `VECCHI`.
 ## Pubblico
 `pubblico/gente.js`: chi c'è in ogni ambiente e come è vestito. `folla2.js` costruisce le persone, `pack.mjs` le alleggerisce, `atl.py` impagina i colori.
+## Oggetti 3D (1.1.46)
+Edifici, montagne, animali e oggetti di Polvere Gulch: immagine con Z-Image Turbo (Apache 2.0), poi modello con TRELLIS.2 (MIT) in ComfyUI sul PC dell'utente, cartella `output\botte3d`. `oggetti3d/conv.py` trasforma il GLB nel formato del gioco (`img/ogg`), `lod.mjs` lo alleggerisce in due livelli, `mesa.py` ricolora la montagna, `erbe.py` ritaglia le piante, `front.py` serve a trovare insegne e finestre. Nel gioco: `js/tre-ogg.js`.
