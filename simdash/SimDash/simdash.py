@@ -988,17 +988,21 @@ foreach ($p in @(([Environment]::GetFolderPath('Desktop') + '\SimDash.lnk'), ([E
             print("Collegamenti non riusciti:", r.stderr.strip()[:300])
     except Exception as e:
         print("Collegamenti non riusciti:", e)
-APP_VERSION, APP_DATE = "", ""
+APP_VERSION, APP_DATE, APP_NUMBER = "", "", ""
 try:
     with open(os.path.join(BASE_DIR, "VERSIONE.txt"), encoding="utf-8") as _fh:
         _v = _fh.read().split("\n")
-        APP_VERSION = _v[0].strip()
-        APP_DATE = _v[1].strip() if len(_v) > 1 else ""
+        APP_VERSION = _v[0].strip()                         # impronta dei file (per gli aggiornamenti)
+        APP_DATE = _v[1].strip() if len(_v) > 1 else ""     # data di pubblicazione
+        APP_NUMBER = _v[2].strip() if len(_v) > 2 else ""   # numero di versione, es. 1.4.47
 except OSError:
     pass
 
 
 def version_label():
+    """Numero di versione da mostrare: 1.4.47 (principale.funzioni.modifiche pubblicate)."""
+    if APP_NUMBER:
+        return "v" + APP_NUMBER
     if APP_DATE:
         return "v " + APP_DATE
     return ("v " + APP_VERSION[:7]) if APP_VERSION else "versione di sviluppo"
@@ -1410,7 +1414,7 @@ def main():
                        installed=lambda: __import__("giochi.installati", fromlist=["x"]).trova(),
                        collect=lambda: __import__("giochi.installati", fromlist=["x"]).raccogli_comandi(
                            BASE_DIR, extra={"diagnosi-simdash.txt": diagnosi(), "simdash.log": os.path.join(BASE_DIR, "simdash.log")}),
-                       update_info=lambda: dict(UPDATE, versione=version_label(), cartella=BASE_DIR, temp=in_temp_folder()),
+                       update_info=lambda: dict(UPDATE, versione=version_label() + (" del " + APP_DATE if APP_NUMBER and APP_DATE else ""), cartella=BASE_DIR, temp=in_temp_folder()),
                        update_now=UPDATE_NOW.set,
                        assign_keys=assign_missing_keys,
                        conn_info=conn_summary,

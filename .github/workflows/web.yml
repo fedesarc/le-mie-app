@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.dep.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0      # serve la storia per contare le versioni di SimDash
       - name: Prepara il sito
         run: |
           mkdir -p site
@@ -38,9 +40,11 @@ jobs:
           # SimDash sul PC la confronta con la sua e, se è diversa, si aggiorna da solo.
           VER=$(cd simdash && find SimDash -type f ! -path '*/__pycache__/*' ! -name config.json ! -name VERSIONE.txt -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-12)
           DATA=$(TZ=Europe/Rome date '+%d.%m.%Y %H:%M')
-          printf '%s\n%s\n' "$VER" "$DATA" > simdash/SimDash/VERSIONE.txt
+          # numero di versione leggibile: principale.funzioni (VERSIONE_BASE.txt) + numero di modifiche pubblicate
+          NUM="$(tr -d ' \r\n' < simdash/SimDash/VERSIONE_BASE.txt).$(git rev-list --count HEAD -- simdash/SimDash)"
+          printf '%s\n%s\n%s\n' "$VER" "$DATA" "$NUM" > simdash/SimDash/VERSIONE.txt
           (cd simdash && zip -r -X ../site/simdash/SimDash.zip SimDash -x '*/__pycache__/*' '*/config.json' '*/registrazioni/*')
-          printf '{"version":"%s","date":"%s"}\n' "$VER" "$DATA" > site/simdash/versione.json
+          printf '{"version":"%s","date":"%s","number":"%s"}\n' "$VER" "$DATA" "$NUM" > site/simdash/versione.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

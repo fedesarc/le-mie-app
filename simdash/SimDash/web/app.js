@@ -103,6 +103,7 @@ function pickScreen(){
   if(has(S.manualScreen)) return S.manualScreen;
   if(has(S.carScreen)) return S.carScreen;
   fromVehicle=false;
+  if(!S.connected && !S.held && has("attesa")){ fromAuto=true; return "attesa"; }   // nessun gioco: schermata di attesa
   if(semiAuto()){ const v=vehicleScreen(); if(v){ fromVehicle=true; return v; } }
   fromAuto=true;
   return autoScreen();
@@ -157,6 +158,34 @@ const DIGI_PROPS=[{...CASE_PROP, def:false},FLASH_PROP,{k:"color",label:"Colore 
 function digiPages(w,D){ D=D||(w.type==="tft"?TFT_DEFAULT:DIGI_DEFAULT);
   const pages=[0,1,2].map(p=>[0,1,2,3,4,5].map(i=>{ const v=w["p"+(p+1)+"f"+(i+1)]; return v===undefined?D[p][i]:v; }));
   const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[D[0]];
+}
+// ----- schermata di attesa (nessun gioco aperto): strumento che fa il "controllo spie" come all'accensione,
+//       orologio, LED che scorrono, simulatori trovati sul PC -----
+let STANDBY_GAMES=null;
+function standbyHTML(){
+  if(STANDBY_GAMES===null){ STANDBY_GAMES=[]; fetch("/giochi-installati").then(r=>r.json()).then(j=>{ STANDBY_GAMES=(j.giochi||[]).map(g=>g.name); document.querySelectorAll(".sb-games").forEach(e=>e.innerHTML=sbGames()); }).catch(()=>{}); }
+  const ticks=Array.from({length:41},(_,i)=>{ const a=-135+i*270/40, big=i%5===0, r1=big?40:42, r2=46;
+    const rad=a*Math.PI/180, x1=50+r1*Math.sin(rad), y1=50-r1*Math.cos(rad), x2=50+r2*Math.sin(rad), y2=50-r2*Math.cos(rad);
+    return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="${i>=34?'sb-red':''}" stroke-width="${big?1.4:.6}"/>`; }).join("");
+  return `<div class="sb">
+    <div class="sb-leds">${Array.from({length:15},(_,i)=>`<i style="--i:${i}" class="${i<5?'g':i<10?'y':'r'}"></i>`).join("")}</div>
+    <div class="sb-main">
+      <div class="sb-gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" class="sb-bez"/><circle cx="50" cy="50" r="46.5" class="sb-face"/>
+        <path d="M ${50+47*Math.sin(-135*Math.PI/180)} ${50-47*Math.cos(-135*Math.PI/180)} A 47 47 0 1 1 ${50+47*Math.sin(135*Math.PI/180)} ${50-47*Math.cos(135*Math.PI/180)}" class="sb-arc"/>
+        <g class="sb-ticks">${ticks}</g><g class="sb-needle"><path d="M49.2 52 L50 9 L50.8 52 Z"/><circle cx="50" cy="50" r="4.2"/></g></svg>
+        <div class="sb-clock"><b data-sbt>--:--</b><span data-sbd></span></div></div>
+      <div class="sb-side"><div class="sb-logo">SIM<span>DASH</span></div>
+        <div class="sb-status"><i></i><span data-sbs>Pronto</span></div>
+        <div class="sb-hint">Avvia un simulatore: il cruscotto e i tasti giusti compaiono da soli.</div>
+        <div class="sb-games">${sbGames()}</div></div>
+    </div></div>`;
+}
+function sbGames(){ return (STANDBY_GAMES||[]).slice(0,12).map(n=>`<span>${escapeHtml(n)}</span>`).join(""); }
+function updStandby(el){
+  const d=new Date(), t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  const tb=el.querySelector("[data-sbt]"); if(tb.textContent!==t) tb.textContent=t;
+  const ds=d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}); const db=el.querySelector("[data-sbd]"); if(db.textContent!==ds) db.textContent=ds;
+  const st=S.connected?"Collegato a SimDash sul PC":(S.hint||"In attesa di un gioco"); const sb=el.querySelector("[data-sbs]"); if(sb.textContent!==st) sb.textContent=st;
 }
 // ----- display racing a colori (stile MXS/MXG/PDM): banda dei giri curva, celle con etichetta sotto,
 //       LED a pillola in alto, LED o spie ai lati, spie stradali e riga info in basso -----
@@ -365,6 +394,7 @@ const WT = {
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
   digi:{name:"Display digitale (gara/rally)",size:[16,8],props:[...DIGI_PROPS,...P_SHIFT],html:digiHTML,upd:updDigi},
+  standby:{name:"Schermata di attesa (nessun gioco)",size:[24,16],props:[],html:standbyHTML,upd:updStandby},
   mx:{name:"Display racing (banda giri curva)",size:[20,10],props:[...MX_PROPS.slice(0,2),...P_SHIFT,...MX_PROPS.slice(2)],html:mxHTML,upd:updMx},
   tft:{name:"Display a colori (TFT con spie)",size:[18,9],props:[TFT_PROPS[0],...P_SHIFT,...TFT_PROPS.slice(1)],html:tftHTML,upd:updTft},
   value:{name:"Un dato a scelta",size:[4,3],props:[{k:"field",label:"Dato",type:"field"},{k:"label",label:"Titolo (vuoto = automatico)",type:"text"},{k:"abs",label:"Senza segno meno",type:"check"}],

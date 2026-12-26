@@ -304,6 +304,16 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
 
+NUMERO DI VERSIONE
+La versione si legge come 1.4.46: 1 = versione principale, 4 = gruppo di
+funzioni, 46 = numero di modifiche pubblicate (cresce a ogni aggiornamento).
+La vedi in piccolo in alto nell'app, in ⚙ e nella finestra sul PC.
+
+SCHERMATA DI ATTESA
+Quando nessun gioco è aperto (e la schermata è "Automatica") compare la
+schermata di attesa: strumento che fa il controllo come all'accensione,
+LED che scorrono, orologio e simulatori trovati sul PC.
+
 GRAFICA NUOVA (PROVA, FATTA CON COMFYUI)
 In ⚙ > Grafica scegli "Attuale" (di partenza) o "Nuova (prova)": sfondi delle
 plance, materiali, quadranti, tasti fotografici e cornici dei display racing

@@ -691,6 +691,35 @@ body[data-style="elettrica"] #stage .btn .lab{text-shadow:none}
 #stage .btn[data-bt="gara"] .kn,#stage .btn[data-bt="cromato"] .kn{color:#cfd4da!important}
 #stage .btn[data-bt="gara"].iconly::before,#stage .btn[data-bt="cromato"].iconly::before{width:min(80cqh,80cqw)!important;top:max(2cqh,calc(50cqh - 40cqw))!important}
 #stage .btn[data-bt="gara"].iconly .ic,#stage .btn[data-bt="cromato"].iconly .ic{top:50%!important}
+/* ===== schermata di attesa ===== */
+.sb{position:absolute;inset:0;display:flex;flex-direction:column;padding:2.5cqh 3cqw;gap:2cqh;color:#fff;font-family:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  background:radial-gradient(ellipse 70% 60% at 30% 55%,rgba(255,60,40,.10),transparent 70%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.65),transparent 60%)}
+.sb-leds{display:flex;gap:1.2cqw;justify-content:center;height:3.2cqh}
+.sb-leds i{width:3.2cqh;height:3.2cqh;border-radius:50%;background:#1a1b1e;box-shadow:inset 0 0 0 1px #000;animation:sbled 4s infinite;animation-delay:calc(var(--i)*.09s)}
+.sb-leds i.g{--c:#25e04c}.sb-leds i.y{--c:#ffd21e}.sb-leds i.r{--c:#ff2424}
+@keyframes sbled{0%,8%{background:#1a1b1e;box-shadow:inset 0 0 0 1px #000}18%,42%{background:var(--c);box-shadow:0 0 12px var(--c)}55%,100%{background:#1a1b1e;box-shadow:inset 0 0 0 1px #000}}
+.sb-main{flex:1;display:flex;align-items:center;gap:5cqw;min-height:0}
+.sb-gauge{position:relative;height:100%;aspect-ratio:1;max-width:52%}
+.sb-gauge svg{width:100%;height:100%;filter:drop-shadow(0 8px 24px rgba(0,0,0,.7))}
+.sb-bez{fill:none;stroke:url(#x);stroke:#8d939b;stroke-width:2.6}
+.sb-face{fill:#07080a}
+.sb-arc{fill:none;stroke:rgba(255,255,255,.06);stroke-width:1.5}
+.sb-ticks line{stroke:#d8dce1}.sb-ticks line.sb-red{stroke:#ff3b30}
+.sb-needle{transform-origin:50px 50px;animation:sbneedle 4s cubic-bezier(.45,.05,.3,1) infinite}
+.sb-needle path{fill:#ff3b30;filter:drop-shadow(0 0 1.5px rgba(255,59,48,.8))}.sb-needle circle{fill:#1d1f23;stroke:#555b62;stroke-width:.8}
+@keyframes sbneedle{0%,6%{transform:rotate(-135deg)}30%,40%{transform:rotate(135deg)}64%,100%{transform:rotate(-135deg)}}
+.sb-clock{position:absolute;left:0;right:0;top:58%;text-align:center;display:flex;flex-direction:column;align-items:center}
+.sb-clock b{font-size:9cqh;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sb-clock span{font-size:max(11px,2.6cqh);color:#9aa1aa;text-transform:capitalize}
+.sb-side{flex:1;display:flex;flex-direction:column;gap:2.2cqh;min-width:0}
+.sb-logo{font-size:10cqh;font-weight:800;font-style:italic;letter-spacing:.02em;line-height:.9}
+.sb-logo span{color:#ff3b30}
+.sb-status{display:flex;align-items:center;gap:1cqw;font-size:max(14px,3.2cqh);color:#cfd4da}
+.sb-status i{width:max(8px,1.6cqh);height:max(8px,1.6cqh);border-radius:50%;background:#ffb020;box-shadow:0 0 10px #ffb020;animation:sbpulse 2s infinite}
+@keyframes sbpulse{50%{opacity:.35}}
+.sb-hint{font-size:max(12px,2.8cqh);color:#9aa1aa;max-width:46ch}
+.sb-games{display:flex;flex-wrap:wrap;gap:.8cqh}
+.sb-games span{font-size:max(11px,2.3cqh);padding:.5cqh 1.2cqw;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#dfe3e8}
 </style>
   <label>Installare come app</label><p class="note" id="howto"></p><p class="note" id="devcount"></p>
   <div class="actions"><button class="pri" onclick="closeM('mDev')">Chiudi</button></div></div></div>

@@ -11931,6 +11931,37 @@
         }
       ],
       "led2": true
+    },
+    "attesa": {
+      "name": "Attesa (nessun gioco)",
+      "type": "attesa",
+      "led2": true,
+      "autoLamps": true,
+      "p2pLamp": true,
+      "theme": {
+        "bg": "#080808",
+        "tile": "#0f0f0f",
+        "text": "#f6f6f2",
+        "accent": "#ff3b30",
+        "button": "#171717",
+        "font": "elegante",
+        "radius": 6,
+        "gap": 8,
+        "style": "supercar",
+        "wall": "plancia-supercar",
+        "wallDim": 45,
+        "tiles": "trasparenti"
+      },
+      "widgets": [
+        {
+          "id": "sb1",
+          "type": "standby",
+          "x": 0,
+          "y": 0,
+          "w": 24,
+          "h": 16
+        }
+      ]
     }
   },
   "gameScreens": {
