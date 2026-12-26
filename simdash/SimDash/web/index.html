@@ -678,7 +678,20 @@ body[data-style="supercar"]{--dial-tick:#f6f6f2;--dial-num:#f6f6f2;--dial-red:#f
   <div class="actions" style="justify-content:flex-start"><button type="button" id="assignKeys">Assegna ora i tasti mancanti nei giochi</button></div>
   <p class="note" id="assignRes">Dà un tasto della tastiera ai comandi utili che non ne hanno (i giochi devono essere chiusi; SimDash salva prima una copia dei file).</p>
   <p class="note" id="verinfo"></p>
-    <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}</style>
+    <style>#awake a{color:#fff;font-weight:700;text-decoration:underline}/* ===== scritte dei tasti sempre leggibili (tutti i tipi di tasto) ===== */
+#stage .btn .lab{font-size:clamp(11px,min(15cqh,10.5cqw),22px)!important;font-weight:800;letter-spacing:.01em;line-height:1.12;max-width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 4px rgba(0,0,0,.5)}
+#stage .btn.noic .lab{font-size:clamp(12px,min(18cqh,11.5cqw),24px)!important}
+#stage .btn .kn{font-size:clamp(9px,min(10cqh,7.5cqw),14px)!important}
+body[data-style="elettrica"] #stage .btn .lab{text-shadow:none}
+/* tondi (gara, cromati): cerchio un po' più piccolo, icona più grande, scritta su una targhetta scura sotto */
+#stage .btn[data-bt="gara"]::before,#stage .btn[data-bt="cromato"]::before{width:min(52cqh,64cqw)!important;top:3cqh!important}
+#stage .btn[data-bt="gara"] .ic,#stage .btn[data-bt="cromato"] .ic{top:calc(3cqh + min(26cqh,32cqw))!important;width:min(30cqh,37cqw)!important;height:min(30cqh,37cqw)!important}
+#stage .btn[data-bt="gara"] .lab,#stage .btn[data-bt="cromato"] .lab{font-size:clamp(11px,min(14cqh,11cqw),20px)!important;color:#fff!important;background:rgba(0,0,0,.62);padding:.12em .55em;border-radius:6px;-webkit-line-clamp:1;text-shadow:none}
+#stage .btn[data-bt="gara"] .kn,#stage .btn[data-bt="cromato"] .kn{color:#cfd4da!important}
+#stage .btn[data-bt="gara"].iconly::before,#stage .btn[data-bt="cromato"].iconly::before{width:min(80cqh,80cqw)!important;top:max(2cqh,calc(50cqh - 40cqw))!important}
+#stage .btn[data-bt="gara"].iconly .ic,#stage .btn[data-bt="cromato"].iconly .ic{top:50%!important}
+</style>
   <label>Installare come app</label><p class="note" id="howto"></p><p class="note" id="devcount"></p>
   <div class="actions"><button class="pri" onclick="closeM('mDev')">Chiudi</button></div></div></div>
 <div id="hint"></div>
