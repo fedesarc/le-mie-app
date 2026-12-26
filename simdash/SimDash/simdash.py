@@ -344,7 +344,7 @@ def detect_game(procs):
     return None, None, None
 
 
-def reader_loop():
+def _reader_loop():
     readers = [RaceRoomReader(), AssettoReader(), EvoReader(), IRacingReader(), LMUReader(),
                RF2Reader(), AMS2Reader(), SCSReader(), BeamNGReader(int(CONFIG.get("beamngPort", 4444)))]
     hz = max(5, min(60, int(CONFIG.get("hz", 30))))
@@ -1285,7 +1285,7 @@ def assign_missing_keys(game=None):
     return out
 
 
-def bindings_setup():
+def _bindings_setup():
     """Prepara la lettura dei comandi: codici dei tasti, tasti predefiniti dei giochi
     (dalle schermate di quel gioco) e volanti collegati (per BeamNG)."""
     comandi.set_scancodes(SCANCODES)
@@ -1333,6 +1333,27 @@ def bindings_setup():
         was = now
         time.sleep(10)
 
+
+
+def _keep_alive(fn, name):
+    """Se un errore imprevisto ferma il ciclo, lo scrive nel registro e lo fa ripartire (prima il thread moriva
+    e SimDash restava aperto ma senza dati dai giochi)."""
+    import traceback
+    while True:
+        try:
+            fn()
+        except Exception:
+            print("Errore in %s, riparto:" % name)
+            traceback.print_exc()
+            time.sleep(2)
+
+
+def reader_loop():
+    _keep_alive(_reader_loop, "lettura dei giochi")
+
+
+def bindings_setup():
+    _keep_alive(_bindings_setup, "comandi dei giochi")
 
 def main():
     port = int(CONFIG.get("port", 8800))

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Strumenti comuni per leggere la telemetria dei giochi su Windows."""
 import ctypes
+import threading
 import struct
 import sys
 import time
@@ -198,35 +199,55 @@ class Staleness:
 # --------------------------------------------------------------------------
 # Elenco dei programmi in esecuzione (per sapere quale gioco è aperto)
 # --------------------------------------------------------------------------
+_PROC = {}
+_PROC_LOCK = threading.Lock()
+
+
+def _proc_api():
+    """Prepara una volta sola la struttura e i tipi delle funzioni di Windows. Prima venivano rifatti a ogni
+    chiamata: con due thread insieme uno sovrascriveva i tipi dell'altro e il lettore dei giochi si fermava."""
+    if not _PROC:
+        from ctypes import wintypes
+
+        class PE32(ctypes.Structure):
+            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
+                        ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_void_p),
+                        ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
+                        ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
+                        ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)   # copia nostra: nessun altro ne cambia i tipi
+        k32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
+        k32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+        k32.Process32FirstW.argtypes = [ctypes.c_void_p, ctypes.POINTER(PE32)]
+        k32.Process32NextW.argtypes = [ctypes.c_void_p, ctypes.POINTER(PE32)]
+        k32.CloseHandle.argtypes = [ctypes.c_void_p]
+        _PROC.update(PE32=PE32, k32=k32)
+    return _PROC["PE32"], _PROC["k32"]
+
+
 def running_processes():
     if not IS_WIN:
         return set()
-    from ctypes import wintypes
-
-    class PE32(ctypes.Structure):
-        _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
-                    ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_void_p),
-                    ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
-                    ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
-                    ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
-    k32 = ctypes.windll.kernel32
-    k32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
-    k32.Process32FirstW.argtypes = [ctypes.c_void_p, ctypes.POINTER(PE32)]
-    k32.Process32NextW.argtypes = [ctypes.c_void_p, ctypes.POINTER(PE32)]
-    snap = k32.CreateToolhelp32Snapshot(2, 0)
-    if not snap or snap == ctypes.c_void_p(-1).value:
-        return set()
-    names = set()
     try:
-        e = PE32()
-        e.dwSize = ctypes.sizeof(PE32)
-        ok = k32.Process32FirstW(snap, ctypes.byref(e))
-        while ok:
-            names.add(e.szExeFile.lower())
-            ok = k32.Process32NextW(snap, ctypes.byref(e))
-    finally:
-        k32.CloseHandle(ctypes.c_void_p(snap))
-    return names
+        with _PROC_LOCK:
+            PE32, k32 = _proc_api()
+            snap = k32.CreateToolhelp32Snapshot(2, 0)
+            if not snap or snap == ctypes.c_void_p(-1).value:
+                return set()
+            names = set()
+            try:
+                e = PE32()
+                e.dwSize = ctypes.sizeof(PE32)
+                ok = k32.Process32FirstW(snap, ctypes.byref(e))
+                while ok:
+                    names.add(e.szExeFile.lower())
+                    ok = k32.Process32NextW(snap, ctypes.byref(e))
+            finally:
+                k32.CloseHandle(snap)
+            return names
+    except Exception as ex:
+        print("Elenco programmi non riuscito:", ex)
+        return set()
 
 
 class DeltaTracker:
