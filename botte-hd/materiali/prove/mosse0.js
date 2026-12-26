@@ -1,0 +1,5 @@
+// mosse di tutti provate prima della home: quanti, quanto dura (con disegno finto, solo lavoro del gioco)
+require('./shot.js')(async p=>{const F=()=>{for(const k of['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[k]=()=>{}};if(!process.env.VERO){await p.addInitScript(F);await p.reload()}
+await p.evaluate(()=>{window.TX_=[];const w=setInterval(()=>{const t=document.getElementById('caricot')?.textContent;if(t&&TX_.at(-1)?.[1]!==t)TX_.push([performance.now()|0,t])},50)});
+const t=Date.now();let v;while(Date.now()-t<400000){v=await p.evaluate(()=>{const c=document.getElementById('carico');return !c||c.classList.contains('via')});if(v)break;await p.waitForTimeout(200)}
+console.log(JSON.stringify(await p.evaluate(()=>({visti:Prova.visti.size,mod:_mod.size,visto:[..._mod.values()].filter(m=>m.visto).length,forte:Avvio.forte,ms:Avvio.ms,home:Avvio.attesaHome,usati:[..._mod.values()].filter(m=>m.inUso).length,t:TX_.filter((x,i,a)=>/mosse|home|generale|vestono/.test(x[1])).filter((x,i,a)=>i%6===0||i===a.length-1)}))));await p.screenshot({path:'mo.jpg',type:'jpeg'});process.exit()},{wait:100});
