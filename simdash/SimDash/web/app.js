@@ -150,7 +150,8 @@ const DIGI_DEFAULT=[["lapCur","lapLast","delta","brakeBias","tc","abs"],["waterT
 const DIGI_SHORT={lapCur:"GIRO",lapLast:"ULTIMO",lapBest:"MIGLIORE",delta:"DELTA",brakeBias:"BIAS",tc:"TC",abs:"ABS",engineMap:"MAPPA",
   waterTemp:"ACQUA",oilTemp:"OLIO",fuel:"BENZINA",fuelLaps:"GIRI BENZ.",position:"POS",lap:"GIRO N°",turbo:"TURBO",ers:"ERS",gLat:"G LAT",gLon:"G LONG",
   speed:"VEL",rpm:"GIRI",throttle:"GAS",brake:"FRENO",fuelRange:"AUTONOMIA",fuelPerLap:"CONSUMO",airPressure:"ARIA",retarder:"RETARDER",steer:"STERZO"};
-const DIGI_PROPS=[CASE_PROP,FLASH_PROP,{k:"color",label:"Colore del display",type:"select",opts:[["verde","Verde"],["ambra","Ambra"],["ciano","Ciano"],["bianco","Bianco"]]},
+// il display digitale di base non ha LED né spie sulla cornice: di partenza senza cornice
+const DIGI_PROPS=[{...CASE_PROP, def:false},FLASH_PROP,{k:"color",label:"Colore del display",type:"select",opts:[["verde","Verde"],["ambra","Ambra"],["ciano","Ciano"],["bianco","Bianco"]]},
   {k:"showSpeed",label:"Velocità sotto la marcia",type:"check",def:true},
   ...[0,1,2].flatMap(p=>[0,1,2,3,4,5].map(i=>({k:"p"+(p+1)+"f"+(i+1),label:`Pagina ${p+1} · ${i<3?"sinistra":"destra"} ${i%3+1}`,type:"field",empty:true,def:DIGI_DEFAULT[p][i]})))];
 function digiPages(w,D){ D=D||(w.type==="tft"?TFT_DEFAULT:DIGI_DEFAULT);
@@ -283,7 +284,7 @@ function updTft(el,w){
 }
 function digiHTML(w){
   const slot=i=>`<div class="dg-slot" data-ds="${i}"><span class="dg-l"></span><span class="dg-v">—</span></div>`;
-  return `<div class="digi dg-${w.color||"verde"}${w.case===false?" dg-nocase":""}"><div class="dg-bar">${'<i></i>'.repeat(20)}</div>
+  return `<div class="digi dg-${w.color||"verde"}${w.case===true?"":" dg-nocase"}"><div class="dg-bar">${'<i></i>'.repeat(20)}</div>
     <div class="dg-main"><div class="dg-col">${slot(0)+slot(1)+slot(2)}</div>
     <div class="dg-center"><div class="dg-gear" data-dgg>N</div>${w.showSpeed!==false?'<div class="dg-speed"><b data-dgs>0</b> km/h</div>':""}</div>
     <div class="dg-col">${slot(3)+slot(4)+slot(5)}</div></div>

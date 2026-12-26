@@ -294,7 +294,9 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
   acciaio chiaro, verde, blu notte. Tocca per cambiare pagina (fino a 3);
   in Proprietà scegli disposizione, colore e i dati di ogni cella.
 - Per tutti i display (digitale, a colori, racing), in Proprietà:
-  "Cornice" spenta = vedi solo lo schermo, grande quanto il riquadro;
+  "Cornice" spenta = vedi solo lo schermo, grande quanto il riquadro (il
+  display digitale di base parte senza cornice: sulla sua cornice non ci sono
+  LED né spie; quelli a colori e racing la tengono perché ha i LED);
   "Sfondo rosso lampeggiante": al limitatore di giri (di partenza), dalla
   soglia di cambio marcia (la % che scegli, di solito 96) oppure mai.
 - "Automatica · Tecnico": le schermate di sempre.
