@@ -22,7 +22,7 @@ Versioni installabili/
 
 ## Quando aggiorni un'app
 
-Sostituisci l'HTML nella cartella `APP create` su Dropbox (se cambia il nome del file, aggiornalo in `APPS` dentro `prepara.py`) e lancia:
+Sostituisci l'HTML nella cartella `Documenti/FS APP` sul Mac, accanto alla cartella `ia` (se cambia il nome del file, aggiornalo in `APPS` dentro `prepara.py`) e lancia:
 
 ```bash
 python3 prepara.py

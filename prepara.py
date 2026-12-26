@@ -17,8 +17,8 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# cartella con gli HTML originali (Dropbox); se non c'è, usa la cartella superiore
-SRC = Path.home() / "Library/CloudStorage/Dropbox/Fedes/APP create"
+# cartella sul Mac con gli HTML originali e la cartella ia; se non c'è, usa la cartella superiore
+SRC = Path.home() / "Documents/FS APP"
 if not SRC.exists():
     SRC = ROOT.parent
 
