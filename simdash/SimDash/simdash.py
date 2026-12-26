@@ -881,13 +881,10 @@ def conn_summary():
 class DualServer(ThreadingHTTPServer):
     """Sulla stessa porta risponde sia in http sia in https: guarda il primo byte."""
     # su Windows "riusa indirizzo" permette a DUE programmi di ascoltare sulla stessa porta
-    # (vecchia e nuova versione durante l'aggiornamento): i tablet finirebbero su quella che sta chiudendo
+    # (vecchia e nuova versione durante l'aggiornamento): i tablet finirebbero su quella che sta chiudendo.
+    # Niente nemmeno "uso esclusivo": dopo la chiusura terrebbe la porta occupata per minuti
+    # (collegamenti in TIME_WAIT). Senza opzioni la porta si libera appena la vecchia versione si chiude.
     allow_reuse_address = not IS_WIN
-
-    def server_bind(self):
-        if IS_WIN and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
-            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        super().server_bind()
 
     def finish_request(self, request, client_address):
         ctx = TLS["ctx"]
@@ -1135,6 +1132,13 @@ def restart_after_update():
     import subprocess
     args = [a for a in sys.argv[1:] if a not in ("--mostra", "--aggiornato")] + ["--aggiornato"]
     flags = 0x00000008 | 0x00000200 if IS_WIN else 0   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    srv = APP.get("server")
+    if srv is not None:          # libero subito la porta per la versione nuova
+        try:
+            srv.shutdown()       # ferma il ciclo che accetta i collegamenti
+            srv.server_close()   # e chiude la porta
+        except Exception:
+            pass
     subprocess.Popen([sys.executable, os.path.join(BASE_DIR, "simdash.py")] + args, cwd=BASE_DIR,
                      creationflags=flags, close_fds=True)
     if APP.get("request_quit"):
@@ -1341,12 +1345,21 @@ def main():
         return  # c'era già: abbiamo solo riaperto la sua finestra
     # dopo un aggiornamento la versione vecchia può tenere la porta ancora qualche secondo: riprovo
     server = None
-    for k in range(60 if "--aggiornato" in sys.argv else 3):
+    for k in range(180 if "--aggiornato" in sys.argv else 3):
         try:
             server = DualServer(("0.0.0.0", port), Handler)
             break
         except OSError:
+            if k % 10 == 0:
+                print("Porta %d ancora occupata, riprovo..." % port)
             time.sleep(1)
+    if server is None and "--aggiornato" in sys.argv:
+        DualServer.allow_reuse_address = True        # ultima possibilità: meglio che restare spento
+        try:
+            server = DualServer(("0.0.0.0", port), Handler)
+        except OSError:
+            server = None
+    APP["server"] = server
     if server is None:
         message_box("La porta %d è usata da un altro programma, quindi SimDash non può partire.\n"
                     "Chiudi quel programma oppure cambia \"port\" nel file config.json." % port)
