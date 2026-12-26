@@ -8,7 +8,7 @@ def fondale():
     f.blocco("{const X=1560,Z=-960,c=(u)=>","A.ogg('relitto',1560,H(1560,-960)-40,-980,600,-.25,{lontano:0});")
     f.blocco("{const P=A.posto(1180,H(1180,-560)+6","A.ogg('ancora',1190,H(1190,-560)-14,-560,190,.5);")
     f.blocco("const cor=(x,z,c,s)=>{const y=H(x,z)-6","const cor=(x,z,c,s)=>A.ogg('corallo',x,H(x,z)-10,z,104*s,x)")
-    f.blocco("{const x=820,z=-430,y=H(x,z)-4","A.ogg('forziere',820,H(820,-430)-10,-430,112,.2);")
+    f.blocco("{const x=820,z=-430,y=H(x,z)-4","A.ogg('forziere',820,H(820,-430)-10,-430,116,-Math.PI/2+.2);")
     f.w()
 def cimitero():
     f=F('tre-luoghi9.js')
@@ -17,7 +17,7 @@ def cimitero():
     f.w()
 def giungla():
     f=F('tre-luoghi7.js')
-    f.tra("for(let i=0;i<7;i++){const w=1080-i*136,d=460-i*52","A.fuoco(870,430,-880","A.ogg('tempio',900,-10,-1040,760,0);")
+    f.tra("for(let i=0;i<7;i++){const w=1080-i*136,d=460-i*52","A.fuoco(870,430,-880","A.ogg('tempio',900,-14,-1080,960,0);")
     f.tra("for(const[x,y,z,l]of[[420,120,-766,110]","\n","")
     f.tra("const g=scolpita(5.4,q=>{q.box(0,[0,96,0],[70,96,58]","ed(x-60*s,250*s","A.ogg('testone',x,-8,z,262*s,ry);const P=A.posto(x,0,z,ry,s),p=P.p(0,120,130);A.punto(p.x,p.y,p.z,'#5affb0',.42,420,t=>.75+.25*Math.sin(t*.03+x));")
     f.w()
@@ -107,5 +107,7 @@ def stadio():
     f=F('tre-luoghi11.js')
     f.blocco("const pn=(x,c)=>{A.box(350,8,70","const pn=(x,c)=>A.ogg('panchina',x,-1,-596,176,0)")
     f.w()
+def basalto():
+    f=F('tre-luoghi10.js');f.r('/*BASALTO*/',"for(const[x,z,h,r]of[[430,-640,230,.3],[1400,-660,250,2.1],[-280,-600,330,4],[2120,-620,340,1.2]])A.ogg('basalto',x,-60,z,h,r);");f.w()
 if __name__=='__main__':
     for a in sys.argv[1:]:globals()['super_' if a=='super' else a]();print(a,'ok')

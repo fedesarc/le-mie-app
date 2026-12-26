@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione c3d69154c8
-const CACHE = 'botte-hd-c3d69154c8';
+// Service worker di Botte! HD - versione c6b79d65ed
+const CACHE = 'botte-hd-c6b79d65ed';
 const CORE = [
   "./",
   "index.html",
@@ -207,7 +207,37 @@ const CORE = [
   "img/ogg/cannone_n.webp",
   "img/ogg/trono.bin",
   "img/ogg/trono.webp",
-  "img/ogg/trono_n.webp"
+  "img/ogg/trono_n.webp",
+  "img/ogg/ancora.bin",
+  "img/ogg/ancora.webp",
+  "img/ogg/ancora_n.webp",
+  "img/ogg/angelo.bin",
+  "img/ogg/angelo.webp",
+  "img/ogg/angelo_n.webp",
+  "img/ogg/corallo.bin",
+  "img/ogg/corallo.webp",
+  "img/ogg/corallo_n.webp",
+  "img/ogg/forziere.bin",
+  "img/ogg/forziere.webp",
+  "img/ogg/forziere_n.webp",
+  "img/ogg/idolo.bin",
+  "img/ogg/idolo.webp",
+  "img/ogg/idolo_n.webp",
+  "img/ogg/lapide.bin",
+  "img/ogg/lapide.webp",
+  "img/ogg/lapide_n.webp",
+  "img/ogg/mausoleo.bin",
+  "img/ogg/mausoleo.webp",
+  "img/ogg/mausoleo_n.webp",
+  "img/ogg/relitto.bin",
+  "img/ogg/relitto.webp",
+  "img/ogg/relitto_n.webp",
+  "img/ogg/tempio.bin",
+  "img/ogg/tempio.webp",
+  "img/ogg/tempio_n.webp",
+  "img/ogg/testone.bin",
+  "img/ogg/testone.webp",
+  "img/ogg/testone_n.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 

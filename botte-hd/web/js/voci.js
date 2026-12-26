@@ -1,7 +1,7 @@
 // ---------- Voci: battute recitate (italiano o inglese) e versi, un file per lottatore ----------
 // Dove comincia ogni suono è scritto in tagli.js: VERSI, PAROLE.it, PAROLE.en
 // TONO_VARIO: la stessa battuta ripetuta torna ogni volta con un'altezza e una cadenza un poco diverse. Mettere 0 per toglierlo
-const TONO_VARIO=.5; // da 0 a 1: quanto è ampia la variazione
+const TONO_VARIO=.15; // da 0 a 1: quanto è ampia la variazione
 const Voci={giri:{},tono(id){const[a,b]=this.tono_(id),q=v=>1+(v-1)*TONO_VARIO;return[q(a),q(b)]},tono_(id){const n=this.giri[id]=(this.giri[id]??-1)+1;if(!n)return[.992+Math.random()*.016,1];const T=[[1.06,1.03],[.945,.98],[1.02,.95],[1.095,.99],[.915,1.04],[.985,1.06],[1.04,.96]][(n-1)%7];return[T[0]*(.992+Math.random()*.016),T[1]]},b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
  modo:(m=>['it','en','versi','no'].includes(m)?m:'it')(store.get('voci','it')),
  metti(m){this.modo=m;store.set('voci',m);for(const v of this.vivi.values())try{v.s.stop()}catch{}this.vivi.clear()},

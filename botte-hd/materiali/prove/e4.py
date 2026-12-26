@@ -1,0 +1,59 @@
+from ed import F
+v=F('tre-luoghi10.js');v.r("U.push(s*.5+.5,1-y)","U.push(s*.5+.5,y)");v.w()
+d=F('tre-luoghi5.js')
+d.r("A.box(196,256,150,tk('#15121a',.55),x,y,-556,0,0,0,9);A.box(178,238,5,tk('#201c28',.4,.2),x,y+9,-481,0,0,0,3);","A.box(196,256,112,tk('#15121a',.55),x,y,-575,0,0,0,6);{/* frontale forato: i coni si vedono e si muovono nel loro vano */const s=forma([[-97,1],[97,1],[97,255],[-97,255]]),ci=(X,Y,r)=>{const h=new T3.Path();h.absarc(X,Y,r,0,TAU,true);s.holes.push(h)};ci(0,92,78);ci(-44,206,31);s.holes.push(forma([[6,186],[6,226],[78,226],[78,186]]));A.m(G3.sag(s,38,1.6,40),tk('#201c28',.45,.2),x,y,-519)}")
+d.w()
+g=F('tre-luoghi7.js')
+i=g.uno("A.pav(le,{d:800,z:0});");g.t=g.t.replace("A.pav(le,{d:800,z:0});","")
+i=g.uno("  // murata con balaustri torniti");j=g.uno("  // --- cannoni su affusto con ruote")
+tela=g.t[g.uno("const tela=(n)=>{"):g.uno("  const al=(x,h,n)=>{")]
+band=g.t[g.uno("  {const cv=mk(384,256),g=cv.getContext('2d');g.fillStyle='#15131a'"):]
+band=band[:band.index("A.asta([900,130,-404]")]
+nuovo=r"""  // --- la nave: poppa a sinistra, prua a destra. Il bordo lontano corre dritto e poi si chiude sulla prua, salendo un poco ---
+  const bordo=[[1480,-400],[1640,-374],[1800,-304],[1930,-204],[2020,-74],[2050,60]],cb=new T3.CatmullRomCurve3(bordo.map(([x,z],i)=>v3(x,[0,3,12,26,44,54][i],z)),false,'centripetal'),CB=Array.from({length:19},(_,i)=>cb.getPoint(i/18));
+  {const s=new T3.Shape();s.moveTo(-1700,-420);s.lineTo(-1700,400);s.lineTo(1480,400);for(const p of CB)s.lineTo(p.x,-p.z);s.lineTo(2020,-200);s.lineTo(1900,-420);s.closePath();const f=new T3.ShapeGeometry(s,6).rotateX(-Math.PI/2);le.userData.pav=1;A.m(f,le,0,0,0)}
+  const tratto=(a,b,w,h,m,y,r=4,dz=0)=>{const dx=b.x-a.x,dz_=b.z-a.z,l=Math.hypot(dx,dz_);A.m(G3.box(l+7,h,w,r),m,(a.x+b.x)/2,(a.y+b.y)/2+y+h/2,(a.z+b.z)/2+dz,0,-Math.atan2(dz_,dx),Math.atan2(b.y-a.y,l))},bal=G3.giro([[0,0],[8,0,1],[10,6],[5,14],[11,44],[6,70],[8,84],[5,90],[9,96,1],[0,96,1]],14,3),bit=G3.giro([[0,0],[16,0,1],[18,5],[8,10],[14,22],[0,34]],20);
+  A.box(3190,20,46,l2,-110,118,-400,0,0,0,6);A.box(3190,10,30,sc,-110,108,-400,0,0,0,3);A.box(3190,20,36,sc,-110,0,-400,0,0,0,4);A.box(3190,300,30,sc,-110,-300,-424,0,0,0,0);
+  for(let i=0;i<28;i++)A.m(bal,l2,346+i*42,16,-400);for(const x of[320,640,960,1280]){A.box(30,160,46,sc,x,0,-400,0,0,0,5);A.m(bit,l2,x,160,-400)}
+  for(let i=0;i<18;i++){const a=CB[i],b=CB[i+1];tratto(a,b,46,20,l2,118,6);tratto(a,b,30,10,sc,108,3);tratto(a,b,36,20,sc,0);tratto(a,b,26,300,sc,-300,0,-20);if(i%6===0){A.box(30,160,46,sc,a.x,a.y,a.z,-Math.atan2(b.z-a.z,b.x-a.x),0,0,5);A.m(bit,l2,a.x,a.y+160,a.z)}else A.m(bal,l2,a.x,a.y+16,a.z)}
+  // --- castello di prua: ponticello rialzato a cuneo, gradino, argano, bompresso che esce oltre la prua ---
+  {const s=new T3.Shape();s.moveTo(1580,232);for(const p of CB)if(p.x>1590&&p.x<2010)s.lineTo(p.x-14,-p.z-12);s.lineTo(1930,120);s.closePath();const f=(h,m,y)=>A.m(new T3.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:3,bevelThickness:3,bevelSegments:3}).rotateX(-Math.PI/2),m,0,y,0);f(52,l2,0);f(10,le,55);A.box(26,28,120,l2,1556,0,-310,0,0,0,4);
+   A.m(G3.giro([[0,0],[30,0,1],[30,6],[17,14],[15,40],[22,52],[26,58,1],[26,66,1],[0,70]],26,3),sc,1716,68,-268);for(let k=0;k<4;k++)A.m(G3.cil(3,3.6,120,10),l2,1716,122,-268,0,k*Math.PI/4,Math.PI/2);for(let k=0;k<4;k++)A.m(G3.tor(17-k*.2,3.4,26,7),co,1716,88+k*6.4,-268,Math.PI/2);
+   A.asta([1800,96,-196],[2520,430,-120],23,l2,12);for(const u of[.06,.12,.40,.44,.48])A.m(G3.tor(24-u*8,4,24,8),u<.2?fe:co,lerp(1800,2520,u),lerp(96,430,u),lerp(-196,-120,u),0,Math.PI/2-.1,0);
+   A.gocce(60,(i,r)=>[2080+r()*60,-120+r()*20,-260+r()*180,(r()-.6)*2.4,2+r()*3.2,(r()-.5)*2],-150,{s:7,o:.6})}
+  // --- cassero di poppa: cabina del capitano con le finestre accese, scala, balaustra, timone rivolto alla prua ---
+  {const X=-255,W=1010,Z=-318,H=150,z1=Z+84;A.box(W,H,168,l2,X,0,Z,0,0,0,5);A.box(W+16,16,186,le,X,H,Z,0,0,0,5);A.box(W+4,12,8,sc,X,4,z1+2,0,0,0,3);A.box(W+4,9,8,sc,X,H-22,z1+2,0,0,0,3);for(let i=0;i<9;i++)A.box(13,H-26,8,sc,-740+i*121,10,z1+2,0,0,0,3);
+   for(const x of[-560,-440,-318,-196,46]){A.box(78,78,8,sc,x,36,z1+2,0,0,0,5);A.box(64,64,4,luceM('#ffc05a',1.5),x,43,z1+5,0,0,0,0);for(const e of[-11,11])A.box(3,64,4,or,x+e,43,z1+8,0,0,0,0);for(const e of[22,43])A.box(64,3,4,or,x,43+e,z1+8,0,0,0,0)}
+   A.box(66,120,8,sc,-76,2,z1+3,0,0,0,5);for(let k=0;k<4;k++)A.box(13,108,4,l2,-97+k*14,6,z1+8,0,0,0,2);for(const y of[28,92])A.box(56,6,3,fe,-76,y,z1+11,0,0,0,1);A.m(G3.sfe(3.6,12,10),or,-55,58,z1+12);
+   for(let i=0;i<6;i++){A.box(25,24*(i+1),150,l2,250+(5-i)*17+8,0,Z,0,0,0,2);A.box(27,5,156,le,250+(5-i)*17+8,24*(i+1)-3,Z,0,0,0,2)}
+   for(let i=0;i<24;i++)A.m(bal,l2,-748+i*42,H+16,z1-10,0,0,0,[.62,.62,.62]);A.box(W-4,11,24,l2,X,H+74,z1-10,0,0,0,4);A.box(16,86,26,sc,244,H+14,z1-10,0,0,0,4);A.m(G3.sfe(11,18,14),or,244,H+108,z1-10);
+   const y=H+16;A.box(24,66,30,l2,120,y,Z,0,0,0,5);A.box(34,8,40,sc,120,y,Z,0,0,0,3);const ti=A.gr(142,y+72,Z+4),ru=new T3.Group();ti.rotation.y=Math.PI/2-.72;ti.add(ru);ti.scale.setScalar(.92);const R=(g,m,x=0,y=0,z=0,a=0,b=0,c=0)=>{const q=new T3.Mesh(g,m);q.position.set(x,y,z);q.rotation.set(a,b,c);q.castShadow=true;ru.add(q)};R(G3.tor(44,5,44,10),l2);R(G3.tor(44,1.6,44,6),or,0,0,5);R(G3.giro([[0,-9],[12,-8],[14,0],[12,8],[0,9]],24),or,0,0,0,Math.PI/2);for(let i=0;i<8;i++)R(G3.giro([[0,0],[3.6,0],[4.6,16],[2.8,26],[4,36],[3,44],[3,50],[5.4,58],[4,70],[0,72]],12,3),l2,0,0,0,0,0,i*TAU/8);A.ogni(t=>ru.rotation.z=Math.sin(t*.011)*.8+Math.sin(t*.037)*.12);A.m(G3.cil(5,5,30,14),fe,132,y+72,Z+1,0,0,Math.PI/2);
+   A.lanterna(-10,y,-384,1.5,'#ffb84a',.34);
+   // bandiera pirata a poppa, tesa dal vento che spinge verso la prua
+   """+band.strip()+r"""A.asta([-90,y,-392],[-90,640,-392],5,l2,3);A.m(G3.sfe(8,14,10),or,-90,646,-392);A.stoffa(190,126,14,9,new T3.MeshStandardMaterial({map:t,roughness:.8,side:T3.DoubleSide}),-84,628,-392,{forma:(P,i,u,v)=>{P[i*3]=u*188;P[i*3+1]=-v*126;P[i*3+2]=Math.sin(u*7)*8*u},fissi:(i,j)=>i===0,giri:3,g:.05,vento:(T,a,b)=>[.10+.03*Math.sin(T*.05),.01*Math.sin(T*.07+a*.05),.055*Math.sin(T*.12-a*.05+b*.02)]})}}
+  // --- alberi: i pennoni sono bracciati di sbieco e il vento da poppa gonfia le vele verso la prua. Le sartie scendono dietro l'albero, verso poppa ---
+  const Zm=-318,FI=.72;"""+tela.strip()+r"""
+  const al=(x,h,n,VE)=>{const z=Zm;A.m(G3.giro([[0,0],[46,0,1],[48,10],[37,30],[34,60],[30,h*.55],[22,h],[0,h]],24,3),l2,x,0,z);for(let i=0;i<8;i++)A.m(G3.tor(35.4-i*1.1,3.4,26,7),fe,x,64+i*120,z,Math.PI/2);for(let i=0;i<4;i++)A.m(G3.tor(36,3.6,26,7),co,x,150+i*7,z,Math.PI/2);A.m(G3.giro([[0,0],[50,0,1],[56,8],[56,14,1],[40,14,1]],26),sc,x,40,z);for(let i=0;i<8;i++){const a=i*TAU/8;A.m(G3.giro([[0,0],[2.4,0],[3.6,8],[2,14],[3,30],[0,34]],8,2),or,x+Math.cos(a)*50,34,z+Math.sin(a)*50)}
+   for(const[y,w,H]of VE){const G=A.gr(x+46*Math.sin(FI),y,z+46*Math.cos(FI));G.rotation.y=FI;const M=(g,m,X=0,Y=0,Z=0,a=0,b=0,c=0)=>{const q=new T3.Mesh(g,m);q.position.set(X,Y,Z);q.rotation.set(a,b,c);q.castShadow=true;G.add(q);return q};M(G3.giro([[0,-w/2],[7,-w/2],[13,0],[7,w/2],[0,w/2]],14,5),sc,0,0,0,0,0,Math.PI/2);M(G3.tor(30,5,20,8),fe,0,0,-26,Math.PI/2);for(let i=0;i<19;i++)M(G3.tor(13.4-Math.abs(i-9)*.5,1.7,14,5),co,-w*.46+i*w*.0511,-1,0,0,Math.PI/2);
+    const g=G3.pia(1,1,34,18).clone(),p=g.attributes.position,b=p.array.slice(),v=M(g,tela(n),0,-10,6);v.frustumCulled=false;const fo=(U,V,s,o)=>{const pz=Math.sin(Math.min(1,V*1.02)*Math.PI*.86)**.8*(1-Math.abs(U)**2.6)*(H*.36*s);o[0]=U*w*.47*(1-.05*V*(1-V)*4)*(1+.03*V);o[1]=-V*H*(1-.10*(1-U*U)*V)-pz*.05;o[2]=pz+4*Math.sin(U*14)*V*.6};const o=[0,0,0];
+    A.ogni(t=>{const s=1+.10*Math.sin(t*.022+x)+.04*Math.sin(t*.061+x+y);for(let i=0;i<p.count;i++){const U=b[i*3]*2,V=.5-b[i*3+1];fo(U,V,s+.045*Math.sin(t*.07+U*4+V*3),o);p.array[i*3]=o[0];p.array[i*3+1]=o[1];p.array[i*3+2]=o[2]}p.needsUpdate=true;if((t|0)%2===0)g.computeVertexNormals()});
+    // scotte: dagli angoli bassi della vela alla murata, verso poppa
+    G.updateMatrixWorld(true);if(y<900)for(const s of[-1,1]){fo(s,1,1,o);const q=v3(o[0],o[1]-10,o[2]+6).applyMatrix4(G.matrixWorld),e=[x-(s<0?250:120),136,-396];A.m(G3.tubo([[q.x,q.y,q.z],[lerp(q.x,e[0],.5),lerp(q.y,e[1],.5)-26,lerp(q.z,e[2],.5)],e],2.2,22,6),co)}}
+   {const T=[x-12,744,z-14],G=[];for(let i=0;i<4;i++){const a=[x-70-i*46,134,-402];A.asta(a,T,2.3,rs,1.8,6);A.m(G3.sfe(6.4,10,8),sc,a[0],138,a[2]);A.m(G3.sfe(6.4,10,8),sc,a[0]+4,156,a[2]);G.push(a)}for(let k=1;k<17;k++){const u=k/18,q=i=>G[i].map((v,e)=>lerp(v,T[e],u));A.asta(q(0),q(3),1.3,rs,1.3,5)}}A.m(G3.giro([[0,0],[38,0,1],[52,16],[54,20,1],[50,20,1],[36,4]],26),l2,x,742,z)};
+  al(640,1300,1,[[800,640,330],[1120,500,250]]);al(1420,1300,2,[[790,560,320],[1110,440,250]]);
+  // fiocchi: vele triangolari tese fra l'albero di prua e il bompresso
+  {const cv=mk(512,512),g=cv.getContext('2d');g.fillStyle='#f3e6c8';g.fillRect(0,0,512,512);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${caso(i)>.5?'255,255,255':'80,60,34'},${caso(i+1)*.06})`;g.fillRect(caso(i*2)*512,caso(i*3)*512,1+caso(i)*16,1.4)}g.strokeStyle='rgba(90,64,34,.45)';g.lineWidth=2.4;for(let x=40;x<512;x+=52){g.setLineDash([8,6]);g.beginPath();g.moveTo(x,0);g.lineTo(x,512);g.stroke()}const t=new T3.CanvasTexture(cv);t.colorSpace=T3.SRGBColorSpace;const m=new T3.MeshStandardMaterial({map:t,roughness:.9,side:T3.DoubleSide,emissive:'#ffb070',emissiveMap:t,emissiveIntensity:.16});
+   const fio=(a,b,c,k)=>{/* a cima, b mura sul bompresso, c bugna */const N=16,V=[],U=[],I=[];const V0=v3(...a),V1=v3(...b),V2=v3(...c),n=v3().crossVectors(V1.clone().sub(V0),V2.clone().sub(V0)).normalize();if(n.z<0)n.negate();for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const u=i/N,w=j/N,p=V0.clone().lerp(V1.clone().lerp(V2,w),u);V.push(p.x,p.y,p.z);U.push(w*u+(1-u)*.5,1-u)}for(let i=0;i<N;i++)for(let j=0;j<N;j++){const q=i*(N+1)+j;I.push(q,q+N+1,q+1,q+1,q+N+1,q+N+2)}const G=new T3.BufferGeometry();G.setAttribute('position',new T3.Float32BufferAttribute(V,3));G.setAttribute('uv',new T3.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();G.userData.uvp=1;const q=new T3.Mesh(G,m),P=G.attributes.position,B=P.array.slice();q.castShadow=true;q.frustumCulled=false;A.G.add(q);A.ogni(T=>{for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const e=(i*(N+1)+j)*3,u=i/N,w=j/N,s=Math.sin(u*Math.PI)**.8*Math.sin(w*Math.PI)*(k+6*Math.sin(T*.05+u*4+w*3));P.array[e]=B[e]+n.x*s+s*.3;P.array[e+1]=B[e+1]+n.y*s;P.array[e+2]=B[e+2]+n.z*s}P.needsUpdate=true;if((T|0)%2===0)G.computeVertexNormals()});A.asta(a,b,2.4,rs,2.4,6);A.m(G3.tubo([c,[lerp(c[0],1560,.5),lerp(c[1],140,.5)-14,-350],[1560,140,-392]],2.2,18,6),co)};
+   fio([1470,1040,-300],[2090,252,-164],[1640,330,-300],58);fio([1500,1180,-300],[2380,372,-136],[1960,470,-250],50)}
+  A.asta([640,1160,-318],[1420,300,-318],2.4,rs,2.4,6);
+"""
+g.t=g.t[:i]+nuovo+g.t[j:] if False else g.t
+i=g.uno("  // murata con balaustri torniti");j=g.uno("  // --- cannoni su affusto con ruote")
+g.t=g.t[:i]+nuovo+g.t[j:]
+g.r("can(120);can(600);can(1180);","can(430);can(790);can(1210);")
+i=g.uno("  A.barile(-150,0,-300,1.5);");j=g.t.index("\n",i)
+g.t=g.t[:i]+"  for(const x of[660,1060,1500])A.lanterna(x,140,-398,1.05,'#ffb84a',.32);A.barile(1518,0,-318,1.4);A.barile(1494,0,-240,1.25,'#94643a');A.barile(906,0,-352,1.3);A.cassa(1128,0,-352,64,.2);A.corda(940,0,-272,28);A.corda(1330,0,-262,26);A.sacco(1142,64,-350,.9,'#c9a86a',.4);"+g.t[j:]
+g.r("{const x=920,z=-330,P=A.posto(x,0,z,0,1.25);","{const x=1020,z=-330;")
+g.r("A.gr(1090,140,-398)","A.gr(1150,140,-398)")
+g.r("A.folla(7,(i)=>[[250,440,690,1300,1400,1560,1930][i],0,-350],{set:'pirati',","A.folla(1,()=>[62,166,-322],{set:'pirati',esatti:1,giu:1,veste:['#1d3a7a']});A.folla(1,()=>[1800,66,-250],{set:'pirati',esatti:1,giu:1,veste:['#c21f2e']});A.folla(6,(i)=>[[340,520,730,900,1310,1480][i],0,-262],{set:'pirati',")
+g.w()
