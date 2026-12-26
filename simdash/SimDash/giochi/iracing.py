@@ -108,6 +108,11 @@ class IRacingReader:
         drs = v("DRS_Status")
         if drs is not None:
             f["drs"], f["drsAvail"] = drs == 3, drs >= 2
+        p2 = v("P2P_Status")
+        if p2 is not None:
+            f["p2pAvail"], f["p2p"] = True, bool(p2)
+            c = v("P2P_Count")
+            f["p2pLeft"] = int(c) if c is not None and c >= 0 else None
         warn = v("EngineWarnings", 0) or 0
         f["pitLimiter"] = bool(warn & PIT_LIMITER)
         f["warnWater"] = bool(warn & 0x01)

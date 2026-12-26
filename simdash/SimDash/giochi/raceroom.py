@@ -15,6 +15,7 @@ O = {
     "fuel_per_lap": 1464, "engine_temp": 1480, "engine_oil_temp": 1484,
     "throttle": 1500, "brake": 1508, "clutch": 1516, "steer": 1524,
     "abs": 1536, "tc": 1540, "drs_equipped": 1556, "drs_available": 1560,
+    "ptp_available": 1576, "ptp_engaged": 1580, "ptp_amount_left": 1584,
     "drs_engaged": 1568, "pit_limiter": 1572, "brake_bias": 1596,
     "battery_soc": 1608, "abs_setting": 1616, "headlights": 1620,
     "tc_setting": 1936, "engine_map_setting": 1940, "tc_percent": 1948,
@@ -90,6 +91,13 @@ class RaceRoomReader:
         f["lights"] = None if hl < 0 else hl >= 1
         if i("drs_equipped") == 1:
             f["drs"] = i("drs_engaged") == 1
+        # Push to pass / Overtake: 1 = c'è (2 = in carica, 3 = carico), -1 = la vettura non ce l'ha
+        pa = i("ptp_available")
+        if pa >= 1:
+            f["p2pAvail"] = True
+            f["p2p"] = i("ptp_engaged") == 1
+            left = i("ptp_amount_left")
+            f["p2pLeft"] = left if left >= 0 else None
             f["drsAvail"] = i("drs_available") == 1
         pl = i("pit_limiter")
         f["pitLimiter"] = None if pl < 0 else pl == 1

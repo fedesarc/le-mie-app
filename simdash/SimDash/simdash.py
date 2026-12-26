@@ -102,11 +102,22 @@ def load_config():
             cfg["gameScreens"][g].setdefault(t, sid)
     for sc in cfg["screens"].values():
         led_two_rows(sc)
+        p2p_lamp(sc)
     return cfg
 
 
 def _overlap(a, b):
     return a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+
+
+def p2p_lamp(sc):
+    """I tasti Overtake (icona boost) senza spia scelta: si illuminano quando l'Overtake è attivo."""
+    if sc.get("p2pLamp"):
+        return
+    for w in sc.get("widgets", []):
+        if w.get("type") == "button" and w.get("icon") == "lib:boost" and not w.get("lamp"):
+            w["lamp"] = "auto"
+    sc["p2pLamp"] = True
 
 
 def led_two_rows(sc):
@@ -1202,14 +1213,16 @@ def capabilities(f):
         for k in ("tc", "abs", "engineMap", "brakeBias"):
             has[k] = f.get(k) is not None
         has["drs"] = f.get("drsAvail") is not None or f.get("drs") is not None
+    if g in ("r3e", "iracing"):   # Overtake / Push to pass: lo dice il gioco
+        has["boost"] = bool(f.get("p2pAvail")) or f.get("ers") is not None
     if g == "beamng":
         has["pitLimiter"] = f.get("pitLimiter") is not None
-        has["drs"] = has["ers"] = False
+        has["drs"] = has["ers"] = has["boost"] = False
     if g in ("ac", "acc"):
-        has["ers"] = f.get("ers") is not None
+        has["ers"] = has["boost"] = f.get("ers") is not None
     if g in ("ets2", "ats"):
         has["retarder"] = bool(f.get("retarderMax"))
-        has["drs"] = has["ers"] = has["tc"] = has["abs"] = has["engineMap"] = has["brakeBias"] = False
+        has["drs"] = has["ers"] = has["boost"] = has["tc"] = has["abs"] = has["engineMap"] = has["brakeBias"] = False
     return has
 
 

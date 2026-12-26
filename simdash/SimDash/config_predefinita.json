@@ -289,7 +289,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -901,7 +901,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -3582,7 +3582,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -4230,7 +4230,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -4895,7 +4895,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -7664,7 +7664,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -8534,7 +8534,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -10040,7 +10040,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -10290,7 +10290,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -11009,7 +11009,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -11674,7 +11674,7 @@
           "mods": [],
           "mode": "hold",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
@@ -11907,7 +11907,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:boost",
           "showLabel": true
