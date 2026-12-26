@@ -86,7 +86,7 @@ const OGG3={
 };
 // Oggetti veri (modelli TRELLIS in img/ogg/p_*): prendono il posto di quelli scolpiti qui sopra appena il file è in memoria.
 // d: nome -> [altezza, giro y, giro x, giro z, finitura ruvido, metallo, riflessi]
-const Veri3={d:{/*V*/},ok:new Map(),
+const Veri3={d:{ancora:[84,0,0,0,.5,.6,1.2],anguria:[29,Math.PI/2,0,0,.35,0],ascia:[92,0,0,0,.4,.35,1.2],banana:[44,0,0,0,.45,0],bilancia:[72,Math.PI/2,0,0,.28,.8,1.4],bilanciere:[31,0,0,0,.35,.45,1.3],cassa:[58,-.0,0,0,.55,.1],/*V*/},ok:new Map(),
  pezzo(k){const q=this.ok.get(k);if(!q)return null;const[h,ry=0,rx=0,rz=0]=this.d[k],g=(QUAL.tre<3?q.g2:q.g).clone();g.translate(0,-.5,0);g.applyMatrix4(new T3.Matrix4().compose(v3(0,0,0),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),v3(h,h,h)));return[{m:q.m,g}]},
  // si carica nei menu; se il file manca resta quello scolpito
  carica(k){if(!this.d[k]||this.ok.has(k))return null;const f=this.d[k];if(f.length>4)OG3.fin['p_'+k]=f.slice(4);return OG3.carica('p_'+k).then(q=>{this.ok.set(k,q);delete Cose3.c[k];Attrezzi.togli(k)}).catch(()=>{this.ok.set(k,null)})},
