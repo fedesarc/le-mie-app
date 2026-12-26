@@ -1,12 +1,14 @@
 // ---------- Tre dimensioni: la partita ----------
 // Gradini della grafica: i primi due restano disegnati in 2D per le macchine che non reggono il 3D
 Object.assign(GRADI[0],{tre:0});Object.assign(GRADI[1],{r:.85,sc:.8,luce:1,n:.42,aria:1,eco:1,tre:0});
-Object.assign(GRADI[2],{r:.8,tre:1,ris:.72,ombra3:0});Object.assign(GRADI[3],{r:.9,tre:1,ris:.85,ombra3:1});
-Object.assign(GRADI[4],{tre:2,ris:1,ombra3:1});Object.assign(GRADI[5],{tre:3,ris:.95,ombra3:2});Object.assign(GRADI[6],{tre:3,ris:1,ombra3:2});
-for(const i of[2,3,4,5,6])GRADI[i].n*=.62;
-// quanto i gradini bassi riducono la risoluzione reale (mai sotto r); dal quarto in su è sempre quella vera
-[.33,.4,.5,.7].forEach((v,i)=>GRADI[i].rid=v);GRADI[5].ris=1;
-Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D media','3D medio-alta','3D alta'];
+// il gradino micro: tutto in 3D ma con materiali semplici, poca gente e pochi punti sullo schermo
+Object.assign(GRADI[2],{r:.66,tre:1,ris:.72,ombra3:0,micro:1});
+Object.assign(GRADI[3],{r:.8,tre:1,ris:.72,ombra3:0});Object.assign(GRADI[4],{r:.9,tre:1,ris:.85,ombra3:1});
+Object.assign(GRADI[5],{tre:2,ris:1,ombra3:1});Object.assign(GRADI[6],{tre:3,ris:.95,ombra3:2});Object.assign(GRADI[7],{tre:3,ris:1,ombra3:2});
+for(const i of[2,3,4,5,6,7])GRADI[i].n*=.62;for(const q of GRADI)q.micro=q.micro||0;
+// quanto i gradini bassi riducono la risoluzione reale (mai sotto r); dal quinto in su è sempre quella vera
+[.33,.4,.42,.5,.7].forEach((v,i)=>GRADI[i].rid=v);GRADI[6].ris=1;
+Grafica.nomi=['2D essenziale','2D leggera','3D minima','3D leggera','3D medio-bassa','3D media','3D medio-alta','3D alta'];
 Grafica.massimo=()=>GRADI.length-1;
 // ---------- Il manichino con la televisione ----------
 class ModelloTV{

@@ -4,12 +4,13 @@
 const GRADI=[
  {r:.7, sc:.7, luce:0,post:0,rifl:0,n:.22,aria:0,folla:0,ombra:0,eco:0},
  {r:.75,sc:.7, luce:1,post:0,rifl:0,n:.32,aria:0,folla:0,ombra:0,eco:0},
+ {r:.7, sc:.7, luce:1,post:0,rifl:0,n:.26,aria:0,folla:0,ombra:0,eco:0},
  {r:.85,sc:.8, luce:1,post:0,rifl:0,n:.42,aria:1,folla:0,ombra:0,eco:1},
  {r:1,  sc:.9, luce:1,post:0,rifl:0,n:.58,aria:1,folla:1,ombra:1,eco:1},
  {r:1,  sc:1.15,luce:1,post:1,rifl:1,n:.8,aria:2,folla:1,ombra:1,eco:1},
  {r:1.25,sc:1.3,luce:1,post:1,rifl:1,n:.9,aria:2,folla:1,ombra:1,eco:1},
  {r:1.5,sc:1.5,luce:1,post:1,rifl:1,n:1,aria:2,folla:1,ombra:1,eco:1}];
-const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','minima','leggera','medio-bassa','media','medio-alta','alta'],mano:[1,2,4,6],
+const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','minima','leggera','medio-bassa','media','medio-alta','alta'],mano:[1,3,5,7,2],
  gpu(){if(this._g!==undefined)return this._g;let n='';try{const c=mk(1,1),g=c.getContext('webgl')||c.getContext('webgl2');if(!g)n='nessuna';else{const e=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');g.getExtension('WEBGL_lose_context')?.loseContext()}}catch{n='nessuna'}return this._g=n},
  // Stima di partenza dalla macchina: prudente, poi la misura corregge
  stima(n=this.gpu(),o={}){const cpu=o.cpu??navigator.hardwareConcurrency??4,mem=o.mem??navigator.deviceMemory??8,tocco=o.tocco??matchMedia('(pointer:coarse)').matches;let g;
@@ -21,16 +22,16 @@ const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','mini
   else if(/iris|radeon|vega|adreno.{0,6}6[4-9]\d/i.test(n))g=3;
   else if(/intel|uhd|hd graphics/i.test(n))g=2;
   else if(/mali|adreno|powervr/i.test(n))g=1;else g=tocco?2:3;
-  if(!/apple/i.test(n)){if(cpu<=2)g-=2;else if(cpu<=4)g--;if(mem<=4)g--}return clamp(g,1,6)},
- inizio(){if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto3',null),n=this.gpu();if(s&&s.n===n){this.tetto=Math.min(6,(s.t??6)+(Date.now()-(s.d||0)>864e5?1:0)); /* dopo un giorno riprova un gradino in più */this.limite=0;this.imposta(s.g)}else{this.tetto=6;this.limite=0;this.imposta(this.stima())}this.azzera(40)},
+  if(!/apple/i.test(n)){if(cpu<=2)g-=2;else if(cpu<=4)g--;if(mem<=4)g--}g=clamp(g,1,6);return g>1?g+1:g},
+ inizio(){if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??5);return}const s=store.get('gradoauto5',null),n=this.gpu();if(s&&s.n===n){this.tetto=Math.min(7,(s.t??7)+(Date.now()-(s.d||0)>864e5?1:0)); /* dopo un giorno riprova un gradino in più */this.limite=0;this.imposta(s.g)}else{this.tetto=7;this.limite=0;this.imposta(this.stima())}this.azzera(40)},
  imposta(l){this.liv=clamp(l|0,0,GRADI.length-1);const q=GRADI[this.liv];Object.assign(QUAL,q);LIT.on=q.luce;this.misuraTela()},
  // La tela ha gli stessi punti veri che occupa sul monitor, mai di più. Solo i gradini bassi (rid) la riducono, per risparmiare
  vera(){const w=Math.min(innerWidth,innerHeight*VW/VH)*(devicePixelRatio||1);return Math.max(320,Math.floor(w+.01))},
  misuraTela(){const v=this.vera(),q=GRADI[this.liv],w=q.rid?Math.min(v,Math.round(Math.max(VW*q.r,v*q.rid))):v,h=Math.round(w*VH/VW);QUAL.r=w/VW;for(const id of['cv','demo']){const c=$(id);if(c&&(c.width!==w||c.height!==h)){c.width=w;c.height=h}}this.mostra()},
  mostra(){const o=$('graf')?.options[0];if(o)o.textContent=this.scelta==='auto'?`Automatica (ora ${this.nomi[this.liv]})`:'Automatica';const i=$('grafinfo'),c=$('cv'),v=this.vera();if(i)i.textContent=`Il gioco disegna a ${c.width}×${c.height}: `+(c.width<v?`ridotta per andare più veloce (quella reale è ${v}×${Math.round(v*VH/VW)})`:document.fullscreenElement?'la risoluzione reale dello schermo':'i punti reali della finestra')},
- metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto3',null);this.inizio()},
+ metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto5',null);this.inizio()},
  azzera(salta=24){this.F=[];this.salta=salta;this.buoni=0},
- cambia(g){this.imposta(g);store.set('gradoauto3',{n:this.gpu(),g:this.liv,t:this.tetto,d:Date.now()})},
+ cambia(g){this.imposta(g);store.set('gradoauto5',{n:this.gpu(),g:this.liv,t:this.tetto,d:Date.now()})},
  // Misura vera: tempo tra un fotogramma e l'altro, a finestre di circa mezzo secondo. calmo = momento in cui si può anche salire
  misura(dt,calmo){if(this.scelta!=='auto'||document.hidden)return;if(!this.F)this.azzera();if(dt>=100){this.salta=Math.max(this.salta,4);if((this.lunghi=(this.lunghi||0)+1)>4){this.lunghi=0;if(this.liv){this.tetto=Math.min(this.tetto,this.liv-1);this.cambia(this.liv-3);this.azzera(6)}}return}if(this.salta>0){this.salta--;return}this.F.push(dt);const F=this.F;let tot=0;for(const q of F)tot+=q;if(F.length<36&&tot<900||F.length<10)return;
   const s=[...F].sort((a,b)=>a-b),med=s[s.length>>1],p80=s[s.length*.8|0],b=this.buoni;this.F=[];this.lunghi=0;const lim=this.limite||16.7;

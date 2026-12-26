@@ -10,6 +10,8 @@ def pad(x):return x+b'\0'*(-len(x)%4)
 open(O+n+'.bin','wb').write(b+pad(q.tobytes())+pad(nn.tobytes())+pad(uu.tobytes())+pad(F.astype('u4' if big else 'u2').tobytes()))
 R=lambda t,l:np.asarray(t.convert('RGB').resize((l,l),Image.LANCZOS),'f4')
 c=R(m.baseColorTexture,L);ao=R(m.occlusionTexture,L)[...,:1]/255 if m.occlusionTexture else 1;c=c*(.45+.55*ao)*(float(sys.argv[3]) if len(sys.argv)>3 else 1)
+if 'vivo' in sys.argv: # colori più pieni
+    l=(c*[.3,.59,.11]).sum(-1,keepdims=True);c=l+(c-l)*1.7
 if 'rosa' in sys.argv: # macchie rosa di TRELLIS: tornano legno scuro
     r_,g_,b_=c[...,0],c[...,1],c[...,2];k=np.clip((b_-g_*.80)/12,0,1)*np.clip((r_-g_*1.12)/16,0,1)*(r_>58);l=(r_*.3+g_*.6+b_*.1)*.62;c=c*(1-k[...,None])+np.stack([l*1.12,l*.80,l*.54],-1)*k[...,None]
 Image.fromarray(np.clip(c,0,255).astype('u1')).save(O+n+'.webp',quality=84,method=6);Image.fromarray(R(m.normalTexture,L).astype('u1')).save(O+n+'_n.webp',quality=82,method=6)

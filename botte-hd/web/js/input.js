@@ -20,7 +20,7 @@ const Input={
  // tasti a schermo nascosti quando si gioca con controller o tastiera, di nuovo visibili al primo tocco
  ext(on){if(on===this.extOn)return;this.extOn=on;document.body.classList.toggle('ext',on)},keys:new Set(),touch:0,pads:{},lastPad:{},hasTouch:false,maps:store.get('maps',{}),last:'kb1',
  init(){
-  addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=='Escape')return;if(!e.repeat)this.keys.add(e.code);if(UI.inGame&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
+  addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.key!=='Escape'){UI.campo(e);return}if(!e.repeat)this.keys.add(e.code);if(UI.inGame&&(e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Slash'||e.code==='Quote'))e.preventDefault();
    this.last=KB.kb2[e.code]?'kb2':'kb1';if(!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))this.ext(true);this.sawKb=true;if(!e.repeat||e.code.startsWith('Arrow'))UI.key(e)});
   addEventListener('keyup',e=>this.keys.delete(e.code));addEventListener('blur',()=>{this.keys.clear();this.touch=0});
   addEventListener('gamepadconnected',e=>{if(this.skip(e.gamepad)){UI.devs();return}this.scan();this.ext(true);UI.toast(`${this.padType(e.gamepad).n} collegato: comandi pronti`);UI.devs()});

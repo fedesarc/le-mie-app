@@ -37,12 +37,10 @@ def piazza():
 def tetti():
     f=F('tre-luoghi4.js')
     f.blocco("const par=(x,z,s,ry)=>","const par=(x,z,s,ry)=>A.ogg('parabola',x,-2,z,190*s,ry)")
-    f.r("  // cisterna su tralicci\n","  for(const[x,h,r]of[[120,108,.25],[1360,120,-.3]])A.ogg('clima',x,-2,-288,h,r);\n  // cisterna su tralicci\n")
     f.w()
 def metro():
     f=F('tre-luoghi5.js')
     f.blocco("const pn=x=>{const P=A.posto(x,0,-205)","const pn=x=>A.ogg('sedili',x,-1,-205,100,0)")
-    f.blocco("{const P=A.posto(x,0,-212);P.box(104,214,66","{A.ogg('distributore',x,-1,-212,222,x<900?.12:-.12);A.lume(x,150,-150,'#ffffff',90,.22,0)}")
     f.w()
 def ring():
     f=F('tre-luoghi5.js')

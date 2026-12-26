@@ -63,7 +63,7 @@ const Avvio={forte:0,
  async parti(){const box=$('carico'),bar=$('caricob'),tx=$('caricot'),via=()=>{box?.classList.add('via');setTimeout(()=>box?.remove(),500)};
   if(/^#telefono-/.test(location.hash)||navigator.presentation?.receiver||!TRE.attivo()){via();return}
   const fia=()=>new Promise(r=>setTimeout(r,0)),dire=(s,k)=>{tx.textContent=s;bar.style.transform=`scaleX(${k})`};const T0=performance.now();
-  try{const mem=navigator.deviceMemory??8,tocco=matchMedia('(pointer:coarse)').matches;this.forte=!tocco&&mem>=8&&Grafica.liv>=4?1:0;
+  try{const mem=navigator.deviceMemory??8,tocco=matchMedia('(pointer:coarse)').matches;this.forte=!tocco&&mem>=8&&Grafica.liv>=5?1:0;
    await Promise.race([Lingua.pronta,new Promise(r=>setTimeout(r,3000))]);dire('Apro il giornale',.02);await fia();Foto3.carica();if(Grafica.liv>1)Gente.carica();await Promise.race([Promise.all([...Foto3.att||[],Gente.pronta]),new Promise(r=>setTimeout(r,6000))]);
    dire('Preparo gli attrezzi',.07);await fia();const K=Object.keys(OGG3);for(let i=0;i<K.length;i++){Cose3.pezzi(K[i]);if(i%8===7)await fia()}
     // lottatori: tutti su computer potente, altrimenti solo quelli del menu
@@ -79,14 +79,14 @@ const Avvio={forte:0,
 Object.assign(Grafica,{
  quiete(ms){this.finoA=Math.max(this.finoA||0,performance.now()+ms);this.F=[];this.salta=6;this.male=0;this.lunghi=0},
  // taratura all'avvio: tempo misurato di un fotogramma affollato (a 60 al secondo ne servono meno di 16,7 ms)
- async tara(mis,fia){const cima=this.massimo();this.prove={};let l=Math.max(2,this.liv),ms=0;const M={};const m=async g=>{this.imposta(g);await fia();mis();return M[g]=mis()};ms=await m(l);while(ms>12.5&&l>2){l-=ms>25?2:1;l=Math.max(2,l);ms=await m(l)}while(l<cima&&ms<(l>5?5:7.5)&&M[l+1]===undefined){const p=await m(l+1);if(p>(l>5?9.5:11.5)){this.prove[l+1]={n:4,q:performance.now()+6e5};break}l++;ms=p}if(ms>30){this.cambia(1);return}this.misure=M;this.cambia(l)},
+ async tara(mis,fia){const cima=this.massimo();this.prove={};let l=Math.max(2,this.liv),ms=0;const M={};const m=async g=>{this.imposta(g);await fia();mis();return M[g]=mis()};ms=await m(l);while(ms>12.5&&l>2){l-=ms>25?2:1;l=Math.max(2,l);ms=await m(l)}while(l<cima&&ms<(l>6?5:7.5)&&M[l+1]===undefined){const p=await m(l+1);if(p>(l>6?9.5:11.5)){this.prove[l+1]={n:4,q:performance.now()+6e5};break}l++;ms=p}if(ms>30){this.cambia(1);return}this.misure=M;this.cambia(l)},
  // un livello risultato pesante si riprova dopo un'attesa che raddoppia: 1, 2, 4... minuti
  puoSalire(){const p=this.prove?.[this.liv+1];return this.liv<this.massimo()&&(!p||performance.now()>p.q)},
  boccia(l){const p=(this.prove=this.prove||{})[l]||{n:0};p.n++;p.q=performance.now()+Math.min(30,2**(p.n-1))*6e4;this.prove[l]=p},
  azzera(salta=24){this.F=[];this.salta=salta},
- inizio(){this.prove={};if(+this.scelta>3)this.scelta='3';if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??4);return}const s=store.get('gradoauto4',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?Math.min(s.g,this.massimo()):this.stima());this.buoni=0;this.quiete(1500)},
- metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto4',null);this.inizio()},
- cambia(g){this.imposta(g);store.set('gradoauto4',{n:this.gpu(),g:this.liv});this.buoni=0;this.quiete(1200)},
+ inizio(){this.prove={};if(+this.scelta>4)this.scelta='3';if(this.scelta!=='auto'){this.imposta(this.mano[+this.scelta]??5);return}const s=store.get('gradoauto6',null),n=this.gpu();this.limite=0;this.imposta(s&&s.n===n?Math.min(s.g,this.massimo()):this.stima());this.buoni=0;this.quiete(1500)},
+ metti(v){this.scelta=v;store.set('grafica',v);if(v==='auto')store.set('gradoauto6',null);this.inizio()},
+ cambia(g){this.imposta(g);store.set('gradoauto6',{n:this.gpu(),g:this.liv});this.buoni=0;this.quiete(1200)},
  misura(dt,calmo){if(this.scelta!=='auto'||document.hidden)return;const now=performance.now();if(now<(this.finoA||0)){this.F=[];return}if(!this.F)this.azzera();
   // un fotogramma lunghissimo è un caricamento o un altro programma: si scarta. Solo una lunga serie vuol dire macchina lenta
   if(dt>=100){this.salta=4;if((this.lunghi=(this.lunghi||0)+1)>14&&this.liv){this.lunghi=0;this.boccia(this.liv);this.cambia(Math.max(this.liv-2,0))}return}this.lunghi=0;if(this.salta>0){this.salta--;return}
@@ -97,4 +97,4 @@ Object.assign(Grafica,{
   if(giu){this.buoni=0;if(++this.male>=(giu>1?3:5)&&this.liv>0){this.male=0;if(!this.prima)this.prima={med,g:this.liv};this.boccia(this.liv);this.cambia(this.liv-giu)}return}
   this.male=Math.max(0,this.male-1);if(med<lim*1.1)this.prima=null;this.buoni=(this.buoni||0)+1;if(this.buoni>=14&&calmo&&this.puoSalire()&&p80<lim*1.15)this.cambia(this.liv+1)}});
 Grafica.inizio();addEventListener('focus',()=>Grafica.quiete(1500));{let t=0;const ri=()=>{Grafica.quiete(1200);clearTimeout(t);t=setTimeout(()=>Grafica.misuraTela(),180)};addEventListener('resize',ri);document.addEventListener('fullscreenchange',ri);const zo=()=>{matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener?.('change',()=>{ri();zo()},{once:true})};zo()}document.addEventListener('visibilitychange',()=>Grafica.quiete(2000));
-Q3.res=Grafica.liv<4?3.1:2.5;Q3.testa=Grafica.liv<4?1.6:1.35;
+Q3.res=Grafica.liv<5?3.1:2.5;Q3.testa=Grafica.liv<5?1.6:1.35;
