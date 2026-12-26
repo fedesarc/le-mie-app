@@ -1,0 +1,19 @@
+{
+  "name": "SimDash",
+  "short_name": "SimDash",
+  "description": "Cruscotto e pulsantiera per simulatori di guida",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
+  "icons": [
+    {
+      "src": "icon-mac.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

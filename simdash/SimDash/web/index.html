@@ -10,6 +10,18 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// Mac (Safari "Aggiungi al Dock"): icona nello stile del Mac, con margine e angoli arrotondati.
+// Su iPad/iPhone resta quella di sempre (anche l'iPad si presenta come "Mac", ma ha il tocco).
+// Il nome del file è spezzato apposta: così il server non mette l'icona (pesante) dentro la pagina.
+(function(){ try{
+  if(!/Mac/.test(navigator.platform||navigator.userAgent) || navigator.maxTouchPoints>0) return;
+  var m=document.querySelector('link[rel="manifest"]'); if(m) m.href="manifest-mac.webmanifest";
+  fetch("icon-mac"+".png").then(function(r){ return r.blob(); }).then(function(b){ var fr=new FileReader();
+    fr.onload=function(){ ['apple-touch-icon','icon'].forEach(function(rel){ var l=document.querySelector('link[rel="'+rel+'"]'); if(l){ l.href=fr.result; l.removeAttribute("sizes"); l.removeAttribute("type"); } }); };
+    fr.readAsDataURL(b); }).catch(function(){});
+}catch(e){} })();
+</script>
 <meta name="theme-color" content="#07080a">
 <title>SimDash</title>
 <style>

@@ -518,7 +518,7 @@ def inline_icons(data):
     """Mette le icone dentro la pagina e nel manifest: con https e il certificato del PC
     l'iPhone non riesce a scaricarle a parte per la schermata Home e userebbe
     una miniatura della pagina al posto dell'icona di SimDash."""
-    for f in ("icon.png", "icon-192.png", "icon-512.png"):
+    for f in ("icon.png", "icon-192.png", "icon-512.png", "icon-mac.png"):
         for q in (b'"', b"'"):
             data = data.replace(q + f.encode() + q, q + _data_url(f).encode() + q)
     return data
@@ -629,7 +629,7 @@ class Handler(BaseHTTPRequestHandler):
         with open(full, "rb") as fh:
             data = fh.read()
         name = os.path.basename(full)
-        if name in ("index.html", "collega.html", "manifest.webmanifest"):
+        if name in ("index.html", "collega.html", "manifest.webmanifest", "manifest-mac.webmanifest"):
             data = inline_icons(data)
         rng = self.headers.get("Range")
         if rng and rng.startswith("bytes="):
