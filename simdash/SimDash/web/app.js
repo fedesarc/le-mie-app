@@ -1289,8 +1289,21 @@ document.addEventListener("gesturestart",e=>e.preventDefault());
 window.addEventListener("resize",()=>{ if(CFG) render(); if(view==="tele") resizeCanvases(); });
 
 // ===================== dati in arrivo =====================
+// quando il gioco va nel menu (o in pausa) smette per un attimo di mandare i dati: tengo il veicolo di prima,
+// così il cruscotto e i tasti non cambiano. Si lascia andare se arriva un altro veicolo o se il gioco resta chiuso.
+let LASTCAR=null, goneSince=0;
+const CAR_KEYS=["gameId","game","car","carKey","carClass","autoProfile","autoWhy","autoClass","has","carScreen","maxRpm"];
+function holdCar(st){
+  if(st.connected && st.carKey){ LASTCAR={}; for(const k of CAR_KEYS) LASTCAR[k]=st[k]; goneSince=0; return st; }
+  if(!LASTCAR) return st;
+  if(st.gameId && st.gameId!==LASTCAR.gameId){ LASTCAR=null; return st; }       // un altro gioco
+  if(!st.gameId){ if(!goneSince) goneSince=Date.now(); if(Date.now()-goneSince>45000){ LASTCAR=null; return st; } }
+  else goneSince=0;
+  const h={...st}; for(const k of CAR_KEYS) if(LASTCAR[k]!==undefined) h[k]=LASTCAR[k];
+  h.connected=true; h.held=true; return h;
+}
 function onState(st){
-  S=st;
+  S=holdCar(st);
   if(cfgVer===null) cfgVer=S.cfgVer;
   if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
   { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
@@ -1298,10 +1311,11 @@ function onState(st){
   if(S.appLabel && $("ver") && $("ver").textContent!==S.appLabel){ $("ver").textContent=S.appLabel; }
   if(S.appLabel && $("verinfo")) $("verinfo").textContent="SimDash "+S.appLabel+" · aggiornamenti: "+(S.updState||"—")+" · cartella sul PC: "+(S.appDir||"");
   if(S.appVer!==undefined){ if(window._appVer===undefined) window._appVer=S.appVer; else if(S.appVer!==window._appVer && !editing) location.reload(); }
-  if(S.connected) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
+  if(S.connected && !S.held) TRACE.push({t:Date.now()/1000,a:S.throttle||0,b:S.brake||0,s:S.speed||0});
   while(TRACE.length && Date.now()/1000-TRACE[0].t>TRACE_SEC) TRACE.shift();
-  $("dot").classList.toggle("on",!!S.connected);
-  $("carname").innerHTML=S.connected?`<b>${escapeHtml(S.game)}</b> · ${escapeHtml(S.car||"")}`:escapeHtml(S.hint||"In attesa di un gioco…");
+  $("dot").classList.toggle("on",!!S.connected && !S.held);
+  $("carname").innerHTML=S.held ? `<b>${escapeHtml(S.game||"")}</b> · ${escapeHtml(S.car||"")} <span style="opacity:.6">· menu / pausa</span>`
+    : S.connected?`<b>${escapeHtml(S.game)}</b> · ${escapeHtml(S.car||"")}`:escapeHtml(S.hint||"In attesa di un gioco…");
   $("rec").classList.toggle("on",!!S.logging); $("rec").textContent=S.logging?"■ STOP":"● REC";
   if(CFG && !editing) refreshScreen(false);
 }
