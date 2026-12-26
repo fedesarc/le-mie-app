@@ -6,11 +6,21 @@ const CP=CanvasRenderingContext2D.prototype;
 let MATF=null,PELLE='',PELLEM=1,_nid=0; // materiale forzato, colore della pelle di chi si sta disegnando, ultimo pezzo
 const METALLI=new Set(['#f0b92c','#ffcf1f','#9aa3ad','#9aa3b5','#c9a24a','#d8d8d8','#cfd8e6']);
 const esa=c=>typeof c==='string'&&c.length===7&&c[0]==='#';
-function materia(col){return MATF??(col===PELLE&&PELLE?PELLEM:METALLI.has(col)?MAT.metallo:MAT.stoffa)}
+// La pelle resta pelle anche negli arti dietro, che sono un po' più scuri
+let _pk='',_pa='',_pb='';function ePelle(col){if(!PELLE)return false;if(_pk!==PELLE){_pk=PELLE;_pa=shade(PELLE,-.2);_pb=shade(PELLE,-.22)}return col===PELLE||col===_pa||col===_pb}
+function materia(col){return MATF??(ePelle(col)?PELLEM:METALLI.has(col)?MAT.metallo:MAT.stoffa)}
 function pezzo(){return _nid=(_nid+1)%4096}
-function tinta(m){return`rgb(${(_nid*67)%247+8},${m*32+16},96)`}
+// Trama della stoffa, nei bit liberi del materiale: 0 tela, 1 jeans, 2 maglia, 3 fascia piatta (senza rigonfiamento)
+let PIATTO=0,TRAMA=new Map(),LUCIDI=new Set();const _senza=[TRAMA,LUCIDI],_stoffe=new WeakMap();
+function tinta(m,s=0){return`rgb(${(_nid*67)%247+8},${m*32+4+8*s},96)`}
+function tintaDi(col){let m=materia(col);if(m===0&&LUCIDI.has(col))m=MAT.cuoio;return tinta(m,PIATTO?3:m===0?TRAMA.get(col)||0:0)}
+// Prima di disegnare un lottatore: di che stoffa sono i suoi colori
+function stoffe(c){if(!c){[TRAMA,LUCIDI]=_senza;return}const O=c.out,s0=_stoffe.get(O);if(s0){[TRAMA,LUCIDI]=s0;return}TRAMA=new Map();LUCIDI=new Set();_stoffe.set(O,[TRAMA,LUCIDI]);const T=O.t,m=(k,s)=>{if(esa(k))for(const d of[0,-.2,-.22,-.12,.12,-.1,.1,-.14,.14,-.16])TRAMA.set(d?shade(k,d):k,s)};
+ if(esa(O.pants)&&!['suit','tailleur','dress','cardigan','boxer','gi','armatura'].includes(T)){const[r,v,b]=hex2rgb(O.pants);if(b>r+8&&b>=v)m(O.pants,1)}
+ if(['sweater','cardigan','hoodie','poncho'].includes(T))m(O.c1,2);if(T==='salopette')m(O.c2,1);
+ if(T==='jacket')for(const d of[0,-.2,-.22,-.12,.12,-.14,.14])LUCIDI.add(d?shade(O.c1,d):O.c1)}
 // Riempie il tracciato corrente come pezzo solido
-function solido(g,col,stesso){if(g._n){if(!stesso)pezzo();const a=g.globalAlpha;g.globalAlpha=1;g.fillStyle=tinta(materia(col));CP.fill.call(g);g.globalAlpha=a}else{g.fillStyle=col;CP.fill.call(g)}}
+function solido(g,col,stesso){if(g._n){if(!stesso)pezzo();const a=g.globalAlpha;g.globalAlpha=1;g.fillStyle=tintaDi(col);CP.fill.call(g);g.globalAlpha=a}else{g.fillStyle=col;CP.fill.call(g)}}
 function solco(g,w,k=.72){const v=Math.round(255*k);const o=g.globalCompositeOperation,s=g.strokeStyle,l=g.lineWidth,a=g.globalAlpha;g.globalAlpha=1;g.globalCompositeOperation='multiply';g.strokeStyle=`rgb(255,255,${v})`;g.lineWidth=w;CP.stroke.call(g);g.globalCompositeOperation=o;g.strokeStyle=s;g.lineWidth=l;g.globalAlpha=a}
 // Contesto a colori con contorni sottili / contesto della mappa
 function fine(g){if(g._c)return g;g._c=1;
@@ -22,7 +32,7 @@ function mappa(g,sfondo){if(g._n)return g;g._n=1;g._bg=!!sfondo;const no=()=>{};
  g.fillRect=function(...q){if(this._bg)raso(this,CP.fillRect,...q)};
  g.fillText=function(...q){if(this._bg)raso(this,CP.fillText,...q)};g.strokeText=no;g.drawImage=no;
  g.strokeRect=function(...q){this.beginPath();this.rect(...q);solco(this,2,.6)};
- g.stroke=function(){const s=this.strokeStyle,w=this.lineWidth;if(MATF===MAT.capelli&&w>=5&&w<=6)return;if(s===INK){if(w<7.5)solco(this,Math.max(1.2,w*.55),.62);return}if(w>=5.5&&esa(s)&&this.globalAlpha>.5){pezzo();this.strokeStyle=tinta(materia(s));CP.stroke.call(this);this.strokeStyle=s}else if(this.globalAlpha>.3)solco(this,Math.max(1.2,w*.8),.78)};return g}
+ g.stroke=function(){const s=this.strokeStyle,w=this.lineWidth;if(MATF===MAT.capelli&&w>=5&&w<=6)return;if(s===INK){if(w<7.5)solco(this,Math.max(1.2,w*.55),.62);return}if(w>=5.5&&esa(s)&&this.globalAlpha>.5){pezzo();{const p=PIATTO;if(MATF==null)PIATTO=1;this.strokeStyle=tintaDi(s);PIATTO=p}CP.stroke.call(this);this.strokeStyle=s}else if(this.globalAlpha>.3)solco(this,Math.max(1.2,w*.8),.78)};return g}
 // --- primitive riscritte: stesso nome e stessi argomenti di prima, senza contorno a fumetto ---
 ink=function(g,col,w=OL){const pelo=col&&MATF===MAT.capelli&&w>=OL&&esa(col);if(g._n){if(col)solido(g,col);solco(g,1.4,.7);if(pelo)ciocche(g,col);return}if(col){g.fillStyle=col;CP.fill.call(g)}
  g.strokeStyle=esa(col)?shade(col,-.55):'rgba(24,14,12,.5)';g.lineWidth=col?Math.min(w,1.1):Math.min(w*.3,1.2);g.lineJoin=g.lineCap='round';CP.stroke.call(g);g.strokeStyle=INK;if(pelo)ciocche(g,col)};
@@ -44,29 +54,28 @@ const FS1=`precision highp float;varying vec2 v;uniform sampler2D N;uniform vec2
 void main(){vec4 q=texture2D(N,v);if(q.a<.5){gl_FragColor=vec4(.5,.5,0.,1.);return;}
  vec2 n=vec2(0.);float occ=0.,wt=0.;
  for(int j=0;j<5;j++){float r=j==0?1.8:j==1?4.5:j==2?9.:j==3?16.:27.;if(bg>.5)r*=.62;float w=j==0?.55:j==1?1.1:j==2?1.25:j==3?1.:.62;
-  for(int i=0;i<12;i++){float a=(float(i)+float(j)*.37)*.5236;vec2 d=vec2(cos(a),sin(a));vec4 s=texture2D(N,v+d*r*sc*px);
+  for(int i=0;i<9;i++){float a=(float(i)+float(j)*.37)*.69813;vec2 d=vec2(cos(a),sin(a));vec4 s=texture2D(N,v+d*r*sc*px);
    float df=s.a<.5?1.:step(.022,abs(s.r-q.r)+abs(s.g-q.g));n+=d*df*w;if(j<3&&s.a>.5)occ+=df;wt+=w;}}
- n/=wt*.36;float l=length(n);if(l>.98)n*=.98/l;gl_FragColor=vec4(n*.5+.5,occ/36.,1.);}`;
-const FS2=`precision highp float;varying vec2 v;uniform sampler2D C,N,M;uniform vec2 px;uniform float sc,bg,fl,seed;uniform vec3 kd,kc,ac,gc,rc,flc;uniform vec3 lp[4];uniform vec4 lc[4];
-float hs(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+ n/=wt*.36;float l=length(n);if(l>.98)n*=.98/l;gl_FragColor=vec4(n*.5+.5,occ/27.,1.);}`;
+const FS2=`precision highp float;varying vec2 v;uniform sampler2D C,N,M,T,K;uniform vec2 px;uniform float sc,bg,fl,seed,tk;uniform vec2 ts;uniform vec3 kd,kc,ac,gc,rc,flc;uniform vec3 lp[4];uniform vec4 lc[4];
+float vn(vec2 p){return texture2D(K,p/64.).a;}
 void main(){vec4 c=texture2D(C,v);if(c.a<.01){gl_FragColor=vec4(0.);return;}vec3 a=c.rgb/c.a;vec2 vv=v;vec4 q=texture2D(N,v);if(q.a<.5&&bg<.5){for(int i=0;i<8;i++){float an=float(i)*.7854;vec2 t=v+vec2(cos(an),sin(an))*2.*px;vec4 z=texture2D(N,t);if(z.a>.5&&q.a<.5){q=z;vv=t;}}}
  vec2 u=v/px/sc; // unita' di disegno
  vec3 s=vec3(0.);float w=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(float(x),float(y))*2.4*sc*px;vec4 z=texture2D(N,vv+o);float k=abs(z.r-q.r)+abs(z.g-q.g)<.022&&z.a>.5?1.:.03;s+=texture2D(M,vv+o).rgb*k;w+=k;}s/=w;
  float m=floor(q.g*7.97);if(q.a<.5)m=0.;
  vec2 e=vec2(1.6*sc*px.x,0.),e2=vec2(0.,1.6*sc*px.y);vec4 b1=texture2D(N,v-e),b2=texture2D(N,v+e),b3=texture2D(N,v-e2),b4=texture2D(N,v+e2);
  vec2 b=vec2((b1.b-b2.b)*step(.9,min(b1.a,b2.a)),(b3.b-b4.b)*step(.9,min(b3.a,b4.a)));b=clamp(b,-.22,.22);
- vec2 n2=s.xy*2.-1.;
+ vec2 n2=s.xy*2.-1.;float sub=floor(fract(q.g*7.97)*4.);if(q.a<.5)sub=0.;if(bg<.5&&sub>2.5)n2*=.22;vec3 te=bg>.5?texture2D(T,u/ts).rgb:texture2D(K,u/64.).rgb;
  if(bg>.5&&q.r<.02&&q.g>.9){gl_FragColor=c;return;}
  float rough=vn(u*.9+seed)-.5,big=vn(u*.045+seed)-.5;vec2 mb=vec2(0.);float spc=.06,sh=10.;
- if(bg>.5){float mac=vn(u*.012+seed*3.)*.6+vn(u*.11+5.)*.4-.5;a*=1.+mac*.42+rough*.16+(vn(u*vec2(.02,.5))-.5)*.14;a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),.16);mb=vec2(vn(u*.35),vn(u*.35+9.))-.5;mb*=.16;spc=m==4.?.7:.08;sh=m==4.?28.:12.;}
- else if(m==0.){float we=sin(u.x*4.3+u.y*1.7)*sin(u.y*4.3-u.x*1.7);a*=1.+we*.02*clamp(1.6/sc,0.,1.)+big*.06+rough*.03;mb=vec2(vn(u*.09+3.),vn(u*.09+17.))-.5;mb*=.24;spc=.05;sh=8.;}
+ if(bg>.5){float mac=vn(u*.012+seed*3.)*.6+vn(u*.11+5.)*.4-.5;float vg=step(a.r*1.06,a.g)*step(a.b*1.1,a.g);float ph=tk*(1.-vg*.75);float mx=max(a.r,max(a.g,a.b));ph*=1.-.7*step(a.g*1.35,a.b)*step(.5*mx,mx-min(a.r,min(a.g,a.b)));a*=1.+mac*mix(.42,.20,ph)+rough*mix(.16,.05,ph);a*=mix(vec3(1.),te*2.,ph);a=mix(a,vec3(dot(a,vec3(.3,.59,.11))),.12);mb=vec2(vn(u*.35),vn(u*.35+9.))-.5;mb*=.16;spc=m==4.?.7:.08;sh=m==4.?28.:12.;}
+ else if(m==0.){float we=(sub<.5?te.r:sub<1.5?te.g:sub<2.5?te.b:te.r)-.5;a*=1.+we*(sub>.5&&sub<2.5?.42:.13)+big*.07;mb=vec2(vn(u*.09+3.),vn(u*.09+17.))-.5;mb*=.24;spc=.05;sh=8.;}
  else if(m==1.){a*=1.+big*.07+rough*.05;a+=vec3(.03,-.008,-.012)*big*2.;mb=(vec2(vn(u*1.3),vn(u*1.3+7.))-.5)*.10;spc=.26;sh=16.;}
  else if(m==2.){a*=1.+rough*.12;spc=.34;sh=14.;}
  else if(m==3.){a*=1.+big*.12+rough*.10;mb=(vec2(vn(u*.7),vn(u*.7+5.))-.5)*.16;spc=.42;sh=22.;}
  else if(m==4.){a*=1.+rough*.06;spc=1.1;sh=34.;}
  else if(m==5.){spc=1.2;sh=60.;}
- else if(m==6.){float st=vn(vec2(u.x*.9+u.y*.35,u.y*.16));float s2=vn(vec2(u.x*1.9-u.y*.5,u.y*.3+4.));a*=.74+st*.34+s2*.24;mb=(vec2(st,s2)-.5)*.9;spc=.10;}
+ else if(m==6.){float st=vn(vec2(u.x*.9+u.y*.35,u.y*.16));float s2=vn(vec2(u.x*1.9-u.y*.5,u.y*.3+4.));a*=.82+st*.24+s2*.16;mb=(vec2(st,s2)-.5)*.7;spc=.08;}
  vec3 n=normalize(vec3(n2*1.18+b*3.4+mb,.72-.18*dot(n2,n2)));
  float nl=dot(n,normalize(kd));vec3 df;
  if(m==1.&&bg<.5)df=clamp((vec3(nl)+vec3(.42,.24,.18))/vec3(1.42,1.24,1.18),0.,1.);else df=vec3(clamp((nl+.14)/1.14,0.,1.));
@@ -93,8 +102,18 @@ const Rilievo={ok:null,
  rendi(C,N,sc,o={}){const gl=this.gl,W=C.width,H=C.height,L={...LUCE_BASE,...o.luce},d=o.dir||1;if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}
   const w2=Math.ceil(W/2),h2=Math.ceil(H/2);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.N);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,N);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.M);if(this.mw!==w2||this.mh!==h2){this.mw=w2;this.mh=h2;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w2,h2,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,this.F);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.M,0)}
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,null);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,this.F);gl.viewport(0,0,w2,h2);let p=this.a;gl.useProgram(p.p);gl.uniform1i(p.u('N'),1);gl.uniform2f(p.u('px'),1/W,1/H);gl.uniform1f(p.u('sc'),sc);gl.uniform1f(p.u('bg'),o.bg?1:0);gl.drawArrays(gl.TRIANGLES,0,3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.M);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.C);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,C);p=this.b;gl.useProgram(p.p);gl.uniform1i(p.u('C'),0);gl.uniform1i(p.u('N'),1);gl.uniform1i(p.u('M'),2);gl.uniform2f(p.u('px'),1/W,1/H);gl.uniform1f(p.u('sc'),sc);gl.uniform1f(p.u('bg'),o.bg?1:0);gl.uniform1f(p.u('fl'),o.fl||0);gl.uniform1f(p.u('seed'),o.seed||0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.M);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.C);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,C);p=this.b;gl.useProgram(p.p);gl.uniform1i(p.u('C'),0);gl.uniform1i(p.u('N'),1);gl.uniform1i(p.u('M'),2);gl.activeTexture(gl.TEXTURE3);const ft=o.bg&&o.foto?.img;gl.bindTexture(gl.TEXTURE_2D,this.tess());gl.uniform1i(p.u('K'),3);if(ft){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.foto(ft))}gl.uniform1i(p.u('T'),ft?4:3);gl.uniform1f(p.u('tk'),ft?o.foto.k:0);gl.uniform2f(p.u('ts'),...(ft?[o.foto.s,o.foto.s]:[64,64]));gl.uniform2f(p.u('px'),1/W,1/H);gl.uniform1f(p.u('sc'),sc);gl.uniform1f(p.u('bg'),o.bg?1:0);gl.uniform1f(p.u('fl'),o.fl||0);gl.uniform1f(p.u('seed'),o.seed||0);
   gl.uniform3f(p.u('kd'),L.kd[0]*d,L.kd[1],L.kd[2]);for(const k of['kc','ac','gc','rc'])gl.uniform3fv(p.u(k),L[k]);gl.uniform3fv(p.u('flc'),o.flc||[1,1,1]);const P=new Float32Array(12),Q=new Float32Array(16);(o.punti||[]).slice(0,4).forEach((l,i)=>{P.set([l.x,H/sc-l.y,l.z||60],i*3);Q.set([...l.c,l.a],i*4)});gl.uniform3fv(p.u('lp[0]'),P);gl.uniform4fv(p.u('lc[0]'),Q);gl.drawArrays(gl.TRIANGLES,0,3);return this.cv},
+ // Trame dei tessuti, calcolate qui una volta sola: rosso tela, verde jeans, blu maglia. Trasparenza: rumore morbido. Si ripetono senza giunture
+ tess(){const gl=this.gl;if(this._t&&this._tg===gl&&gl.isTexture(this._t))return this._t;const n=256,D=new Uint8Array(n*n*4),r=rng(91),R=new Float32Array(n*n).map(()=>r()),S=(x,y)=>R[(y&255)*n+(x&255)],fr=v=>v-Math.floor(v);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,z=S(x,y)*.5+S(x+1,y)*.25+S(x,y+1)*.25-.5;
+   const a=x/16,b=y/16,ov=(Math.floor(a)+Math.floor(b))&1,fa=Math.abs(fr(a)-.5)*2,fb=Math.abs(fr(b)-.5)*2;D[i]=clamp(128+(ov?1-fa*fa*1.5:1-fb*fb*1.5)*62-30+z*34,0,255);
+   const t=fr((x+y*1)/16),k=S(x>>2,y>>4)-.5;D[i+1]=clamp(128+(Math.sin(t*TAU)*46)+k*46+z*40,0,255);
+   const c=fr(x/32)*2-1,w=Math.abs(c),h=fr(y/21.3333-w*.62),v=Math.sin(h*Math.PI)*(1-Math.pow(Math.abs(w*2-1),2.4));D[i+2]=clamp(70+v*118+z*26,0,255);{const X=x>>2,Y=y>>2,q=t=>t*t*(3-2*t),a=q((x&3)/4),b=q((y&3)/4),V=(p,q)=>R[((q&63)*n)+(p&63)+n*70];D[i+3]=255*lerp(lerp(V(X,Y),V(X+1,Y),a),lerp(V(X,Y+1),V(X+1,Y+1),a),b)}}
+  const t=this._t=gl.createTexture();this._tg=gl;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,n,0,gl.RGBA,gl.UNSIGNED_BYTE,D);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);this.ripeti(t);return t},
+ ripeti(t){const gl=this.gl;gl.generateMipmap(gl.TEXTURE_2D);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_NEAREST],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]])gl.texParameteri(gl.TEXTURE_2D,k,v)},
+ // Superficie fotografica di un'arena: una sola alla volta, serve solo mentre si prepara la scena
+ foto(im){const gl=this.gl;if(this._f?.im===im&&this._f.gl===gl)return this._f.t;if(this._f?.gl===gl)gl.deleteTexture(this._f.t);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);this.ripeti(t);this._f={im,gl,t};return t},
  // Disegna qualunque cosa con la luce: f(g) riceve un contesto già centrato
  tele:{},due(W,H,bg){const k=W+'x'+H+(bg?'b':'');let t=this.tele[k];if(!t){const q=bg?Object.keys(this.tele).filter(z=>z.endsWith('b')):Object.keys(this.tele).filter(z=>!z.endsWith('b')&&!this.tele[z].fisso);if(q.length>3)delete this.tele[q[0]];const c=mk(W,H),n=mk(W,H);t=this.tele[k]={c,n,gc:fine(c.getContext('2d')),gn:mappa(n.getContext('2d'),bg)}}return t},
  figura(W,H,sc,ox,oy,f,o={}){const w=Math.round(W*sc),h=Math.round(H*sc),t=this.due(w,h,o.bg);for(const g of[t.gc,t.gn]){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.save();g.scale(sc,sc);g.translate(ox,oy);_nid=0;try{f(g)}finally{g.restore();MATF=null}}return this.rendi(t.c,t.n,sc,o)}};
@@ -106,6 +125,6 @@ Object.assign(LIT,{w:840,h:720,x:420,y:600});
 // Ritratti: stessi argomenti di prima
 portrait=function(cv,c,mode='bust',ex='n',time=0,luce){const g=cv.getContext('2d'),w=cv.width,h=cv.height;g.clearRect(0,0,w,h);
  const f=q=>{if(mode==='full'){const s=h/(({toque:402,tophat:404,party:398,viking:384}[c.hat?.s]||({quiff:386,bun:380,spiky:384,afro:384,mohawk:392}[c.hair?.s]||368))+8)/(c.size||1);q.translate(w*.44,h*.975);q.scale(s,s);drawFighter(q,c,idlePose({c,i:0},time),{ex,time})}
-  else{const tall=c.hat?.s==='toque'||c.hair?.s==='bun'||c.hair?.s==='afro',s=h/(tall?212:182);q.translate(w*.47,h*(tall?.63:.56));q.scale(s,s);busto(q,c);drawHead(q,c,ex)}};
+  else{const tall=c.hat?.s==='toque'||c.hair?.s==='bun'||c.hair?.s==='afro',s=h/(tall?212:182);q.translate(w*.47,h*(tall?.63:.56));q.scale(s,s);stoffe(c);busto(q,c);stoffe();drawHead(q,c,ex)}};
  if(Rilievo.pronto()){const m=Rilievo.gl.drawingBufferWidth;const out=Rilievo.figura(w,h,1,0,0,q=>f(q),{luce});g.drawImage(out,0,0)}else{fine(g);g.save();f(g);g.restore()}
  if(c.photo){const i=photoImg(c);if(!i.complete)i.addEventListener('load',()=>portrait(cv,c,mode,ex,time,luce),{once:true})}};

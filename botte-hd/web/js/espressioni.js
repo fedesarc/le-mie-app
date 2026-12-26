@@ -30,7 +30,7 @@ let SPECIE='';
 const INDOLE=[{},{bA:.75,mS:.32,mA:.8,eU:.85,eL:.25},{bI:-.65,bC:.65,eU:.82,eL:.38,mS:-.35},{bI:.12,bO:.3,bC:0,mS:.42,eU:.98},{bO:.35,bI:-.35,eU:.68,mS:-.1,gy:.15},{bI:-.45,bC:.5,eU:.72,eL:.6,mA:-.5,mS:.1}];
 const indole=c=>{let h=7;for(const q of String(c.id||c.name))h=(h*33+q.charCodeAt(0))>>>0;return h%INDOLE.length};
 let VIVA=null,MASC=M0_; // volto animato dal gioco; volto in disegno
-function muscoli(c,ex){const e=ESPR[ex]||ESPR.n;return{...M0_,...ESPR.n&&ex==='n'?ESPR.n:{},...e,...(ex==='n'||ex==='b'?INDOLE[indole(c)]:{}),...(ex==='b'?{eU:0}:{})}}
+function muscoli(c,ex){const e=ESPR[ex]||ESPR.n;return{...M0_,...ESPR.n&&ex==='n'?ESPR.n:{},...e,...(ex==='n'||ex==='b'?!c.spec&&!c.photo&&typeof indoleDi==='function'?indoleDi(c):INDOLE[indole(c)]:{}),...(ex==='b'?{eU:0}:{})}}
 // Piccoli moti continui: battito di ciglia, sguardo che si sposta, fiatone, risata, tremito dell'urlo
 function vivo(M,ex,t){if(!(t>0))return M;const m={...M},q=t/70|0;if(ex==='n'||ex==='j'||ex==='t'||ex==='m'){const b=(t+(q%3)*31)%171;if(b<9)m.eU*=Math.abs(b-4.5)/4.5;if(ex!=='m'){m.gx+=(caso(q)-.5)*.5;m.gy+=(caso(q+7)-.5)*.3}}if(ex==='t')m.mO*=.62+.38*Math.sin(t*.2);if(ex==='W'){m.mO*=.68+.32*Math.sin(t*.55);m.bO+=.15*Math.sin(t*.55)}if(ex==='A'||ex==='S'){m.mO+=.06*Math.sin(t*1.9);m.mW+=.04*Math.sin(t*2.3)}if(ex==='f'||ex==='h')m.mW+=.05*Math.sin(t*1.7);return m}
 // Che faccia fa in questo momento
@@ -79,7 +79,7 @@ volto=function(g,c,ex,time,F){const M=MASC,sk=c.skin,dk=shade(sk,-.45),dk2=shade
   riga(()=>{g.moveTo(tx-9*na,ty-3*nk);g.quadraticCurveTo(tx-13*na,ty+3*nk,tx-8*na,ty+6*nk);g.moveTo(tx+8*na,ty-3*nk);g.quadraticCurveTo(tx+11*na,ty+2*nk,tx+7.4*na,ty+5.6*nk)},.85,1.4);
   riga(()=>{for(const q of[0,4.5]){g.moveTo(bx-6,by+3+q);g.quadraticCurveTo(bx+.5,by+6+q,bx+7,by+2.5+q)}for(const s of[-1,1]){g.moveTo(tx+s*5*nk,ty-10);g.quadraticCurveTo(tx+s*7*nk,ty-9,tx+s*8.5*nk,ty-6)}},M.nS-.2,1.3,.5);
   // pieghe tra naso e bocca
-  const nl=Math.max(Math.max(0,M.mS)*.75,M.nS*.8,M.mO*.45,gray?.5:.12);riga(()=>{for(const s of[-1,1]){const X=mx+s*(w+6+Math.max(0,M.mS)*3),Y=cy(s)+2;g.moveTo(tx+s*11*na,ty+3);g.quadraticCurveTo(X+s*(1+M.mS*3),(ty+Y)/2-M.nS*2,X,Y)}},nl,1.6);if(nl>.4)for(const s of[-1,1])gobba(g,mx+s*(w+11),(ty+cy(s))/2-1,7,9,nl*.8)}
+  const nl=Math.max(Math.max(0,M.mS)*.36,M.nS*.8,M.mO*.34,gray?.5:.12);riga(()=>{for(const s of[-1,1]){const X=mx+s*(w+6+Math.max(0,M.mS)*3),Y=cy(s)+2;g.moveTo(tx+s*11*na,ty+3);g.quadraticCurveTo(X+s*(1+M.mS*3),(ty+Y)/2-M.nS*2,X,Y)}},nl,1.6);if(nl>.4)for(const s of[-1,1])gobba(g,mx+s*(w+11),(ty+cy(s))/2-1,7,9,nl*.8)}
  // bocca
  {const lip=c.lips||F.lip,up=shade(lip,-.22),tl=(fem?4.4:2.9)*(1-M.cl*.25-Math.max(0,M.mS)*.15),bl=(fem?5.4:4)*(1-M.cl*.2),L=cy(-1),R=cy(1),a=c.lips?.95:.72;
   if(chiusa){const m=(L+R)/2,yc=lerp(m,my,.72)-Math.min(0,M.mS)*-2.2+Math.max(0,M.mS)*2.4,q=(yc*2-m);if(n){gobba(g,mx,yc-2,w,3.4,.7);gobba(g,mx,yc+4,w*.8,4,.95);for(const s of[-1,1])gobba(g,mx+s*(w+4),cy(s)-1,4.5,5,Math.abs(M.mS)*.9)}else{g.fillStyle=up;g.globalAlpha=a*.9;path(g,[[mx-w,L],[mx-w*.4,q-tl-1,mx-2.4,yc-tl],[mx,yc-tl+1.6],[mx+2.4,yc-tl],[mx+w*.4,q-tl-1,mx+w,R],[mx,q+1,mx-w,L]]);CP.fill.call(g);g.fillStyle=lip;path(g,[[mx-w*.94,L+.4],[mx,q+1,mx+w*.94,R+.4],[mx+w*.5,yc+bl+2,mx,yc+bl+1],[mx-w*.5,yc+bl+2,mx-w*.94,L+.4]]);CP.fill.call(g);g.globalAlpha=1;sfuma(g,mx+1,yc+bl*.6,w*.5,1.9,'#ffffff',c.lips?.4:.2)}
@@ -104,7 +104,7 @@ const mix2=(a,b,k)=>{const x=hex2rgb(a),y=hex2rgb(b);return rgb2hex(...x.map((v,
 const mandibola=()=>MASC.mO*11+MASC.mU*MASC.cl*1;
 {const v0=volto;volto=(g,c,ex,time,F)=>v0(g,c,ex,time,{...F,J:mandibola()});
  const f0=faceShape;faceShape=function(g,c){const J=c.photo?0:mandibola(),ph=PH(c);if(J<.5){f0(g,c);return}if(ph?.jaw){const o=ph.jaw,q=o.map(p=>[p[0]*(p[1]>20?1-J*.002:1),p[1]+J*clamp((p[1]-8)/40,0,1)]),z=ph.chin;ph.jaw=q;ph.chin=z+J;try{f0(g,c)}finally{ph.jaw=o;ph.chin=z}return}
-  const j=c.jaw||1,f=sexOf(c)==='f'?.93:1;path(g,[[-47,-14],[-48,-72,4,-74],[52,-72,51,-16],[52,-4,49,8],[49,24+J*.4,39*j*f,40+J*.75],[32*j*f,55+J,24,62+J],[17,66+J,8,62+J],[-10,56+J,-29*j*f,38+J*.7],[-45,18+J*.3,-47,-14]])};
+  contornoViso(g,c,J)};
  const b0=beard;beard=function(g,c){const J=c.photo?0:mandibola(),s=c.beard?.s;if(J<.5||!s||s==='none'){b0(g,c);return}const alta=['moustache','handlebar','tricheco'].includes(s);g.save();g.translate(0,alta?-MASC.mU*2.4-MASC.mO*3.5:J*.62);b0(g,c);g.restore()};
  const d0=drawHead;drawHead=function(g,c,ex='n',time=0){const o=MASC;MASC=VIVA||muscoli(c,ex);SPECIE=c.spec||'';try{d0(g,c,c.spec&&!c.photo&&ex==='l'?'n':c.photo||c.spec||c.out.t==='tv'?base(ex):ex,time)}finally{MASC=o;SPECIE=''}}}
 // ---------- Specie: occhi e bocche con gli stessi muscoli ----------
