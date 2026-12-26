@@ -9,7 +9,7 @@ const GRADI=[
  {r:1,  sc:1.15,luce:1,post:1,rifl:1,n:.8,aria:2,folla:1,ombra:1,eco:1},
  {r:1.25,sc:1.3,luce:1,post:1,rifl:1,n:.9,aria:2,folla:1,ombra:1,eco:1},
  {r:1.5,sc:1.5,luce:1,post:1,rifl:1,n:1,aria:2,folla:1,ombra:1,eco:1}];
-const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','minima','leggera','medio-bassa','media','medio-alta','alta'],mano:[0,2,4,6],
+const Grafica={liv:3,scelta:store.get('grafica','auto'),nomi:['essenziale','minima','leggera','medio-bassa','media','medio-alta','alta'],mano:[1,2,4,6],
  gpu(){if(this._g!==undefined)return this._g;let n='';try{const c=mk(1,1),g=c.getContext('webgl')||c.getContext('webgl2');if(!g)n='nessuna';else{const e=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');g.getExtension('WEBGL_lose_context')?.loseContext()}}catch{n='nessuna'}return this._g=n},
  // Stima di partenza dalla macchina: prudente, poi la misura corregge
  stima(n=this.gpu(),o={}){const cpu=o.cpu??navigator.hardwareConcurrency??4,mem=o.mem??navigator.deviceMemory??8,tocco=o.tocco??matchMedia('(pointer:coarse)').matches;let g;
