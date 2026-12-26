@@ -595,7 +595,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -612,7 +612,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -1143,7 +1143,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -1258,7 +1258,7 @@
           "mods": [],
           "mode": "tap",
           "color": "blu",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:engine",
           "showLabel": true
@@ -1275,7 +1275,7 @@
           "mods": [],
           "mode": "tap",
           "color": "blu",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:engine",
           "showLabel": true
@@ -1445,7 +1445,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:diff-lock",
           "showLabel": true
@@ -1462,7 +1462,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:lift-axle",
           "showLabel": true
@@ -1513,7 +1513,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -1611,7 +1611,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:engine",
           "showLabel": true
@@ -1982,7 +1982,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:engine",
           "showLabel": true
@@ -2568,7 +2568,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:rain-light",
           "showLabel": true
@@ -2587,7 +2587,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:flash",
           "showLabel": true
@@ -2625,7 +2625,7 @@
           ],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -2642,7 +2642,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:starter",
           "showLabel": true
@@ -2956,7 +2956,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:rain-light",
           "showLabel": true
@@ -2975,7 +2975,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:flash",
           "showLabel": true
@@ -3013,7 +3013,7 @@
           ],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -3030,7 +3030,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:starter",
           "showLabel": true
@@ -3186,7 +3186,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:tc",
           "showLabel": true
@@ -3205,7 +3205,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:abs",
           "showLabel": true
@@ -3290,7 +3290,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -3307,7 +3307,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -3565,7 +3565,7 @@
           ],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:tc",
           "showLabel": true
@@ -3889,7 +3889,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -3906,7 +3906,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -3923,7 +3923,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -3940,7 +3940,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:starter",
           "showLabel": true
@@ -4264,7 +4264,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -4281,7 +4281,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:starter",
           "showLabel": true
@@ -4571,7 +4571,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -4588,7 +4588,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:wiper",
           "showLabel": true
@@ -4605,7 +4605,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -4929,7 +4929,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -5138,7 +5138,7 @@
           "mods": [],
           "mode": "tap",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:parking",
           "showLabel": true
@@ -5155,7 +5155,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -5191,7 +5191,7 @@
           ],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:beacon",
           "showLabel": true
@@ -5460,7 +5460,7 @@
           "mods": [],
           "mode": "tap",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:parking",
           "showLabel": true
@@ -5477,7 +5477,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -5513,7 +5513,7 @@
           ],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:beacon",
           "showLabel": true
@@ -5718,7 +5718,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:ignition",
           "showLabel": true
@@ -5876,7 +5876,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:engine",
           "showLabel": true
@@ -5893,7 +5893,7 @@
           "mods": [],
           "mode": "tap",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:parking",
           "showLabel": true
@@ -5910,7 +5910,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:low-beam",
           "showLabel": true
@@ -5927,7 +5927,7 @@
           "mods": [],
           "mode": "tap",
           "color": "blu",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:high-beam",
           "showLabel": true
@@ -5944,7 +5944,7 @@
           "mods": [],
           "mode": "tap",
           "color": "rosso",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:hazard",
           "showLabel": true
@@ -5961,7 +5961,7 @@
           "mods": [],
           "mode": "tap",
           "color": "verde",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:signal-left",
           "showLabel": true
@@ -5978,7 +5978,7 @@
           "mods": [],
           "mode": "tap",
           "color": "verde",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:signal-right",
           "showLabel": true
@@ -6046,7 +6046,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -6310,7 +6310,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -6327,7 +6327,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -6563,7 +6563,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -6683,7 +6683,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:engine",
           "showLabel": true
@@ -7148,7 +7148,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -7396,7 +7396,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -7892,7 +7892,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -8012,7 +8012,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": true,
           "icon": "lib:engine",
           "showLabel": true
@@ -8818,7 +8818,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -8835,7 +8835,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -9054,7 +9054,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -9291,7 +9291,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -9541,7 +9541,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -9790,7 +9790,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -9807,7 +9807,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -10541,7 +10541,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -10558,7 +10558,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true
@@ -10758,7 +10758,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -11208,7 +11208,7 @@
           "mods": [],
           "mode": "tap",
           "color": "giallo",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:ignition",
           "showLabel": true
@@ -11441,7 +11441,7 @@
           "mods": [],
           "mode": "hold",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:flash",
           "showLabel": true
@@ -11458,7 +11458,7 @@
           "mods": [],
           "mode": "tap",
           "color": "",
-          "lamp": "",
+          "lamp": "auto",
           "def": false,
           "icon": "lib:wiper",
           "showLabel": true

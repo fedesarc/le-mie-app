@@ -110,14 +110,21 @@ def _overlap(a, b):
     return a["x"] < b["x"] + b["w"] and b["x"] < a["x"] + a["w"] and a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
 
 
+# icone dei tasti che accendono/spengono qualcosa di cui il gioco manda lo stato (come ICON_LAMP nell'app)
+LAMP_ICONS = {"high-beam", "low-beam", "signal-left", "signal-right", "hazard", "wiper", "handbrake", "parking",
+              "limiter", "drs", "cruise", "engine-brake", "diff-lock", "lift-axle", "beacon", "rain-light", "flash",
+              "ignition", "starter", "engine", "boost", "pit", "tc", "abs"}
+
+
 def p2p_lamp(sc):
-    """I tasti Overtake (icona boost) senza spia scelta: si illuminano quando l'Overtake è attivo."""
-    if sc.get("p2pLamp"):
+    """I tasti on/off senza spia scelta si illuminano quando la funzione è attiva (stato mandato dal gioco)."""
+    if sc.get("autoLamps"):
         return
     for w in sc.get("widgets", []):
-        if w.get("type") == "button" and w.get("icon") == "lib:boost" and not w.get("lamp"):
+        ic = str(w.get("icon") or "")
+        if w.get("type") == "button" and not w.get("lamp") and ic.startswith("lib:") and ic[4:] in LAMP_ICONS:
             w["lamp"] = "auto"
-    sc["p2pLamp"] = True
+    sc["autoLamps"] = sc["p2pLamp"] = True
 
 
 def led_two_rows(sc):
@@ -376,6 +383,7 @@ def reader_loop():
             frame["autoProfile"], frame["autoWhy"] = auto, why
             frame["autoClass"] = car_class(frame)
             frame["has"] = capabilities(frame)
+            derive_states(frame)
             with cfg_lock:
                 frame["carScreen"] = CONFIG.get("carProfiles", {}).get(frame.get("carKey") or "")
             LOGGER.write(frame)
@@ -1201,6 +1209,22 @@ def wait_old_instance(port):
 
 # giochi in cui un dato "assente" vuol dire davvero che il veicolo non ha quel comando
 _ABSENT_MEANS_NO = {"iracing", "r3e", "beamng", "acc"}
+
+
+def _on(v):
+    if v is None:
+        return None
+    if isinstance(v, str):
+        return v.strip().upper() not in ("OFF", "0", "", "NO")
+    return v > 0
+
+
+def derive_states(f):
+    """Stati acceso/spento ricavati dagli altri dati, per illuminare i tasti che li comandano."""
+    if f.get("tcOn") is None:
+        f["tcOn"] = _on(f.get("tc"))
+    if f.get("absOn") is None:
+        f["absOn"] = _on(f.get("abs"))
 
 
 def capabilities(f):

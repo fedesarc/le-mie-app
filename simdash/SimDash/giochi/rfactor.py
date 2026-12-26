@@ -22,7 +22,7 @@ WHEEL_SIZE = 260
 WHEEL = dict(mBrakeTemp=24, mPressure=120, mTemperature=128)
 # Classifica di un veicolo (584 byte)
 VS = dict(mID=0, mVehicleName=36, mTotalLaps=100, mLapDist=104, mBestLapTime=144, mLastLapTime=168,
-          mIsPlayer=196, mPlace=199, mLapStartET=256, mVehicleClass=200)
+          mIsPlayer=196, mPlace=199, mLapStartET=256, mVehicleClass=200, mPitState=457)
 VS_SIZE = 584
 SCORING_INFO_NUMVEH = 104
 
@@ -87,6 +87,7 @@ def vehicle_frame(t, game, gid, lmu):
 
 
 def add_scoring(f, s):
+    f["pitRequest"] = s.u8(VS["mPitState"]) == 1     # 1 = sosta ai box chiesta
     f["position"] = s.u8(VS["mPlace"]) or None
     f["lapLast"] = fmt_s(s.d64(VS["mLastLapTime"]))
     f["lapBest"] = fmt_s(s.d64(VS["mBestLapTime"]))

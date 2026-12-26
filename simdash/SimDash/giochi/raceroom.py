@@ -15,6 +15,7 @@ O = {
     "fuel_per_lap": 1464, "engine_temp": 1480, "engine_oil_temp": 1484,
     "throttle": 1500, "brake": 1508, "clutch": 1516, "steer": 1524,
     "abs": 1536, "tc": 1540, "drs_equipped": 1556, "drs_available": 1560,
+    "pit_state": 904, "slot_id": 1288, "num_cars": 2008, "drivers": 2012,
     "ptp_available": 1576, "ptp_engaged": 1580, "ptp_amount_left": 1584,
     "drs_engaged": 1568, "pit_limiter": 1572, "brake_bias": 1596,
     "battery_soc": 1608, "abs_setting": 1616, "headlights": 1620,
@@ -22,6 +23,10 @@ O = {
     "tire_temp": 1744, "brake_temp": 1856,
 }
 RPS_TO_RPM = 60.0 / (2 * math.pi)
+
+
+DRIVER_SIZE = 328
+DRIVERS_END = 2012 + 128 * DRIVER_SIZE
 
 
 class RaceRoomReader:
@@ -40,7 +45,7 @@ class RaceRoomReader:
     def read(self, procs):
         if not self.mem.open():
             return None
-        b = Buf(self.mem.read(2000))
+        b = Buf(self.mem.read(DRIVERS_END))
         if len(b.d) < 2000:
             return None
         i = lambda k: b.i(O[k])
@@ -89,6 +94,20 @@ class RaceRoomReader:
         f["ers"] = soc / 100 if soc >= 0 else None
         hl = i("headlights")
         f["lights"] = None if hl < 0 else hl >= 1
+        f["flashLights"] = None if hl < 0 else hl == 2
+        ps = i("pit_state")                   # 1 = sosta chiesta, 2-4 = in corsia box / alla piazzola
+        f["pitRequest"] = None if ps < 0 else ps == 1
+        # quadro e motore: sono nei dati del pilota (elenco di tutte le auto), cerco la mia
+        me, n = i("slot_id"), min(max(i("num_cars"), 0), 128)
+        for k in range(n):
+            base = O["drivers"] + k * DRIVER_SIZE
+            if base + DRIVER_SIZE > len(b.d):
+                break
+            if b.i(base + 92) == me:
+                es = b.i(base + 300)          # -1 = n/d, 0 spento, 1 quadro, 2 avviamento, 3 in moto
+                if es >= 0:
+                    f["ignition"], f["engineOn"] = es >= 1, es == 3
+                break
         if i("drs_equipped") == 1:
             f["drs"] = i("drs_engaged") == 1
         # Push to pass / Overtake: 1 = c'è (2 = in carica, 3 = carico), -1 = la vettura non ce l'ha

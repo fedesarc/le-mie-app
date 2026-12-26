@@ -113,6 +113,11 @@ class IRacingReader:
             f["p2pAvail"], f["p2p"] = True, bool(p2)
             c = v("P2P_Count")
             f["p2pLeft"] = int(c) if c is not None and c >= 0 else None
+        for k, var in (("tcOn", "dcTractionControlToggle"), ("absOn", "dcABSToggle"),
+                       ("flashLights", "dcHeadlightFlash"), ("wipers", "dcToggleWindshieldWipers")):
+            x = v(var)
+            if x is not None:
+                f[k] = bool(x)
         warn = v("EngineWarnings", 0) or 0
         f["pitLimiter"] = bool(warn & PIT_LIMITER)
         f["warnWater"] = bool(warn & 0x01)

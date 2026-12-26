@@ -10,7 +10,8 @@ from .base import (Buf, DeltaTracker, SharedMem, Staleness, bias_front, empty_fr
 P = dict(packetId=0, gas=4, brake=8, fuel=12, gear=16, rpms=20, steer=24, speed=28,
          accG=44, wheelsPressure=88, tyreCore=152, tc=204, pitLimiter=248, abs=252,
          kersCharge=256, turbo=276, drsAvailable=340, drsEnabled=344, brakeTemp=348,
-         clutch=364, brakeBias=564, currentMaxRpm=588, waterTemp=712)
+         clutch=364, brakeBias=564, p2pActivations=580, p2pStatus=584, currentMaxRpm=588, waterTemp=712,
+         ignitionOn=772, starterEngineOn=776, isEngineRunning=780)
 
 # ---- pagina "graphics" di AC / ACC / Rally (stringhe UTF-16) ----
 G = dict(status=4, completedLaps=132, position=136, iCurrentTime=140, iLastTime=144,
@@ -149,7 +150,15 @@ class AssettoReader:
             f["delta"] = d / 1000.0 if abs(d) < 600000 else None
             wt = p.f(P["waterTemp"]) if len(p.d) >= 716 else 0
             f["waterTemp"] = kelvin_fix(wt) if wt > 0 else None
+            # ACC: quadro e motore
+            if len(p.d) >= 784:
+                f["ignition"] = bool(p.i(P["ignitionOn"]))
+                f["engineOn"] = bool(p.i(P["isEngineRunning"]))
         else:
+            # Push to pass (auto che ce l'hanno): attivazioni rimaste e stato (0 = no, 1 = attivo)
+            acts = p.i(P["p2pActivations"])
+            if acts > 0 or p.i(P["p2pStatus"]) == 1:
+                f["p2pAvail"], f["p2p"], f["p2pLeft"] = True, p.i(P["p2pStatus"]) == 1, max(acts, 0)
             # Assetto Corsa (il primo) dà solo se TC/ABS sono attivi, non il livello
             f["tc"] = "ON" if p.f(P["tc"]) > 0 else "OFF"
             f["abs"] = "ON" if p.f(P["abs"]) > 0 else "OFF"

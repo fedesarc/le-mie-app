@@ -23,7 +23,7 @@ const FIELDS = {
   steer:["Sterzo","%",0,"p"], fuel:["Carburante","L",1,"n"], fuelMax:["Serbatoio","L",0,"n"], fuelPerLap:["Consumo al giro","L",2,"n"],
   fuelLaps:["Giri con il carburante","",1,"n"], fuelRange:["Autonomia","km",0,"n"], fuelAvg:["Consumo medio","L/100km",1,"n"],
   brakeBias:["Ripartitore (anteriore)","%",1,"n"], tc:["TC","",0,"t"], abs:["ABS","",0,"t"], engineMap:["Mappa motore","",0,"t"],
-  drs:["DRS aperto","",0,"b"], drsAvail:["DRS disponibile","",0,"b"], p2p:["Overtake attivo","",0,"b"], p2pLeft:["Overtake rimasti","",0,"n"], pitLimiter:["Limitatore box","",0,"b"], ers:["Batteria ERS","%",0,"p"],
+  drs:["DRS aperto","",0,"b"], drsAvail:["DRS disponibile","",0,"b"], p2p:["Overtake attivo","",0,"b"], pitRequest:["Sosta ai box chiesta","",0,"b"], tcOn:["TC inserito","",0,"b"], absOn:["ABS inserito","",0,"b"], p2pLeft:["Overtake rimasti","",0,"n"], pitLimiter:["Limitatore box","",0,"b"], ers:["Batteria ERS","%",0,"p"],
   lights:["Luci","",0,"b"], highBeam:["Abbaglianti","",0,"b"], flashLights:["Lampeggio fari","",0,"b"], rainLights:["Luci pioggia","",0,"b"],
   signalL:["Freccia sinistra","",0,"b"], signalR:["Freccia destra","",0,"b"], hazard:["Quattro frecce","",0,"b"], wipers:["Tergicristalli","",0,"b"],
   handbrake:["Freno a mano / stazionamento","",0,"b"], engineOn:["Motore acceso","",0,"b"], ignition:["Quadro acceso","",0,"b"],
@@ -50,7 +50,7 @@ function fmtField(k, v){
 const BOOL_FIELDS = Object.keys(FIELDS).filter(k=>FIELDS[k][3]==="b");
 const ICON_LAMP = {"high-beam":"highBeam","low-beam":"lights","signal-left":"signalL","signal-right":"signalR","hazard":"hazard","wiper":"wipers",
   "handbrake":"handbrake","parking":"handbrake","limiter":"pitLimiter","drs":"drs","cruise":"cruise","engine-brake":"engineBrake","diff-lock":"diffLock",
-  "lift-axle":"liftAxle","beacon":"beacon","rain-light":"rainLights","flash":"flashLights","ignition":"ignition","starter":"engineOn","engine":"engineOn","boost":"p2p"};
+  "lift-axle":"liftAxle","beacon":"beacon","rain-light":"rainLights","flash":"flashLights","ignition":"ignition","starter":"engineOn","engine":"engineOn","boost":"p2p","pit":"pitRequest","tc":"tcOn","abs":"absOn"};
 const BLINK = new Set(["signalL","signalR","hazard"]);
 // frecce: alcuni giochi mandano la luce già intermittente, altri solo "attiva".
 // Tengo la spia attiva per un attimo dopo l'ultimo "acceso" e il ritmo lo do io,
@@ -313,7 +313,7 @@ const LAMP_SETS = {
   luci:["signalL","lights","highBeam","handbrake","signalR"], motore:["engineOn","warnOil","warnWater","warnBattery","warnFuel"],
   assistenze:["absActive","tcActive","pitLimiter","revLimiter","drs"], camion:["cruise","engineBrake","diffLock","beacon","warnAir"]};
 const LAMP_COLORS = {signalL:"c-g",signalR:"c-g",hazard:"c-r",highBeam:"c-b",lights:"c-g",handbrake:"c-r",warnOil:"c-r",warnWater:"c-r",warnBattery:"c-r",warnFuel:"c-y",
-  absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",p2p:"c-r",cruise:"c-g",engineBrake:"c-b",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g"};
+  absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",p2p:"c-r",pitRequest:"c-y",tcOn:"c-y",absOn:"c-y",cruise:"c-g",engineBrake:"c-b",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g"};
 const P_KEY = (pre,lab) => ({k:pre,label:lab,type:"key"});
 // marcia rossa vicino al limitatore: 0 = no, 1 = soglia superata, 2 = sul limitatore (lampeggia)
 const P_SHIFT = [{k:"shiftMode",label:"Diventa rossa vicino al limitatore",type:"select",opts:[["pct","Sì, alla percentuale qui sotto"],["game","Sì, quando lo dice il gioco"],["off","No"]]},

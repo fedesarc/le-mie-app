@@ -16,7 +16,7 @@ def empty_frame():
         "throttle": 0, "brake": 0, "clutch": 0, "steer": 0,
         "fuel": None, "fuelMax": None, "fuelPerLap": None, "fuelPct": False,
         "brakeBias": None, "tc": None, "abs": None, "engineMap": None,
-        "drs": None, "drsAvail": None, "p2p": None, "p2pAvail": None, "p2pLeft": None, "pitLimiter": None, "ers": None,
+        "drs": None, "drsAvail": None, "p2p": None, "p2pAvail": None, "p2pLeft": None, "pitRequest": None, "tcOn": None, "absOn": None, "pitLimiter": None, "ers": None,
         "lights": None, "highBeam": None, "handbrake": None,
         "signalL": None, "signalR": None, "hazard": None, "wipers": None,
         "waterTemp": None, "oilTemp": None, "turbo": None,

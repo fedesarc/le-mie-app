@@ -304,6 +304,21 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
 
+TASTI CHE SI ILLUMINANO
+I tasti che accendono/spengono qualcosa si illuminano quando è attivo, se il
+gioco ne manda lo stato: luci, abbaglianti, lampeggio, luce pioggia, frecce,
+quattro frecce, tergicristalli, quadro, motore, limitatore box, DRS,
+Overtake, richiesta box, TC e ABS inseriti, freno a mano, cruise control,
+freno motore, blocco differenziale, asse sollevabile, lampeggianti.
+Cosa manda ogni gioco (oltre a quanto già c'era):
+- RaceRoom: quadro e motore, richiesta box, lampeggio fari, Overtake.
+- ACC: quadro e motore. Assetto Corsa: Overtake (auto che ce l'hanno).
+- rFactor 2 / Le Mans Ultimate: richiesta box.
+- iRacing: TC e ABS inseriti, lampeggio fari, tergicristalli, Overtake.
+Clacson, radio, telecamera, mappe, ripartitore ecc. non hanno uno stato:
+si illuminano solo mentre li premi. In ✎ Modifica > tasto > "Si illumina
+quando" puoi scegliere tu la spia di qualsiasi tasto.
+
 SEMI-AUTO: OGNI VEICOLO CHE MODIFICHI RESTA COSÌ
 Con una schermata "Automatica" accanto al menu c'è il pulsante SEMI-AUTO
 (acceso di partenza). Se premi ✎ Modifica mentre guidi un veicolo, modifichi
