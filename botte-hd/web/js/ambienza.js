@@ -1,7 +1,10 @@
 // ---------- Suoni d'ambiente delle arene e cronista ----------
 // Ogni arena ha un file: 14 secondi di fondo che gira senza stacchi (due copie sfasate, una per orecchio) e poi suoni singoli: gabbiani, campane, treni, voci...
 const Ambienza={id:null,b:new Map(),
- file(id){let n=this.b.get(id);if(!n){n={};n.p=fetch('ambienti/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>{const p=Snd.ctx.decodeAudioData(d,ok,no);p?.catch?.(()=>{})})).then(b=>{n.off=inizioSuono(b);n.buf=b}).catch(()=>{this.b.delete(id)});this.b.set(id,n);for(const k of this.b.keys()){if(this.b.size<=3)break;this.b.delete(k)}}return n},
+ scarica(id){let n=this.b.get(id);if(n)return n;n={};n.p=fetch('ambienti/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{n.dati=d;if(n.vuole)return this.apri(n)}).catch(()=>{n.no=1;setTimeout(()=>this.b.get(id)===n&&this.b.delete(id),8000)});this.b.set(id,n);return n},
+ apri(n){if(n.buf||!n.dati||!Snd.ctx||n.fa)return n.fa;return n.fa=new Promise((ok,no)=>{const p=Snd.ctx.decodeAudioData(n.dati.slice(0),ok,no);p?.catch?.(()=>{})}).then(b=>{n.off=inizioSuono(b);n.buf=b}).catch(()=>{n.no=1})},
+ // i file restano compressi in memoria; aperti, solo gli ultimi quattro
+ file(id){const n=this.scarica(id);n.vuole=1;this.b.delete(id);this.b.set(id,n);n.p=n.p.then(()=>this.apri(n));let q=0;for(const o of this.b.values())if(o.buf)q++;for(const o of this.b.values()){if(q<=4)break;if(o.buf&&o!==n){o.buf=o.fa=null;o.vuole=0;q--}}return n},
  // i suoni che partono con qualcosa che si vede (treno, campana, gufo) non escono a caso
  VEDI:{metro:[0],piazza:[0],cimitero:[0]},
  via(id){if(this.id===id)return;this.basta();const c=Snd.ctx;if(!c||typeof AMBIENTI==='undefined'||!AMBIENTI[id])return;this.id=id;const n=this.file(id);n.p.then(()=>{if(this.id!==id||!n.buf||this.g)return;const g=this.g=c.createGain();g.gain.value=0;g.gain.setTargetAtTime(1.05,c.currentTime+.05,.7);g.connect(Snd.sg);this.s=[];const L=AMBIENTI[id][0];for(const[pan,f,r]of[[-.7,0,1],[.7,.47,.985]]){const s=c.createBufferSource(),q=c.createGain();s.buffer=n.buf;s.loop=true;s.loopStart=.12+n.off;s.loopEnd=Math.min(n.buf.duration-.01,.12+n.off+L);s.playbackRate.value=r;q.gain.value=.72;const P=c.createStereoPanner?.();if(P){P.pan.value=pan;s.connect(q).connect(P).connect(g)}else s.connect(q).connect(g);s.start(c.currentTime+.02,s.loopStart+f*L);this.s.push(s)}this.prossimo(1.5+Math.random()*4)})},
@@ -12,11 +15,11 @@ const Ambienza={id:null,b:new Map(),
  basta(){clearTimeout(this.t);this.id=null;const g=this.g,s=this.s;this.g=this.s=null;if(g&&Snd.ctx){const t=Snd.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.25);setTimeout(()=>{for(const q of s||[])try{q.stop()}catch{}g.disconnect()},1400)}}};
 // una voce sola per tutto il gioco: italiano in italiano, inglese in ogni altra lingua
 const Cronista={t:-9,url(){return`parole/${Voci.modo}/cronista.mp3`},attivo(){return Voci.modo==='it'||Voci.modo==='en'},
- carica(){if(this.attivo()&&Snd.ctx)return Voci.file(this.url()).p},
+ carica(){if(this.attivo())return Voci.file(this.url()).p},
  di(k,o={}){const c=Snd.ctx;if(!c||!this.attivo())return;const n=Voci.file(this.url()),e=CRONISTA[Voci.modo]?.[k],now=c.currentTime;if(!n.buf){Voci.decodifica(n);return}if(!e)return;const q=now+(o.fra||0);
   // i commenti di colore non coprono mai gli annunci e non si accavallano
   if(o.colore&&(now-this.t<5||this.f>now))return;if(!o.fra&&this.s&&this.f>now){try{this.g.gain.setTargetAtTime(0,now,.02);this.s.stop(now+.12)}catch{}}
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=n.buf;s.playbackRate.value=.985+Math.random()*.03;g.gain.value=o.colore?1.15:1.5;s.connect(g).connect(Snd.sg);s.start(q,Math.max(0,e[0]+n.off-.01),e[1]+.08);this.s=s;this.g=g;this.t=q;this.f=q+e[1];Snd.giu?.(e[1]+(o.fra||0))}};
+  const s=c.createBufferSource(),g=c.createGain();s.buffer=n.buf;s.playbackRate.value=.993+Math.random()*.014;g.gain.value=o.colore?1.15:1.5;s.connect(g).connect(Snd.sg);s.start(q,Math.max(0,e[0]+n.off-.01),e[1]+.08);this.s=s;this.g=g;this.t=q;this.f=q+e[1];Snd.giu?.(e[1]+(o.fra||0))}};
 // mentre parla il cronista la musica fa un passo indietro
 Snd.giu=function(d){const g=this.mg?.gain,c=this.ctx;if(!g)return;const v=this.vol.m*.5,t=c.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(v*.45,t,.06);g.setTargetAtTime(v,t+d,.25)};
 {const m0=Snd.music;Snd.music=function(id){m0.call(this,id);if(this.ctx&&typeof AMBIENTI!=='undefined'&&AMBIENTI[id]){Ambienza.via(id);Cronista.carica()}else Ambienza.basta()}}

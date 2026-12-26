@@ -1,8 +1,8 @@
 // ---------- Voci: battute recitate (italiano o inglese) e versi, un file per lottatore ----------
 // Dove comincia ogni suono è scritto in tagli.js: VERSI, PAROLE.it, PAROLE.en
 // TONO_VARIO: la stessa battuta ripetuta torna ogni volta con un'altezza e una cadenza un poco diverse. Mettere 0 per toglierlo
-const TONO_VARIO=1;
-const Voci={giri:{},tono(id){const n=this.giri[id]=(this.giri[id]??-1)+1;if(!n)return[.992+Math.random()*.016,1];const T=[[1.06,1.03],[.945,.98],[1.02,.95],[1.095,.99],[.915,1.04],[.985,1.06],[1.04,.96]][(n-1)%7];return[T[0]*(.992+Math.random()*.016),T[1]]},b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
+const TONO_VARIO=.5; // da 0 a 1: quanto è ampia la variazione
+const Voci={giri:{},tono(id){const[a,b]=this.tono_(id),q=v=>1+(v-1)*TONO_VARIO;return[q(a),q(b)]},tono_(id){const n=this.giri[id]=(this.giri[id]??-1)+1;if(!n)return[.992+Math.random()*.016,1];const T=[[1.06,1.03],[.945,.98],[1.02,.95],[1.095,.99],[.915,1.04],[.985,1.06],[1.04,.96]][(n-1)%7];return[T[0]*(.992+Math.random()*.016),T[1]]},b:new Map(),sacco:{},vivi:new Map(),frasi:new Map(),
  modo:(m=>['it','en','versi','no'].includes(m)?m:'it')(store.get('voci','it')),
  metti(m){this.modo=m;store.set('voci',m);for(const v of this.vivi.values())try{v.s.stop()}catch{}this.vivi.clear()},
  parole(){return PAROLE[this.modo]||null},
@@ -10,10 +10,12 @@ const Voci={giri:{},tono(id){const n=this.giri[id]=(this.giri[id]??-1)+1;if(!n)r
  chi(c){if(!c||c.out?.t==='tv')return null;if(VERSI[c.id]&&ROSTER.some(r=>r.id===c.id))return{k:c.id,r:1,casa:1};let h=7;for(const q of (c.id||'')+c.name)h=Math.imul(h^q.charCodeAt(0),16777619)>>>0;const s=sexOf(c),z=(h>>>9)%100/100;
   const uno=q=>q+(1+(h>>>3)%4);
   if(s==='x')return{k:uno('mf'[h%2]),r:(h&16?.8:1.14)+z*.08};return{k:uno(s==='f'?'f':'m'),r:.94+z*.12-((c.size||1)-1)*.4}},
- file(u){const o=this.b.get(u);if(o){this.b.delete(u);this.b.set(u,o);this.decodifica(o);return o}const n={p:null,dati:null,buf:null,no:0};n.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{n.dati=d;return this.decodifica(n)}).catch(()=>{n.no=1;setTimeout(()=>this.b.get(u)===n&&this.b.delete(u),8000)});this.b.set(u,n);for(const k of this.b.keys()){if(this.b.size<=(matchMedia('(pointer:coarse)').matches?8:14))break;this.b.delete(k)}return n},
+ scarica(u){const o=this.b.get(u);if(o)return o;const n={p:null,dati:null,buf:null,no:0};n.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{n.dati=d;if(n.vuole)return this.decodifica(n)}).catch(()=>{n.no=1;setTimeout(()=>this.b.get(u)===n&&this.b.delete(u),8000)});this.b.set(u,n);return n},
+ // tutti i file restano in memoria compressi; aperti, solo gli ultimi usati
+ file(u){const n=this.scarica(u);n.vuole=1;this.b.delete(u);this.b.set(u,n);this.decodifica(n);let q=0;for(const o of this.b.values())if(o.buf)q++;const mx=matchMedia('(pointer:coarse)').matches?10:16;for(const o of this.b.values()){if(q<=mx)break;if(o.buf&&o!==n){o.buf=o.fa=null;o.vuole=0;q--}}return n},
  url(k,p){return p?`parole/${this.modo}/${k}.mp3`:`versi/${k}.mp3`},
  carica(c){const w=this.chi(c);if(!w||this.modo==='no')return;const l=[this.file(this.url(w.k)).p];if(w.casa&&this.parole()?.[w.k])l.push(this.file(this.url(w.k,1)).p);return Promise.all(l)},
- decodifica(n){if(n.buf||!n.dati||!Snd.ctx||n.fa)return n.fa;const d=n.dati;return n.fa=new Promise((ok,no)=>{const p=Snd.ctx.decodeAudioData(d.slice(0),ok,no);p?.catch?.(()=>{})}).then(b=>{n.off=inizioSuono(b);n.buf=b;n.dati=null}).catch(()=>{n.no=1})},
+ decodifica(n){if(n.buf||!n.dati||!Snd.ctx||n.fa)return n.fa;const d=n.dati;return n.fa=new Promise((ok,no)=>{const p=Snd.ctx.decodeAudioData(d.slice(0),ok,no);p?.catch?.(()=>{})}).then(b=>{n.off=inizioSuono(b);n.buf=b}).catch(()=>{n.no=1})},
  // mai due volte la stessa battuta di fila: si pesca da un sacchetto finché è vuoto
  pesca(k,g,l){const id=k+g;let s=this.sacco[id];if(!s||!s.l.length){const u=s?.u;s=this.sacco[id]={l:l.slice().sort(()=>Math.random()-.5),u};if(s.l.length>1&&String(s.l[s.l.length-1])===String(u))s.l.unshift(s.l.pop())}return s.u=s.l.pop()},
  // quante volte su cento parla invece di fare un verso, occasione per occasione

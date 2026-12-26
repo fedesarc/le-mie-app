@@ -1,0 +1,3 @@
+// il lottatore a sinistra riprende a muoversi anche se il suo modello esce dalla memoria
+require('./shot.js')(async p=>{const w=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await p.evaluate(f))return 1;await p.waitForTimeout(500)}return 0};await w(()=>typeof Scorta!=='undefined'&&Scorta.on,250000);await p.evaluate(()=>UI.go('versus'));
+const vivo=()=>{const c=UI.sel.cs[UI.sel.cur[0]];return haModello(c)&&Foto3.ok.has(chiaveM(c))};console.log('pronto',await w(vivo,200000));await p.evaluate(()=>{const c=UI.sel.cs[UI.sel.cur[0]];for(const[k,m]of[..._mod])if(k.startsWith(chiaveM(c))){_mod.delete(k);m.butta()}});console.log('dopo',await p.evaluate(vivo),'rifatto',await w(vivo,120000))},{wait:500});

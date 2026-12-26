@@ -30,7 +30,7 @@ let SPECIE='';
 const INDOLE=[{},{bA:.75,mS:.32,mA:.8,eU:.85,eL:.25},{bI:-.65,bC:.65,eU:.82,eL:.38,mS:-.35},{bI:.12,bO:.3,bC:0,mS:.42,eU:.98},{bO:.35,bI:-.35,eU:.68,mS:-.1,gy:.15},{bI:-.45,bC:.5,eU:.72,eL:.6,mA:-.5,mS:.1}];
 const indole=c=>{let h=7;for(const q of String(c.id||c.name))h=(h*33+q.charCodeAt(0))>>>0;return h%INDOLE.length};
 let VIVA=null,MASC=M0_; // volto animato dal gioco; volto in disegno
-function muscoli(c,ex){const e=ESPR[ex]||ESPR.n;return{...M0_,...ESPR.n&&ex==='n'?ESPR.n:{},...e,...(ex==='n'||ex==='b'?!c.spec&&!c.photo&&typeof indoleDi==='function'?indoleDi(c):INDOLE[indole(c)]:{}),...(ex==='b'?{eU:0}:{})}}
+function muscoli(c,ex){if(c.id==='max'&&ex==='m')ex='w';const e=ESPR[ex]||ESPR.n;return{...M0_,...ESPR.n&&ex==='n'?ESPR.n:{},...e,...(ex==='n'||ex==='b'?!c.spec&&!c.photo&&typeof indoleDi==='function'?indoleDi(c):INDOLE[indole(c)]:{}),...(ex==='b'?{eU:0}:{})}}
 // Piccoli moti continui: battito di ciglia, sguardo che si sposta, fiatone, risata, tremito dell'urlo
 function vivo(M,ex,t){if(!(t>0))return M;const m={...M},q=t/70|0;if(ex==='n'||ex==='j'||ex==='t'||ex==='m'){const b=(t+(q%3)*31)%171;if(b<9)m.eU*=Math.abs(b-4.5)/4.5;if(ex!=='m'){m.gx+=(caso(q)-.5)*.5;m.gy+=(caso(q+7)-.5)*.3}}if(ex==='t')m.mO*=.62+.38*Math.sin(t*.2);if(ex==='W'){m.mO*=.68+.32*Math.sin(t*.55);m.bO+=.15*Math.sin(t*.55)}if(ex==='A'||ex==='S'){m.mO+=.06*Math.sin(t*1.9);m.mW+=.04*Math.sin(t*2.3)}if(ex==='f'||ex==='h')m.mW+=.05*Math.sin(t*1.7);return m}
 // Che faccia fa in questo momento

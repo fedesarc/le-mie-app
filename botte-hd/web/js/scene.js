@@ -83,7 +83,7 @@ const Trame2={im:{},att:{},
  carica(k,u,grigio){return this.att[k]||(this.att[k]=new Promise(ok=>{const i=new Image();i.onload=()=>{try{this.im[k]=grigio?this.grigia(i):i}catch(e){console.warn('superficie',k,e.message)}ok()};i.onerror=()=>{delete this.att[k];ok()};i.src=u}))},
  // solo il disegno del materiale, senza colore e a luminosità media: il colore resta quello dell'arena
  grigia(i){const n=512,c=mk(n,n),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,n,n);const d=g.getImageData(0,0,n,n),D=d.data;let s=0;for(let k=0;k<D.length;k+=4)s+=D[k]=D[k]*.35+D[k+1]*.5+D[k+2]*.15;const m=s/(D.length/4)||1;for(let k=0;k<D.length;k+=4)D[k]=D[k+1]=D[k+2]=clamp(D[k]/m*128,0,255);g.putImageData(d,0,0);return c},
- per(id){const S=SUPERFICI[id];if(!S)return Promise.resolve();const L=[];for(const q of[S.m,S.s])if(q)L.push(this.carica(q[0],'img/tr/'+q[0]+'.webp',1));if(S.c)L.push(this.carica('cielo:'+id,'img/cieli/'+id+'.webp'));for(const k in this.im)if(k.startsWith('cielo:')&&k!=='cielo:'+id){delete this.im[k];delete this.att[k]}return Promise.all(L)},
+ per(id){const S=SUPERFICI[id];if(!S)return Promise.resolve();const L=[];for(const q of[S.m,S.s])if(q)L.push(this.carica(q[0],'img/tr/'+q[0]+'.webp',1));if(S.c)L.push(this.carica('cielo:'+id,'img/cieli/'+id+'.webp'));this.ult=[id,...(this.ult||[]).filter(k=>k!==id)].slice(0,3);for(const k in this.im)if(k.startsWith('cielo:')&&!this.ult.includes(k.slice(6))){delete this.im[k];delete this.att[k]}return Promise.all(L)},
  pronte(id){const S=SUPERFICI[id];return!S||[S.m?.[0],S.s?.[0],S.c&&'cielo:'+id].every(k=>!k||this.im[k])},
  // pavimento in prospettiva: righe sempre più larghe verso chi guarda
  suolo(g,id,w,h){const s=SUPERFICI[id]?.s,im=s&&this.im[s[0]];if(!im)return;const u=h/VH,y0=562*u,oz=440*u,P=g.createPattern(im,'repeat'),st=Math.max(1,Math.round(u*1.5));g.save();g.globalCompositeOperation='hard-light';g.fillStyle=P;for(let y=y0;y<h;y+=st){const d=(y-oz)/(h-oz),k=s[1]*u*1.5/512*d;P.setTransform(new DOMMatrix([k,0,0,k*.5,w/2,y-(900*u/d%(512*k*.5))]));g.globalAlpha=s[2]*clamp((y-y0)/(24*u),0,1);g.fillRect(0,y,w,st)}g.restore()}};
@@ -102,7 +102,7 @@ function cuoci(id,R){const A=aria(id),strati=[],luce=Rilievo.pronto(),SU=SUPERFI
   const ge={};if(Object.keys(st.gente).length)st.at=genteTinta(st.k<.8?A.neb[0]:'#0a0612',clamp(f*1.1+(st.k<1?.10:0),0,.6));return{k:st.k,segs,gente:st.gente,at:st.at,R:R*q}})}
 const hexA=a=>Math.round(clamp(a,0,1)*255).toString(16).padStart(2,'0');
 const _scena={};
-stageLayers=function(id){if(_scena[id])return _scena[id];for(const k in _scena)delete _scena[k];return (_scena[id]=cuoci(id,scalaScena()),_scena[id].foto=Trame2.pronte(id),_scena[id])};
+stageLayers=function(id){if(_scena[id])return _scena[id];/* il posto di adesso e quello del prossimo incontro */{const l=Object.keys(_scena);for(const k of l.slice(0,Math.max(0,l.length-1)))delete _scena[k]}return (_scena[id]=cuoci(id,scalaScena()),_scena[id].foto=Trame2.pronte(id),_scena[id])};
 const scalaScena=()=>QUAL.r>1.2?1.5:QUAL.r<.9?.8:1;
 // A inizio incontro gli strati si rifanno se la grafica è cambiata, così pesano il giusto
 function scenaGiusta(id){const q=_scena[id];if(q&&q.scala!==scalaScena())delete _scena[id];const l=stageLayers(id);l.scala=scalaScena()}
