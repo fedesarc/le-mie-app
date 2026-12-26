@@ -1,0 +1,3 @@
+// tempo di costruzione di ogni arena (processore) e delle sue parti
+require('./shot.js')(async p=>{const t=Date.now();while(Date.now()-t<250000){if(await p.evaluate(()=>typeof Scorta!=='undefined'&&Scorta.on))break;await p.waitForTimeout(500)}
+console.log(await p.evaluate(()=>{Scorta.libera=()=>false;Grafica.scelta='x';window.__stop=1;const o=[];const P=Arena3.prototype;for(const s of STAGES){let f=0;const F=P.fondi;P.fondi=function(){const t=performance.now();const r=F.apply(this,arguments);f+=performance.now()-t;return r};const t=performance.now();new Arena3(s.id);P.fondi=F;o.push(s.id+' '+(performance.now()-t|0)+' di cui fondi '+(f|0))}return o.join('\n')}))},{wait:500});

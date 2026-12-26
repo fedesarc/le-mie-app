@@ -1,0 +1,7 @@
+// profilo della costruzione dei modelli
+require('./shot.js')(async p=>{const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:500});
+const t=Date.now();while(Date.now()-t<250000){if(await p.evaluate(()=>typeof Scorta!=='undefined'&&Scorta.on))break;await p.waitForTimeout(500)}
+await p.evaluate(async()=>{Scorta.libera=()=>false;Grafica.scelta='x';UI.go('versus');window.__stop=1;for(const i of[7,11,17,22,30,40])await Scolpi.prepara(ROSTER[i])});await p.waitForTimeout(1500);
+await c.send('Profiler.start');const r=await p.evaluate(()=>[7,11,17,22,30,40].map(i=>{const t=performance.now();const m=creaModello(ROSTER[i]);return ROSTER[i].name+' '+(performance.now()-t|0)}));const{profile}=await c.send('Profiler.stop');console.log(r.join(' | '));
+const N=new Map(profile.nodes.map(n=>[n.id,n])),par=new Map();for(const n of profile.nodes)for(const k of n.children||[])par.set(k,n.id);const self=new Map(),tot=new Map();const dt=profile.timeDeltas;profile.samples.forEach((s,i)=>{const d=dt[i]/1000;let q=s,seen=new Set(),f=1;while(q){const n=N.get(q),k=n.callFrame.functionName+' '+n.callFrame.url.split('/').pop()+':'+n.callFrame.lineNumber;if(f){self.set(k,(self.get(k)||0)+d);f=0}if(!seen.has(k)){seen.add(k);tot.set(k,(tot.get(k)||0)+d)}q=par.get(q)}});
+const top=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,n).map(([k,v])=>(v|0)+' '+k).join('\n');console.log('PROPRIO\n'+top(self,14)+'\nTOTALE\n'+top(tot,45))},{wait:500});

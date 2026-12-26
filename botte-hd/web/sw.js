@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 7b4c17af27
-const CACHE = 'botte-hd-7b4c17af27';
+// Service worker di Botte! HD - versione d6946a2ca4
+const CACHE = 'botte-hd-d6946a2ca4';
 const CORE = [
   "./",
   "index.html",
