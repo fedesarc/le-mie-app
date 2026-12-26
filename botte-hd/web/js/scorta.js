@@ -20,7 +20,9 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
   const P=[],su=()=>this.suoni(ch,st);
   P.push({audio:1,ok:()=>su().ok(),f:()=>{if(tre)for(const c of ch)Scolpi.prepara(c);return entro(su().f(),7000)}});
   if(tre){const n={};for(const c of ch){if(c.out?.t==='tv'){P.push({ok:()=>_mod.has('tv'),f:()=>{modelloDi(c)}});continue}const q=chiaveM(c),i=n[q]=(n[q]??-1)+1;P.push({ok:()=>adatto(_mod.get(q+'#'+i)),f:()=>Scolpi.prepara(c).then(()=>{modelloDi(c,i)})})}
-   P.push({ok:()=>o.pz,f:()=>{o.pz=1;for(const c of ch){const u=unicoDi(c);if(u)for(const z of new Set([u.m,u.w[0],...u.o.map(s=>s.split(' ')[1]),...u.u.map(s=>s.split(' ')[1])]))Cose3.pezzi(z)}}});
+   /* gli attrezzi di chi combatte: prima i modelli veri, poi i pezzi */const at=[...new Set(ch.flatMap(c=>{const u=unicoDi(c);return u?[u.m,u.w[0],...Object.values(u.a||{}),...u.o.map(s=>s.split(' ')[1]),...u.u.map(s=>s.split(' ')[1])]:[]}))];
+   P.push({ok:()=>Veri3.pronti(at),f:()=>entro(Promise.all(at.map(k=>Veri3.carica(k))),7000)});
+   P.push({ok:()=>o.pz,f:()=>{o.pz=1;for(const z of at)Cose3.pezzi(z)}});
    P.push({ok:()=>Palco.ar.has(st),f:()=>{Palco.arena(st)}});
    P.push({ok:()=>Palco.ar.get(st)?.pronta===QUAL.tre,f:()=>Palco.completa(st)})
   }else P.push({ok:()=>Trame2.pronte(st)||o.tr,f:()=>entro(Trame2.per(st),4000).then(()=>{if(!Trame2.pronte(st))o.tr=1})},{ok:()=>{const s=_scena[st];return s&&s.scala===scalaScena()&&(s.foto||o.tr)},f:()=>{const s=_scena[st];if(s&&!s.foto)delete _scena[st];scenaGiusta(st)}});
@@ -48,7 +50,7 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
  // --- tutti gli altri file, nell'ordine in cui si useranno ---
  tiepido:u=>fetch(u).then(r=>r.arrayBuffer()).catch(()=>0),
  elenco(){const L=[],a=(k,f)=>L.push([k,f]),tre=TRE.attivo();a('suoni',()=>Snd.scarica());if(this.parca())return L;const m=Voci.modo;if(Cronista.attivo())a('v:'+Cronista.url(),()=>Voci.scarica(Cronista.url()).p);
-  if(tre){for(const k in TX.fo)a('tr:'+k,()=>TX.foto(k));for(const k in CIELI)a('cielo:'+k,()=>cieloFoto(k));a('erbe',()=>{OG3.foglio();return TX.fi['ogg:erbe']});for(const k in OG3.d)a('ogg:'+k,()=>OG3.carica(k));
+  if(tre){for(const k in TX.fo)a('tr:'+k,()=>TX.foto(k));for(const k in CIELI)a('cielo:'+k,()=>cieloFoto(k));a('erbe',()=>{OG3.foglio();return TX.fi['ogg:erbe']});for(const k in Veri3.d)a('pez:'+k,()=>Veri3.carica(k));for(const k in OG3.d)if(!k.startsWith('p_'))a('ogg:'+k,()=>OG3.carica(k));
    if(Grafica.liv>1)for(const k of['citta','western','mare','neve','operai','stadio','gala','disco','dj','cuochi','ufficio','pirati','spazio'])a('gente:'+k,()=>Avvio.forte||k==='citta'?Gente.prendi(k).pronta:this.tiepido('img/gente/'+k+'.bin').then(()=>this.tiepido('img/gente/'+k+'.webp')))}
   else{for(const s of STAGES){const S=SUPERFICI[s.id];if(!S)continue;for(const q of[S.m,S.s])if(q)a('t2:'+q[0],()=>Trame2.carica(q[0],'img/tr/'+q[0]+'.webp',1));if(S.c)a('c2:'+s.id,()=>this.tiepido('img/cieli/'+s.id+'.webp'))}}
   if(typeof AMBIENTI!=='undefined')for(const s of STAGES)if(AMBIENTI[s.id])a('amb:'+s.id,()=>Ambienza.scarica(s.id).p);

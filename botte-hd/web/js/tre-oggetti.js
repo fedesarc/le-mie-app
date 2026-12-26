@@ -84,9 +84,17 @@ const OGG3={
  rotativa(a){const m=tk('#4a5260',.35,.9);for(const[y,r]of[[12,14],[-13,14]]){a(G3.cil(r,r,40,28),m,0,y,0,0,0,Math.PI/2);for(const s of[-1,1])a(G3.cil(r+3,r+3,4,28),tk('#c21f2e',.4,.4),s*22,y,0,0,0,Math.PI/2)}a(G3.box(36,.8,34),tk('#f4efe0',.8),0,0,8)},
  sigaro(a){a(G3.cil(5,4,48,16),tk('#6a4020',.8),0,0,0,0,0,Math.PI/2);a(G3.cil(5.3,5.2,8,16),tk('#d8a83a',.3,1),-12,0,0,0,0,Math.PI/2);a(G3.sfe(5,12,10),luceM('#ff5a1a',3),24,0,0,0,0,0,[.6,1,1])}
 };
+// Oggetti veri (modelli TRELLIS in img/ogg/p_*): prendono il posto di quelli scolpiti qui sopra appena il file è in memoria.
+// d: nome -> [altezza, giro y, giro x, giro z, finitura ruvido, metallo, riflessi]
+const Veri3={d:{/*V*/},ok:new Map(),
+ pezzo(k){const q=this.ok.get(k);if(!q)return null;const[h,ry=0,rx=0,rz=0]=this.d[k],g=(QUAL.tre<3?q.g2:q.g).clone();g.translate(0,-.5,0);g.applyMatrix4(new T3.Matrix4().compose(v3(0,0,0),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),v3(h,h,h)));return[{m:q.m,g}]},
+ // si carica nei menu; se il file manca resta quello scolpito
+ carica(k){if(!this.d[k]||this.ok.has(k))return null;const f=this.d[k];if(f.length>4)OG3.fin['p_'+k]=f.slice(4);return OG3.carica('p_'+k).then(q=>{this.ok.set(k,q);delete Cose3.c[k];Attrezzi.togli(k)}).catch(()=>{this.ok.set(k,null)})},
+ pronti(L){return L.every(k=>!this.d[k]||this.ok.has(k))}};
 // Fonde le parti per materiale: pochissime chiamate anche con tante copie
 const Cose3={c:{},
  pezzi(k){if(this.c[k])return this.c[k];const M=new Map(),a=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,s)=>{let q=g.index?g.toNonIndexed():g;for(const n in q.attributes)if(!['position','normal','uv'].includes(n))q.deleteAttribute(n);q.applyMatrix4(new T3.Matrix4().compose(v3(x,y,z),new T3.Quaternion().setFromEuler(new T3.Euler(rx,ry,rz)),Array.isArray(s)?v3(...s):v3(s||1,s||1,s||1)));if(!M.has(m))M.set(m,[]);M.get(m).push(q)};
+  const V=Veri3.pezzo(k);if(V)return this.c[k]=V;
   if(OGG3[k])OGG3[k](a);else{const c=mk(256,256),g=c.getContext('2d');g.translate(128,128);g.scale(1.9,1.9);drawProj(g,{art:k,x:0,y:0,vx:1,t:0});const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;const m=new T3.MeshStandardMaterial({map:t,alphaTest:.5,side:T3.DoubleSide,roughness:.5});m.userData.fisso=1;for(let i=0;i<7;i++)a(G3.pia(135,135),m,0,0,(i-3)*1.1)}
   return this.c[k]=[...M].map(([m,g])=>({m,g:T3.mergeGeometries(g)}))},
  // un oggetto singolo
