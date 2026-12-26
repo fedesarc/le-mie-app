@@ -1,0 +1,4 @@
+// primi piani: node vicino.js out x,y,z,px,py,pz ... (camera -> punto) sull'arena western
+const [,,out,...L]=process.argv;
+require('./shot.js')(async p=>{p.setDefaultTimeout(0);await p.evaluate(()=>{window.__stop=1});await p.evaluate(async()=>{Object.assign(QUAL,GRADI[4],{tre:3});const a=Palco.metti('western');await Promise.allSettled(Object.values(TX.fi));await new Promise(r=>setTimeout(r,2500));FOGA=.3;for(const f of a.an)f(+120,1);window.A_=a});
+for(let i=0;i<L.length;i++){const r=await p.evaluate(async v=>{const[x,y,z,X,Y,Z,T]=v.split(',').map(Number);if(T)for(let t=121;t<T;t+=1)for(const f of A_.an)f(t,1);Palco.luci([],900);Palco.mira(0,1.1,900,430);const c=Palco.cam;c.position.set(x,y,z);c.lookAt(X,Y,Z);c.updateMatrixWorld(true);const cv=mk(1280,720);Palco.dipingi(cv.getContext('2d'),1280,720);return cv.toDataURL('image/jpeg',.9)},L[i]);require('fs').writeFileSync(out+i+'.jpg',Buffer.from(r.split(',')[1],'base64'))}},{wait:2000});
