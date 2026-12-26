@@ -400,7 +400,7 @@ function dialSVG(w,mn,mx){
   const major=[]; for(let v=mn; v<=mx+1e-6; v+=step) major.push(v);
   const minorN = f==="speed" ? (step>=40?4:2) : (f==="rpm"?(step>1000?4:2):2);
   let h=`<svg viewBox="0 0 200 200" class="dial"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="dr1"/><stop offset="1" class="dr2"/></linearGradient></defs>
-    ${DIAL_IMG.has(document.body.dataset.style)?`<image href="pezzi/quadrante-${document.body.dataset.style}.webp" x="1.5" y="1.5" width="197" height="197"/>`:`<circle cx="100" cy="100" r="95" class="dbezel" stroke="url(#${gid})"/><circle cx="100" cy="100" r="88" class="dface"/>`}`;
+    ${DIAL_IMG.has(document.body.dataset.style)?`<image href="${asset("pezzi/quadrante-"+document.body.dataset.style+".webp")}" x="1.5" y="1.5" width="197" height="197"/>`:`<circle cx="100" cy="100" r="95" class="dbezel" stroke="url(#${gid})"/><circle cx="100" cy="100" r="88" class="dface"/>`}`;
   if(f==="rpm"){ const red=(S.shiftRpm||mx*0.9)/mx; h+=arc(80,Math.min(red,0.97),1,"dred"); if(w.eco) h+=arc(80,1000/mx,1600/mx,"deco"); }
   if(f==="waterTemp"||f==="oilTemp") h+=arc(80,((f==="waterTemp"?115:135)-mn)/span,1,"dred");
   if(f==="fuel") h+=arc(80,0,0.12,"dred");
@@ -512,6 +512,21 @@ WALLS.plance=[["plancia-tecnico","Prototipo da gara"],["plancia-sportivo","GT: c
 const WALL_IDS=new Set(Object.values(WALLS).flat().map(x=>x[0]));
 // aspetto effettivo: quello che non è mai stato scelto lo decide lo stile (plancia, riquadri, tipo di tasti)
 const STYLE_BTN={sportivo:"volante",lusso:"auto",camion:"bilanciere",classico:"cromato",rally:"levetta",ottanta:"ottanta",usa:"usa",monoposto:"gara",prototipo:"gara",drift:"drift",fuoristrada:"fuoristrada",supercar:"supercar"};
+// ----- "Grafica nuova (prova)": immagini fatte con ComfyUI in grafica2/, stessi nomi delle originali.
+// Si sceglie in ⚙; di partenza resta la grafica attuale. Un file che manca in grafica2 usa quello di sempre.
+const G2_ON = store("grafica")==="nuova";
+let G2_FILES = new Set();
+function asset(p){ return G2_ON && G2_FILES.has(p) ? "grafica2/"+p : p; }
+function applyG2css(){
+  if(!G2_ON || !G2_FILES.size) return;
+  const css=[];
+  for(const sh of document.styleSheets){ let rules; try{ rules=sh.cssRules; }catch(e){ continue; }
+    for(const r of rules){ const t=r.cssText; if(!t || t.indexOf("pezzi/")<0) continue;
+      const n=t.replace(/url\(("?)(pezzi\/[^)"]+)\1\)/g,(m,q,f)=>G2_FILES.has(f)?`url(${q}grafica2/${f}${q})`:m);
+      if(n!==t) css.push(n); } }
+  const st=document.createElement("style"); st.id="g2css"; st.textContent=css.join("\n"); document.head.appendChild(st);
+}
+const G2_READY = G2_ON ? fetch("grafica2/elenco.json",{cache:"no-store"}).then(r=>r.json()).then(l=>{ G2_FILES=new Set(l); applyG2css(); }).catch(()=>{}) : Promise.resolve();
 const DIAL_IMG=new Set(["sportivo","lusso","camion","classico","rally","ottanta","usa","monoposto","prototipo","drift","fuoristrada","supercar"]);
 function look(t){
   t=t||{}; const st=STYLES[t.style]?t.style:"tecnico", isAuto=t.wall===undefined||t.wall==="stile", wall=isAuto?"plancia-"+st:t.wall;
@@ -533,7 +548,7 @@ function applyTheme(t){
   const lk=look(t); document.body.dataset.tiles = lk.tiles;
   const wl=$("wall");
   if(wl){
-    const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(lk.wall) ? "sfondi/"+lk.wall+".jpg" : "";
+    const img = t.wall==="mia"&&t.wallImg ? t.wallImg : WALL_IDS.has(lk.wall) ? asset("sfondi/"+lk.wall+".jpg") : "";
     wl.style.backgroundImage = img ? `url("${img}")` : "none";
     wl.style.backgroundSize = {carbonio:"300px",forato:"300px",nidoape:"320px",mandorlata:"400px","plancia-monoposto":"104% 104%"}[lk.wall]||"";
     wl.style.backgroundPosition = lk.wall==="plancia-monoposto"?"50% 0":"";
@@ -844,6 +859,8 @@ function setEditing(on){
   render();
 }
 $("hint").onclick=()=>{ $("hint").style.display="none"; };
+$("grafSel").value=G2_ON?"nuova":"attuale";
+$("grafSel").onchange=()=>{ store("grafica",$("grafSel").value); location.reload(); };
 $("autoTasti").checked=autoKeysPref();
 $("autoTasti").onchange=()=>{ store("autoTasti",$("autoTasti").checked?"1":"0"); altKey=""; render(); };
 $("autoAssign").onchange=()=>{ post("/impostazioni",{assegnaTastiAuto:$("autoAssign").checked}).catch(()=>{}); if(CFG) CFG.assegnaTastiAuto=$("autoAssign").checked; };
@@ -1350,7 +1367,7 @@ function loadConfig(){
 }
 applyMode();
 function start(){   // se il PC non risponde all'apertura della pagina, riprovo finché non risponde
-  loadConfig().then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); })
+  G2_READY.then(()=>loadConfig()).then(()=>{ connect(); refreshScreen(true); requestAnimationFrame(frame); })
     .catch(()=>{ $("carname").textContent="PC non raggiungibile, riprovo…"; setTimeout(start,2000); });
 }
 start();

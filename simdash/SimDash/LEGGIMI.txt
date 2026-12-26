@@ -304,6 +304,13 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
 
+GRAFICA NUOVA (PROVA, FATTA CON COMFYUI)
+In ⚙ > Grafica scegli "Attuale" (di partenza) o "Nuova (prova)": sfondi delle
+plance, materiali, quadranti e tasti fotografici rifatti con ComfyUI sul PC.
+Vale solo per quel dispositivo e puoi tornare all'attuale quando vuoi.
+Le immagini nuove sono nella cartella web/grafica2; se una manca si usa
+quella di sempre.
+
 TASTI CHE SI ILLUMINANO
 I tasti che accendono/spengono qualcosa si illuminano quando è attivo, se il
 gioco ne manda lo stato: luci, abbaglianti, lampeggio, luce pioggia, frecce,
