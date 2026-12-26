@@ -1,6 +1,6 @@
 // node lod.mjs nome triangoliPieni triangoliLeggeri : semplifica tenendo colori e cuciture, scrive due elenchi di triangoli
 import{MeshoptSimplifier as S}from'meshoptimizer';import fs from'fs';await S.ready;
-const[,,n,A,B]=process.argv,f='/home/claude/pw2/img/ogg/'+n+'.bin',b=fs.readFileSync(f),d=new DataView(b.buffer,b.byteOffset,b.length),pad=x=>x+3&~3;
+const[,,n,A,B]=process.argv,f='/home/claude/le-mie-app/botte-hd/web/img/ogg/'+n+'.bin',b=fs.readFileSync(f),d=new DataView(b.buffer,b.byteOffset,b.length),pad=x=>x+3&~3;
 const v=d.getUint32(0,true),k=d.getUint32(4,true),big=d.getUint32(8,true)&1;if(d.getUint32(8,true)&2){console.log(n,'gia fatto');process.exit()}
 let o=36;const cp=(T,l)=>{const q=new T(b.buffer.slice(b.byteOffset+o,b.byteOffset+o+l*T.BYTES_PER_ELEMENT));o+=pad(l*T.BYTES_PER_ELEMENT);return q};
 const q=cp(Uint16Array,v*3),N=cp(Int8Array,v*3),U=cp(Uint16Array,v*2),I=Uint32Array.from(cp(big?Uint32Array:Uint16Array,k));
