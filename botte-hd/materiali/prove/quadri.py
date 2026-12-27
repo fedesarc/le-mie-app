@@ -2,7 +2,7 @@
 import cv2,numpy as np,json,os,sys
 from PIL import Image
 D='/mnt/user-data/uploads/output/botte/';P='/home/claude/t/quadri.json';J=json.load(open(P)) if os.path.exists(P) else {}
-TAGLIO={'fornellif':(.33,1)}
+TAGLIO={'fornellif':(.33,1),'bigliettofila':(0,1)}
 for a in sys.argv[1:]:
     n,v,l=(a.split(':')+['1','1024'])[:3] if a.count(':')<1 else (a.split(':')+['1024'])[:3]
     i=cv2.imread(f'{D}{n}_0000{v}_.png');m=cv2.imread(f'{D}m_{n}_{v}_00001_.png',0);m=cv2.resize(m,i.shape[1::-1])

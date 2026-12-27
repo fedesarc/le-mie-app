@@ -44,7 +44,7 @@ F[n]=F[n][:i]+"""A.quadro('criptaf',900,-26,-1000,1000,0,{pend:46,t:'#d4dcec'});
    """+F[n][j:]
 r(n,"if(Math.abs(x-900)<240)continue;A.cil(2.8,2.8,176","if(Math.abs(x-900)<340)continue;A.cil(2.8,2.8,176");r(n,"A.box(1080,6,8,fe,900+s*780,y,-640","A.box(980,6,8,fe,900+s*830,y,-640")
 r(n,"z=-350-(i%3)*150,rz=","z=-350-(i%3)*150;if(Math.abs(x-900)<150)continue;const rz=")
-# ---------- CIMITERO ----------
+# ---------- CIMITEROGIA2 ----------
 n='tre-luoghi9.js'
 r(n,"t:'#d4dcec'","t:'#ffffff',em:.05")
 i=F[n].index("const zu=(x,z,s,k)=>{");j=F[n].index("zu(230,-300",i)
@@ -52,3 +52,53 @@ F[n]=F[n][:i]+"const zu=(x,z,s,k)=>{A.cosa('zuccaf',x,z,86*s,{em:.34,gira:k%2});
 for a,b in(("ab(70,-560,1.35,1)","A.quadro('alberomorto',60,-18,-600,780,0,{sfuma:1})"),("ab(1800,-580,1.45,1)","A.quadro('alberomorto',1815,-18,-620,820,0,{sfuma:1,gira:1})"),("ab(-260,-900,1.4)","A.quadro('alberomorto',-360,-18,-960,820,0,{sfuma:1,gira:1})"),("ab(2080,-900,1.3)","A.quadro('alberomorto',2260,-18,-960,800,0,{sfuma:1})")):r(n,a,b)
 r(n,"A.gr(196,312,-520)","A.gr(214,366,-588)")
 i=F[n].index("A.asta([90,250,-545],[262,308,-520]");j=F[n].index(";",F[n].index(",4)",i))+1;F[n]=F[n][:i]+F[n][j:]
+# ---------- UFFICIOGIA ----------
+n='tre-luoghi10.js'
+F['tre-ogg.js']=F['tre-ogg.js'].replace("TX.p.corteccia=TX.p.legno;","TX.p.corteccia=TX.p.noceuf=TX.p.legno;TX.p.muroufficio=TX.p.soffittouf=TX.p.gresuf=TX.p.intonaco;")
+import json as _j
+_t=_j.load(open('/home/claude/t/trame.json'))
+r('tre-arene.js',"corteccia:['#5b4d37',1.1]","corteccia:['#5b4d37',1.1],"+','.join(f"{k}:['#{c}',1]" for k,c in _t.items()))
+# la veduta fuori dalla finestra: sta davvero lontano (si sposta con la prospettiva), con una velatura d'aria
+F['tre-ogg.js']+="""
+// veduta dietro un vetro: l'immagine sta a D unita' oltre la finestra e scorre con il punto di vista, come fuori da una finestra vera
+Arena3.prototype.veduta=function(n,x,y,z,w,h,o={}){const r=OG3.Q[n]?.[0];if(!r)return null;const D=o.D||1300,H=o.h||1000,u={uT:{value:null},uC:{value:new T3.Vector3(x+(o.dx||0),y+(o.dy||0),D)},uS:{value:new T3.Vector2(H*r,H)},uL:{value:o.l??1}},m=new T3.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 vP;varying vec2 vU;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vU=uv;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D uT;uniform vec3 uC;uniform vec2 uS;uniform float uL;varying vec3 vP;varying vec2 vU;void main(){vec3 d=vP-cameraPosition;vec2 q=vP.xy+d.xy/max(1.,-d.z)*uC.z;vec2 t=clamp((q-uC.xy)/uS+.5,.002,.998);vec3 c=texture2D(uT,t).rgb*uL;c=mix(c,vec3(1.),.05+.05*vU.y);gl_FragColor=vec4(c,1.);\\n#include <colorspace_fragment>\\n}',toneMapped:false});OG3.quadro(n);const k='ogg:q_'+n;TX.fi[k]=Promise.resolve(TX.fi[k]).then(()=>{u.uT.value=OG3.qm[n].map});const q=new T3.Mesh(new T3.PlaneGeometry(w,h),m);q.position.set(x,y,z);this.G.add(q);return q};
+// tenda veneziana: lamelle di alluminio curve, nastri, cassonetto, cordino e pacco delle lamelle raccolte in basso
+Arena3.prototype.veneziana=function(x,y1,y0,z,w,mt,o={}){const P=o.passo||12.5,L=16,g=new T3.PlaneGeometry(w,L,1,7).rotateX(-Math.PI/2),p=g.attributes.position.array;for(let i=0;i<p.length;i+=3)p[i+1]=2.6*(1-(p[i+2]/(L/2))**2);g.computeVertexNormals();const n=Math.floor((y1-y0-26)/P),inc=o.inc??.34,cr=cromo();this.box(w+8,17,24,mt,x,y1-17,z,0,0,0,2);for(let i=0;i<n;i++)this.m(g,mt,x,y1-26-i*P,z,inc+(caso(i*3+x)-.5)*.05,0,(caso(i+x)-.5)*.0016);for(let i=0;i<12;i++)this.m(g,mt,x,y0+8+i*1.5,z,.04,0,(caso(i+9)-.5)*.004);this.box(w,7,17,mt,x,y0,z,0,0,0,2);const na=tk(o.na||'#d9d2c0',.9);for(const s of[-.40,0,.40])for(const e of[-7.5,7.5])this.asta([x+s*w,y0+4,z+e],[x+s*w,y1-14,z+e],.55,na,.55,4);this.asta([x-w*.46,y1-14,z+15],[x-w*.455,y0-46,z+17],1.5,vetroM('#eef4f6',.6),1.5,8);this.asta([x+w*.455,y1-14,z+15],[x+w*.46,y0-70,z+16],.6,na,.6,4);this.m(G3.giro([[0,0],[4,0,1],[3,12],[1,16],[0,16]],12),mt,x+w*.46,y0-84,z+16);return this};
+"""
+def u(old,new,k=1):r(n,old,new,k)
+i=F[n].index("*ufficio(A){");j=F[n].index("*vulcano(A){",i);T_=F[n];S=T_[i:j]
+def s(old,new,k=1):
+    global S
+    assert S.count(old)==k,(S.count(old),old[:90]);S=S.replace(old,new)
+s("A.pav(TX.m('piastrelle','#d8d2c4','#cfc8b8',{s:420,r:.24,env:1.1}))","A.pav(TX.m('gresuf','#cbc6bc',null,{s:460,r:.20,env:1.1,b:.25}));{const f=tk('#8f8a80',.8);for(let i=0;i<26;i++)A.m(G3.pia(2,1300),f,-1020+i*150,.35,30,-Math.PI/2);for(let j=0;j<6;j++)A.m(G3.pia(4000,2),f,900,.35,-170+j*150,-Math.PI/2)}")
+s("mu=TX.m('intonaco','#c9c0a4',null,{s:400,b:1})","mu=TX.m('muroufficio','#d8d1bf',null,{s:420,b:1.6,r:.9})")
+s("lg=TX.m('legno','#b88a5c',null,{s:180,r:.35,env:.9})","lg=TX.m('noceuf','#8a5c3c',null,{s:260,r:.34,env:1,b:.5})")
+s("TX.m('legno','#c89a6a',null,{s:140,r:.35})","TX.m('noceuf','#9c6c48',null,{s:230,r:.34,b:.5})")
+s("A.m(G3.pia(5200,1500),TX.m('piastrelle','#e8e6e0','#e2e0d8',{s:420}),900,772,-200,Math.PI/2)","A.m(G3.pia(5200,1500),TX.m('soffittouf','#e6e4de',null,{s:300,r:.95,b:2.2}),900,772,-200,Math.PI/2);{const f=smalto('#f2f1ec',.4);for(let i=0;i<30;i++)A.box(5,4,1500,f,-1185+i*150,768.5,-200,0,0,0,0);for(let j=0;j<9;j++)A.box(5200,4,5,f,900,768.5,-775+j*170+85,0,0,0,0)}")
+i=S.index("for(const x of[-90,1890]){");j=S.index("  // sportelli: banco",i)
+S=S[:i]+"""for(const[x,v,giu,dx]of[[60,'grattacieli3',392,-560],[1740,'grattacieli2',436,640]]){const W=430,H=370,Y=222,al=smalto('#3a3f44',.3),mo=smalto('#ece8dd',.4),z=-688;
+   // fuori, lontana, la citta'; davanti il serramento a due ante con vetri veri, dentro la spalletta
+   A.veduta(v,x,Y+H/2,z+3,W,H,{D:1500,h:1180,dx,dy:30,l:1.02});A.m(G3.pia(W,H),vetroM('#dfeef4',.07,{env:3}),x,Y+H/2,z+14);
+   for(const s_ of[-1,1]){A.box(11,H,16,al,x+s_*(W/2-5),Y,z+10,0,0,0,2);A.box(7,H-20,12,al,x+s_*9,Y+10,z+12,0,0,0,1.6);A.box(26,H+52,46,mo,x+s_*(W/2+12),Y-26,z+20,0,0,0,3)}
+   for(const y of[Y,Y+H-11])A.box(W,11,16,al,x,y,z+10,0,0,0,2);A.box(W+50,28,46,mo,x,Y+H,z+20,0,0,0,3);A.box(W+86,11,74,TX.m('marmo','#e4dfd4',null,{s:300,r:.2}),x,Y-13,z+34,0,0,0,3);
+   A.box(5,22,9,cromo(),x+9,Y+H*.42,z+20,0,0,0,2);A.box(5,5,34,cromo(),x+9,Y+H*.42+9,z+30,0,Math.PI/2,0,2);
+   A.veneziana(x,Y+H-2,giu,z+36,W-22,tk('#efe7d2',.42,.05,{env:1,due:1,em:.10,emc:'#ffe9c0'}));
+   A.verde('pianta1',x-140,Y-4,z+50,92,1,{});A.verde('pianta3',x+128,Y-4,z+50,80,2,{});
+   // il chiarore della finestra sul muro e sul pavimento
+   A.lume(x,Y+H*.35,z+60,'#dcecff',620,.10,0)}
+"""+S[j:]
+s("TT(g,i===2?'TORNO SUBITO':i===4?'CHIUSO':`N. ${(312+i*7+n)%1000}`,W/2,32,i===2||i===4?19:30,'#ff4a2a','center','700','Testo')","TT(g,i===2?'TORNO SUBITO':i===4?'CHIUSO':`N. ${(312+i*7+n)%1000}`,W/2,32,i===2||i===4?19:30,'#ff5a30','center','700','Testo');g.fillStyle='rgba(12,4,4,.62)';for(let k=0;k<W;k+=2)g.fillRect(k,0,.7,H);for(let k=0;k<H;k+=2)g.fillRect(0,k,W,.7)")
+s("A.box(170,58,20,ne,x,332,-532,0,0,0,5)","A.box(172,60,20,tk('#1b1c20',.45,.2,{env:.9}),x,331,-532,0,0,0,5)")
+s("const scr=(x,z,m)=>A.ogg('scrivania',x,-1,z,162,m*.10);","const scr=(x,z,m)=>A.cosa('scrivaniaf',x,z,186,{gira:m<0});")
+s("scr(170,-262,1);","scr(-20,-300,1);A.cosa('cestino',160,-292,58);A.cosa('cestino',1650,-292,58,{gira:1});");s("scr(1640,-262,-1);","scr(1820,-300,-1);")
+i=S.index("A.sedia(80,-300,.6");j=S.index("for(let i=0;i<6;i++){",i)
+j2=S.index("  // fotocopiatrice impazzita",j)
+S=S[:i]+"A.cosa('schedario',-440,-600,330,{});A.cosa('schedario',2240,-600,330,{gira:1});A.cosa('boccione',178,-606,250);\n"+S[j2:]
+s("A.pianta(-20,-500,1.7,0,2);A.pianta(1800,-500,1.7,0,1);","A.pianta(-190,-560,1.7,0,2);A.pianta(1990,-560,1.7,0,1);")
+i=S.index("{const P=A.posto(790,0,-316)");j=S.index("for(const x of[1010,1090])A.sedia(",i)
+S=S[:i]+"A.cosa('bigliettofila',790,-316,168);A.insegna('PRENDA UN NUMERO',84,16,790,176,-314,{bg:'#ffffff',c:'#c21f2e',em:.05,st:'700',fo:'Testo',bo:0});A.cosa('sedieuf',1050,-306,150)},\n "
+s("const x=[250,470,1330,1550][i];","const x=[365,490,1310,1435][i];")
+s("A.cosa('boccione',178,-606,250)","A.cosa('boccione',-250,-600,250)");s("A.pianta(-190,-560,1.7,0,2);A.pianta(1990,-560,1.7,0,1);","A.pianta(-170,-500,1.7,0,2);A.pianta(1970,-500,1.7,0,1);")
+r('tre-luci.js',"A.tubo([330,560,-330],[600,560,-330]","A.tubo([330,700,-330],[600,700,-330]");r('tre-luci.js',"A.tubo([1200,560,-330],[1470,560,-330]","A.tubo([1200,700,-330],[1470,700,-330]")
+F[n]=T_[:T_.index("*ufficio(A){")]+S+T_[T_.index("*vulcano(A){"):]
+r('tre-luci.js',"A.scena(170,170,40,'#4affa0',1.3,600);A.scena(1640,170,40,'#4affa0',1.3,600);A.neon('freccia',900,350,-600,.7,['#ff4a3a','#ffffff'],{w:140,h:84,i:1.3,lz:50,ly:230,f:LX.lampeggia(80)});","A.scena(-60,330,40,'#e4f0ff',1.4,700);A.scena(1860,330,40,'#e4f0ff',1.4,700);")
