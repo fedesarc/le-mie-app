@@ -19,5 +19,5 @@ for n in PK:
     if k:M[n]=[float(v) for v in k[1].split(',')]
     elif n in M:s=s.replace('/*D*/',f'{n}:[{M[n][0]:.3f},{M[n][1]:.3f}],/*D*/',1)
 json.dump(M,open('/home/claude/t/misure.json','w'))
-s=re.sub(r'PK:\{[^}]*\}','PK:'+json.dumps(PK,separators=(',',':')).replace('"',"'") if PK else 'PK:{}',s,1);open(J,'w').write(s)
+s=re.sub(r'PK:\{[^}]*\}','PK:'+json.dumps(PK,separators=(',',':')).replace('"',"'") if PK else 'PK:{}',s,count=1);open(J,'w').write(s)
 json.dump(sorted(PK),open('/home/claude/t/fatti3d.json','w'))

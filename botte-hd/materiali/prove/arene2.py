@@ -222,3 +222,12 @@ F[n]=F[n][:i]+"""  // --- escavatore: modello vero, si piega sui suoi tre snodi 
     if(T>288&&T<345){o[0]=-.60;o[1]=.10;ru(o,PK,aK);ru(o,PA,aA);ru(o,PB,aB);W.set(o[0],o[1],0);G.localToWorld(W);for(const g of gz)if(g.l<=0&&Math.random()<.10*dt){g.l=1;g.x=W.x+(Math.random()-.5)*60;g.y=W.y-10;g.z=W.z+(Math.random()-.5)*60;g.vx=(Math.random()-.5)*1.2;g.vy=0;g.vz=(Math.random()-.4)*1.2;if(Math.random()<.4)break}}
     for(const g of gz){if(g.l<=0)continue;g.vy-=.22*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;g.z+=g.vz*dt;if(g.y<5){g.y=5;g.vx*=.6;g.vz*=.6;g.vy=0;g.l-=dt/110}g.q.position.set(g.x,g.l>0?g.y:-99,g.z);g.q.rotation.x+=g.vy*.02*dt}})}
 """+F[n][j:]
+# ---------- FONTANAGIA ----------
+n='tre-luoghi4.js'
+i=F[n].index("  // fontana: pietra vera, acqua che trabocca");j=F[n].index("  // mercato: banchi veri",i)
+F[n]=F[n][:i]+"""  // fontana: scultura vera in tre dimensioni; l'acqua sale dalla cima, riempie le coppe, trabocca dall'orlo e fa cerchi nella vasca
+  {const X=900,Z=-590,H=430;A.ogg('fontanaf',X,-3,Z,H,.2);const om=new T3.Mesh(new T3.PlaneGeometry(H*1.25,H*1.05).rotateX(-Math.PI/2),A.macchia());om.position.set(X+16,2.2,Z);om.renderOrder=1;A.G.add(om);
+   A.vasca(X,H*.168,Z,H*.366,{cade:H*.29});A.vasca(X,H*.574,Z,H*.205,{cade:H*.17,c:'#4a8088'});A.vasca(X,H*.783,Z,H*.118,{cade:H*.05,c:'#5a9098'});
+   A.cascatella(X,Z,H*.250,H*.586,H*.170,{ap:H*.045,d:.52,n:230});A.cascatella(X,Z,H*.152,H*.794,H*.577,{ap:H*.026,d:.46,n:130});
+   A.zampillo(X,H*.985,Z,2.7,{s:.42,n:170,giu:H*.785,dim:4});A.zampillo(X,H*.985,Z,3.6,{s:.16,n:70,giu:H*.785,dim:4.6});for(let k=0;k<6;k++){const a=k*TAU/6+.3;A.zampillo(X+Math.cos(a)*H*.335,H*.17,Z+Math.sin(a)*H*.335,3.7,{dir:a+Math.PI,s:1.25,n:44,giu:H*.17,dim:3.8})}}
+"""+F[n][j:]
