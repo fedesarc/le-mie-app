@@ -142,3 +142,41 @@ S=S[:i]+"""  // schizzi dove la lava ribolle, soffioni di gas dalle crepe
 """+S[j:]
 s("A.polvere(60,'#8a6a68',{s:9,a:.35,vy:-.7,norm:1})","A.polvere(90,'#6a5a58',{s:6,a:.5,vy:-.6,norm:1})")
 F[n]=F[n][:F[n].index("*vulcano(A){")]+S+F[n][F[n].index("*western(A){"):]
+# ---------- STADIOGIA ----------
+F['tre-ogg.js']+=open('/home/claude/t/stad.js').read()
+import json as _j
+_t=_j.load(open('/home/claude/t/trame.json'))
+r('tre-arene.js',"corteccia:['#5b4d37',1.1],","corteccia:['#5b4d37',1.1],"+''.join(f"{k}:['#{_t[k]}',1]," for k in('pratostadio','cementof')))
+F['tre-ogg.js']=F['tre-ogg.js'].replace("TX.p.basaltof=TX.p.roccia;","TX.p.basaltof=TX.p.roccia;TX.p.pratostadio=TX.p.erba;TX.p.cementof=TX.p.intonaco;")
+n='tre-luoghi11.js';i=F[n].index("*stadio(A){");j=F[n].index("*super(A){",i);S=F[n][i:j]
+def s(old,new,k=1):
+    global S
+    assert S.count(old)==k,(S.count(old),old[:90]);S=S.replace(old,new)
+s("env:['#3a5a90','#ffffff','#d8ecff','#2f6a30']","env:['#5a6a88','#ffffff','#e4ecf4','#5a6a54']")
+s("e1=TX.m('erba','#2f8a2a',null,{s:220,b:4}),e2=TX.m('erba','#48a83a',null,{s:220,b:4})","e1=TX.m('pratostadio','#43662a',null,{s:84,b:2,r:.92,env:.35}),e2=TX.m('pratostadio','#56792c',null,{s:84,b:2,r:.88,env:.45})")
+s("bi=tk('#f8f8f4',.85)","bi=TX.m('pratostadio','#ffffff',null,{s:84,b:1.5,r:.95,env:.4})")
+s("i%2?'#3f9a34':'#58b446'","i%2?'#47682a':'#5d8234'")
+s("ce=TX.m('intonaco','#8a94a4',null,{s:300})","ce=TX.m('cementof','#a4a6a6',null,{s:360,b:1.4,r:.9})")
+s("[900+e,1010,-1500],9,ac)","[900+e,1010,-1500],9,tk('#3a3e46',.5,.4))");s("tr=tk('#dfe6ee',.4,.4)","tr=tk('#aeb4ba',.5,.35)")
+s("A.box(15,1000,15,tr,x,0,-1650,0,0,0,3)","A.m(G3.cil(9,11,1000,16),tr,x,500,-1650);for(let k=0;k<6;k++)A.asta([x-34,k*160,-1650],[x+34,k*160+160,-1650],2.6,tr)")
+# striscioni e bandiere
+i=S.index("  // cartelloni luminosi")
+S=S[:i]+"""  // bandiere sventolate in mezzo al pubblico, striscioni sulla balaustra e tenuti alti dalle file
+  {const R='#c4142a',B='#1b4fae',W='#f3efe4',N='#15151a',D={r1:(g,w,h)=>{for(let k=0;k<5;k++){g.fillStyle=k%2?W:R;g.fillRect(0,k*h/5,w,h/5+1)}},r2:(g,w,h)=>{g.fillStyle=R;g.fillRect(0,0,w,h);g.fillStyle=W;g.beginPath();g.moveTo(0,0);g.lineTo(w*.42,h/2);g.lineTo(0,h);g.fill();g.strokeStyle=W;g.lineWidth=h*.05;for(let k=0;k<3;k++){g.beginPath();g.moveTo(w*(.52+k*.13),h*.08);g.lineTo(w*(.72+k*.13),h/2);g.lineTo(w*(.52+k*.13),h*.92);g.stroke()}},r3:(g,w,h)=>{g.fillStyle=R;g.fillRect(0,0,w/2,h);g.fillStyle=N;g.fillRect(w/2,0,w/2,h);g.strokeStyle=W;g.lineWidth=h*.05;g.strokeRect(h*.06,h*.06,w-h*.12,h*.88)},b1:(g,w,h)=>{g.fillStyle=B;g.fillRect(0,0,w,h);g.fillStyle=W;g.fillRect(w*.30,0,h*.20,h);g.fillRect(0,h*.40,w,h*.20)},b2:(g,w,h)=>{for(let k=0;k<4;k++){g.fillStyle=(k%2)?W:B;g.fillRect(k*w/4,0,w/4+1,h)}},b3:(g,w,h)=>{g.fillStyle=W;g.fillRect(0,0,w,h);g.fillStyle=B;g.beginPath();g.moveTo(0,h);g.lineTo(w,0);g.lineTo(w,h);g.fill();g.beginPath();for(let k=0;k<10;k++){const a=k*TAU/10-Math.PI/2,q=k%2?h*.09:h*.21;g.lineTo(w*.28+Math.cos(a)*q,h*.36+Math.sin(a)*q)}g.fill()}};
+  const Y=q=>54*(q+1)+41+92,Z=q=>-775-q*86+16;for(const[d,x,q,w,h,v]of[['r1',-300,3,190,124,1],['r2',-150,5,220,146,-1],['r3',440,2,170,112,1],['r1',470,6,240,160,-1],['r2',640,3,180,120,1],['r3',-420,6,230,150,1],['b1',1190,3,190,124,-1],['b2',1330,5,220,146,1],['b3',1390,2,170,112,-1],['b1',1760,6,240,160,-1],['b2',2030,3,190,126,1],['b3',2180,5,220,146,-1]])A.bandiera(d+w,x,Y(q),Z(q),w,h,D[d],{v});
+  A.striscione('a','ZERO A ZERO E SIAMO CONTENTI',430,54,-60,104,-731,[W,R,0]);A.striscione('b','ARBITRO, PORTACI IL CAFFÈ',430,54,1860,104,-731,[B,W,0]);A.striscione('c','CASA NOSTRA',262,54,765,104,-731,[R,W,N]);A.striscione('d','OSPITI OVUNQUE',262,54,1040,104,-731,[W,B,0]);
+  const Q1=A.striscione('e','NON SI PASSA IL PANINO',430,62,150,54*5+41+196,-775-4*86+30,[N,W,R],{a:7}),Q2=A.striscione('f','CORRETE VOI CHE NOI MANGIAMO',470,62,1690,54*5+41+196,-775-4*86+30,[W,B,0],{a:7});A.ogni(t=>{Q1.position.y=54*5+41+196+Math.sin(t*.05)*5;Q2.position.y=54*5+41+196+Math.sin(t*.043+2)*5;Q1.rotation.z=Math.sin(t*.031)*.012;Q2.rotation.z=Math.sin(t*.027+1)*.012})}
+"""+S[i:]
+s("TT(g,T[k],W/2,43,32,'#ffffff','center','italic 900')}","TT(g,T[k],W/2,43,32,'#ffffff','center','italic 900');g.fillStyle='rgba(0,0,0,.34)';for(let e=0;e<W;e+=3)g.fillRect(e,0,1,H);for(let e=0;e<H;e+=3)g.fillRect(0,e,W,1)}")
+s("g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<H;y+=4)g.fillRect(0,y,W,1.4)","g.fillStyle='rgba(0,0,0,.40)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);for(let y=0;y<W;y+=3)g.fillRect(y,0,1,H)")
+# torri faro fotografate
+i=S.index("for(const[x,k]of[[-440,1],[2240,-1]]){");j=S.index("A.lume(x,1240,z+70",i)
+S=S[:i]+"for(const[x,k]of[[-330,1],[2130,-1]]){const z=-1720;A.quadro('torrefaro',x,-120,z,1560,k*.10,{sfuma:1,em:.35,gira:k<0,senzaombra:1});"+S[j:]
+s("A.lume(x,1240,z+70,'#eaf4ff',520,.62,0);A.raggio(x+k*20,1230,z+90","A.lume(x,1300,z+70,'#f4f8ff',430,.50,0);A.raggio(x+k*20,1290,z+90")
+# panchine: sedili da campo scuri con il bordo della squadra
+s("A.m(cuscino(44,9,38,.5),smalto(c,.4),X,44,-592);A.m(cuscino(44,50,10,.5),smalto(c,.4),X,76,-614,-.12)","A.m(cuscino(46,12,40,.6),tk('#1a1b20',.55),X,43,-592);A.m(cuscino(46,74,13,.6),tk('#1a1b20',.55),X,86,-616,-.14);A.m(cuscino(30,16,14,.6),tk('#1a1b20',.55),X,130,-623,-.14);A.m(cuscino(34,5,14,.6),smalto(c,.4),X,112,-613,-.14)")
+# via il pallone che rotola da solo: restano fermi quelli nella rete
+i=S.index("{const c=mk(512,256),g=c.getContext('2d')");j=S.index("A.telecamera(180,-560,.5);",i)
+S=S[:i]+"A.cosa('retepalloni',1690,-566,66);A.cosa('retepalloni',-60,-566,62,{gira:1});\n  "+S[j:]
+s("A.telecamera(180,-560,.5);A.telecamera(1640,-420,-.5);","A.cosa('telecameraf',140,-470,226,{gira:1});A.cosa('telecameraf',1660,-470,226);")
+F[n]=F[n][:F[n].index("*stadio(A){")]+S+F[n][F[n].index("*super(A){"):]
