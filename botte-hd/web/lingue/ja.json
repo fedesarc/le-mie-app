@@ -1637,5 +1637,22 @@
 "CRACKER":"クラッカー",
 "MARMELLATA":"ジャム",
 "FRUTTA FRESCA":"新鮮な果物",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"ステージに合わせた服（雪ではマフラー、海では半袖）"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"ステージに合わせた服（雪ではマフラー、海では半袖）",
+"Muoviti e premi {0}":"動かして {0} を押す",
+"{0} conferma, {1} annulla":"{0} で決定、{1} で取消",
+"{0} per cambiare":"{0} で変更",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0}：コントローラーを再接続、または {1} で戻る",
+"Tutti pronti! Premi {0} o {1} per iniziare":"全員準備完了！{0} か {1} で開始",
+"Tutti pronti! Premi «Alla rissa»":"全員準備完了！赤いボタンを押そう",
+"Devono ancora scegliere: {0}":"選択中：{0}",
+"Ora scegli l'avversario":"次は相手を選ぼう",
+"Scegli il tuo lottatore":"自分のファイターを選ぼう",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ 会場変更、▲ 一覧",
+"{0} cambia squadra, {1} esci":"{0} チーム変更、{1} 抜ける",
+"Premi un tasto per entrare":"ボタンを押して参加",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"各プレイヤーは自分のコントローラーで {0} を押して参加",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"参加人数：{0}。ほかの人を待つか {1} で進む：空席はコンピューターが担当",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"全員そろった！{0} でファイターを選ぼう",
+"Cancella":"削除",
+"Fine":"完了"
 }

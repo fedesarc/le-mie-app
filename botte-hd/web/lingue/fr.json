@@ -1617,5 +1617,22 @@
 "CRACKER":"CRACKERS",
 "MARMELLATA":"CONFITURE",
 "FRUTTA FRESCA":"FRUITS FRAIS",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Tenues selon l'arène (écharpes à la neige, manches courtes à la mer)"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Tenues selon l'arène (écharpes à la neige, manches courtes à la mer)",
+"Muoviti e premi {0}":"Déplace-toi et appuie sur {0}",
+"{0} conferma, {1} annulla":"{0} confirme, {1} annule",
+"{0} per cambiare":"{0} pour changer",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0} : reconnecte la manette, ou {1} pour revenir",
+"Tutti pronti! Premi {0} o {1} per iniziare":"Tout le monde est prêt ! Appuie sur {0} ou {1} pour commencer",
+"Tutti pronti! Premi «Alla rissa»":"Tout le monde est prêt ! Appuie sur le bouton rouge",
+"Devono ancora scegliere: {0}":"Doivent encore choisir : {0}",
+"Ora scegli l'avversario":"Choisis maintenant l'adversaire",
+"Scegli il tuo lottatore":"Choisis ton combattant",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ change d'arène, ▲ tout voir",
+"{0} cambia squadra, {1} esci":"{0} change d'équipe, {1} quitter",
+"Premi un tasto per entrare":"Appuie sur un bouton pour entrer",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"Chaque joueur appuie sur {0} sur sa manette pour entrer",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Joueurs entrés : {0}. Attends les autres ou appuie sur {1} pour continuer : l'ordinateur prend les places libres",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"Tout le monde est là ! Appuie sur {0} pour choisir les combattants",
+"Cancella":"Effacer",
+"Fine":"Terminé"
 }

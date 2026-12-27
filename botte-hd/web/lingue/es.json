@@ -1586,5 +1586,22 @@
 "CRACKER":"CRACKERS",
 "MARMELLATA":"MERMELADA",
 "FRUTTA FRESCA":"FRUTA FRESCA",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Ropa según el escenario (bufandas en la nieve, manga corta en la playa)"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Ropa según el escenario (bufandas en la nieve, manga corta en la playa)",
+"Muoviti e premi {0}":"Muévete y pulsa {0}",
+"{0} conferma, {1} annulla":"{0} confirma, {1} cancela",
+"{0} per cambiare":"{0} para cambiar",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0}: vuelve a conectar el mando, o {1} para volver",
+"Tutti pronti! Premi {0} o {1} per iniziare":"¡Todos listos! Pulsa {0} o {1} para empezar",
+"Tutti pronti! Premi «Alla rissa»":"¡Todos listos! Pulsa el botón rojo",
+"Devono ancora scegliere: {0}":"Faltan por elegir: {0}",
+"Ora scegli l'avversario":"Ahora elige al rival",
+"Scegli il tuo lottatore":"Elige a tu luchador",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ cambia de escenario, ▲ ver todos",
+"{0} cambia squadra, {1} esci":"{0} cambia de equipo, {1} salir",
+"Premi un tasto per entrare":"Pulsa un botón para entrar",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"Cada jugador pulsa {0} en su mando para entrar",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Jugadores dentro: {0}. Espera a los demás o pulsa {1} para seguir: el ordenador ocupa los puestos libres",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"¡Todos dentro! Pulsa {0} para elegir a los luchadores",
+"Cancella":"Borrar",
+"Fine":"Listo"
 }

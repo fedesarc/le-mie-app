@@ -1617,5 +1617,22 @@
 "TÈ":"TEE",
 "MARMELLATA":"MARMELADE",
 "FRUTTA FRESCA":"FRISCHES OBST",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Kleidung passend zur Arena (Schals im Schnee, kurze Ärmel am Meer)"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Kleidung passend zur Arena (Schals im Schnee, kurze Ärmel am Meer)",
+"Muoviti e premi {0}":"Bewegen und {0} drücken",
+"{0} conferma, {1} annulla":"{0} bestätigt, {1} bricht ab",
+"{0} per cambiare":"{0} zum Ändern",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0}: Controller wieder verbinden oder {1} für zurück",
+"Tutti pronti! Premi {0} o {1} per iniziare":"Alle bereit! {0} oder {1} zum Starten drücken",
+"Tutti pronti! Premi «Alla rissa»":"Alle bereit! Drücke den roten Knopf",
+"Devono ancora scegliere: {0}":"Wählen noch: {0}",
+"Ora scegli l'avversario":"Wähle jetzt den Gegner",
+"Scegli il tuo lottatore":"Wähle deinen Kämpfer",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ Arena wechseln, ▲ alle zeigen",
+"{0} cambia squadra, {1} esci":"{0} Team wechseln, {1} verlassen",
+"Premi un tasto per entrare":"Taste drücken zum Mitspielen",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"Jeder Spieler drückt {0} auf seinem Controller",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Spieler dabei: {0}. Warte auf die anderen oder drücke {1}: Freie Plätze übernimmt der Computer",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"Alle dabei! {0} drücken, um die Kämpfer zu wählen",
+"Cancella":"Löschen",
+"Fine":"Fertig"
 }

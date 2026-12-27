@@ -10,12 +10,12 @@ const Voci={giri:{},tono(id){const[a,b]=this.tono_(id),q=v=>1+(v-1)*TONO_VARIO;r
  chi(c){if(!c||c.out?.t==='tv')return null;if(VERSI[c.id]&&ROSTER.some(r=>r.id===c.id))return{k:c.id,r:1,casa:1};let h=7;for(const q of (c.id||'')+c.name)h=Math.imul(h^q.charCodeAt(0),16777619)>>>0;const s=sexOf(c),z=(h>>>9)%100/100;
   const uno=q=>q+(1+(h>>>3)%4);
   if(s==='x')return{k:uno('mf'[h%2]),r:(h&16?.8:1.14)+z*.08};return{k:uno(s==='f'?'f':'m'),r:.94+z*.12-((c.size||1)-1)*.4}},
- scarica(u){const o=this.b.get(u);if(o)return o;const n={p:null,dati:null,buf:null,no:0};n.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{n.dati=d;if(n.vuole)return this.decodifica(n)}).catch(()=>{n.no=1;setTimeout(()=>this.b.get(u)===n&&this.b.delete(u),8000)});this.b.set(u,n);return n},
+ scarica(u){const o=this.b.get(u);if(o)return o;const n={p:null,dati:null,buf:null,no:0};n.p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(d=>{n.dati=d;if(n.vuole)return this.decodifica(n)}).catch(()=>{n.no=1;setTimeout(()=>this.b.get(u)===n&&this.b.delete(u),8000)});this.b.set(u,n);return n},
  // tutti i file restano in memoria compressi; aperti, solo gli ultimi usati
- file(u){const n=this.scarica(u);n.vuole=1;this.b.delete(u);this.b.set(u,n);this.decodifica(n);let q=0;for(const o of this.b.values())if(o.buf)q++;const mx=matchMedia('(pointer:coarse)').matches?10:16;for(const o of this.b.values()){if(q<=mx)break;if(o.buf&&o!==n){o.buf=o.fa=null;o.vuole=0;q--}}return n},
+ file(u){const n=this.scarica(u);n.vuole=1;this.b.delete(u);this.b.set(u,n);this.decodifica(n);let q=0;for(const o of this.b.values())if(o.buf)q++;const mx=matchMedia('(pointer:coarse)').matches?9:10;for(const o of this.b.values()){if(q<=mx)break;if(o.buf&&o!==n){o.buf=o.fa=null;o.vuole=0;q--}}return n},
  url(k,p){return p?`parole/${this.modo}/${k}.mp3`:`versi/${k}.mp3`},
  carica(c){const w=this.chi(c);if(!w||this.modo==='no')return;const l=[this.file(this.url(w.k)).p];if(w.casa&&this.parole()?.[w.k])l.push(this.file(this.url(w.k,1)).p);return Promise.all(l)},
- decodifica(n){if(n.buf||!n.dati||!Snd.ctx||n.fa)return n.fa;const d=n.dati;return n.fa=new Promise((ok,no)=>{const p=Snd.ctx.decodeAudioData(d.slice(0),ok,no);p?.catch?.(()=>{})}).then(b=>{n.off=inizioSuono(b);n.buf=b}).catch(()=>{n.no=1})},
+ decodifica(n){if(n.buf||!n.dati||!Snd.ctx||n.fa)return n.fa;const d=n.dati;return n.fa=d.arrayBuffer().then(b=>Snd.apriDati(b)).then(b=>{n.off=inizioSuono(b);n.buf=b}).catch(()=>{n.no=1})},
  // mai due volte la stessa battuta di fila: si pesca da un sacchetto finché è vuoto
  pesca(k,g,l){const id=k+g;let s=this.sacco[id];if(!s||!s.l.length){const u=s?.u;s=this.sacco[id]={l:l.slice().sort(()=>Math.random()-.5),u};if(s.l.length>1&&String(s.l[s.l.length-1])===String(u))s.l.unshift(s.l.pop())}return s.u=s.l.pop()},
  // quante volte su cento parla invece di fare un verso, occasione per occasione

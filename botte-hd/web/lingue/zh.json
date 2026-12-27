@@ -1637,5 +1637,22 @@
 "CRACKER":"苏打饼",
 "MARMELLATA":"果酱",
 "FRUTTA FRESCA":"新鲜水果",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"服装随场地变化（雪地围巾，海边短袖）"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"服装随场地变化（雪地围巾，海边短袖）",
+"Muoviti e premi {0}":"移动后按 {0}",
+"{0} conferma, {1} annulla":"{0} 确认，{1} 取消",
+"{0} per cambiare":"按 {0} 更换",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0}：请重新连接手柄，或按 {1} 返回",
+"Tutti pronti! Premi {0} o {1} per iniziare":"全员就绪！按 {0} 或 {1} 开始",
+"Tutti pronti! Premi «Alla rissa»":"全员就绪！按红色按钮",
+"Devono ancora scegliere: {0}":"尚未选择：{0}",
+"Ora scegli l'avversario":"现在选择对手",
+"Scegli il tuo lottatore":"选择你的斗士",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ 更换场地，▲ 查看全部",
+"{0} cambia squadra, {1} esci":"{0} 换队，{1} 退出",
+"Premi un tasto per entrare":"按任意键加入",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"每位玩家在自己的手柄上按 {0} 加入",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"已加入玩家：{0}。等待其他人，或按 {1} 继续：空位由电脑接管",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"全员到齐！按 {0} 选择斗士",
+"Cancella":"删除",
+"Fine":"完成"
 }

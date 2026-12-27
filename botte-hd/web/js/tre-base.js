@@ -5,7 +5,7 @@ const TRE={ok:null,on:1,liv:4,
  attivo(){return this.on&&this.ok!==false&&QUAL.tre!==0&&this.pronto()},
  pronto(){if(this.ok===null)this.init();return this.ok},
  init(){this.ok=false;try{if(typeof T3==='undefined')return;const cv=mk(8,8),R=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});this.cv=cv;this.R=R;R.outputColorSpace=T3.SRGBColorSpace;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFShadowMap;R.shadowMap.autoUpdate=false;R.autoClear=false;
-   this.aniso=Math.min(8,R.capabilities.getMaxAnisotropy());cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ok=false});cv.addEventListener('webglcontextrestored',()=>{this.ok=true});this.ok=true}catch(e){console.warn('3D non disponibile:',e.message);this.ok=false}return this.ok},
+   this.aniso=Math.min(8,R.capabilities.getMaxAnisotropy());cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ok=false});cv.addEventListener('webglcontextrestored',()=>{this.ok=true;if(typeof OG3!=='undefined')OG3.rifai()});this.ok=true}catch(e){console.warn('3D non disponibile:',e.message);this.ok=false}return this.ok},
  misura(w,h){if(this.cv.width!==w||this.cv.height!==h)this.R.setSize(w,h,false)}};
 // --- rumore ripetibile ---
 const _rn=(()=>{const r=rng(77),p=new Float32Array(4096);for(let i=0;i<4096;i++)p[i]=r();return p})();

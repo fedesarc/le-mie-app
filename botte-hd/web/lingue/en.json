@@ -1612,5 +1612,22 @@
 "CRACKER":"CRACKERS",
 "MARMELLATA":"JAM",
 "FRUTTA FRESCA":"FRESH FRUIT",
-"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Outfits to suit the arena (scarves in the snow, short sleeves by the sea)"
+"Vestiti adatti all'arena (sciarpe sulla neve, maniche corte al mare)":"Outfits to suit the arena (scarves in the snow, short sleeves by the sea)",
+"Muoviti e premi {0}":"Move and press {0}",
+"{0} conferma, {1} annulla":"{0} to confirm, {1} to cancel",
+"{0} per cambiare":"{0} to change",
+"{0}: ricollega il controller, oppure {1} per tornare indietro":"{0}: reconnect the controller, or {1} to go back",
+"Tutti pronti! Premi {0} o {1} per iniziare":"Everyone ready! Press {0} or {1} to start",
+"Tutti pronti! Premi «Alla rissa»":"Everyone ready! Press the red button",
+"Devono ancora scegliere: {0}":"Still choosing: {0}",
+"Ora scegli l'avversario":"Now choose the opponent",
+"Scegli il tuo lottatore":"Choose your fighter",
+"◀ ▶ cambia arena, ▲ vedi tutte":"◀ ▶ change arena, ▲ see all",
+"{0} cambia squadra, {1} esci":"{0} change team, {1} leave",
+"Premi un tasto per entrare":"Press a button to join",
+"Ogni giocatore preme {0} sul proprio comando per entrare":"Each player presses {0} on their own controller to join",
+"Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Players in: {0}. Wait for the others, or press {1} to continue: the computer takes the empty seats",
+"Tutti dentro! Premi {0} per scegliere i lottatori":"Everyone's in! Press {0} to choose the fighters",
+"Cancella":"Delete",
+"Fine":"Done"
 }

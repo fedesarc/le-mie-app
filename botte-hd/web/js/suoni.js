@@ -5,7 +5,7 @@ function inizioSuono(b){const x=b.getChannelData(0),m=b.sampleRate*.4;let i=0;wh
 Object.assign(Snd,{
  // il file si scarica subito, si apre appena il browser concede l'audio
  scarica(){if(!this.fxp)this.fxp=fetch('suoni.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>{this.fxd=d;return this.apri()}).catch(()=>{this.fxno=1;setTimeout(()=>{this.fxp=null;this.fxno=0},8000)});return this.fxp.then(()=>this.apri())},
- apri(){if(this.fx||!this.fxd||!this.ctx)return this.fxa;return this.fxa=this.fxa||new Promise((ok,no)=>{const p=this.ctx.decodeAudioData(this.fxd,ok,no);p?.catch?.(()=>{})}).then(b=>{this.fxo=inizioSuono(b);this.fx=b}).catch(()=>{this.fxno=1})},
+ apri(){if(this.fx||!this.fxd||!this.ctx)return this.fxa;return this.fxa=this.fxa||this.apriDati(this.fxd).then(b=>{this.fxo=inizioSuono(b);this.fx=b;this.fxd=null}).catch(()=>{this.fxno=1})},
  init(){i0.call(this);if(this.ctx&&!this.fx&&!this.fxno)this.scarica()},
  // suona una delle varianti di k, mai la stessa due volte di fila; r altezza, v volume, t ritardo
  campione(k,{r=1,v=1,t=0,caso=.07}={}){const L=SUONI[k],x=this.ctx;if(!this.fx||!L)return false;let j=Math.random()*L.length|0;if(L.length>1&&j===ult[k])j=(j+1)%L.length;ult[k]=j;const[a,d]=L[j],s=x.createBufferSource(),g=x.createGain();s.buffer=this.fx;s.playbackRate.value=r*(1-caso+Math.random()*caso*2);g.gain.value=v;s.connect(g).connect(this.sg);s.start(x.currentTime+t,Math.max(0,a+this.fxo-.004),d+.03);return true},

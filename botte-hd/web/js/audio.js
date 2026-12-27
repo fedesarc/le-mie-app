@@ -1,7 +1,9 @@
 // Musiche delle arene nuove: seme, velocità, tonalità, accordi, stile
 const BRANI={metro:[81,132,41,[0,5,3,6],'drive'],ring:[83,140,45,[0,3,4,4],'drive'],cucina:[87,142,43,[0,4,5,3],'polka'],castello:[89,96,38,[0,5,6,4],'march'],luna:[97,104,40,[0,6,5,3],'drive'],neve:[101,122,47,[0,3,4,3],'polka'],giungla:[103,126,41,[0,6,0,4],'funk'],galeone:[107,136,43,[0,6,5,4],'polka'],disco:[109,124,45,[0,5,3,4],'drive'],lunapark:[113,144,48,[0,4,3,4],'polka'],cantiere:[127,112,40,[0,3,6,4],'march'],fondale:[131,92,45,[0,5,3,4],'shuffle'],cimitero:[137,100,37,[0,1,5,4],'march'],ufficio:[139,108,43,[0,4,0,3],'shuffle'],vulcano:[149,146,36,[0,1,6,4],'drive'],western:[151,130,40,[0,6,3,4],'shuffle'],stadio:[157,128,46,[0,3,4,0],'march'],super:[163,106,48,[0,5,1,4],'funk']};
 // ---------- Audio sintetizzato: nessun campione esterno ----------
-const Snd={ctx:null,vol:store.get('vol',{m:.5,s:.8}),
+const Snd={ctx:null,/* i suoni si aprono a 32 kHz invece che alla frequenza della scheda audio (48 o più): un terzo di memoria in meno, nessuna differenza all'ascolto per file fatti così */
+ apriDati(d){const f=c=>new Promise((ok,no)=>{const p=c.decodeAudioData(d.slice(0),ok,no);p?.catch?.(()=>{})});if(this.lento===undefined)try{this.lento=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,32000)}catch{this.lento=null}return(this.lento?f(this.lento).catch(()=>f(this.ctx)):f(this.ctx))},
+ vol:store.get('vol',{m:.5,s:.8}),
  init(){if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const c=this.ctx=new A();this.comp=c.createDynamicsCompressor();this.comp.threshold.value=-14;this.comp.connect(c.destination);this.mg=c.createGain();this.sg=c.createGain();this.mg.connect(this.comp);this.sg.connect(this.comp);this.apply();
   const n=c.sampleRate,b=this.nb=c.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;if(this.want)this.music(this.want)}catch{this.ctx=null}},
  apply(){if(this.ctx){this.mg.gain.value=this.vol.m*.5;this.sg.gain.value=this.vol.s}store.set('vol',this.vol)},

@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 10b5af40be
-const CACHE = 'botte-hd-10b5af40be';
+// Service worker di Botte! HD - versione d09e6d31ca
+const CACHE = 'botte-hd-d09e6d31ca';
 const CORE = [
   "./",
   "index.html",
@@ -479,7 +479,40 @@ const CORE = [
   "img/ogg/p_mattarello.pz.bin",
   "img/ogg/p_mattone.pz.bin",
   "img/ogg/p_mazzo.pz.bin",
-  "img/ogg/p_megafono.pz.bin"
+  "img/ogg/p_megafono.pz.bin",
+  "img/ogg/p_aeroplano.pz.bin",
+  "img/ogg/p_campanella.pz.bin",
+  "img/ogg/p_colomba.pz.bin",
+  "img/ogg/p_corona.pz.bin",
+  "img/ogg/p_discosfera.pz.bin",
+  "img/ogg/p_elica.pz.bin",
+  "img/ogg/p_mestolo.pz.bin",
+  "img/ogg/p_microfono.pz.bin",
+  "img/ogg/p_osso.pz.bin",
+  "img/ogg/p_padella.pz.bin",
+  "img/ogg/p_pallone.pz.bin",
+  "img/ogg/p_pappagallo.pz.bin",
+  "img/ogg/p_pellicola.pz.bin",
+  "img/ogg/p_pesce.pz.bin",
+  "img/ogg/p_petardo.pz.bin",
+  "img/ogg/p_pizza.pz.bin",
+  "img/ogg/p_poltrona.pz.bin",
+  "img/ogg/p_rosa.pz.bin",
+  "img/ogg/p_rotativa.pz.bin",
+  "img/ogg/p_rubinetto.pz.bin",
+  "img/ogg/p_sci.pz.bin",
+  "img/ogg/p_semaforo.pz.bin",
+  "img/ogg/p_siringa.pz.bin",
+  "img/ogg/p_slitta.pz.bin",
+  "img/ogg/p_spiedo.pz.bin",
+  "img/ogg/p_stellasceriffo.pz.bin",
+  "img/ogg/p_sturalavandini.pz.bin",
+  "img/ogg/p_teiera.pz.bin",
+  "img/ogg/p_teschio.pz.bin",
+  "img/ogg/p_timbro.pz.bin",
+  "img/ogg/p_torta.pz.bin",
+  "img/ogg/p_ufo.pz.bin",
+  "img/ogg/p_ventosa.pz.bin"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
