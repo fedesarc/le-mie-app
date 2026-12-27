@@ -60,7 +60,7 @@ GAMES = {
     "lmu": ("Le Mans Ultimate", LMUReader.exes,
             "Nel gioco: Impostazioni > Gameplay > Enable Plugins = ON, poi riavvia il gioco."),
     "rf2": ("rFactor 2", RF2Reader.exes,
-            "Serve il plugin rF2SharedMemoryMapPlugin64.dll in Bin64\\Plugins, attivato nelle opzioni."),
+            "Serve il plugin rFactor2SharedMemoryMapPlugin64.dll in Bin64\\Plugins, attivato (lo fa SimDash)."),
     "ams2": ("Automobilista 2", AMS2Reader.exes,
              "Nel gioco: Opzioni > Sistema > Shared Memory = Project CARS 2."),
     "beamng": ("BeamNG.drive", BeamNGReader.exes,
@@ -1380,6 +1380,27 @@ def scs_install(log=print):
 
 
 BNG_MOD = {"esito": ""}
+RF2 = {"esito": ""}
+
+
+def rf2_install(log=print):
+    try:
+        from giochi import plugin_rf2
+        esiti = plugin_rf2.installa(os.path.join(BASE_DIR, "plugin", "rf2"), lambda: game_running("rf2"), log)
+        if esiti:
+            RF2["esito"] = esiti[0][1]
+        return esiti
+    except Exception as e:
+        print("Plugin per rFactor 2 non installato:", e)
+        return []
+
+
+def plugins_loop():
+    """Ogni 2 minuti: plugin e mod dei giochi a posto (anche dopo un aggiornamento del gioco)."""
+    while True:
+        time.sleep(120)
+        if "attivo quando" in RF2["esito"] or "installato" in RF2["esito"]:
+            rf2_install()
 
 
 def bng_mod_install(log=print):
@@ -1395,6 +1416,13 @@ def bng_mod_install(log=print):
 
 
 def scs_hint(gid, hint):
+    if gid == "rf2":
+        e = RF2["esito"]
+        if "attivo quando" in e:
+            return "SimDash ha installato il plugin di telemetria: chiudi rFactor 2, lo attivo e poi riaprilo."
+        if "installato" in e or "attivato" in e:
+            return "SimDash ha installato e attivato il plugin di telemetria: chiudi e riapri rFactor 2."
+        return hint + (" (SimDash: " + e + ")" if e else "")
     if gid == "beamng":
         if BNG_LINK.alive():
             return "Il mod SimDash è collegato: guida un veicolo per vedere il cruscotto."
@@ -1430,6 +1458,7 @@ def main():
     if "--installa-plugin" in sys.argv:            # dall'installazione (come amministratore)
         scs_install(lambda m: print("      " + m))
         bng_mod_install(lambda m: print("      " + m))
+        rf2_install(lambda m: print("      " + m))
         return
     port = int(CONFIG.get("port", 8800))
     if relocate():
@@ -1469,6 +1498,8 @@ def main():
     threading.Thread(target=ensure_shortcuts, daemon=True).start()
     threading.Thread(target=scs_install, daemon=True).start()
     threading.Thread(target=bng_mod_install, daemon=True).start()
+    threading.Thread(target=rf2_install, daemon=True).start()
+    threading.Thread(target=plugins_loop, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
