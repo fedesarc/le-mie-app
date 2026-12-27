@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione 0f726c4515
-const CACHE = 'botte-hd-0f726c4515';
+// Service worker di Botte! HD - versione f6f578060f
+const CACHE = 'botte-hd-f6f578060f';
 const CORE = [
   "./",
   "index.html",
@@ -518,7 +518,34 @@ const CORE = [
   "img/ogg/leone.pz.bin",
   "img/ogg/piante.webp",
   "img/tr/corteccia.webp",
-  "img/ogg/cimasa.webp"
+  "img/ogg/cimasa.webp",
+  "img/ogg/q_baitaf.webp",
+  "img/ogg/q_campanilef.webp",
+  "img/ogg/q_cantieref.webp",
+  "img/ogg/q_escavatoref.webp",
+  "img/ogg/q_facciata1.webp",
+  "img/ogg/q_facciata2.webp",
+  "img/ogg/q_facciata3.webp",
+  "img/ogg/q_facciata4.webp",
+  "img/ogg/q_paretef.webp",
+  "img/ogg/q_tempiof.webp",
+  "img/ogg/q_tendone.webp",
+  "img/ogg/rocciacascata.pz.bin",
+  "img/ogg/q_cabinato.webp",
+  "img/ogg/q_candelabro.webp",
+  "img/ogg/q_falopietre.webp",
+  "img/ogg/q_ferri.webp",
+  "img/ogg/q_generatore.webp",
+  "img/ogg/q_gondola.webp",
+  "img/ogg/q_gruf.webp",
+  "img/ogg/q_legnaia.webp",
+  "img/ogg/q_mattonif.webp",
+  "img/ogg/q_scimmia1.webp",
+  "img/ogg/q_scimmia2.webp",
+  "img/ogg/q_scimmia3.webp",
+  "img/ogg/q_timone2.webp",
+  "img/ogg/q_tubi.webp",
+  "img/ogg/q_wcchimico.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
