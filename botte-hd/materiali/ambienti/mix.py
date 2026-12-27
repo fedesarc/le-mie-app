@@ -58,8 +58,9 @@ def morto(n=3,passo=4.6):
     c=fl('m_morto2');c=c[:,:int(13*S)];o=np.zeros((2,int(((n-1)*passo+9)*S)))
     for k in range(n):a=int(k*passo*S);m=min(c.shape[1],o.shape[1]-a);o[:,a:a+m]+=c[:,:m]*(1,.9,.96)[k%3]
     f=int(4*S);o[:,-f:]*=np.linspace(1,0,f)**1.5;return sala(o,.9,.12)
-K['cimitero']=(14,[(base('cimitero'),1)],cur('cimitero',(4,))+[(morto(),1.15,1.6)],1)
+K['cimitero']=(28,[(fl('cimitero_a'),1),(fl('cimitero_b'),1)],cur('cimitero',(4,))+[(morto(),1.15,1.6)],1)
 K['fondale']=(28,[(base('fondale'),1),(fl('fondale_a'),.9),(fl('fondale_b'),.9)],cur('fondale')+[x(f'fondale_e{i}',.75,.7) for i in range(4)],1)
+K['ufficio']=(28,[(fl('ufficio_a'),1),(fl('ufficio_b'),1)],cur('ufficio'),1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}
