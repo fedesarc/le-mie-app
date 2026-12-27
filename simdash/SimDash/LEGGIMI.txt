@@ -93,8 +93,11 @@ Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
   Le Mans Ultimate ................. Impostazioni > Gameplay > Enable Plugins = ON,
                                      poi riavvia il gioco
   Automobilista 2 .................. Opzioni > Sistema > Shared Memory = "Project CARS 2"
-  BeamNG.drive ..................... Opzioni > Other > Protocols > OutGauge:
-                                     attivo, IP 127.0.0.1, porta 4444
+  BeamNG.drive ..................... niente da impostare: SimDash installa da solo il
+                                     suo mod "simdash" (mods\unpacked\simdash nella
+                                     cartella utente di BeamNG). Se BeamNG era aperto,
+                                     riavvialo. In alternativa funziona anche OutGauge
+                                     (Opzioni > Other > Protocols, IP 127.0.0.1, porta 4444)
   rFactor 2 ........................ serve il plugin gratuito
                                      rF2SharedMemoryMapPlugin64.dll
                                      (github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
@@ -306,6 +309,16 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
+
+BEAMNG.DRIVE: TASTI DI OGNI VEICOLO
+In BeamNG i comandi cambiano da veicolo a veicolo. Il mod "simdash" (installato da SimDash)
+dice all'app quale veicolo stai guidando e quali comandi ha: con "Configurazione automatica
+dei tasti" attiva compaiono da soli i tasti giusti (luci, frecce, clacson, freno a mano,
+4x4, nitro, launch control... solo se il veicolo li ha) e anche quelli propri del veicolo
+(verricello, cassone, gru, sospensioni...). I tasti non usano la tastiera: il comando lo
+esegue direttamente il gioco, quindi non serve assegnare niente nelle opzioni di BeamNG.
+Sul tasto c'è scritto "BeamNG". Come sempre puoi modificare la schermata di un veicolo
+(Semi-Auto la ricorda per quel veicolo). Il mod manda anche i dati del cruscotto.
 
 NUMERO DI VERSIONE
 La versione si legge come 1.4.46: 1 = versione principale, 4 = gruppo di

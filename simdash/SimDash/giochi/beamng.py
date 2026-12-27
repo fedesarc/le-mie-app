@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""BeamNG.drive - protocollo OutGauge via UDP (Opzioni > Other > Protocols)."""
+"""BeamNG.drive - protocollo OutGauge via UDP (Opzioni > Other > Protocols)
+e mod "simdash" (installato da SimDash): veicolo guidato, suoi comandi ed esecuzione dei tasti."""
+import json
 import math
 import socket
 import struct
@@ -14,6 +16,80 @@ DL_FULLBEAM, DL_HANDBRAKE, DL_PITSPEED, DL_TC = 1 << 1, 1 << 2, 1 << 3, 1 << 4
 DL_SIGNAL_L, DL_SIGNAL_R, DL_ABS = 1 << 5, 1 << 6, 1 << 10
 DL_LOWBEAM = 1 << 11
 DL_SHIFT, DL_OILWARN, DL_BATTERY = 1 << 0, 1 << 8, 1 << 9
+
+
+class ModLink:
+    """Collegamento con il mod SimDash dentro BeamNG (UDP 4445 in arrivo, 4446 in uscita)."""
+    PORT_IN, PORT_OUT = 4445, 4446
+
+    def __init__(self):
+        self.status, self.status_time = {}, 0.0
+        self.actions = {}          # veicolo -> (sig, [azioni])
+        self._parts = {}           # (veh, sig) -> {parte: lista}
+        self.version = 0           # cresce quando arriva un elenco nuovo
+        self.sock = None
+        threading.Thread(target=self.listen, daemon=True).start()
+
+    def listen(self):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            sock.bind(("127.0.0.1", self.PORT_IN))
+        except OSError as e:
+            print("BeamNG: impossibile aprire la porta UDP", self.PORT_IN, "-", e)
+            return
+        self.sock = sock
+        while True:
+            try:
+                data, _ = sock.recvfrom(65535)
+                t = json.loads(data.decode("utf-8", "replace"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(t, dict):
+                continue
+            if t.get("t") == "s":
+                self.status, self.status_time = t, time.time()
+            elif t.get("t") == "a" and t.get("veh"):
+                key = (t["veh"], t.get("sig", ""))
+                parts = self._parts.setdefault(key, {})
+                parts[int(t.get("part") or 1)] = t.get("list") or []
+                if len(parts) >= int(t.get("parts") or 1):
+                    lst = [a for i in sorted(parts) for a in parts[i] if isinstance(a, dict) and a.get("id")]
+                    old = self.actions.get(t["veh"])
+                    if not old or old[1] != lst:
+                        self.actions[t["veh"]] = (key[1], lst)
+                        self.version += 1
+                    self._parts.pop(key, None)
+
+    def alive(self):
+        return time.time() - self.status_time < 3
+
+    def vehicle(self):
+        return (self.status.get("veh") or "") if self.alive() else ""
+
+    def current_actions(self):
+        v = self.vehicle()
+        return self.actions.get(v, ("", []))[1] if v else []
+
+    def send(self, msg):
+        try:
+            s = self.sock or socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.sendto(json.dumps(msg).encode("utf-8"), ("127.0.0.1", self.PORT_OUT))
+            return True
+        except OSError:
+            return False
+
+    def press(self, action_id, how):
+        """how: tap / down / up"""
+        if how in ("down", "tap"):
+            self.send({"a": action_id, "v": 1})
+        if how == "tap":
+            time.sleep(0.06)
+        if how in ("up", "tap"):
+            self.send({"a": action_id, "v": 0})
+        return True
+
+
+LINK = ModLink()
 
 
 class BeamNGReader:
@@ -47,13 +123,19 @@ class BeamNGReader:
 
     def read(self, procs):
         if not self.last or time.time() - self.last_time > 2:
-            return None
+            return self.read_mod()
         (_t, _car, _fl, gear, _pl, speed, rpm, turbo, eng_t, fuel, _op, oil_t,
          avail, on, thr, brk, clu, _d1, _d2) = self.last
         self.max_seen = max(self.max_seen, rpm)
         f = empty_frame()
         f["game"], f["gameId"] = self.name, "beamng"
         f["car"], f["carKey"] = "BeamNG", "beamng"
+        st = LINK.status if LINK.alive() else {}
+        if st.get("veh"):
+            name = " ".join(x for x in (st.get("brand"), st.get("model")) if x) or st["veh"]
+            f["car"] = name + (" · " + st["cfg"] if st.get("cfg") else "")
+            f["carKey"] = "beamng:" + st["veh"]
+            f["bngActions"] = LINK.version
         f["rpm"] = rpm
         f["maxRpm"] = max(3000.0, math.ceil(self.max_seen / 500.0) * 500)
         f["shiftRpm"] = self.max_seen * 0.95 if self.max_seen > 2000 else 0
@@ -76,4 +158,89 @@ class BeamNGReader:
         f["warnOil"] = bool(on & DL_OILWARN) if avail & DL_OILWARN else None
         f["warnBattery"] = bool(on & DL_BATTERY) if avail & DL_BATTERY else None
         f["engineOn"] = rpm > 300
+        e = st.get("e") or {}
+        if e:       # stati letti dal mod (più precisi di OutGauge)
+            b = lambda k: bool(e.get(k)) if k in e else None
+            if "lights_state" in e:
+                f["lights"] = (e.get("lights_state") or 0) >= 1
+            if b("highbeam") is not None:
+                f["highBeam"] = b("highbeam")
+            if b("fog") is not None:
+                f["fogLights"] = b("fog")
+            if b("hazard_enabled") is not None:
+                f["hazard"] = b("hazard_enabled")
+            if "parkingbrake" in e:
+                f["handbrake"] = (e.get("parkingbrake") or 0) > 0.5
+            if b("lightbar") is not None:
+                f["beacon"] = b("lightbar")
+            if "ignitionLevel" in e:
+                f["ignition"] = (e.get("ignitionLevel") or 0) >= 1
+            if b("engineRunning") is not None:
+                f["engineOn"] = b("engineRunning")
+            if b("cruiseControlActive") is not None:
+                f["cruise"] = b("cruiseControlActive")
+            if b("twoStep") is not None:
+                f["twoStep"] = b("twoStep")
+            if b("nitrousOxideActive") is not None:
+                f["p2p"] = b("nitrousOxideActive")
         return f
+
+    def read_mod(self):
+        """Cruscotto dai dati del mod SimDash (quando OutGauge è spento)."""
+        st = LINK.status if LINK.alive() else {}
+        e = st.get("e") or {}
+        if not st.get("veh") or "rpm" not in e:
+            return None
+        num = lambda k, d=0.0: float(e[k]) if isinstance(e.get(k), (int, float)) and not isinstance(e.get(k), bool) else d
+        rpm = num("rpm")
+        self.max_seen = max(self.max_seen, rpm)
+        f = empty_frame()
+        f["game"], f["gameId"] = self.name, "beamng"
+        name = " ".join(x for x in (st.get("brand"), st.get("model")) if x) or st["veh"]
+        f["car"] = name + (" · " + st["cfg"] if st.get("cfg") else "")
+        f["carKey"] = "beamng:" + st["veh"]
+        f["bngActions"] = LINK.version
+        mx = num("maxrpm") or self.max_seen
+        f["rpm"] = rpm
+        f["maxRpm"] = max(3000.0, math.ceil(mx / 500.0) * 500)
+        f["shiftRpm"] = mx * 0.95 if mx > 2000 else 0
+        g = e.get("gear")
+        if isinstance(g, str) and g:
+            f["gear"] = {"P": "P", "R": "R", "N": "N"}.get(g[:1].upper(), g[1:] if g[:1].upper() in "DMS" and g[1:].isdigit() else g)
+        else:
+            gi = int(num("gearIndex"))
+            f["gear"] = gear_str(gi)
+        f["speed"] = abs(num("wheelspeed", num("airspeed"))) * 3.6
+        f["throttle"], f["brake"], f["clutch"] = num("throttle"), num("brake"), num("clutch")
+        fuel = num("fuel", -1)
+        if fuel >= 0:
+            cap = num("fuelCapacity")
+            if cap > 0:
+                f["fuel"], f["fuelMax"] = fuel * cap, cap
+            else:
+                f["fuel"], f["fuelMax"], f["fuelPct"] = fuel * 100, 100, True
+        f["turbo"] = num("turboBoost") / 14.5038 if "turboBoost" in e else None    # psi -> bar
+        f["waterTemp"] = num("watertemp") or None
+        f["oilTemp"] = num("oiltemp") or None
+        b = lambda k: bool(e.get(k)) if k in e else None
+        f["signalL"], f["signalR"] = b("signal_L"), b("signal_R")
+        f["lights"] = (num("lights_state") >= 1) if "lights_state" in e else None
+        f["highBeam"] = b("highbeam")
+        f["fogLights"] = b("fog")
+        f["hazard"] = b("hazard_enabled")
+        f["handbrake"] = (num("parkingbrake") > 0.5) if "parkingbrake" in e else None
+        f["beacon"] = b("lightbar")
+        f["ignition"] = (num("ignitionLevel") >= 1) if "ignitionLevel" in e else None
+        f["engineOn"] = b("engineRunning") if "engineRunning" in e else rpm > 300
+        f["cruise"] = b("cruiseControlActive")
+        f["absActive"] = b("absActive")
+        f["tcActive"] = b("tcsActive") if "tcsActive" in e else b("escActive")
+        f["warnOil"] = b("oil")
+        f["warnBattery"] = b("battery")
+        f["warnFuel"] = b("lowfuel")
+        f["checkEngine"] = b("checkengine")
+        f["p2p"] = b("nitrousOxideActive")
+        f["twoStep"] = b("twoStep")
+        f["shiftUp"] = mx > 2000 and rpm >= mx * 0.95
+        return f
+

@@ -466,7 +466,7 @@ function updLeds(el){
 
 // ===================== tasti =====================
 function keyLabel(k){ const e=KEYS.find(x=>x.k===k); return e&&e.it ? k+" ("+e.it+")" : k; }
-function keyName(key,mods){ if(!key) return ""; return [...(mods||[]).map(m=>m[0].toUpperCase()+m.slice(1)), keyLabel(key)].join(" + "); }
+function keyName(key,mods){ if(!key) return ""; if(String(key).startsWith("@bng:")) return "BeamNG"; return [...(mods||[]).map(m=>m[0].toUpperCase()+m.slice(1)), keyLabel(key)].join(" + "); }
 function buttonHTML(w){
   const ic=iconHTML(w.icon), showLab=w.showLabel!==false || !ic;
   const ek=effKey(w);
@@ -479,7 +479,7 @@ function buttonHTML(w){
 }
 function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
 // ----- comandi letti dal file del gioco sul PC -----
-let BIND={game:"",roles:{},actions:[]}, bindGame=null, bindTime=0;
+let BIND={game:"",roles:{},actions:[]}, bindGame=null, bindTime=0, bindVeh="";
 function roleOf(w){
   if(!w.icon||!w.icon.startsWith("lib:")) return ""; let r=w.icon.slice(4); const l=(w.label||"").trim();
   if(["retarder","engine-brake","tc","abs"].includes(r)){ if(/\+$/.test(l)) r+="-up"; else if(/[−-]$/.test(l)) r+="-down"; }
@@ -712,6 +712,15 @@ function defaultKeyFor(role){
     if(b.type==="button" && b.key && roleOf(b)===role) return [b.key,b.mods||[]];
   return null;
 }
+function bngIcon(a){
+  const t=(a.id+" "+a.name).toLowerCase();
+  const m=[[/light|luci|lamp|beacon|strobe/,"low-beam"],[/horn|clacson|siren/,"horn"],[/4wd|4x4|awd|trazione/,"awd"],[/diff/,"diff-lock"],
+    [/trailer|coupl|aggancia|hitch/,"trailer"],[/door|porta|hatch|tailgate|trunk|bed|cassone|ramp/,"door"],[/seat|walking|scendi/,"seat"],
+    [/nitro|boost/,"boost"],[/camera|telecamera|look/,"camera"],[/cruise/,"cruise"],[/axle|asse|suspension|sospens|height|ride|lift/,"lift-axle"],
+    [/gear|marcia|shift|cambio/,"gearbox"],[/engine|motore|ignition|starter/,"engine"],[/brake|freno/,"parking"],[/fuel|benzina/,"fuel"]];
+  for(const [re,ic] of m) if(re.test(t)) return "lib:"+ic;
+  return "";
+}
 function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
 function autoLayout(ws){
   const btns=ws.filter(w=>w.type==="button"); if(!btns.length) return ws;
@@ -743,8 +752,18 @@ function autoLayout(ws){
     if(seen.has(r) || capOff(r)) continue;
     const k=defaultKeyFor(r); if(!k) continue;
     seen.add(r);
+    const ba=(BIND.actions||[]).find(a=>a.role===r && a.keys.length);
     items.push({role:r, p:prio.includes(r)?prio.indexOf(r):100+extra.indexOf(r), w:{type:"button", id:"auto-"+r, label:ROLE_LABEL[r]||r, icon:"lib:"+ROLE_ICON(r), key:k[0], mods:k[1]||[],
-      def:true, mode:HOLD_ROLES.has(r)?"hold":"tap", lamp:"auto"}});
+      def:true, mode:(HOLD_ROLES.has(r)||(ba&&ba.hold))?"hold":"tap", lamp:"auto"}});
+  }
+  // BeamNG (mod SimDash): anche i comandi propri del veicolo (verricello, gru, cassone, sospensioni...)
+  // e quelli comuni che non hanno una funzione nell'elenco dell'app
+  if(BIND.mod){
+    const have=new Set(items.map(it=>it.w.key).filter(Boolean));
+    (BIND.actions||[]).filter(a=>!a.role && a.keys.length && !have.has(a.keys[0][0])).forEach((a,i)=>{
+      items.push({role:"", p:(a.vehicle?60:200)+i, w:{type:"button", id:"auto-bng-"+a.id, label:a.name, icon:bngIcon(a), key:a.keys[0][0], mods:[],
+        def:false, mode:a.hold?"hold":"tap"}});
+    });
   }
   // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno);
   // se nemmeno così, restano i più importanti
@@ -1355,7 +1374,7 @@ function onState(st){
   S=holdCar(st);
   if(cfgVer===null) cfgVer=S.cfgVer;
   if(S.cfgVer!==cfgVer && !editing && !document.querySelector(".modal.on")){ cfgVer=S.cfgVer; loadConfig().then(()=>refreshScreen(true)); }
-  { const g=S.gameId||""; if(g!==bindGame || (g && Date.now()-bindTime>20000)) loadBind(g); }
+  { const g=S.gameId||"", bv=(S.carKey||"")+":"+(S.bngActions||0); if(g!==bindGame || (g && Date.now()-bindTime>20000) || (S.bngActions!=null && bv!==bindVeh)){ bindVeh=bv; loadBind(g); } }
   checkAltRender();
   if(S.appLabel && $("ver") && $("ver").textContent!==S.appLabel){ $("ver").textContent=S.appLabel; }
   if(S.appLabel && $("verinfo")) $("verinfo").textContent="SimDash "+S.appLabel+" · aggiornamenti: "+(S.updState||"—")+" · cartella sul PC: "+(S.appDir||"");

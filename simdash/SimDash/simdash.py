@@ -31,13 +31,14 @@ if sys.stdout is None or "pythonw" in os.path.basename(sys.executable).lower():
 from giochi.base import IS_WIN, empty_frame, running_processes
 from giochi.assetto import AssettoReader, EvoReader, which_ac, NAMES as AC_NAMES
 from giochi.raceroom import RaceRoomReader
-from giochi.beamng import BeamNGReader
+from giochi.beamng import BeamNGReader, LINK as BNG_LINK
 from giochi.iracing import IRacingReader
 from giochi.rfactor import LMUReader, RF2Reader
 from giochi.ams2 import AMS2Reader
 from giochi.camion import SCSReader
 from giochi.demo import DemoReader
 from giochi import comandi, volanti
+comandi.BNG_LINK = BNG_LINK
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(BASE, "web")
@@ -63,7 +64,8 @@ GAMES = {
     "ams2": ("Automobilista 2", AMS2Reader.exes,
              "Nel gioco: Opzioni > Sistema > Shared Memory = Project CARS 2."),
     "beamng": ("BeamNG.drive", BeamNGReader.exes,
-               "Nel gioco: Opzioni > Other > Protocols > OutGauge attivo, IP 127.0.0.1, porta 4444."),
+               "Serve il mod «simdash» (lo installa SimDash) oppure, nel gioco, Opzioni > Other > Protocols > "
+               "OutGauge attivo, IP 127.0.0.1, porta 4444."),
     "ets2": ("Euro Truck Simulator 2", ("eurotrucks2.exe",),
              "Serve il plugin scs-telemetry.dll nella cartella del gioco bin\\win_x64\\plugins."),
     "ats": ("American Truck Simulator", ("amtrucks.exe",),
@@ -478,6 +480,8 @@ key_lock = threading.Lock()
 
 
 def key_action(action, key, mods):
+    if isinstance(key, str) and key.startswith("@bng:"):      # comando eseguito dal mod SimDash in BeamNG
+        return BNG_LINK.press(key[5:], action)
     code = SCANCODES.get(key)
     if code is None:
         return False
@@ -1375,7 +1379,30 @@ def scs_install(log=print):
         SCS["busy"] = False
 
 
+BNG_MOD = {"esito": ""}
+
+
+def bng_mod_install(log=print):
+    try:
+        from giochi import mod_beamng
+        esiti = mod_beamng.installa(os.path.join(BASE_DIR, "beamng_mod"), log)
+        if esiti:
+            BNG_MOD["esito"] = esiti[0][1]
+        return esiti
+    except Exception as e:
+        print("Mod per BeamNG non installato:", e)
+        return []
+
+
 def scs_hint(gid, hint):
+    if gid == "beamng":
+        if BNG_LINK.alive():
+            return "Il mod SimDash è collegato: guida un veicolo per vedere il cruscotto."
+        e = BNG_MOD["esito"]
+        if e.startswith("non riuscito"):
+            return "SimDash non è riuscito a installare il suo mod in BeamNG (" + e + "). " + hint
+        return ("SimDash ha messo il suo mod in BeamNG: se il gioco era già aperto chiudilo e riaprilo; "
+                "nel menu Mod deve essere attivo «simdash».")
     if gid not in ("ets2", "ats"):
         return hint
     name = GAMES[gid][0]
@@ -1402,6 +1429,7 @@ def bindings_setup():
 def main():
     if "--installa-plugin" in sys.argv:            # dall'installazione (come amministratore)
         scs_install(lambda m: print("      " + m))
+        bng_mod_install(lambda m: print("      " + m))
         return
     port = int(CONFIG.get("port", 8800))
     if relocate():
@@ -1440,6 +1468,7 @@ def main():
     threading.Thread(target=bindings_setup, daemon=True).start()
     threading.Thread(target=ensure_shortcuts, daemon=True).start()
     threading.Thread(target=scs_install, daemon=True).start()
+    threading.Thread(target=bng_mod_install, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv
