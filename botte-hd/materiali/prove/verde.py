@@ -36,7 +36,7 @@ if os.path.exists(J+'../img/tr/corteccia.webp') and 'corteccia:' not in F['tre-a
 r('tre-luce.js','mix(.42,1.,omB)','mix(.60,1.,omB)');r('tre-luce.js','mix(.55,1.,omB)','mix(.72,1.,omB)')
 r('tre-luce.js','clamp(k*1.25,0.,.72)','clamp(k*1.05,0.,.52)');r('tre-luce.js','cos(b)*r*.0065,sin(b)*r*.017','cos(b)*r*.0095,sin(b)*r*.025')
 r('tre-scena.js','k.castShadow=true;k.shadow.bias=-.0016;k.shadow.normalBias=1.4;Object.assign(k.shadow.camera,{near:50,far:3600','k.castShadow=true;k.shadow.radius=2.2;k.shadow.bias=-.0016;k.shadow.normalBias=1.4;Object.assign(k.shadow.camera,{near:50,far:3600')
-# ---------- QUADRI ----------
+# ---------- QUADRIGIA ----------
 QJ=json.load(open('/home/claude/t/quadri.json')) if os.path.exists('/home/claude/t/quadri.json') else {}
 F['tre-ogg.js']+=r"""
 // quadri: edifici lontani ritagliati da una veduta frontale. Non sono lastre piatte: la base sporge (pend), i lati girano indietro (curva), la luminosita' fa da rilievo
@@ -47,7 +47,7 @@ Arena3.prototype.quadro=function(n,x,y,z,h,ry=0,o={}){const r=OG3.Q[n];if(!r)ret
 Arena3.prototype.cosa=function(n,x,z,h,o={}){const q=this.quadro(n,x,o.y??-h*.035,z,h,o.ry||0,o);if(!q)return null;let m=OG3.cm;if(!m){const c=mk(128,128),g=c.getContext('2d'),r=g.createRadialGradient(64,64,6,64,64,63);r.addColorStop(0,'rgba(10,8,8,.62)');r.addColorStop(.62,'rgba(10,8,8,.34)');r.addColorStop(1,'rgba(10,8,8,0)');g.fillStyle=r;g.fillRect(0,0,128,128);m=OG3.cm=new T3.MeshBasicMaterial({map:new T3.CanvasTexture(c),transparent:true,depthWrite:false});m.userData.fisso=1}if(!o.y){const w=h*OG3.Q[n],b=new T3.Mesh(new T3.PlaneGeometry(w*1.16,Math.min(w*.5,h*.6)).rotateX(-Math.PI/2),m);b.position.set(x,2.4,z-Math.min(w*.5,h*.6)*.22);b.renderOrder=1;this.G.add(b)}return q};
 """.replace('@@',json.dumps(QJ,separators=(',',':')))
 r('scorta.js',"a('piante',()=>","for(const k in OG3.Q)a('q:'+k,()=>{OG3.quadro(k);return TX.fi['ogg:q_'+k]});a('piante',()=>")
-# ---------- GIUNGLA ----------
+# ---------- GIUNGLAGIA ----------
 n='tre-luoghi7.js'
 i=F[n].index(' *giungla(A){');j=F[n].index(' *galeone(A){');g=F[n][i:j]
 def q(x,y,k=1):
@@ -90,7 +90,7 @@ void main(){float v=1.-vU.y,t=uT*.0125,s=sqrt(v+.015)*1.55*uK.z;vec2 q=vec2(vU.x
  gl_FragColor=vec4(col,clamp(al,0.,.97));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,transparent:true,depthWrite:false,side:T3.DoubleSide});const q=new T3.Mesh(g,m);q.position.set(x,y,z);q.renderOrder=3;q.userData.k=k;this.G.add(q);return q};const f=o.f||1;mk_(f,0,1,1);mk_(f+3.7,w*.10,.80,.75);mk_(f+7.1,w*.19,.52,.55);return this},
  velo(g,x,y,z,o={}){""")
 n='tre-luci.js'
-# ---------- LUNAPARK ----------
+# ---------- LUNAPARKGIA ----------
 n='tre-luoghi8.js'
 def sost(a,b,k=1):r('tre-luoghi8.js',a,b,k)
 i=F[n].index(' *lunapark(A){');j=F[n].index('\n *',i+5) if '\n *' in F[n][i+5:] else len(F[n]);g=F[n][i:j]
@@ -119,7 +119,7 @@ g=g[:i0]+c+g[i1:]
 a=g.index("  for(let i=0;i<26;i++){const g=new T3.PlaneGeometry(1,1,4,10)");b=g.index("  // --- chioschi",a)
 g=g[:a]+"  A.quadro('tendone',2040,-24,-1950,1060,0,{curva:50,em:.10});A.quadro('tendone',-560,-24,-2050,900,0,{curva:40,gira:1,em:.10});A.cosa('cabinato',-60,-430,212,{em:.22});A.cosa('cabinato',2060,-430,212,{gira:1,em:.22});A.lume(2020,520,-1500,'#ffc878',900,.16,0);A.lume(1900,150,-1450,'#ffd9a0',420,.3,0);\n"+g[b:]
 F[n]=F[n][:i]+g+F[n][j:]
-# ---------- CANTIERE ----------
+# ---------- CANTIEREGIA ----------
 n='tre-luoghi8.js'
 i=F[n].index(' *cantiere(A){');j=F[n].index('\n});',i);g=F[n][i:j]
 def q(x,y,k=1):
