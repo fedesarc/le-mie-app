@@ -231,3 +231,11 @@ F[n]=F[n][:i]+"""  // fontana: scultura vera in tre dimensioni; l'acqua sale dal
    A.cascatella(X,Z,H*.250,H*.586,H*.170,{ap:H*.045,d:.52,n:230});A.cascatella(X,Z,H*.152,H*.794,H*.577,{ap:H*.026,d:.46,n:130});
    A.zampillo(X,H*.985,Z,2.7,{s:.42,n:170,giu:H*.785,dim:4});A.zampillo(X,H*.985,Z,3.6,{s:.16,n:70,giu:H*.785,dim:4.6});for(let k=0;k<6;k++){const a=k*TAU/6+.3;A.zampillo(X+Math.cos(a)*H*.335,H*.17,Z+Math.sin(a)*H*.335,3.7,{dir:a+Math.PI,s:1.25,n:44,giu:H*.17,dim:3.8})}}
 """+F[n][j:]
+# ---------- LUNAPIENAGIA ----------
+F['tre-ogg.js']+="""
+// luna piena: fotografia in grande, con mari, crateri e raggiere; alone nell'aria e nuvole sottili che le passano davanti
+Arena3.prototype.luna=function(x,y,z,r,c='#fff3cf'){const m=new T3.ShaderMaterial({uniforms:{uT:ORO.v,uM:{value:null},uN:{value:NOI()},uC:{value:new T3.Color(c)}},transparent:true,depthWrite:false,vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uT;uniform sampler2D uM,uN;uniform vec3 uC;varying vec2 vU;void main(){vec4 a=texture2D(uM,vU);vec2 p=vU*2.-1.;float n=texture2D(uN,vec2(vU.x*.22+uT*.000035,vU.y*.75)).r*.7+texture2D(uN,vec2(vU.x*.6+uT*.00006,vU.y*1.9)).g*.45,ve=smoothstep(.52,.86,n)*.42;vec3 k=pow(a.rgb,vec3(1.12))*mix(vec3(1.),uC,.55)*1.22;k*=1.-.16*smoothstep(.7,1.,length(p));k=mix(k,vec3(.30,.31,.46),ve);gl_FragColor=vec4(k,a.a);\\n#include <colorspace_fragment>\\n}',toneMapped:false});TX.fi['luna:p']=fetch('img/ogg/lunapiena.webp').then(q=>q.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:'flipY'})).then(i=>{const t=new T3.CanvasTexture(i);t.flipY=false;t.colorSpace=T3.SRGBColorSpace;t.anisotropy=TRE.aniso;t.needsUpdate=true;m.uniforms.uM.value=t}).catch(e=>console.warn('luna',e?.message));
+ const q=new T3.Mesh(new T3.PlaneGeometry(r*2.008,r*2.008),m);q.position.set(x,y,z);q.renderOrder=-3;this.G.add(q);for(const[k,o]of[[1.9,.30],[3.6,.16]]){const s=this.lume(x,y,z-6,c,r*k,o,0);s.renderOrder=-4}return q};
+"""
+n='tre-luoghi4.js';r(n,"A.luna(1480,1010,-2700,150,'#fff3cf')","A.luna(960,980,-2700,410,'#fff3cf')");r(n,"prototype.luna=function(x,y,z,r,c)","prototype.luna0=function(x,y,z,r,c)")
+n='tre-luoghi9.js';r(n,"A.luna(1250,1010,-2700,185,'#f2f4dc')","A.luna(1330,1010,-2700,290,'#eef2e0')")
