@@ -5,10 +5,15 @@ on:
   workflow_dispatch:
   push:
     paths: [".github/workflows/rf2-plugin.yml"]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
       - name: Codice sorgente del plugin
         shell: bash
         run: |
@@ -27,7 +32,16 @@ jobs:
           copy rFactor2SharedMemoryMapPlugin64.dll ..\out\
           copy LICENSE ..\out\LICENSE-rF2SharedMemoryMapPlugin.txt
           copy ..\COMMIT.txt ..\out\COMMIT-rF2SharedMemoryMapPlugin.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rf2-plugin
-          path: out/
+      - name: Salva il plugin dentro SimDash
+        shell: bash
+        run: |
+          cd repo
+          mkdir -p simdash/SimDash/plugin/rf2
+          cp ../out/* simdash/SimDash/plugin/rf2/
+          printf 'Plugin di telemetria di rFactor 2 (rF2SharedMemoryMapPlugin) di TheIronWolf,\r\nlicenza GPL-3.0 (vedi LICENSE-rF2SharedMemoryMapPlugin.txt).\r\nCodice sorgente: https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin\r\n(versione in COMMIT-rF2SharedMemoryMapPlugin.txt). Compilato senza modifiche da\r\n.github/workflows/rf2-plugin.yml (Visual Studio, 64 bit).\r\n' > simdash/SimDash/plugin/rf2/LEGGIMI-plugin.txt
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add simdash/SimDash/plugin/rf2
+          git diff --cached --quiet && exit 0
+          git commit -m "SimDash: plugin di telemetria di rFactor 2 compilato dal codice ufficiale"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
