@@ -98,10 +98,12 @@ Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
                                      cartella utente di BeamNG). Se BeamNG era aperto,
                                      riavvialo. In alternativa funziona anche OutGauge
                                      (Opzioni > Other > Protocols, IP 127.0.0.1, porta 4444)
-  rFactor 2 ........................ serve il plugin gratuito
-                                     rF2SharedMemoryMapPlugin64.dll
-                                     (github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
-                                     da copiare in Bin64\Plugins e attivare nelle opzioni
+  rFactor 2 ........................ serve il plugin gratuito rF2SharedMemoryMapPlugin:
+                                     SimDash lo installa DA SOLO in Bin64\Plugins e lo
+                                     attiva (UserData\player\CustomPluginVariables.JSON).
+                                     Se rFactor 2 è aperto, lo attiva quando lo chiudi.
+                                     Plugin di TheIronWolf, licenza GPL-3.0, compilato dal
+                                     codice ufficiale: vedi la cartella plugin\rf2
   Euro Truck Simulator 2 /
   American Truck Simulator ......... serve il plugin gratuito scs-telemetry.dll:
                                      SimDash lo installa DA SOLO (all'installazione e a ogni
@@ -309,6 +311,14 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 - "Automatica · <stile>": quello stile su qualsiasi veicolo.
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
+
+SIMULATORI PRONTI DA SOLI
+All'installazione e a ogni avvio SimDash prepara da solo i simulatori che ne hanno bisogno:
+plugin di telemetria per Euro Truck Simulator 2 / American Truck Simulator e per rFactor 2,
+mod "simdash" per BeamNG.drive. Assetto Corsa, ACC, RaceRoom e iRacing non hanno bisogno di
+niente. Restano da impostare a mano nel gioco: Automobilista 2 (Shared Memory) e
+Le Mans Ultimate (Enable Plugins), perché salvano le opzioni in un formato che SimDash non
+può modificare in modo sicuro.
 
 BEAMNG.DRIVE: TASTI DI OGNI VEICOLO
 In BeamNG i comandi cambiano da veicolo a veicolo. Il mod "simdash" (installato da SimDash)
