@@ -129,6 +129,6 @@ const LUCI={
  stadio:{l:[.84,.88],f(A){// torri faro bianche e cartelloni che cambiano colore
    A.scena(120,420,60,'#dff0ff',1.8,900);A.scena(1680,420,60,'#dff0ff',1.8,900);const L=['#ff3a4a','#3a8aff','#5aff7a','#ffd23a'];A.scena(620,120,60,'#ffffff',1.2,640,null,LX.giro(L,120));A.scena(1180,120,60,'#ffffff',1.2,640,null,LX.giro([L[1],L[2],L[3],L[0]],120));A.scena(900,360,50,'#ffffff',.6,700,t=>caso((t/5|0)*3.1)>.93?2.4:.2)}},
  super:{l:[.76,.80],f(A){// frighi azzurri, neon dell'offerta, casse che lampeggiano
-   A.neon('stella',640,560,-560,1.0,['#ffd23a','#ff3a4a'],{w:120,h:120,i:1.3,lz:50,ly:240,f:LX.onda(.09,0,.25)});A.neon('fulmine',1160,560,-560,.95,['#ff4fa0'],{w:90,h:134,i:1.3,lz:50,ly:240,f:LX.guasto(80)});A.scena(900,200,20,'#5affb0',1.1,640);for(const x of[60,1760]){for(const y of[60,150,240])A.tubo([x-150,y,-508],[x+150,y,-508],'#8ae8ff',{r:3.4});A.scena(x,200,40,'#6ad8ff',1.5,700)}A.scena(1270,180,60,'#ff5a4a',1.0,520,LX.lampeggia(50))}}
+   A.scena(900,200,20,'#5affb0',1.1,640);for(const x of[60,1760]){for(const y of[60,150,240])A.tubo([x-150,y,-508],[x+150,y,-508],'#8ae8ff',{r:3.4});A.scena(x,200,40,'#6ad8ff',1.5,700)}A.scena(1270,180,60,'#ff5a4a',1.0,520,LX.lampeggia(50))}}
 };
 for(const id in LUCI){const f=ARENE3[id];if(!f)continue;ARENE3[id]=function*(A){yield*f(A);const{l,f:g,k}=LUCI[id];A.lato=k||3.4;A.L={...A.L,sole:[A.L.sole[0],A.L.sole[1]*l[0]*.68,A.L.sole[2]],cielo:[A.L.cielo[0],A.L.cielo[1],A.L.cielo[2]*l[1]*.86]};g(A)}}
