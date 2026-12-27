@@ -1634,5 +1634,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Spieler dabei: {0}. Warte auf die anderen oder drücke {1}: Freie Plätze übernimmt der Computer",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"Alle dabei! {0} drücken, um die Kämpfer zu wählen",
 "Cancella":"Löschen",
-"Fine":"Fertig"
+"Fine":"Fertig",
+"ARRIVI":"ANKUNFT",
+"PARTENZE":"ABFAHRT",
+"RADIO SBERLA":"RADIO WATSCHE",
+"PIZZERIA DEL GANCIO":"PIZZERIA ZUM HAKEN"
 }

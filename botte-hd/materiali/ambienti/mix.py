@@ -49,6 +49,7 @@ K['metro']=(28,[(base('metro'),.8),(sala(fl('x_brusio_metro0'),.5,.2),1)],[(tren
 K['ring']=(30,[(fl('x_folla0'),1),(fl('ring_a'),.5),(fl('ring_b'),.45)],[x(f'x_ovazione{i}',1.25,1.3) for i in range(3)]+[x('x_coro0',1.1,1),x('x_coro1',1.1,1),x('x_fischi0',.8,.6),x('ring_e1',1.1,1),x('ring_e3',.8,.8),(sala(ev0('ring',4),.6,.3),.9,.8)],.7)
 K['cucina']=(28,[(base('cucina'),.75),(fl('x_forno1'),1.05)],cur('cucina',(4,),{0:.8,1:.8,2:.8,3:.7})+[x('x_legna0',.9,1.3),x('x_legna1',.9,1.3),x('x_pala0',.7,.8),x('x_pala1',.7,.8),x('cucina_e0',.9,1),x('cucina_e2',.8,1.2)],1)
 K['castello']=(28,[(base('castello'),1),(fl('castello_a'),.45)],cur('castello',(2,))+[x('x_pipistrelli2',.9,1.5),x('x_pipistrelli3',.9,1.5),x('x_ali1',.8,1.3),x('x_ali0',.7,1)],1)
+K['neve']=(28,[(fl('neve_a'),1),(fl('neve_b'),.8),(base('neve'),.22)],[(e,g*.8,.5) for e,g,_ in cur('neve',(3,))]+[x(f'neve_e{i}',.85,1) for i in range(5)]+[x('x_legna0',.45,.8),x('x_legna1',.45,.8)],1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}

@@ -1654,5 +1654,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"参加人数：{0}。ほかの人を待つか {1} で進む：空席はコンピューターが担当",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"全員そろった！{0} でファイターを選ぼう",
 "Cancella":"削除",
-"Fine":"完了"
+"Fine":"完了",
+"ARRIVI":"到着",
+"PARTENZE":"出発",
+"RADIO SBERLA":"ビンタラジオ",
+"PIZZERIA DEL GANCIO":"フック ピザ店"
 }

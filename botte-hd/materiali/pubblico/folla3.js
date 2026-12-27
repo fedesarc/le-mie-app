@@ -42,6 +42,8 @@ const fs=require('fs'),G=require('./gente.js');const OUT=process.env.OUT||'/home
   foto:u=>conv(u,{lean:-.02,ny:-.03,np:-.02+.02*s(u*T),h:[giu(1),tel(-32+2*s(u*T),-6+1.2*s(2*u*T),66)]}),
   selfie:u=>{const e=1;return conv(u,{hip:[-3,H0-.6,0],yaw:-.26,side:.05,ny:-.18+.12*s(u*T),nr:.16*s(u*T+.5),np:-.12,f:[[13,0,4,0],[-12,0,-3,0]],h:[{p:[sx_*.9+10,-68,12+BE*.2],d:[-.45,-.55,.7],l:[-.8,-.2,-.5],g:[1,-.1,-.5]},tel(-47,44+1.2*s(2*u*T),74,[.10,1,.18],[.55,-.16,-1])]})},
   video:u=>{const e=on(u,.10,.46,.07),w=s(u*T*8)*e;return conv(u,{ny:-.04+.05*s(u*T),np:.02+.05*on(u,.55,.8)*s(u*T*8),h:[{p:[sx_+11+7*w,-112+112*e,4+26*e],d:[.05+.3*w,-1+2*e,.12],l:[-.9*(1-e),0,e],g:[1,-.6,-.2]},tel(-28,-16+s(2*u*T),62,[.10,.98,.16],[.30,.12,-1])]})},
+  // davanti al fuoco: palmi verso la fiamma, ogni tanto ci si sfrega le mani
+  scalda:u=>{const e=on(u,.52,.80,.08),r=s(u*T*10)*e;return conv(u,{lean:.06,np:.10,ny:.10*mix(u,-.6,.7,0),h:[1,-1].map(k=>({p:[k*lerp(17,TH+1,e),-50+3*s(u*T+k)-4*e,46+BE-8*e+k*4*r],d:[-k*.05,.93,.36+.3*e],l:e>.5?[-k,0,.1]:[-k*.12,-.36,.95],g:[k*.9,-.8,-.3],fisso:e>.5?1:0}))})},
   cammina:u=>cam(u),
   camtel:u=>{const q=cam(u,{nr:.06});q.h[1]={t:1,p:[-25,-23,6],d:[.10,1,-.05],l:[1,.05,.10],g:[-.85,-.7,.45],fisso:1};return q},
   spinge:u=>cam(u,{lean:.13,np:-.08,h:[1,-1].map(k=>({t:2,p:[k*19,171,57],d:[-k*.15,-.10,1],l:[0,-1,-.1],g:[k,-.8,-.4],fisso:1}))}),

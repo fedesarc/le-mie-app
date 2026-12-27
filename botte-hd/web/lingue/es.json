@@ -1603,5 +1603,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Jugadores dentro: {0}. Espera a los demás o pulsa {1} para seguir: el ordenador ocupa los puestos libres",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"¡Todos dentro! Pulsa {0} para elegir a los luchadores",
 "Cancella":"Borrar",
-"Fine":"Listo"
+"Fine":"Listo",
+"ARRIVI":"LLEGADAS",
+"PARTENZE":"SALIDAS",
+"RADIO SBERLA":"RADIO TORTAZO",
+"PIZZERIA DEL GANCIO":"PIZZERÍA DEL GANCHO"
 }

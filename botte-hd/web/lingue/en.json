@@ -1629,5 +1629,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Players in: {0}. Wait for the others, or press {1} to continue: the computer takes the empty seats",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"Everyone's in! Press {0} to choose the fighters",
 "Cancella":"Delete",
-"Fine":"Done"
+"Fine":"Done",
+"ARRIVI":"ARRIVALS",
+"PARTENZE":"DEPARTURES",
+"RADIO SBERLA":"SLAP RADIO",
+"PIZZERIA DEL GANCIO":"LEFT HOOK PIZZERIA"
 }

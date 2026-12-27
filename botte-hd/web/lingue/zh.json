@@ -1654,5 +1654,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"已加入玩家：{0}。等待其他人，或按 {1} 继续：空位由电脑接管",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"全员到齐！按 {0} 选择斗士",
 "Cancella":"删除",
-"Fine":"完成"
+"Fine":"完成",
+"ARRIVI":"到达",
+"PARTENZE":"出发",
+"RADIO SBERLA":"耳光电台",
+"PIZZERIA DEL GANCIO":"勾拳披萨店"
 }

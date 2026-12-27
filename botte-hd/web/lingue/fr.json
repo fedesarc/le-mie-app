@@ -1634,5 +1634,9 @@
 "Giocatori entrati: {0}. Aspetta gli altri, oppure premi {1} per continuare: i posti vuoti li prende il computer":"Joueurs entrés : {0}. Attends les autres ou appuie sur {1} pour continuer : l'ordinateur prend les places libres",
 "Tutti dentro! Premi {0} per scegliere i lottatori":"Tout le monde est là ! Appuie sur {0} pour choisir les combattants",
 "Cancella":"Effacer",
-"Fine":"Terminé"
+"Fine":"Terminé",
+"ARRIVI":"ARRIVÉES",
+"PARTENZE":"DÉPARTS",
+"RADIO SBERLA":"RADIO BAFFE",
+"PIZZERIA DEL GANCIO":"PIZZERIA DU CROCHET"
 }
