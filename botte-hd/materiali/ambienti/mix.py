@@ -77,6 +77,7 @@ K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)]
 K['western']=(28,[(base('western'),1),(fl('western_a'),.9),(fl('western_b'),.9)],cur('western'),1)
 K['stadio']=(34,[(nofischi(fl('stadio_a')),1),(nofischi(fl('stadio_b')),1),(nofischi(fl('x_folla0')),.45)],[(onda(nofischi(fl(f'x_ovazione{i}')),2.4,3.4,1.2,.4),.42,1) for i in range(3)]+[(onda(nofischi(fl('stadio_e4')),1.6,2.4,1.2,.4),.40,.8),(onda(fl('x_coro0'),1.8,2.6,1.2,.45),.42,.7),(onda(fl('x_coro1'),1.8,2.6,1.2,.45),.42,.7)],.6)
 K['super']=(30,[(fl('s_fondo0'),1),(fl('s_fondo2'),.6),(sala(fl('x_brusio_piazza0'),.7,.3),.45),(fl('s_fondo1'),.25)],[(sala(pulisci(fl('s_avviso')),1.1,.3),.6,.5),x('s_bip',.55,1.3),x('s_carrello0',.6,1),x('s_carrello1',.65,.9),x('s_cassa',.6,.9),x('s_porta',.6,.7),x('s_buste',.55,.9),x('s_frigo',.6,.6)],1)
+K['tetti']=(V['tetti'][0],[(base('tetti'),1)],cur('tetti',(2,)),1)  # senza la sirena
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}
