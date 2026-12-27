@@ -1289,9 +1289,9 @@ function openAspetto(){
   aspFor = store("screen")&&CFG.screens[store("screen")] ? "questo" : "tutti";
   const cur=aspFixedId(); const ty=cur ? (CFG.screens[cur].vehicle||!ASP_TYPES.some(t=>t[0]===CFG.screens[cur].type) ? "altre" : CFG.screens[cur].type) : null;
   aspType = ty || (ASP_TYPES.some(t=>t[0]===S.autoProfile) ? S.autoProfile : "gara");
-  aspRender(); $("mAsp").classList.add("on");
+  aspRender(); $("mAsp").classList.add("on"); document.body.classList.add("asp-open");
 }
-function closeAspetto(){ $("mAsp").classList.remove("on"); }
+function closeAspetto(){ $("mAsp").classList.remove("on"); document.body.classList.remove("asp-open"); }
 function aspRender(){
   document.querySelectorAll("#aspMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===aspTab));
   const body=$("aspBody"); let h="";
@@ -1333,7 +1333,7 @@ function aspRenderFoot(){
     const cur=aspFixedId(), car=S.car||"Questa auto", can=!!(cur && S.connected && S.carKey), on=can && S.carScreen===cur;
     h=`<button class="tog${on?" on":""}" id="aspPin" aria-pressed="${on}"${can?"":" disabled"}><span class="t"><b>Usa sempre con questa auto</b><small>${can?escapeHtml(car)+" aprirà da sola il cruscotto scelto qui.":"Scegli un cruscotto mentre guidi un’auto: lo riaprirà da sola."}</small></span><i></i></button>`;
   }
-  if(f.innerHTML!==h) f.innerHTML=h;
+  if(f._h!==h){ f._h=h; f.innerHTML=h; }    // solo se cambia davvero (altrimenti si ridisegnerebbe a ogni dato e i tocchi si perdono)
 }
 function aspSetAuto(fam){
   store("stileAuto",fam); store("screen",null); S.manualScreen=null; post("/profile",{profile:null});
