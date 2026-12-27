@@ -77,3 +77,7 @@ cuochi:{pose:['lavora'],p:[
 ufficio:{pose:[],p:[
 ['f','cardigan','bun','#6a4023','none','','cat','','#dfa880',V,'#ffffff','#ffffff','#4a4a5a','#2a2220',['pearls'],'mingherlino'],
 ['m','sweater','comb','#4a3a2a','none','','thick','moustache','#dba07a',V,'#ffffff','#8a2a2a','#4a4038','#2a2220',[],'tondo']]}};
+
+// gesti registrati per ogni gruppo
+{const B=['fermo','fianchi','parla','parla2','conserte','ride','applaude','esulta','incita','stupore','saluta','indica','cammina'],T=['telefona','scrive','foto','selfie','video','camtel'],X={citta:[...T,'tiene','spinge'],stadio:[...T.slice(0,5),'seduto','sedapp','sedesu','sedparla'],mare:[...T,'tiene','seduto','sedparla'],neve:[...T.slice(0,5),'seduto','sedesu'],gala:[...T.slice(0,5),'calice'],disco:['foto','selfie','video','balla','balla2'],dj:['dj','dj2'],cuochi:['lavora','affetta','mescola','salta','porta'],operai:['lavora','telefona','porta'],ufficio:[...T.slice(0,5),'porta','seduto','sedapp','sedparla'],pirati:['lavora'],western:[],spazio:['foto']};
+module.exports.gesti=s=>s==='dj'?['fermo',...X.dj]:[...B,...X[s]]}
