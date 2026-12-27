@@ -30,14 +30,14 @@ if os.path.exists('/home/claude/t/piante.json'):esegui('/home/claude/t/verde.py'
 m=re.search(r'OG3\.Q=(\{[^}]*\});',F['tre-ogg.js'])
 if m:
     import struct
-    QJ=json.load(open('/home/claude/t/quadri.json'));AR={}
+    QJ=json.load(open('/home/claude/t/quadri.json'));D3=json.load(open('/home/claude/t/fatti3d.json')) if os.path.exists('/home/claude/t/fatti3d.json') else [];AR={}
     for k,v in F.items():
         if 'luoghi' in k or k=='tre-luci.js':
             for b in re.split(r'(?m)^(?= \*?[a-z]+(?:\(A\)\{|:\{l:))',v):
                 a=re.match(r' \*?([a-z]+)',b)
                 for q in set(re.findall(r"'([a-z0-9]+)'",b)):
                     q=dict(fornelli='fornellif',banco2='bancof',frigo='frigof',formaggi='banchettof',pescheria='banchettop',ombrellone='ombrellonef',sdraio='sdraiof',lettino='lettinof',pattino='pattinof',solari='solarif',baita2='baitaf').get(q,q)
-                    if q in QJ:AR.setdefault(q,set()).add(a.group(1) if a else 'misto')
+                    if q in QJ and q not in D3:AR.setdefault(q,set()).add(a.group(1) if a else 'misto')
     Q={q:[QJ[q],list(a)[0] if len(a)==1 else 'misto'] for q,a in AR.items()};P={}
     for q,(x,p) in Q.items():P.setdefault(p,[]).append(q)
     D=J+'../img/ogg/'
