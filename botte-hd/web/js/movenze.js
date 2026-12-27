@@ -266,7 +266,7 @@ poseOf=function(f,time,ph=0){const t=f.t,c=f.c,m=movOf(c),I=()=>idlePose(f,time)
   case'idle':return f.intro>0&&f.intro<96?(ENTRATE[m.intro]||ENTRATE.nessuna)(f.intro,I()):I();
   case'walk':return walkPose(f,time,ph,true);case'back':return walkPose(f,time,ph,false);
   case'crouch':{const p=(ACCOVACCI[m.crouch]||P.crouch).slice(),s=Math.sin(time*.09);p[1]+=s*1.8;p[4]+=s;if(p[7]<-40){p[7]+=s*4;p[9]-=s*4}return p}
-  case'air':{const S=SALTI[m.jump]||SALTI.raccolto,k=clamp(t/46,0,1),q=(k<.45?mix(S[0],S[1],ease(k/.45)):mix(S[1],S[2],ease((k-.45)/.55)));if(m.jump==='capriola')q[14]=ease(clamp((k-.12)/.72,0,1))*TAU;else q[14]=0;if(m.jump==='avvitato'&&k>.15&&k<.85){const w=Math.cos(k*16)*60;q[6]+=w*.5;q[8]-=w*.5}return q}
+  case'air':{const S=SALTI[m.jump]||SALTI.raccolto,k=clamp(t/46,0,1),q=(k<.45?mix(S[0],S[1],ease(k/.45)):mix(S[1],S[2],ease((k-.45)/.55)));if(m.jump==='capriola'){/* si gira dalla parte in cui si salta: all'indietro la capriola e' al contrario */const g=f.giro||(f.giro={t:99,s:0});if(t<g.t){g.x=f.x;g.s=0}g.t=t;if(!g.s){const d=(f.vx||f.x-g.x)*f.dir;if(Math.abs(d)>.6)g.s=Math.sign(d)}const u=ease(clamp((k-.12)/.72,0,1));q[14]=(g.s<0?1-u:u)*TAU}else q[14]=0;if(m.jump==='avvitato'&&k>.15&&k<.85){const w=Math.cos(k*16)*60;q[6]+=w*.5;q[8]-=w*.5}return q}
   case'block':return PARATE[m.block]||P.block;
   case'hit':return f.low?P.low:COLPITI[m.hit]||P.hit;
   case'launch':{const p=P.fly.slice();p[14]=-clamp(t*.09,0,1.45);if(m.hit==='vite'||m.hit==='saltello'){p[6]=80;p[7]=-236;p[8]=-86;p[9]=-196;p[10]=44;p[11]=-20;p[12]=-30;p[13]=-40}if(m.hit==='piegato'){p[2]=.6;p[6]=60;p[7]=-90;p[8]=40;p[9]=-80}return p}
