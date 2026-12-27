@@ -37,16 +37,27 @@ def treno():
     def m(x,t,g,d=None,s=0):
         x=x[:,int(s*S):];x=x[:,:int(d*S)] if d else x;x=x.copy();f=min(int(.5*S),x.shape[1]//3);x[:,-f:]*=np.linspace(1,0,f);x[:,:900]*=np.linspace(0,1,900);x=x/np.sort(np.abs(x).ravel())[-400]*g;i=int(t*S);n=min(x.shape[1],o.shape[1]-i);o[:,i:i+n]+=x[:,:n]
     m(fl('x_frena1'),0,.60,8.6,.7);m(fl('x_porte1'),7.4,.42);m(fl('metro_e1'),15.2,.30,2.2);m(fl('x_porte2'),16.2,.40);m(fl('x_parte2'),18.3,.55,8.4,.3);return sala(o,.6,.16)
+def nofischi(x,k=2.2):
+    # toglie i fischi: righe strette fra 1200 e 5000 Hz molto sopra il rumore vicino vengono riportate al livello del brusio
+    from scipy.signal import stft,istft
+    from scipy.ndimage import median_filter,maximum_filter1d
+    o=[]
+    for c in x:
+        f,t,X=stft(c,S,nperseg=4096,noverlap=3072);b=np.where((f>1150)&(f<6500))[0];A=np.abs(X[b]);m=median_filter(A,size=(61,1),mode='nearest')+1e-9;g=np.minimum(1,k*m/np.maximum(maximum_filter1d(A,3,axis=0),1e-9));g=np.where(maximum_filter1d(A/m,3,axis=0)>k*1.6,g,1);X[b]*=g;o.append(istft(X,S,nperseg=4096,noverlap=3072)[1][:x.shape[1]])
+    return np.stack(o)
+def onda(x,su=1.8,giu=2.8,r=.9,g=.3):
+    # un'ovazione che monta e si spegne: mai un attacco secco, e sta nello stesso spazio del fondo
+    x=x.copy();n=x.shape[1];a=min(int(su*S),n//2);b=min(int(giu*S),n//2);u=np.linspace(0,1,a);v=np.linspace(1,0,b);x[:,:a]*=(u*u*(3-2*u))**1.4;x[:,-b:]*=(v*v*(3-2*v))**1.2;return sala(x,r,g)
 K={}
 # id: (secondi, [(traccia, peso)...], [(suono, volume, frequenza)...], ritmo)
 def cur(k,no=(),g={}):return [(ev0(k,i),g.get(i,1),1) for i in range(len(V[k][1])) if i not in no]
 x=lambda n,g=1,p=1,t=None:(pulisci(fl(n),t),g,p)
-K['salotto']=(26,[(base('salotto'),1),(fl('salotto_a'),.8)],[(sala(pulisci(fl('x_applauso0'))),.95,1.2),(sala(pulisci(fl('x_applauso2'))),.95,1.2)]+cur('salotto',(0,1),{4:.38})+[x('salotto_e0',.9)],1)
-K['aula']=(20,[(base('aula'),1),(fl('aula_b'),.16)],cur('aula',(3,5),{0:.8,1:.8})+[x('x_applauso1',.8,.7),x('x_campanella0',.55,.6),x('x_campanella2',.55,.6)],1)
+K['salotto']=(26,[(base('salotto'),1),(fl('salotto_a'),.8)],[(onda(fl('x_applauso0'),.7,1.6,.45,.24),.8,1.2),(onda(fl('x_applauso2'),.7,1.6,.45,.24),.8,1.2)]+cur('salotto',(0,1),{4:.38})+[x('salotto_e0',.9)],1)
+K['aula']=(20,[(base('aula'),1),(fl('aula_b'),.16)],cur('aula',(3,5),{0:.8,1:.8})+[(onda(fl('x_applauso1'),.6,1.5,.5,.2),.7,.7),x('x_campanella0',.55,.6),x('x_campanella2',.55,.6)],1)
 K['tappeto']=(26,[(fl('tappeto_b'),1),(fl('tappeto_a'),.6)],[x(f'x_scatti{i}',.95,2.2) for i in range(4)]+[(ev0('tappeto',0),.8,1.6),(ev0('tappeto',1),.8,1.6),x('tappeto_e0',.9,2),(ev0('tappeto',2),.85,.9),(ev0('tappeto',3),.28,.35),x('tappeto_e1',.7,.8),x('tappeto_e2',.7,.5),x('tappeto_e3',.7,.9)],.38)
 K['piazza']=(28,[(base('piazza'),1),(fl('x_brusio_piazza0'),.95),(fl('piazza_b'),.32)],[(ev0('piazza',0),.55,1)]+[(ev0('piazza',i),g,1) for i,g in((1,.8),(2,1),(3,1))]+[x('piazza_e2',.8,.7),x('piazza_e1',.6,.5)],1)
 K['metro']=(28,[(base('metro'),.8),(sala(fl('x_brusio_metro0'),.5,.2),1)],[(treno(),1.35,1),(sala(ev0('metro',1)),.7,.8),(sala(pulisci(fl('x_cane1')),.5,.25),.6,.6),(sala(pulisci(fl('x_gatto0')),.5,.25),.55,.6),(sala(pulisci(fl('metro_e3')),.5,.2),.55,1),(sala(pulisci(fl('metro_e2')),.5,.2),.6,1)],1)
-K['ring']=(30,[(fl('x_folla0'),1),(fl('ring_a'),.5),(fl('ring_b'),.45)],[x(f'x_ovazione{i}',1.25,1.3) for i in range(3)]+[x('x_coro0',1.1,1),x('x_coro1',1.1,1),x('x_fischi0',.8,.6),x('ring_e1',1.1,1),x('ring_e3',.8,.8),(sala(ev0('ring',4),.6,.3),.9,.8)],.7)
+K['ring']=(30,[(fl('x_folla0'),1),(fl('ring_a'),.5),(fl('ring_b'),.45)],[(onda(fl(f'x_ovazione{i}'),1.1,2.2,.6,.25),.95,1.3) for i in range(3)]+[x('x_coro0',1.1,1),x('x_coro1',1.1,1),x('x_fischi0',.8,.6),x('ring_e1',1.1,1),x('ring_e3',.8,.8),(sala(ev0('ring',4),.6,.3),.9,.8)],.7)
 K['cucina']=(28,[(base('cucina'),.75),(fl('x_forno1'),1.05)],cur('cucina',(4,),{0:.8,1:.8,2:.8,3:.7})+[x('x_legna0',.9,1.3),x('x_legna1',.9,1.3),x('x_pala0',.7,.8),x('x_pala1',.7,.8),x('cucina_e0',.9,1),x('cucina_e2',.8,1.2)],1)
 K['castello']=(28,[(base('castello'),1),(fl('castello_a'),.45)],cur('castello',(2,))+[x('x_pipistrelli2',.9,1.5),x('x_pipistrelli3',.9,1.5),x('x_ali1',.8,1.3),x('x_ali0',.7,1)],1)
 K['neve']=(28,[(fl('neve_a'),1),(fl('neve_b'),.8),(base('neve'),.22)],[(e,g*.8,.5) for e,g,_ in cur('neve',(3,))]+[x(f'neve_e{i}',.85,1) for i in range(5)]+[x('x_legna0',.45,.8),x('x_legna1',.45,.8)],1)
@@ -64,7 +75,7 @@ K['ufficio']=(28,[(fl('ufficio_a'),1),(fl('ufficio_b'),1)],cur('ufficio'),1)
 K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)],cur('vulcano'),1)
 K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)],cur('vulcano'),1)
 K['western']=(28,[(base('western'),1),(fl('western_a'),.9),(fl('western_b'),.9)],cur('western'),1)
-K['stadio']=(28,[(fl('stadio_a'),1),(fl('stadio_b'),1)],cur('stadio'),1)
+K['stadio']=(34,[(nofischi(fl('stadio_a')),1),(nofischi(fl('stadio_b')),1),(nofischi(fl('x_folla0')),.45)],[(onda(nofischi(fl(f'x_ovazione{i}')),2.4,3.4,1.2,.4),.42,1) for i in range(3)]+[(onda(nofischi(fl('stadio_e4')),1.6,2.4,1.2,.4),.40,.8),(onda(fl('x_coro0'),1.8,2.6,1.2,.45),.42,.7),(onda(fl('x_coro1'),1.8,2.6,1.2,.45),.42,.7)],.6)
 K['super']=(30,[(fl('s_fondo0'),1),(fl('s_fondo2'),.6),(sala(fl('x_brusio_piazza0'),.7,.3),.45),(fl('s_fondo1'),.25)],[(sala(pulisci(fl('s_avviso')),1.1,.3),.6,.5),x('s_bip',.55,1.3),x('s_carrello0',.6,1),x('s_carrello1',.65,.9),x('s_cassa',.6,.9),x('s_porta',.6,.7),x('s_buste',.55,.9),x('s_frigo',.6,.6)],1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
