@@ -25,6 +25,32 @@ const Gente={G:{},fx:900,ev:null,
    const G=this.PA[b];if(G>=0){const g=G*7,a=W[g],c=W[g+1],f=W[g+2],h=W[g+3],x1=h*X+a*w+c*Z-f*Y,y1=h*Y-a*Z+c*w+f*X,z1=h*Z+a*Y-c*X+f*w,w1=h*w-a*X-c*Y-f*Z,m=2*(c*cz-f*cy),n=2*(f*cx-a*cz),o=2*(a*cy-c*cx);X=x1;Y=y1;Z=z1;w=w1;const nx=cx+h*m+c*o-f*n+W[g+4],ny=cy+h*n+f*m-a*o+W[g+5],nz=cz+h*o+a*n-c*m+W[g+6];cx=nx;cy=ny;cz=nz}
    W[j]=X;W[j+1]=Y;W[j+2]=Z;W[j+3]=w;W[j+4]=cx;W[j+5]=cy;W[j+6]=cz;
    const B=bb[b],B0=B[0],B1=B[1],B2=B[2],t=z+b*12,r0=1-2*(Y*Y+Z*Z),r1=2*(X*Y-Z*w),r2=2*(X*Z+Y*w),r3=2*(X*Y+Z*w),r4=1-2*(X*X+Z*Z),r5=2*(Y*Z-X*w),r6=2*(X*Z-Y*w),r7=2*(Y*Z+X*w),r8=1-2*(X*X+Y*Y);U[t]=r0;U[t+1]=r1;U[t+2]=r2;U[t+3]=cx-r0*B0-r1*B1-r2*B2;U[t+4]=r3;U[t+5]=r4;U[t+6]=r5;U[t+7]=cy-r3*B0-r4*B1-r5*B2;U[t+8]=r6;U[t+9]=r7;U[t+10]=r8;U[t+11]=cz-r6*B0-r7*B1-r8*B2}},
+ // Piedi veri. Chi sta fermo tiene i piedi piantati dove sono: se il corpo si gira o si sposta, fa un passo, prima un piede e poi l'altro. Chi cammina blocca a terra il piede d'appoggio.
+ // Le gambe si ricalcolano di conseguenza (anca, ginocchio, caviglia) e, se serve, il bacino si abbassa
+ piedi(D,q,U,z,dt,va){const W=q.W,bb=D.p[q.r].bb,S=q.sc*q.la,Sy=q.sc,C=Math.cos(q.gi),N=Math.sin(q.gi),F=q.pi||(q.pi=[{},{}]),ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x),su=q.o.suolo,an=a=>Math.atan2(Math.sin(a),Math.cos(a)),Tt=this._T||(this._T=[[0,0,0],[0,0,0]]);
+  for(let i=0;i<2;i++){const j=(12+i*3)*7+4,T=Tt[i];T[0]=q.x+(W[j]*C+W[j+2]*N)*S;T[2]=q.z+(W[j+2]*C-W[j]*N)*S;T[1]=W[j+1];const f=F[i];if(f.x===undefined||Math.hypot(T[0]-f.x,T[2]-f.z)>150*S){f.x=T[0];f.z=T[2];f.a=q.gi;f.k=0;f.l=1;f.ox=f.oz=0;f.r=0;f.y=0}}
+  for(let i=0;i<2;i++){const f=F[i],T=Tt[i],o=F[1-i];
+   if(va){const u=q.ph+(i?.5:0),w=u-Math.floor(u);if(f.k>0){f.k=0;f.l=0;f.ox=f.x-T[0];f.oz=f.z-T[2]}
+    if(w<.6){if(!f.l){f.l=1;f.a=q.gi}const ex=T[0]-f.x,ez=T[2]-f.z,e=Math.hypot(ex,ez),L=(w>.40?30:20)*S;if(e>L){const k=(1-L/e)*Math.min(1,.5*dt);f.x+=ex*k;f.z+=ez*k}f.y*=.7**dt}
+    else{if(f.l){f.l=0;f.ox=f.x-T[0];f.oz=f.z-T[2]}const k=.84**dt;f.ox*=k;f.oz*=k;f.x=T[0]+f.ox;f.z=T[2]+f.oz;f.y*=.7**dt;f.a+=an(q.gi-f.a)*Math.min(1,.2*dt)}continue}
+   if(!f.l){f.l=1;if(!(f.k>0)){f.k=.001;f.sx=f.x;f.sz=f.z;f.sa=f.a;f.dr=15}}
+   if(T[1]>24){/* salta: il piede segue il corpo */const k=Math.min(1,.35*dt);f.x+=(T[0]-f.x)*k;f.z+=(T[2]-f.z)*k;f.a+=an(q.gi-f.a)*k;f.y*=.7**dt;f.k=0;continue}
+   if(f.k>0){f.k+=dt/f.dr;const k=ss(f.k);f.x=f.sx+(T[0]-f.sx)*k;f.z=f.sz+(T[2]-f.sz)*k;f.a=f.sa+an(q.gi+clamp(q.om||0,-.05,.05)*7-f.sa)*k;f.y=Math.sin(Math.min(1,f.k)*Math.PI)*f.h;if(f.k>=1){f.k=0;f.y=0;f.r=5}continue}
+   f.y=0;if(f.r>0)f.r-=dt;const d=Math.hypot(T[0]-f.x,T[2]-f.z)/S,g=an(q.gi-f.a),ne=d+Math.abs(g)*24;const od=o.k>0?99:Math.hypot(Tt[1-i][0]-o.x,Tt[1-i][2]-o.z)/S+Math.abs(an(q.gi-o.a))*24;
+   if(ne>11&&!(o.k>0)&&(!(o.r>0)||ne>30)&&ne>=od-4){f.k=.001;f.sx=f.x;f.sz=f.z;f.sa=f.a;f.dr=clamp(13+ne*.16,14,21);f.h=clamp(4+ne*.22,5,13)}}
+  // caviglie volute, nello spazio della persona
+  const Y=i=>Tt[i][1]+F[i].y+(su?(su(F[i].x,F[i].z)-q.y)/Sy:0),A=this._A||(this._A=[[0,0,0],[0,0,0]]);let giu=va?-7:0;for(let i=0;i<2;i++){const f=F[i],dx=(f.x-q.x)/S,dz=(f.z-q.z)/S,a=A[i];a[0]=dx*C-dz*N;a[2]=dx*N+dz*C;a[1]=Y(i);const h=(10+i*3)*7+4,v=Math.hypot(a[0]-W[h],a[2]-W[h+2]),m=Math.sqrt(Math.max(400,(va?18450:18605)-v*v));/* camminando il bacino sale sulla gamba d'appoggio, che resta quasi distesa */if(!va||f.l)giu=Math.max(giu,W[h+1]-(a[1]+m))}
+  q.gu=(q.gu||0)+(clamp(giu,-7,17)-(q.gu||0))*Math.min(1,.35*dt);if(Math.abs(q.gu)>.05)for(let b=0;b<20;b++){W[b*7+5]-=q.gu;U[z+b*12+7]-=q.gu}
+  for(let i=0;i<2;i++){const b=10+i*3,h=b*7+4,k=h+7,c=h+14,a=A[i],hx=W[h],hy=W[h+1],hz=W[h+2];let lx=a[0]-hx,ly=a[1]-hy,lz=a[2]-hz,L=Math.hypot(lx,ly,lz);if(L>136.6){const m=136.6/L;lx*=m;ly*=m;lz*=m;L=136.6}lx/=L;ly/=L;lz/=L;
+   // il ginocchio resta nel suo piano, girato a meta' strada fra bacino e piede
+   const gy=clamp(an(F[i].a-q.gi),-.9,.9),cg=Math.cos(gy*.5),sg=Math.sin(gy*.5);let px=W[k]-hx,py=W[k+1]-hy,pz=W[k+2]-hz;{const ax=W[c]-hx,ay=W[c+1]-hy,az=W[c+2]-hz,l2=ax*ax+ay*ay+az*az||1,d=(px*ax+py*ay+pz*az)/l2;px-=ax*d;py-=ay*d;pz-=az*d+-9;const X=px*cg+pz*sg;pz=pz*cg-px*sg;px=X}{const d=px*lx+py*ly+pz*lz;px-=lx*d;py-=ly*d;pz-=lz*d;const l=Math.hypot(px,py,pz)||1;px/=l;py/=l;pz/=l}
+   const m=(70*70-67*67+L*L)/(2*L),of=Math.sqrt(Math.max(1,4900-m*m)),kx=hx+lx*m+px*of,ky=hy+ly*m+py*of,kz=hz+lz*m+pz*of,ex=hx+lx*L,ey=hy+ly*L,ez=hz+lz*L;
+   this.volta(W,b*7,W[k]-hx,W[k+1]-hy,W[k+2]-hz,kx-hx,ky-hy,kz-hz);this.volta(W,b*7+7,W[c]-W[k],W[c+1]-W[k+1],W[c+2]-W[k+2],ex-kx,ey-ky,ez-kz);W[k]=kx;W[k+1]=ky;W[k+2]=kz;W[c]=ex;W[c+1]=ey;W[c+2]=ez;
+   {const n=b*7+14,s_=Math.sin(gy/2),w_=Math.cos(gy/2),X=W[n],Y_=W[n+1],Z=W[n+2],w=W[n+3];W[n]=w_*X+s_*Z;W[n+1]=w_*Y_+s_*w;W[n+2]=w_*Z-s_*X;W[n+3]=w_*w-s_*Y_}
+   for(let e=0;e<3;e++)this.riga(W,U,bb[b+e],b+e,z)}},
+ // gira un osso quanto basta perche' punti nella direzione nuova
+ volta(W,n,a,b,c,d,e,f){const l=Math.hypot(a,b,c)||1,m=Math.hypot(d,e,f)||1;a/=l;b/=l;c/=l;d/=m;e/=m;f/=m;let x=b*f-c*e,y=c*d-a*f,z=a*e-b*d,w=1+a*d+b*e+c*f;const q=Math.sqrt(x*x+y*y+z*z+w*w)||1;x/=q;y/=q;z/=q;w/=q;const X=W[n],Y=W[n+1],Z=W[n+2],V=W[n+3];W[n]=w*X+x*V+y*Z-z*Y;W[n+1]=w*Y-x*Z+y*V+z*X;W[n+2]=w*Z+x*Y-y*X+z*V;W[n+3]=w*V-x*X-y*Y-z*Z},
+ riga(W,U,B,b,z){const j=b*7,X=W[j],Y=W[j+1],Z=W[j+2],w=W[j+3],cx=W[j+4],cy=W[j+5],cz=W[j+6],B0=B[0],B1=B[1],B2=B[2],t=z+b*12,r0=1-2*(Y*Y+Z*Z),r1=2*(X*Y-Z*w),r2=2*(X*Z+Y*w),r3=2*(X*Y+Z*w),r4=1-2*(X*X+Z*Z),r5=2*(Y*Z-X*w),r6=2*(X*Z-Y*w),r7=2*(Y*Z+X*w),r8=1-2*(X*X+Y*Y);U[t]=r0;U[t+1]=r1;U[t+2]=r2;U[t+3]=cx-r0*B0-r1*B1-r2*B2;U[t+4]=r3;U[t+5]=r4;U[t+6]=r5;U[t+7]=cy-r3*B0-r4*B1-r5*B2;U[t+8]=r6;U[t+9]=r7;U[t+10]=r8;U[t+11]=cz-r6*B0-r7*B1-r8*B2},
  // la mano (0 = sinistra di chi guarda verso di noi, 1 = l'altra) nel mondo: y lungo le dita, z dal lato del palmo
  presa(D,q,i,M){const W=q.W,j=(i?9:6)*7;if(!W)return M.identity();const m=this._m||(this._m=[new T3.Matrix4(),new T3.Quaternion(),new T3.Vector3(),new T3.Vector3(1,1,1),new T3.Vector3(0,1,0),new T3.Vector3()]);M.compose(m[2].set(q.x,q.y,q.z),m[1].setFromAxisAngle(m[4],q.gi),m[5].set(q.sc,q.sc,q.sc));m[0].compose(m[2].set(W[j+4],W[j+5],W[j+6]),m[1].set(W[j],W[j+1],W[j+2],W[j+3]),m[3]);return M.multiply(m[0]).multiply(D.p[q.r].mm[i])},
  mat(E,k,uO){const D=E.D,p=D.p[k],m=new T3.MeshStandardMaterial({map:E.tex,roughness:.8,metalness:0,envMapIntensity:.75,side:T3.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.uO=uO;s.uniforms.uK={value:k};s.uniforms.uH={value:new T3.Vector2(p.HY,p.HL)};
@@ -141,15 +167,12 @@ Arena3.prototype.popola=function*(richieste){const r=rng(this.id.length*977+this
      else if(q.st==='guarda'){if((q.at-=dt)<0&&!q.m){q.st='gira'}}
      else if(q.st==='gira'){ob=di;gv=.045;if(Math.abs(di-q.gi)<.12){q.st='va';q.at=300+Math.random()*700}}
      if(q.st!=='guarda')te=0;q.x+=q.d*q.v*dt;if(q.o.suolo)q.y=q.o.suolo(q.x,q.z)}
-    if(q.o.giri&&!(q.occ>0))ob=q.o.giri[q.i]+q.gt*.15;if(FERMA_TESTA.has(nm))te=0;q.te=(q.te||0)+(te-(q.te||0))*Math.min(1,.05*dt);
-    let df=ob-q.gi;if(q.po)df=Math.atan2(Math.sin(df),Math.cos(df));const dg=clamp(df,-gv*dt,gv*dt);q.gi+=dg;
-    // piedi che lavorano mentre ci si gira sul posto: niente rotazioni da statua
-    const giro=Math.min(1,Math.abs(dg)/Math.max(.001,dt)*26);q.gp=(q.gp||0)+((q.cam?0:giro)-(q.gp||0))*.12*dt;
-    if(q.cam&&q.st!=='guarda'){/* il passo segue la strada davvero percorsa */const k=q.pas,w=q.st==='gira'?.42:clamp(q.v/q.vm,0,1),av=(q.st==='gira'?.6*dt:q.v*dt)/(PASSO*q.sc);q.poi=null;if(q.a!==k){if(q.b!==k||!q.m){q.b=k;q.fb=.15;q.m=.001}q.m=Math.min(1,q.m+dt/22);if(q.m>=1){q.a=k;q.fa=q.fb;q.b=q.ba[0];q.m=0}else q.fb+=av;q.e=q.m*q.m*(3-2*q.m)}else{q.fa+=av;if(q.b===k)q.b=q.po?K.fermo:q.ba[0];q.fb+=dt*q.vv/du[q.b];q.e=q.car?0:1-w;q.m=0;if(q.st==='ferma'&&q.v<.08){q.a=q.b;q.fa=q.fb;q.e=0;q.att=60}}}
-    else{if(q.po){const k=K[q.po.cl];if(q.a!==k&&!q.m)cambia(q,k,1e9)}q.fa+=dt*q.vv/du[q.a];q.fb+=dt*q.vv/du[q.b];if(q.m>0){q.m+=dt/30;if(q.m>=1){q.a=q.b;q.fa=q.fb;q.m=0;if(q.poi){const p=q.poi;q.poi=null;cambia(q,p[0],p[1])}}}else if(q.fisso<0&&!q.po&&(q.att-=dt)<0)scegli(q,fo);q.e=q.m*q.m*(3-2*q.m);
-     if(q.gp>.04&&!q.m&&!q.o.seduti&&!q.o.segui&&(q.a===K.fermo||q.a===K.fianchi||q.a===K.conserte)){q.b=K.cammina;q.fp=(q.fp||0)+dt*.010;q.fb=q.fp;q.e=q.gp*.34}}
+    if(q.o.giri&&!(q.occ>0))ob=q.o.giri[q.i]+q.gt*.15;if(FERMA_TESTA.has(nm))te=0;q.dtp=q.dtp||0;q.te=(q.te||0)+(te-(q.te||0))*Math.min(1,.05*dt);
+    let df=ob-q.gi;if(q.po)df=Math.atan2(Math.sin(df),Math.cos(df));const ov=clamp(df*.10,-gv,gv);q.om=(q.om||0)+(ov-(q.om||0))*Math.min(1,.16*dt);const dg=Math.abs(q.om*dt)>Math.abs(df)&&q.om*df>0?df:q.om*dt;q.gi+=dg;
+    const cam_=q.cam&&q.st!=='guarda'&&q.st!=='gira';if(cam_){/* il passo segue la strada davvero percorsa */const k=q.pas,w=clamp(q.v/q.vm*1.6,0,1),av=q.v*dt/(PASSO*q.sc*q.la);q.poi=null;if(q.a!==k){if(q.b!==k||!q.m){q.b=k;q.fb=.80;q.m=.001}q.m=Math.min(1,q.m+dt/22);if(q.m>=1){q.a=k;q.fa=q.fb;q.b=q.ba[0];q.m=0}else q.fb+=av;q.e=q.m*q.m*(3-2*q.m)}else{q.fa+=av;if(q.b===k)q.b=q.po?K.fermo:q.ba[0];q.fb+=dt*q.vv/du[q.b];q.e=q.car?0:1-w;q.m=0;if(q.st==='ferma'&&q.v<.08){q.a=q.b;q.fa=q.fb;q.e=0;q.att=60}}q.ph=q.a===k?q.fa:q.fb}
+    else{if(q.po){const k=q.st==='gira'?K.fermo:K[q.po.cl];if(q.a!==k&&!q.m)cambia(q,k,1e9)}q.fa+=dt*q.vv/du[q.a];q.fb+=dt*q.vv/du[q.b];if(q.m>0){q.m+=dt/30;if(q.m>=1){q.a=q.b;q.fa=q.fb;q.m=0;if(q.poi){const p=q.poi;q.poi=null;cambia(q,p[0],p[1])}}}else if(q.fisso<0&&!q.po&&(q.att-=dt)<0)scegli(q,fo);q.e=q.m*q.m*(3-2*q.m);}
     // le folle lontane si aggiornano a turno, metà per volta
-    if(vis&&(!q.fitta||!q.W||(q.riga+go.n)%2===0))Gente.posa(E.D,q,pose,q.riga*240);const s=vis?q.sc:0;M.setMatrixAt(i,T.compose(va.set(q.x,q.y,q.z),q0.setFromAxisAngle(Y,q.gi),vs.set(s*q.la,s,s*q.la)));
+    if(vis&&(!q.fitta||!q.W||(q.riga+go.n)%2===0)){Gente.posa(E.D,q,pose,q.riga*240);if(!q.fitta&&!q.o.seduti&&!q.o.segui&&QUAL.tre>0)Gente.piedi(E.D,q,pose,q.riga*240,q.dtp+dt,cam_&&q.v>.05);q.dtp=0}else q.dtp=(q.dtp||0)+dt;const s=vis?q.sc:0;M.setMatrixAt(i,T.compose(va.set(q.x,q.y,q.z),q0.setFromAxisAngle(Y,q.gi),vs.set(s*q.la,s,s*q.la)));
     if(q.gc){q.gc.position.set(q.x+Math.sin(q.gi)*(57*q.sc+72),0,q.z+Math.cos(q.gi)*(57*q.sc+72));q.gc.rotation.y=q.gi-Math.PI/2}}
 M.instanceMatrix.needsUpdate=true}
   TP.needsUpdate=true;for(const f of usa)f(t,dt);
