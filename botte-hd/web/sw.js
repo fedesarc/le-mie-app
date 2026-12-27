@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione a26b5e612c
-const CACHE = 'botte-hd-a26b5e612c';
+// Service worker di Botte! HD - versione 18157b8752
+const CACHE = 'botte-hd-18157b8752';
 const CORE = [
   "./",
   "index.html",
@@ -515,7 +515,9 @@ const CORE = [
   "img/ogg/p_ventosa.pz.bin",
   "img/ogg/palma.webp",
   "img/ogg/botte2.pz.bin",
-  "img/ogg/leone.pz.bin"
+  "img/ogg/leone.pz.bin",
+  "img/ogg/piante.webp",
+  "img/tr/corteccia.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
