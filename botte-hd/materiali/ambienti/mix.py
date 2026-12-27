@@ -65,6 +65,7 @@ K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)]
 K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)],cur('vulcano'),1)
 K['western']=(28,[(base('western'),1),(fl('western_a'),.9),(fl('western_b'),.9)],cur('western'),1)
 K['stadio']=(28,[(fl('stadio_a'),1),(fl('stadio_b'),1)],cur('stadio'),1)
+K['super']=(30,[(fl('s_fondo0'),1),(fl('s_fondo2'),.6),(sala(fl('x_brusio_piazza0'),.7,.3),.45),(fl('s_fondo1'),.25)],[(sala(pulisci(fl('s_avviso')),1.1,.3),.6,.5),x('s_bip',.55,1.3),x('s_carrello0',.6,1),x('s_carrello1',.65,.9),x('s_cassa',.6,.9),x('s_porta',.6,.7),x('s_buste',.55,.9),x('s_frigo',.6,.6)],1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}
