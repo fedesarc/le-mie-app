@@ -93,12 +93,17 @@ Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
   Le Mans Ultimate ................. Impostazioni > Gameplay > Enable Plugins = ON,
                                      poi riavvia il gioco
   Automobilista 2 .................. Opzioni > Sistema > Shared Memory = "Project CARS 2"
-  BeamNG.drive ..................... Opzioni > Other > Protocols > OutGauge:
-                                     attivo, IP 127.0.0.1, porta 4444
-  rFactor 2 ........................ serve il plugin gratuito
-                                     rF2SharedMemoryMapPlugin64.dll
-                                     (github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
-                                     da copiare in Bin64\Plugins e attivare nelle opzioni
+  BeamNG.drive ..................... niente da impostare: SimDash installa da solo il
+                                     suo mod "simdash" (mods\unpacked\simdash nella
+                                     cartella utente di BeamNG). Se BeamNG era aperto,
+                                     riavvialo. In alternativa funziona anche OutGauge
+                                     (Opzioni > Other > Protocols, IP 127.0.0.1, porta 4444)
+  rFactor 2 ........................ serve il plugin gratuito rF2SharedMemoryMapPlugin:
+                                     SimDash lo installa DA SOLO in Bin64\Plugins e lo
+                                     attiva (UserData\player\CustomPluginVariables.JSON).
+                                     Se rFactor 2 è aperto, lo attiva quando lo chiudi.
+                                     Plugin di TheIronWolf, licenza GPL-3.0, compilato dal
+                                     codice ufficiale: vedi la cartella plugin\rf2
   Euro Truck Simulator 2 /
   American Truck Simulator ......... serve il plugin gratuito scs-telemetry.dll:
                                      SimDash lo installa DA SOLO (all'installazione e a ogni
@@ -156,8 +161,7 @@ amministratore, avvia anche AVVIA.bat come amministratore.
 Ogni schermata è un cruscotto con i suoi dati e i suoi tasti. Ce ne sono
 già pronte per Formula, Gara/GT, Rally, Stradale e Camion, più versioni
 con i tasti dei singoli giochi (es. "Camion · ETS2", "Gara / GT · ACC").
-"Automatica" sceglie da sola in base al gioco e al veicolo. Se ne scegli
-una a mano compare "Ricorda": toccalo e quell'auto userà sempre quella.
+Si scelgono con il pulsante "Aspetto" in alto (vedi "ASPETTO" più sotto).
 
 CREARE E MODIFICARE UNA SCHERMATA (✎ Modifica)
 - Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa
@@ -195,7 +199,7 @@ Ci sono già pronte le schermate "Sportiva · quadranti", "Lusso · berlina",
 alluminio", "Anni '80", "Camion americano", "Formula · moderna",
 "Endurance · prototipo", "Drift · tuning", "Fuoristrada 4x4" e
 "Supercar": le scegli
-dal menu in alto. Lo stile si cambia anche su qualsiasi schermata da
+da Aspetto in alto. Lo stile si cambia anche su qualsiasi schermata da
 ✎ Modifica > Schermata… > Stile, e il "Quadrante a lancetta" si aggiunge
 come ogni altro elemento (giri, velocità, carburante, temperature, turbo,
 aria freni).
@@ -259,10 +263,22 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
-SCHERMATA AUTOMATICA E STILI
-Il menu in alto al centro ha in cima le scelte "Automatica" (la schermata
-cambia da sola con il veicolo), poi tutte le schermate divise per tipo di
-veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
+ASPETTO (IL PULSANTE IN ALTO CON LA MINIATURA)
+Il pulsante "Aspetto" mostra la miniatura del cruscotto e se è Automatico o
+Fisso. Toccalo per aprire la finestra con le miniature:
+- Automatico: il cruscotto cambia da solo con il veicolo. Scegli "Adatto al
+  veicolo", un display (digitale, a colori, racing), "Tecnico" oppure uno
+  dei 13 stili su ogni veicolo. Sotto ci sono "Ricorda le modifiche di ogni
+  auto" (era SEMI-AUTO) e "Annulla le modifiche di questa auto" (era
+  "✎ Modificata").
+- Fisso: scegli tu un cruscotto. In alto filtri per tipo di veicolo; sotto
+  le miniature ci sono le versioni "Tecnico con i tasti di un gioco" (ACC,
+  ETS2...). In "Altre" trovi i veicoli modificati, le schermate create da
+  te e quella di attesa. "Vale per": tutti i dispositivi oppure solo questo
+  (come "Schermata per questo dispositivo" in ⚙). "Usa sempre con questa
+  auto" (era "Ricorda") fa aprire da solo quel cruscotto con l'auto che
+  stai guidando.
+Le scelte di prima restano tutte: è cambiato solo dove si trovano.
 - "Automatica · Grafica adatta al veicolo" (di partenza): Formula moderna
   per le formula, Sportiva per gara/GT, Rally alluminio per i rally, Lusso
   per le auto stradali, Camion cabina per i camion (Camion americano con
@@ -307,6 +323,23 @@ veicolo (Formula, Gara / GT, Rally, Stradale, Camion).
 Ogni tablet o telefono ricorda la sua scelta.
 La barra LED dei giri è alta 2 righe.
 
+SIMULATORI PRONTI DA SOLI
+All'installazione e a ogni avvio SimDash prepara da solo i simulatori che ne hanno bisogno:
+plugin di telemetria per Euro Truck Simulator 2 / American Truck Simulator e per rFactor 2,
+mod "simdash" per BeamNG.drive. Assetto Corsa, ACC, RaceRoom e iRacing non hanno bisogno di
+niente. Restano da impostare a mano nel gioco: Automobilista 2 (Shared Memory) e
+Le Mans Ultimate (Enable Plugins): è un'opzione dentro il gioco.
+
+BEAMNG.DRIVE: TASTI DI OGNI VEICOLO
+In BeamNG i comandi cambiano da veicolo a veicolo. Il mod "simdash" (installato da SimDash)
+dice all'app quale veicolo stai guidando e quali comandi ha: con "Configurazione automatica
+dei tasti" attiva compaiono da soli i tasti giusti (luci, frecce, clacson, freno a mano,
+4x4, nitro, launch control... solo se il veicolo li ha) e anche quelli propri del veicolo
+(verricello, cassone, gru, sospensioni...). I tasti non usano la tastiera: il comando lo
+esegue direttamente il gioco, quindi non serve assegnare niente nelle opzioni di BeamNG.
+Sul tasto c'è scritto "BeamNG". Come sempre puoi modificare la schermata di un veicolo
+(Semi-Auto la ricorda per quel veicolo). Il mod manda anche i dati del cruscotto.
+
 NUMERO DI VERSIONE
 La versione si legge come 1.4.46: 1 = versione principale, 4 = gruppo di
 funzioni, 46 = numero di modifiche pubblicate (cresce a ogni aggiornamento).
@@ -340,21 +373,21 @@ Clacson, radio, telecamera, mappe, ripartitore ecc. non hanno uno stato:
 si illuminano solo mentre li premi. In ✎ Modifica > tasto > "Si illumina
 quando" puoi scegliere tu la spia di qualsiasi tasto.
 
-SEMI-AUTO: OGNI VEICOLO CHE MODIFICHI RESTA COSÌ
-Con una schermata "Automatica" accanto al menu c'è il pulsante SEMI-AUTO
-(acceso di partenza). Se premi ✎ Modifica mentre guidi un veicolo, modifichi
+RICORDA LE MODIFICHE DI OGNI AUTO (era SEMI-AUTO)
+In Aspetto › Automatico c'è "Ricorda le modifiche di ogni auto" (acceso di
+partenza). Se premi ✎ Modifica mentre guidi un veicolo, modifichi
 una copia SOLO per quel veicolo in quel gioco, con i tasti che stai vedendo
 (niente tasti nascosti). Puoi spostare, togliere, cambiare e aggiungere
 tasti con "＋ Aggiungi". La prossima volta che carichi lo stesso veicolo
 nello stesso gioco ritrovi la tua schermata; gli altri veicoli restano
 automatici. Se esci da Modifica senza cambiare niente, non viene salvato
 niente.
-Quando la schermata è una di queste compare "✎ Modificata": toccalo per
-cancellare le modifiche di quel veicolo e tornare all'automatica. Puoi
-modificarla ancora quando vuoi con ✎ Modifica.
-Tocca SEMI-AUTO per passare ad AUTO: si vede sempre la schermata
-automatica (le modifiche restano salvate e tornano con SEMI-AUTO).
-Nel menu le trovi anche nel gruppo "Veicoli modificati".
+Quando il cruscotto è uno di questi, sotto Aspetto c'è scritto "✎ modificata";
+in Aspetto › Automatico "Annulla le modifiche di questa auto" le cancella e
+torna all'automatico. Puoi modificarla ancora quando vuoi con ✎ Modifica.
+Se spegni "Ricorda le modifiche di ogni auto" si vede sempre il cruscotto
+automatico (le modifiche restano salvate e tornano riaccendendolo).
+Le trovi anche in Aspetto › Fisso › Altre, "Veicoli modificati".
 
 TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
 Mentre guidi, SimDash sistema da solo i tasti per il veicolo:

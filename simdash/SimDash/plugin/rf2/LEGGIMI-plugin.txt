@@ -1,0 +1,5 @@
+Plugin di telemetria di rFactor 2 (rF2SharedMemoryMapPlugin) di TheIronWolf,
+licenza GPL-3.0 (vedi LICENSE-rF2SharedMemoryMapPlugin.txt).
+Codice sorgente: https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin
+(versione in COMMIT-rF2SharedMemoryMapPlugin.txt). Compilato senza modifiche da
+.github/workflows/rf2-plugin.yml (Visual Studio, 64 bit).

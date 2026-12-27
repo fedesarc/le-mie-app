@@ -87,7 +87,7 @@ netsh advfirewall firewall add rule name="SimDash" dir=in action=allow protocol=
 if %errorlevel%==0 (echo       Fatto.) else (echo       Non riuscito: alla prima apertura consenti l'accesso alle reti private.)
 
 rem --- 4) plugin di telemetria per Euro Truck Simulator 2 / American Truck Simulator ---
-echo [4/5] Plugin di telemetria per i giochi di camion (se installati)...
+echo [4/5] Plugin per i giochi di camion e mod per BeamNG.drive (se installati)...
 if "!PY!"=="py -3" (py -3 "%DEST%\simdash.py" --installa-plugin) else ("!PY!" "%DEST%\simdash.py" --installa-plugin)
 echo       Fatto.
 

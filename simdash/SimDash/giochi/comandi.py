@@ -710,8 +710,86 @@ def _bng_load(path):
         return {}
 
 
+# BeamNG con il mod SimDash: funzione e nome italiano dei comandi comuni;
+# "need" = controller che il veicolo deve avere perché il comando serva a qualcosa
+BNG_MOD = {
+    "toggle_headlights": ("low-beam", "Luci"), "highbeam": ("flash", "Lampeggio"),
+    "toggle_foglights": ("", "Fendinebbia"), "toggle_left_signal": ("signal-left", "Freccia sx"),
+    "toggle_right_signal": ("signal-right", "Freccia dx"), "toggle_hazard_signal": ("hazard", "Quattro frecce"),
+    "toggle_lightbar_signal": ("beacon", "Lampeggianti"), "toggleLightbarMode": ("", "Modalità lampeggianti"),
+    "toggle_underglow": ("", "Luci sotto la scocca"), "horn": ("horn", "Clacson"),
+    "parkingbrake_toggle": ("parking", "Freno stazionamento"), "parkingbrake": ("handbrake", "Freno a mano"),
+    "activateStarterMotor": ("engine", "Motore (accensione)"), "setIgnitionLevel0": ("", "Spegni quadro"),
+    "toggleShifterMode": ("gearbox", "Modalità cambio"), "shiftUp": ("", "Marcia +"), "shiftDown": ("", "Marcia −"),
+    "gearN": ("", "Folle"), "gearR": ("", "Retromarcia"),
+    "toggleESCMode": ("tc", "ESC / modalità di guida"), "previousESCMode": ("", "Modalità di guida −"),
+    "toggleDiffMode": ("diff-lock", "Blocco differenziale"), "toggle4WDStatus": ("", "Trazione 4x4"),
+    "toggleRangeStatus": ("", "Marce ridotte"), "toggleTransbrake": ("", "Transbrake"),
+    "toggleLineLock": ("", "Line lock"), "toggleNitrousOxide": ("boost", "Nitro (attiva)"),
+    "overrideNitrousOxide": ("", "Nitro (spara)"), "toggleTwoStep": ("limiter", "Launch control (2-step)"),
+    "increaseTwoStepRPM": ("", "2-step giri +"), "decreaseTwoStepRPM": ("", "2-step giri −"),
+    "set_cc_speed": ("cruise", "Cruise control"), "disable_cc": ("", "Cruise control off"),
+    "increase_cc_speed": ("", "Cruise +"), "decrease_cc_speed": ("", "Cruise −"),
+    "recover_vehicle": ("reset", "Rimetti in strada"), "reset_physics": ("", "Ripristina veicolo"),
+    "switch_camera_next": ("camera", "Telecamera"), "look_back": ("", "Guarda dietro"),
+    "couplersToggle": ("trailer", "Aggancia / sgancia"), "toggleWalkingMode": ("", "Scendi / sali"),
+}
+BNG_NEED = {"toggle4WDStatus": "4wd", "toggleRangeStatus": "4wd", "toggleDiffMode": "4wd",
+            "toggleTransbrake": "braking/transbrake", "toggleLineLock": "lineLock",
+            "toggleNitrousOxide": "nitrousOxideInjection", "overrideNitrousOxide": "nitrousOxideInjection",
+            "toggleTwoStep": "twoStepLaunch", "increaseTwoStepRPM": "twoStepLaunch",
+            "decreaseTwoStepRPM": "twoStepLaunch", "toggle_lightbar_signal": "lightbar",
+            "toggleLightbarMode": "lightbar"}
+BNG_SKIP = {"accelerate", "brake", "accelerate_brake", "steer_left", "steer_right", "steering", "clutch",
+            "parkingbrake_temporary", "setIgnitionLevel1Momentary", "setIgnitionLevel2Momentary",
+            "setIgnitionLevel3Momentary", "setIgnitionLevel1", "setIgnitionLevel2", "setIgnitionLevel3",
+            "nextESCMode", "reset_cc_speed", "increase_cc_speed_large", "decrease_cc_speed_large",
+            "gear1", "gear2", "gear3", "gear4", "gear5", "gear6", "gear7", "gear8"}
+BNG_LINK = None       # il collegamento con il mod (giochi.beamng.LINK), impostato dal server
+
+
+def read_beamng_mod():
+    """Comandi del veicolo guidato, presi dal mod SimDash dentro BeamNG."""
+    link = BNG_LINK
+    if not link or not link.alive():
+        return None
+    acts, veh = link.current_actions(), link.vehicle()
+    if not acts:
+        return None
+    ctrl = (link.status.get("c") or {}) if isinstance(link.status.get("c"), dict) else {}
+    out = []
+    for a in acts:
+        aid = a.get("id") or ""
+        if aid in BNG_SKIP or a.get("kind") == "change" and not a.get("veh") and aid not in BNG_MOD:
+            continue
+        need = BNG_NEED.get(aid)
+        if need and ctrl and not any(k == need or k.endswith("/" + need) for k in ctrl):
+            continue
+        if a.get("veh"):
+            if a.get("kind") == "change" and a.get("centered"):
+                continue          # comandi analogici (sterzo, ecc.): non da un tasto
+            short = aid.split("__", 1)[-1]
+            title = (a.get("title") or "").strip()
+            name = title if title and not title.startswith("ui.") else pretty(short)
+            role = ""
+        elif aid in BNG_MOD:
+            role, name = BNG_MOD[aid]
+        else:
+            continue
+        act = _action(aid, [["@bng:" + aid, []]], [], writable=False)
+        act["role"], act["name"] = role, name
+        act["vehicle"] = bool(a.get("veh"))
+        act["desc"] = (a.get("desc") or "")[:160]
+        act["hold"] = a.get("kind") == "change" or aid in ("horn", "highbeam", "look_back")
+        out.append(act)
+    return {"file": "BeamNG (mod SimDash) · " + veh, "actions": out, "mod": True}
+
+
 def read_beamng(connected=None):
     """connected: [(vid, pid)] dei volanti collegati, per leggere solo i loro comandi di base."""
+    res = read_beamng_mod()
+    if res:
+        return res, ""
     base = bng_base_dir()
     diffs = bng_files()
     if not base and not diffs:
@@ -790,7 +868,9 @@ def _source_mtime(game):
         elif game == "beamng":
             fs = bng_files()
             b = bng_base_dir()
-            return ("|".join(fs) + "|" + str(b) + str(CONNECTED), max([os.path.getmtime(f) for f in fs] + [1]))
+            mod = (BNG_LINK.vehicle() + ":" + str(BNG_LINK.version) + ":" + str(sorted((BNG_LINK.status.get("c") or {}))))\
+                if BNG_LINK and BNG_LINK.alive() else ""
+            return ("|".join(fs) + "|" + str(b) + str(CONNECTED) + "|" + mod, max([os.path.getmtime(f) for f in fs] + [1]))
         else:
             return None, 0
         return p, os.path.getmtime(p) if p else 0
@@ -824,7 +904,7 @@ def read(game):
         res, msg = None, "Errore leggendo i comandi: %s" % e
     out = {"game": game, "name": SUPPORTED[game], "ok": bool(res), "msg": msg,
            "file": (res or {}).get("file", ""), "actions": (res or {}).get("actions", []),
-           "editable": game in EDITABLE}
+           "editable": game in EDITABLE, "mod": bool((res or {}).get("mod"))}
     # comandi senza tasto della tastiera nel file: se il gioco ha un tasto predefinito noto, lo uso
     dflt = DEFAULTS.get(game) or {}
     if game == "acc":
