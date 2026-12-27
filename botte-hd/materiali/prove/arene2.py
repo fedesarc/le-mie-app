@@ -102,3 +102,43 @@ s("A.cosa('boccione',178,-606,250)","A.cosa('boccione',-250,-600,250)");s("A.pia
 r('tre-luci.js',"A.tubo([330,560,-330],[600,560,-330]","A.tubo([330,700,-330],[600,700,-330]");r('tre-luci.js',"A.tubo([1200,560,-330],[1470,560,-330]","A.tubo([1200,700,-330],[1470,700,-330]")
 F[n]=T_[:T_.index("*ufficio(A){")]+S+T_[T_.index("*vulcano(A){"):]
 r('tre-luci.js',"A.scena(170,170,40,'#4affa0',1.3,600);A.scena(1640,170,40,'#4affa0',1.3,600);A.neon('freccia',900,350,-600,.7,['#ff4a3a','#ffffff'],{w:140,h:84,i:1.3,lz:50,ly:230,f:LX.lampeggia(80)});","A.scena(-60,330,40,'#e4f0ff',1.4,700);A.scena(1860,330,40,'#e4f0ff',1.4,700);")
+# ---------- VULCANOGIA ----------
+r('tre-luci.js',"A.scena(420,60,70,'#ff5a14',1.7,720,LX.fiamma(0));A.scena(900,50,90,'#ff8a2a',1.4,700,LX.fiamma(2));A.scena(1380,60,70,'#ff5a14',1.7,720,LX.fiamma(4));","A.scena(420,60,70,'#ff7a34',1.1,720,LX.fiamma(0));A.scena(900,50,90,'#ff9a4a',1.0,700,LX.fiamma(2));A.scena(1380,60,70,'#ff7a34',1.1,720,LX.fiamma(4));")
+F['tre-ogg.js']+=open('/home/claude/t/vulc.js').read()
+import json as _j
+_t=_j.load(open('/home/claude/t/trame.json'))
+for k in('basaltof',):
+    r('tre-arene.js',"corteccia:['#5b4d37',1.1],","corteccia:['#5b4d37',1.1],"+f"{k}:['#{_t[k]}',1],")
+F['tre-ogg.js']=F['tre-ogg.js'].replace("TX.p.corteccia=TX.p.noceuf","TX.p.basaltof=TX.p.roccia;TX.p.corteccia=TX.p.noceuf")
+n='tre-luoghi10.js';i=F[n].index("*vulcano(A){");j=F[n].index("*western(A){",i);S=F[n][i:j]
+def s(old,new,k=1):
+    global S
+    assert S.count(old)==k,(S.count(old),old[:90]);S=S.replace(old,new)
+s("sole:['#ffb07a',1.9,[-460,860,460]],cielo:['#a05a5a','#ff5a1a',.75],contro:['#ff5a1a',2.8],neb:['#3a1210',1000,4600],env:['#3a1410','#ffb07a','#ff5a1a','#ff4a10']","sole:['#ffd6b4',1.9,[-460,860,460]],cielo:['#8c8088','#c8501c',.72],contro:['#ff6a24',1.5],neb:['#2c1614',1200,5600],env:['#4a3a3c','#ffc8a0','#ff6a2a','#c84818']")
+s("ro=TX.m('roccia','#5a4442',null,{s:320,r:.95,b:6})","ro=TX.m('basaltof','#34302f',null,{s:330,r:.93,b:5})")
+s("A.lava(G3.pia(6000,2600).clone().rotateX(-Math.PI/2),900,-46,-900,{});","A.magma(900,-52,-1100,6400,2500);")
+i=S.index("float e=vo(vW*vec2(.0068");j=S.index("gl_FragColor",i)
+S=S[:i]+"float n1=texture2D(uN,vW*.0043+.3).g,n2=texture2D(uN,vW*.013).r,e=vo(vW*vec2(.0056,.0072)+w*.75+(vec2(n1,n2)-.5)*.16);float m=smoothstep(.46,.70,texture2D(uN,vW*.0009+vec2(uT*.00004,.2)).r+(n1-.5)*.25),lar=.012+.042*n1*n1*2.;float k=smoothstep(lar,.0,e)*m;float g=(exp(-e*20.)*.20+exp(-e*7.)*.045)*m;float p=.78+.22*sin(uT*.03+vW.x*.012+n1*9.);float fl=texture2D(uN,vW*.006+w*.4+vec2(uT*.0007,uT*.0003)).b;vec3 c=mix(vec3(1.15,.12,.006),vec3(2.7,1.05,.20),k*smoothstep(.25,.8,fl))*k*p*1.1+vec3(1.,.16,.02)*g*p;"+S[j:]
+s("b=360-Math.abs(z)-","b=(z>0?360:236)-Math.abs(z)-")
+s("A.pav(ro,{w:3000,d:700,z:20,y:-3})","A.pav(ro,{w:3000,d:520,z:110,y:-3})")
+i=S.index("  // scogli di forme diverse");j=S.index("  A.lume(900,960,-2050",i)
+S=S[:i]+"""  // il vulcano: fotografia vera, con le colate che scorrono; attorno massi, colonne di basalto e guglie
+  A.monte('vulcanof',900,-600,-2150,1730);
+  for(const[k,x,z,h,g]of[['massovulc2',-330,-900,330,0],['massovulc2',2130,-900,340,1],['massovulc3',560,-1180,430,0],['massovulc3',1330,-1240,400,1],['massovulc3',-120,-1080,560,1],['massovulc3',1940,-1080,540,0],['massovulc1',760,-820,120,0],['massovulc1',1120,-900,150,1],['massovulc4',560,-600,110,0],['massovulc4',1250,-620,116,1],['massovulc4',930,-1240,150,0],['massovulc2',640,-1500,250,1],['massovulc2',1230,-1560,240,0],['massovulc4',-560,-560,230,1],['massovulc4',2360,-560,230,0]])A.scoglio(k,x,-60,z,h,g);
+"""+S[j:]
+s("A.lume(900,960,-2050,'#ff6a1a',820,.5,0);","A.lume(900,1060,-1830,'#ff6a1a',760,.40,0);")
+i=S.index("{const sm=[];");j=S.index("let lu=0;const fu=[]",i)
+S=S[:i]+"{"+S[j:]
+s("for(const L of fu)L.visible=lu>.25;m.uniforms.uL.value=lu})","for(const L of fu)L.visible=lu>.25;fum.uF.value=lu})")
+s("{let lu=0;const fu=[]","{const fum=A.sbuffi({n:90,x:910,y:1010,z:-2000,r0:120,r1:560,h:1500,l:900,sp:760,w:420,c:'#4a4042',lu:'#8a2c0a',lf:4.2,a:.85,b:70});A.sbuffi({n:34,x:900,y:1010,z:-1960,r0:60,r1:230,h:520,l:420,sp:260,w:150,c:'#5a4640',lu:'#d05412',lf:3.2,a:.55,b:60});let lu=0;const fu=[]")
+i=S.index("A.gocce(110,(i,r)=>{const a=r()*TAU");j=S.index("  // --- i due volti di pietra",i)
+S=S[:i]+"A.lapilli(64,{x:900,y:1010,z:-1990,v:[9,17],s:[5,17],sp:3.6,g:.105,giu:-60,T:230});A.lapilli(150,{x:900,y:1010,z:-1980,v:[7,19],s:[1.6,4],sp:4.6,g:.10,giu:200,T:210});A.lapilli(9,{cade:1,s:[4,10],g:.16,giu:4,T:430});\n"+S[j:]
+i=S.index("  const vol=(x,z,s,ry)");j=S.index("  // bolle che scoppiano",i)
+S=S[:i]+"  A.voltolava('voltopietra',235,-450,530,.16,0);A.voltolava('voltopietra',1565,-450,530,-.16,.5);\n"+S[j:]
+i=S.index("  // bolle che scoppiano");j=S.index("  A.polvere(150",i)
+S=S[:i]+"""  // schizzi dove la lava ribolle, soffioni di gas dalle crepe
+  for(const[x,z]of[[560,-420],[1210,-440],[840,-600],[1010,-380],[380,-700],[1460,-720]])A.gocce(12,(i,r)=>[x+(r()-.5)*70,-50,z+(r()-.5)*40,(r()-.5)*1.4,2+r()*2.8,(r()-.5)],-54,{g:.10,s:7,c:'#ffa040',add:1});
+  for(const[x,z,k]of[[430,-330,1],[700,-520,.8],[1085,-350,.9],[1380,-330,1],[930,-760,1.3],[-150,-420,1.1],[1960,-420,1.1]])A.sbuffi({n:16,x,y:-40,z,r0:16*k,r1:92*k,h:300*k,l:330,sp:70*k,w:60,c:'#b8a890',lu:'#ff7a30',lf:4,a:.26,b:14*k});
+"""+S[j:]
+s("A.polvere(60,'#8a6a68',{s:9,a:.35,vy:-.7,norm:1})","A.polvere(90,'#6a5a58',{s:6,a:.5,vy:-.6,norm:1})")
+F[n]=F[n][:F[n].index("*vulcano(A){")]+S+F[n][F[n].index("*western(A){"):]
