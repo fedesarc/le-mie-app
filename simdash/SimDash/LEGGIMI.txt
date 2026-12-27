@@ -317,8 +317,7 @@ All'installazione e a ogni avvio SimDash prepara da solo i simulatori che ne han
 plugin di telemetria per Euro Truck Simulator 2 / American Truck Simulator e per rFactor 2,
 mod "simdash" per BeamNG.drive. Assetto Corsa, ACC, RaceRoom e iRacing non hanno bisogno di
 niente. Restano da impostare a mano nel gioco: Automobilista 2 (Shared Memory) e
-Le Mans Ultimate (Enable Plugins), perché salvano le opzioni in un formato che SimDash non
-può modificare in modo sicuro.
+Le Mans Ultimate (Enable Plugins): è un'opzione dentro il gioco.
 
 BEAMNG.DRIVE: TASTI DI OGNI VEICOLO
 In BeamNG i comandi cambiano da veicolo a veicolo. Il mod "simdash" (installato da SimDash)
