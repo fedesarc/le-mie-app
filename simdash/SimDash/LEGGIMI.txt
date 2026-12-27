@@ -100,10 +100,13 @@ Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
                                      (github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin)
                                      da copiare in Bin64\Plugins e attivare nelle opzioni
   Euro Truck Simulator 2 /
-  American Truck Simulator ......... serve il plugin gratuito scs-telemetry.dll
-                                     (github.com/RenCloud/scs-sdk-plugin, sezione Releases)
-                                     da copiare in  <cartella gioco>\bin\win_x64\plugins
-                                     (crea la cartella "plugins" se non c'è)
+  American Truck Simulator ......... serve il plugin gratuito scs-telemetry.dll:
+                                     SimDash lo installa DA SOLO (all'installazione e a ogni
+                                     avvio) nei giochi di Steam che non ce l'hanno.
+                                     Dopo, chiudi e riapri il gioco e premi OK sul messaggio
+                                     dei plugin. Se non ci riesce, a mano: scaricalo da
+                                     github.com/RenCloud/scs-sdk-plugin (sezione Releases)
+                                     e copialo in  <cartella gioco>\bin\win_x64\plugins
   City Car Driving ................. non fornisce telemetria: funzionano i tasti,
                                      il cruscotto resta vuoto
 
