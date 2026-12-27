@@ -31,12 +31,17 @@ class ModLink:
         threading.Thread(target=self.listen, daemon=True).start()
 
     def listen(self):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        try:
-            sock.bind(("127.0.0.1", self.PORT_IN))
-        except OSError as e:
-            print("BeamNG: impossibile aprire la porta UDP", self.PORT_IN, "-", e)
-            return
+        # dopo un aggiornamento la versione vecchia può tenere la porta ancora qualche secondo: riprovo
+        for k in range(10 ** 6):
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                sock.bind(("127.0.0.1", self.PORT_IN))
+                break
+            except OSError as e:
+                sock.close()
+                if k == 5:
+                    print("BeamNG: la porta UDP", self.PORT_IN, "è occupata, riprovo -", e)
+                time.sleep(2)
         self.sock = sock
         while True:
             try:
