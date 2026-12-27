@@ -63,6 +63,7 @@ K['fondale']=(28,[(base('fondale'),1),(fl('fondale_a'),.9),(fl('fondale_b'),.9)]
 K['ufficio']=(28,[(fl('ufficio_a'),1),(fl('ufficio_b'),1)],cur('ufficio'),1)
 K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)],cur('vulcano'),1)
 K['vulcano']=(28,[(base('vulcano'),1),(fl('vulcano_a'),.9),(fl('vulcano_b'),.9)],cur('vulcano'),1)
+K['western']=(28,[(base('western'),1),(fl('western_a'),.9),(fl('western_b'),.9)],cur('western'),1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}
