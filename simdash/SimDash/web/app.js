@@ -1335,9 +1335,17 @@ function aspRenderFoot(){
   }
   if(f._h!==h){ f._h=h; f.innerHTML=h; }    // solo se cambia davvero (altrimenti si ridisegnerebbe a ogni dato e i tocchi si perdono)
 }
+// segna la scelta senza ricostruire la finestra (niente miniature ricaricate, resta dove sei con lo scorrimento)
+function aspMark(){
+  const on=!aspFixed(), fam=autoStyle(), cur=aspFixedId();
+  document.querySelectorAll("#aspBody [data-auto]").forEach(b=>{ const y=on&&b.dataset.auto===fam; b.classList.toggle("on",y); b.setAttribute("aria-pressed",y); });
+  document.querySelectorAll("#aspBody [data-fix]").forEach(b=>{ const y=b.dataset.fix===cur; b.classList.toggle("on",y); b.setAttribute("aria-pressed",y); });
+  document.querySelectorAll("#aspFor [data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===aspFor));
+  aspRenderFoot();
+}
 function aspSetAuto(fam){
   store("stileAuto",fam); store("screen",null); S.manualScreen=null; post("/profile",{profile:null});
-  refreshScreen(true); buildScreenSelect(); aspRender();
+  refreshScreen(true); buildScreenSelect(); aspMark();
 }
 function aspSetFixed(id){
   if(aspFor==="questo"){
@@ -1345,19 +1353,20 @@ function aspSetFixed(id){
     if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }   // gli altri dispositivi restano come erano (automatico)
   }
   else { store("screen",null); S.manualScreen=id; post("/profile",{profile:id}); }
-  refreshScreen(true); buildScreenSelect(); aspRender();
+  refreshScreen(true); buildScreenSelect(); aspMark();
 }
 $("asp").onclick=openAspetto;
 $("aspClose").onclick=closeAspetto;
 $("mAsp").addEventListener("keydown",e=>{ if(e.key==="Escape") closeAspetto(); });
 $("aspMode").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
   aspTab=b.dataset.m;
-  if(aspTab==="auto" && aspFixed()){ aspSetAuto(autoStyle()); hint("Cruscotto automatico: "+screenName(autoScreen()),2500); return; }
+  if(aspTab==="auto" && aspFixed()){ store("screen",null); S.manualScreen=null; post("/profile",{profile:null}); refreshScreen(true); buildScreenSelect();
+    hint("Cruscotto automatico: "+screenName(autoScreen()),2500); }
   aspRender(); };
 $("aspBody").onclick=e=>{
   const t=e.target.closest("[data-t]"); if(t){ aspType=t.dataset.t; aspRender(); return; }
   const fr=e.target.closest("[data-f]"); if(fr){ const was=aspFor; aspFor=fr.dataset.f; const cur=aspFixedId();
-    if(cur && was!==aspFor) aspSetFixed(cur); else aspRender(); return; }
+    if(cur && was!==aspFor) aspSetFixed(cur); else aspMark(); return; }
   const a=e.target.closest("[data-auto]"); if(a){ aspSetAuto(a.dataset.auto); return; }
   const x=e.target.closest("[data-fix]"); if(x){ aspSetFixed(x.dataset.fix); return; }
 };
