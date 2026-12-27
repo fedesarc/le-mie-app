@@ -75,7 +75,7 @@ cuochi:{pose:['lavora'],p:[
 ['m','chef','short','#2b1c14','toque','#ffffff','none','handlebar','#dba07a','#fbf8f0','#c21f2e','#c21f2e','#3a3f4a','#17130f',[],'tondo'],
 ['f','chef','bun','#6a4023','toque','#ffffff','none','','#b87a50','#fbf8f0','#1d5a9a','#1d5a9a','#33333a','#17130f',[],'mingherlino']]},
 ufficio:{pose:[],p:[
-['f','cardigan','bun','#6a4023','none','','cat','','#dfa880',V,'#ffffff','#ffffff','#4a4a5a','#2a2220',['pearls'],'mingherlino'],
+['f','sweater','bun','#6a4023','none','','cat','','#dfa880',V,'#ffffff','#ffffff','#34343f','#2a2220',['pearls'],'mingherlino'],
 ['m','sweater','comb','#4a3a2a','none','','thick','moustache','#dba07a',V,'#ffffff','#8a2a2a','#4a4038','#2a2220',[],'tondo']]}};
 
 // gesti registrati per ogni gruppo
