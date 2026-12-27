@@ -517,7 +517,8 @@ const CORE = [
   "img/ogg/botte2.pz.bin",
   "img/ogg/leone.pz.bin",
   "img/ogg/piante.webp",
-  "img/tr/corteccia.webp"
+  "img/tr/corteccia.webp",
+  "img/ogg/cimasa.webp"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
