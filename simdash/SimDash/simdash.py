@@ -735,11 +735,16 @@ class Handler(BaseHTTPRequestHandler):
                 valid = sid in CONFIG["screens"]
             MANUAL["profile"] = sid if valid else None
             car = body.get("carKey")
-            if body.get("remember") and car:
+            if body.get("forget") and car:          # "Usa sempre con questa auto" tolto
+                with cfg_lock:
+                    CONFIG.setdefault("carProfiles", {}).pop(car, None)
+                    save_config(CONFIG)
+            elif body.get("remember") and car:
+                rid = body.get("screen") or sid     # la schermata da legare all'auto (anche se scelta solo su un dispositivo)
                 with cfg_lock:
                     cp = CONFIG.setdefault("carProfiles", {})
-                    if valid:
-                        cp[car] = sid
+                    if rid in CONFIG["screens"]:
+                        cp[car] = rid
                     else:
                         cp.pop(car, None)
                     save_config(CONFIG)
