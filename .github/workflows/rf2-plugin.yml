@@ -1,0 +1,33 @@
+# Compila il plugin di telemetria di rFactor 2 (rF2SharedMemoryMapPlugin, licenza GPL-3.0)
+# dal codice sorgente ufficiale, per metterlo dentro SimDash. Si avvia a mano (o quando cambia questo file).
+name: Plugin rFactor 2 (compilazione)
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/rf2-plugin.yml"]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Codice sorgente del plugin
+        shell: bash
+        run: |
+          git clone https://github.com/TheIronWolfModding/rF2SharedMemoryMapPlugin src
+          cd src && git checkout 48aa12dbb68849923870acd8e68044c46c3d83eb && git log -1 --format="%H %cd" > ../COMMIT.txt
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Compila (64 bit, runtime statica)
+        shell: cmd
+        run: |
+          cd src
+          cl /nologo /O2 /Ob2 /GF /Gy /fp:fast /MT /EHsc /W1 /DWIN32 /DNDEBUG /D_WINDOWS /D_USRDLL /DINTERNALSPLUGIN_EXPORTS /D_CRT_SECURE_NO_DEPRECATE /D_MBCS /IInclude Source\DirectMemoryReader.cpp Source\rFactor2SharedMemoryMap.cpp Source\Utils.cpp Source\ISIInternalsDump.cpp /LD /Fe:rFactor2SharedMemoryMapPlugin64.dll /link user32.lib advapi32.lib psapi.lib
+          dumpbin /exports rFactor2SharedMemoryMapPlugin64.dll
+          mkdir ..\out
+          copy rFactor2SharedMemoryMapPlugin64.dll ..\out\
+          copy LICENSE ..\out\LICENSE-rF2SharedMemoryMapPlugin.txt
+          copy ..\COMMIT.txt ..\out\COMMIT-rF2SharedMemoryMapPlugin.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rf2-plugin
+          path: out/
