@@ -392,7 +392,7 @@ def _reader_loop():
             gid, name, hint = detect_game(procs)
             if gid:
                 frame["gameId"], frame["game"] = gid, name
-                frame["hint"] = name + " è aperto ma non manda dati. " + hint
+                frame["hint"] = name + " è aperto ma non manda dati. " + scs_hint(gid, hint)
                 frame["autoProfile"] = GAME_PROFILE.get(gid, CONFIG.get("defaultProfile", "gara"))
             else:
                 frame["hint"] = "In attesa di un gioco…"
@@ -1352,6 +1352,46 @@ def _keep_alive(fn, name):
             time.sleep(2)
 
 
+SCS = {"esiti": {}, "t": 0.0, "busy": False}
+
+
+def scs_install(log=print):
+    """Plugin di telemetria per ETS2/ATS: lo mette da solo dove manca (vedi giochi/plugin_scs.py)."""
+    if not IS_WIN and not os.environ.get("SIMDASH_STEAM"):
+        return []
+    if SCS["busy"]:
+        return []
+    SCS["busy"], SCS["t"] = True, time.time()
+    try:
+        from giochi import plugin_scs
+        esiti = plugin_scs.installa(os.path.join(BASE_DIR, "plugin"), log)
+        for name, e in esiti:
+            SCS["esiti"][name] = e
+        return esiti
+    except Exception as e:
+        print("Plugin di telemetria non installato:", e)
+        return []
+    finally:
+        SCS["busy"] = False
+
+
+def scs_hint(gid, hint):
+    if gid not in ("ets2", "ats"):
+        return hint
+    name = GAMES[gid][0]
+    e = SCS["esiti"].get(name, "")
+    if e == "installato":
+        return ("SimDash ha appena installato il plugin di telemetria: chiudi e riapri il gioco "
+                "(all'avvio il gioco avvisa dei plugin: premi OK).")
+    if e == "già presente":
+        return ("Il plugin c'è: se il gioco era già aperto quando è stato installato, chiudilo e riaprilo "
+                "(all'avvio premi OK sul messaggio dei plugin).")
+    if time.time() - SCS["t"] > 600:                    # riprova ogni 10 minuti finché il gioco è aperto
+        threading.Thread(target=scs_install, daemon=True).start()
+        return "SimDash sta installando il plugin di telemetria…"
+    return hint + (" SimDash ha provato a installarlo: " + e + "." if e else "")
+
+
 def reader_loop():
     _keep_alive(_reader_loop, "lettura dei giochi")
 
@@ -1360,6 +1400,9 @@ def bindings_setup():
     _keep_alive(_bindings_setup, "comandi dei giochi")
 
 def main():
+    if "--installa-plugin" in sys.argv:            # dall'installazione (come amministratore)
+        scs_install(lambda m: print("      " + m))
+        return
     port = int(CONFIG.get("port", 8800))
     if relocate():
         return                # riparte dalla cartella fissa
@@ -1396,6 +1439,7 @@ def main():
     threading.Thread(target=updater_loop, daemon=True).start()
     threading.Thread(target=bindings_setup, daemon=True).start()
     threading.Thread(target=ensure_shortcuts, daemon=True).start()
+    threading.Thread(target=scs_install, daemon=True).start()
     print("SimDash avviato -", ", ".join(local_urls()), "(DEMO)" if DEMO["on"] else "")
 
     use_window = (IS_WIN and "--console" not in sys.argv) or "--finestra" in sys.argv

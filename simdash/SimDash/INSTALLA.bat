@@ -34,10 +34,10 @@ echo.
 rem --- 1) Python ---
 call :trova_python
 if defined PY (
-  echo [1/4] Python e' gia' installato: !PY!
+  echo [1/5] Python e' gia' installato: !PY!
   goto copia
 )
-echo [1/4] Installo Python 3 (qualche minuto)...
+echo [1/5] Installo Python 3 (qualche minuto)...
 where winget >nul 2>&1
 if %errorlevel%==0 (
   winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
@@ -60,7 +60,7 @@ echo       Python installato: !PY!
 
 :copia
 rem --- 2) copia nella cartella fissa, tenendo le tue schermate ---
-echo [2/4] Copio SimDash in %DEST% ...
+echo [2/5] Copio SimDash in %DEST% ...
 rem chiude SimDash se è aperto (anche una versione vecchia)
 powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*simdash.py*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
 rem cartella della versione precedente, dal vecchio collegamento sul desktop
@@ -81,13 +81,18 @@ if not exist "%DEST%\simdash.py" (
 if exist "%DEST%\config.json" (echo       Fatto. Le tue schermate sono state mantenute.) else (echo       Fatto.)
 
 rem --- 3) firewall: apre la porta 8800 solo sulle reti private (casa) ---
-echo [3/4] Imposto il firewall di Windows (porta 8800, reti private)...
+echo [3/5] Imposto il firewall di Windows (porta 8800, reti private)...
 netsh advfirewall firewall delete rule name="SimDash" >nul 2>&1
 netsh advfirewall firewall add rule name="SimDash" dir=in action=allow protocol=TCP localport=8800 profile=private,domain >nul
 if %errorlevel%==0 (echo       Fatto.) else (echo       Non riuscito: alla prima apertura consenti l'accesso alle reti private.)
 
-rem --- 4) collegamenti sul desktop e nel menu Start ---
-echo [4/4] Creo il collegamento "SimDash" sul desktop e nel menu Start...
+rem --- 4) plugin di telemetria per Euro Truck Simulator 2 / American Truck Simulator ---
+echo [4/5] Plugin di telemetria per i giochi di camion (se installati)...
+if "!PY!"=="py -3" (py -3 "%DEST%\simdash.py" --installa-plugin) else ("!PY!" "%DEST%\simdash.py" --installa-plugin)
+echo       Fatto.
+
+rem --- 5) collegamenti sul desktop e nel menu Start ---
+echo [5/5] Creo il collegamento "SimDash" sul desktop e nel menu Start...
 powershell -NoProfile -Command "$ws=New-Object -ComObject WScript.Shell; foreach($p in @(([Environment]::GetFolderPath('Desktop')+'\SimDash.lnk'),([Environment]::GetFolderPath('Programs')+'\SimDash.lnk'))){ $s=$ws.CreateShortcut($p); $s.TargetPath=$env:DEST+'\AVVIA.bat'; $s.Arguments='--mostra'; $s.WorkingDirectory=$env:DEST; $s.IconLocation=$env:DEST+'\simdash.ico,0'; $s.WindowStyle=7; $s.Description='SimDash - cruscotto e pulsantiera per simulatori di guida'; $s.Save() }" >nul 2>&1
 echo ok > "%DEST%\icona2.ok"
 
