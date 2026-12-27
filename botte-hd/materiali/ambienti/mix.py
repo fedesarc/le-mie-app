@@ -50,6 +50,7 @@ K['ring']=(30,[(fl('x_folla0'),1),(fl('ring_a'),.5),(fl('ring_b'),.45)],[x(f'x_o
 K['cucina']=(28,[(base('cucina'),.75),(fl('x_forno1'),1.05)],cur('cucina',(4,),{0:.8,1:.8,2:.8,3:.7})+[x('x_legna0',.9,1.3),x('x_legna1',.9,1.3),x('x_pala0',.7,.8),x('x_pala1',.7,.8),x('cucina_e0',.9,1),x('cucina_e2',.8,1.2)],1)
 K['castello']=(28,[(base('castello'),1),(fl('castello_a'),.45)],cur('castello',(2,))+[x('x_pipistrelli2',.9,1.5),x('x_pipistrelli3',.9,1.5),x('x_ali1',.8,1.3),x('x_ali0',.7,1)],1)
 K['neve']=(28,[(fl('neve_a'),1),(fl('neve_b'),.8),(base('neve'),.22)],[(e,g*.8,.5) for e,g,_ in cur('neve',(3,))]+[x(f'neve_e{i}',.85,1) for i in range(5)]+[x('x_legna0',.45,.8),x('x_legna1',.45,.8)],1)
+K['disco']=(28,[(fl('d_folla0'),1),(fl('d_folla2'),.7),(sala(fl('d_folla1'),.4,.2),.5)],[x('d_urla0',1.05,1.2),x('d_urla1',1.05,1.2),x('d_urla2',.95,1.1),x('d_fischio',.55,.6),x('d_coro',1,1),x('d_battimani',.75,.8),x('d_risate',.8,.8),x('d_sirena',.42,.35),x('d_fumo',.5,.5)],1)
 for k in V:
     if k not in K:K[k]=(V[k][0],[(base(k),1)],cur(k),1)
 J={}
