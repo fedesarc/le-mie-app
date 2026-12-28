@@ -30,10 +30,41 @@ function desktopLink() {
         try { fs.unlinkSync(p); log.push('tolto ' + p); } catch (e) { log.push('non tolto ' + p + ': ' + e.message); }
       }
     }
-    if (!keep) {
+    // Icona: Windows ricorda le icone per percorso e dopo un aggiornamento continua a mostrare quella vecchia.
+    // A ogni versione nuova l'icona si copia con un nome nuovo e i collegamenti (desktop, Start, barra delle applicazioni) puntano a quella.
+    const ud = app.getPath('userData'), ver = app.getVersion(), mark = path.join(ud, 'icona-versione.txt');
+    let icon = run, fresh = false;
+    try {
+      const src = path.join(__dirname, 'app', 'icons', 'icon.ico'), dst = path.join(ud, 'icona-' + ver + '.ico');
+      if (fs.existsSync(src)) {
+        if (!fs.existsSync(dst)) fs.copyFileSync(src, dst);
+        icon = dst;
+        for (const f of fs.readdirSync(ud)) if (/^icona-.*\.ico$/i.test(f) && path.join(ud, f) !== dst) try { fs.unlinkSync(path.join(ud, f)); } catch {}
+      }
+      fresh = (fs.existsSync(mark) ? fs.readFileSync(mark, 'utf8').trim() : '') !== ver;
+    } catch (e) { log.push('icona: ' + e.message); }
+    const p = keep || path.join(user, name + '.lnk');
+    if (!keep || fresh) {
       // 'create' crea o sovrascrive ('replace' invece non fa niente se il collegamento non c'è: era questo il difetto)
-      const p = path.join(user, name + '.lnk'), ok = shell.writeShortcutLink(p, 'create', { target: run, cwd: path.dirname(run), icon: run, iconIndex: 0, description: name });
+      const ok = shell.writeShortcutLink(p, 'create', { target: run, cwd: path.dirname(run), icon, iconIndex: 0, description: name });
       log.push((ok && fs.existsSync(p) ? 'creato ' : 'NON creato ') + p);
+    }
+    if (fresh) {
+      // gli altri collegamenti a questa installazione: menu Start e app fissate sulla barra delle applicazioni
+      const ad = process.env.APPDATA || '', pd = process.env.ProgramData || '';
+      const dirs = [path.join(ad, 'Microsoft', 'Windows', 'Start Menu', 'Programs'), path.join(pd, 'Microsoft', 'Windows', 'Start Menu', 'Programs'), path.join(ad, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar'), path.join(ad, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'StartMenu')];
+      for (const d of dirs) {
+        let list = []; try { list = fs.readdirSync(d); } catch { continue; }
+        for (const f of list) {
+          if (!/\.lnk$/i.test(f)) continue;
+          const q = path.join(d, f);
+          if (target(q) !== exe) continue;
+          try { log.push((shell.writeShortcutLink(q, 'update', { icon, iconIndex: 0 }) ? 'icona aggiornata ' : 'icona NON aggiornata ') + q); } catch (e) { log.push('icona ' + q + ': ' + e.message); }
+        }
+      }
+      // chiede a Windows di rileggere le icone
+      try { require('child_process').spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'ie4uinit.exe'), ['-show'], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); log.push('icone di Windows aggiornate'); } catch (e) { log.push('ie4uinit: ' + e.message); }
+      try { fs.writeFileSync(mark, ver); } catch {}
     }
   } catch (e) { log.push('errore: ' + e.message); }
   try { fs.writeFileSync(path.join(app.getPath('userData'), 'collegamento.txt'), new Date().toISOString() + '\n' + log.join('\n')); } catch {}
