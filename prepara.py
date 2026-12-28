@@ -277,7 +277,9 @@ def build(cfg: dict) -> None:
     (desk / "build").mkdir(parents=True, exist_ok=True)
     shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
     # Windows: collegamento sul desktop con il nome giusto; toglie quelli vecchi con altri nomi
-    old = [n for n in cfg.get("old_names", []) if n != cfg["name"]]
+    # Windows non distingue maiuscole e minuscole: un nome vecchio uguale al nome attuale ("Presa Diretta" = "Presa diretta")
+    # cancellerebbe il collegamento del menu Start appena creato, che l'installer usa per "Avvia" alla fine.
+    old = [n for n in cfg.get("old_names", []) if n.lower() != cfg["name"].lower()]
     # nomi da togliere: quelli vecchi e le copie fatte a mano ("… - Collegamento", "… - Shortcut", "… (2)")
     gone = []
     for n in [cfg["name"]] + old:
