@@ -1,5 +1,5 @@
-// Service worker di Botte! HD - versione bcbf174016
-const CACHE = 'botte-hd-bcbf174016';
+// Service worker di Botte! HD - versione 98034e8110
+const CACHE = 'botte-hd-98034e8110';
 const CORE = [
   "./",
   "index.html",
@@ -572,7 +572,20 @@ const CORE = [
   "img/ogg/escavatoref.pz.bin",
   "img/ogg/pz_cantiere.bin",
   "img/ogg/pz_piazza.bin",
-  "img/ogg/lunapiena.webp"
+  "img/ogg/lunapiena.webp",
+  "img/ogg/pz_stadio.bin",
+  "img/ogg/pz_ufficio.bin",
+  "img/ogg/pz_cucina.bin",
+  "img/ogg/pz_vulcano.bin",
+  "img/ogg/pz_cimitero.bin",
+  "img/ogg/pz_lido.bin",
+  "img/ogg/pz_luna.bin",
+  "img/ogg/pz_lunapark.bin",
+  "img/ogg/pz_galeone.bin",
+  "img/ogg/pz_neve.bin",
+  "img/ogg/pz_castello.bin",
+  "img/ogg/pz_giungla.bin",
+  "img/ogg/pz_ring.bin"
 ];
 const CDN = ['https://cdn.jsdelivr.net/npm/peerjs'];
 
