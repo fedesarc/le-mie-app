@@ -57,7 +57,7 @@ Object.assign(ARENE3,{
   // ombrelloni, sdraio e lettini veri: ogni gruppo ha il suo posto, niente si tocca
   yield;for(const[x,z,sw]of[[92,-352,0],[452,-405,1],[1348,-405,2],[1708,-352,3]]){yield;A.ogg('ombrellone',x,-4,z,300,x*.7,{sw});yield;A.m(G3.giro([[0,0],[26,0],[20,6],[8,11],[0,12]],20),sa,x,-1,z)}
   yield;A.ogg('sdraio',22,-2,-330,112,.35);yield;A.ogg('sdraio',160,-2,-338,112,-.15,{sw:1});yield;A.ogg('lettino',420,-2,-392,92,1.25);yield;A.ogg('lettino',1382,-2,-392,92,-1.25,{sw:1});yield;A.ogg('sdraio',1640,-2,-338,112,.15,{sw:2});yield;A.ogg('sdraio',1778,-2,-330,112,-.35);
-  yield;A.ogg('pattino',628,-10,-775,104,.95);yield;A.ogg('barca',1262,-14,-800,92,-.45);yield;A.ogg('fenicottero',1195,-2,-338,74,-.5);
+  yield;A.ogg('pattino',628,-10,-775,104,.95);yield;A.ogg('torretta',1205,-10,-690,410,-.35);yield;A.ogg('barcalegno',690,-10,-560,92,.1);yield;A.ogg('fenicottero',1195,-2,-338,74,-.5);
   // gonfiabili che galleggiano al largo
   yield;for(const[x,z,h,sw]of[[520,-1080,96,0],[1420,-1220,110,1]]){yield;const G=A.ogg('fenicottero',x,-12,z,h,x*.01,{sw});yield;A.ogni(t=>{G.position.y=-16+Math.sin(t*.028+x)*5;G.rotation.z=Math.sin(t*.022+x)*.07;G.rotation.x=Math.sin(t*.019+x)*.05;G.rotation.y=x*.01+Math.sin(t*.006+x)*.5})}
   // chiosco: bancone di bambù, tetto di paglia a strati, sgabelli, frigo, frutta

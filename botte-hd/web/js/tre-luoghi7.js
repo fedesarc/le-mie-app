@@ -2,7 +2,7 @@
 Object.assign(ARENE3,{
  *giungla(A){const OM=(a,b)=>OG3.d[a]?a:b,TE=.62,TT_=-.55;yield;A.L={...A.L,sole:['#fff0c0',2.7,[-620,900,420]],cielo:['#a8d0a8','#3a4a22',.62],contro:['#ffe08a',1],neb:['#3a6a4a',1100,4600],env:['#3a6a4a','#fff8d8','#c8ffb0','#2a3a1a']};yield;A.cielo(A.grad('#d8f0c0','#7ab884','#2f6a48'));yield;A.pav(TX.m('terra','#6a5a38',null,{s:380,r:.95}));yield;A.m(G3.pia(2400,360),TX.m('lastre','#7a8068',null,{s:220,b:5}),900,1.5,0,-Math.PI/2);yield;const pi=TX.m('pietra','#8a9078',null,{s:240,b:6}),la=TX.m('lastre','#9aa088',null,{s:120,b:4}),ro=TX.m('roccia','#8e947e',null,{s:170,b:6}),mu='#4f7a34';
   // erba e felci fra le lastre, mai dove si combatte
-  yield;for(let i=0;i<70;i++){yield;const x=-420+A.r()*2640,z=(i%4?-215-A.r()*420:200+A.r()*60);yield;if(z>-360&&Math.abs(x-900)<260)continue;yield;A.ciuffo(x,0,z,22+A.r()*30,i%3?'#5f8a3a':'#7a9a44')}
+  yield;for(let i=0;i<22;i++){yield;const x=-400+i*122+A.r()*50,z=-250-A.r()*330;if(Math.abs(x-900)<240)continue;yield;A.ogg('piantagiu',x,-3,z,58+A.r()*62,A.r()*6)}
   // tempio a gradoni: blocchi sfalsati, scalinata con balaustre a serpente, porta scolpita, viticci che scendono
   yield;A.ogg('tempiof',900,-40,-1620,1080,0);yield;for(const s of[-1,1])A.lume(900+s*60,760,-1100,'#ffb050',170,.4,0);
   // muschio e rampicanti: tappeti di foglie aderenti alle pareti
