@@ -102,6 +102,8 @@ const Avvio={forte:0,
   try{if(tx){tx.textContent='Preparo la home';bar.style.transform='scaleX(.97)'}if(UI.scr==='menu'){await attendi(()=>UI.scr!=='menu'||UI.dv?.pre===2,20000);
     // le due anteprime con cui si apre la selezione, se fanno in tempo
     if(TRE.attivo()&&UI.scr==='menu'){const C=allChars();await Promise.race([(async()=>{for(const c of[C[0],C[3%C.length]])if(c.out?.t!=='tv')await Foto3.pronta(c)})(),new Promise(r=>setTimeout(r,this.forte?6000:3500))])}
+    // gli incontri che possono partire da qui si preparano adesso, sotto il caricamento: nella home non resta niente di pesante
+    if(TRE.attivo()&&UI.scr==='menu'&&!document.hidden){if(tx)tx.textContent='Preparo gli incontri';const t1=performance.now();this.corre=1;while(performance.now()-t1<(this.forte?11000:5000)&&UI.scr==='menu'){let m=0;try{m=Scorta.piani().some(x=>Scorta.incontro(...x).passo())}catch{}if(!m)break;await pausa(60)}this.corre=0;this.attesaInc=performance.now()-t1|0}
     if(!document.hidden)await new Promise(r=>{let n=3;const g=()=>--n?requestAnimationFrame(g):r();requestAnimationFrame(g);setTimeout(r,1500)})}}catch(e){console.warn('mostra',e.message)}
   if(bar)bar.style.transform='scaleX(1)';Grafica.quiete(3000);this.attesaHome=performance.now()-t|0;this.entrata=performance.now();this.via?.()}};
 // ---------- Grafica automatica: conta la fluidità in gioco, mai i caricamenti ----------

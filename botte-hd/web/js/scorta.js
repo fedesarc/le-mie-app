@@ -46,8 +46,8 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
    let o=null,p=null;const q=P.map(x=>x[2]+x[0].map(c=>c.id)).join();if(q!==k){k=q;da=performance.now()}
    // chi sta ancora scorrendo i lottatori non deve sentire rallentamenti: si aspetta che si fermi
    for(const x of P){o=this.incontro(...x);p=o.passo();if(p)break}
-   if(!p){if(!await this.tuttiPronti(da))await pausa(300);continue}/* mentre si sceglie contano solo le anteprime: arena e prova aspettano che ci si fermi davvero */const quieto=performance.now()-Math.max(da,this.tocco),sceglie=UI.scr==='select'&&UI.active()>=0;if(quieto<(sceglie?p.pes||p.prova?3500:1300:450)){await pausa(120);continue}
-   Grafica.quiete(1500);const t=performance.now(),r=o.fai(p,this.tela);if(r)await r;else await pausa(sceglie?clamp((performance.now()-t)*5,90,600):clamp(performance.now()-t,16,160))}},
+   if(!p){if(!await this.tuttiPronti(da))await pausa(300);continue}/* mentre si sceglie contano solo le anteprime: arena e prova aspettano che ci si fermi davvero */const quieto=performance.now()-Math.max(da,this.tocco),sceglie=UI.scr==='select'&&UI.active()>=0;if(!Avvio.corre&&quieto<(sceglie?p.pes||p.prova?3500:1300:450)){await pausa(120);continue}
+   Grafica.quiete(1500);const t=performance.now(),r=o.fai(p,this.tela);if(r)await r;else await pausa(Avvio.corre?0:sceglie?clamp((performance.now()-t)*5,90,600):clamp(performance.now()-t,16,160))}},
  // sui computer potenti i modelli ci sono già tutti: con calma si mandano alla scheda grafica, così ogni anteprima parte all'istante
  async tuttiPronti(da){if(!Avvio.forte||!TRE.attivo()||!['menu','select'].includes(UI.scr)||performance.now()-Math.max(da,this.tocco)<700||Foto3.inp.size)return false;const c=allChars().find(c=>c.out?.t!=='tv'&&haModello(c)&&!Foto3.vivo(c));if(!c)return false;await Foto3.pronta(c);await pausa(UI.scr==='select'?400:60);return true},
  // --- tutti gli altri file, nell'ordine in cui si useranno ---
