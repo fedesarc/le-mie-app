@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest, ubuntu-latest]
+        os: [macos-26, windows-latest, ubuntu-latest]
         app: [presa-diretta]
     runs-on: ${{ matrix.os }}
     defaults:
