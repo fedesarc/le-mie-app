@@ -275,7 +275,7 @@ poseOf=function(f,time,ph=0){const t=f.t,c=f.c,m=movOf(c),I=()=>idlePose(f,time)
   case'rise':{const R=RIALZI[m.rise]||RIALZI.calmo;return t<7?mix(R,m.rise==='molla'?R:ACCOVACCI[m.crouch]||P.crouch,ease(t/7)):mix(m.rise==='molla'?R:P.crouch,I(),ease(clamp((t-7)/10,0,1)))}
   case'win':return vinceDi(c)(time)[0];
   case'lose':{const p=(SCONFITTE[m.lose]||P.lose).slice(),s=Math.sin(time*.08);p[1]+=s*1.5;p[2]+=s*.03;p[5]+=s*.06;return p}
-  case'atk':{const mv=f.mv,M=MV[mv];
+  case'atk':{const mv=f.mv,M=mossaDi(c,mv);
    if(M&&M.s&&MVP[mv]){const set=mv[0]==='c'?BASSI[+m.low]:mv[0]==='j'?AEREI[+m.air]:null,h=mv[0]==='s'&&hitDi(c,mv),base=mv[0]==='c'?ACCOVACCI[m.crouch]||P.crouch:mv[0]==='j'?(SALTI[m.jump]||SALTI.raccolto)[2]:I(),w=h?h[0]:P[MVP[mv][0]],a=h?h[1]:vai(set?.[mv])||P[MVP[mv][1]];
     const st=Math.max(2,M.s-2);if(t<=st)return mix(base,w,ease(clamp(t/st*1.25,0,1))*(M.lt?1.05:1.16));const hold=M.s+M.a+(M.lt?1:3);if(t<=hold){const o=a.slice(),k=clamp((t-M.s)/(hold-M.s+1),0,1),e=(1-k)*(M.lt?.5:1);o[0]+=5*k+7*e;o[2]+=.05*k+.07*e*Math.sign(a[2]||1);return o}return mix(a,base,ease(clamp((t-hold)/(M.r-2),0,1)))}
    if(mv==='thr')return p0(f,time,ph);

@@ -31,7 +31,7 @@ class View{
  // Scia del colpo: segue l'arto che si muove più in fretta, solo mentre il colpo è attivo
  trail(f,A,flip,adv){const p=this.pose[f.i],z=f.c.size||1,rp=reale(p),W=k=>[f.x+rp[k]*flip*z,GROUND+f.y+rp[k+1]*z],m=MV[f.mv],on=f.st==='atk'&&(m?.s?f.t>=m.s-3&&f.t<=m.s+m.a+1:f.t>4&&f.t<34);
   if(!on){A.tk=0;A.tr=(A.tr||[]).slice(1);return}
-  if(!A.tk||A.tm!==f.mv){A.tm=f.mv;A.tr=[];const n=f.mv;A.tk=!m?.s?(/^sp/.test(n)&&f.c.sp[+n[2]]?.k==='spin'?10:6):n[2]==='k'?10:(()=>{const q=hitDi(f.c,n),e=n[0]==='s'&&q?q[1]:P[MVP[n]?.[1]||'thr'];return n==='chp'||e[6]>=e[8]?6:8})()}
+  if(!A.tk||A.tm!==f.mv){A.tm=f.mv;A.tr=[];const n=f.mv;A.tk=!m?.s?(/^sp/.test(n)&&f.c.sp[+n[2]]?.k==='spin'?10:6):n[2]==='k'?artoColpo(f.c,n):(()=>{const q=hitDi(f.c,n),e=n[0]==='s'&&q?q[1]:P[MVP[n]?.[1]||'thr'];return n==='chp'||e[6]>=e[8]?6:8})()}
   if(!(f.hs>0))A.tr.push(W(A.tk));if(A.tr.length>7)A.tr.shift()}
  trailDraw(g,f,A){const t=A.tr;if(!t||t.length<3)return;const heavy=MV[f.mv]?.lt?0:1,c=f.c.fx?.c||(heavy?'#ffe07a':'#ffffff'),n=t.length;g.save();g.lineCap=g.lineJoin='round';
   for(const[col,w,al]of[[c,heavy?44:26,.34],['#ffffff',heavy?20:11,.6]]){g.fillStyle=col;g.globalAlpha=al;const L=[],R=[];for(let i=0;i<n;i++){const a=t[Math.max(0,i-1)],b=t[Math.min(n-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,q=w*.5*(i/(n-1));L.push([t[i][0]-(b[1]-a[1])/d*q,t[i][1]+(b[0]-a[0])/d*q]);R.push([t[i][0]+(b[1]-a[1])/d*q,t[i][1]-(b[0]-a[0])/d*q])}

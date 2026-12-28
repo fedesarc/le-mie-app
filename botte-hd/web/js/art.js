@@ -235,6 +235,8 @@ const BUILDS={
  tondo:{n:'Tondo',S:40,W:43,H:41,tl:88,aw:[18,15.5,13],lw:[24,18,14],r:19,nk:14,be:17,mu:.95,hd:.95}
 };
 const buildOf=c=>c.build&&BUILDS[c.build]?c.build:(c.belly||0)>=.5?'tondo':c.bulk>=1.2?'colosso':c.bulk<=.92?'mingherlino':'atleta';
+// chi ha un fisico tutto suo: moltiplica la sua corporatura. Il lupo è tutto spalle, petto e braccia, su gambe asciutte
+const FISICI={mannaggia:{S:1.17,W:.98,H:.92,aw:[1.24,1.32,1.26],lw:[.84,.86,.92],r:1.2,nk:1.36,mu:1.06}},corpoDi=c=>{const b=BUILDS[buildOf(c)],k=!c.photo&&FISICI[c.id];if(!k)return b;const r={...b};for(const q in k)r[q]=Array.isArray(k[q])?b[q].map((v,i)=>v*k[q][i]):b[q]*k[q];return r};
 function limb(g,a,m,b,w,col,col2,o={}){const mu=o.mu||1,s=o.s||1,c2=col2||col;
  const nx=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return[-(q[1]-p[1])/d*s,(q[0]-p[0])/d*s]},n1=nx(a,m),n2=nx(m,b);
  const A=[lerp(a[0],m[0],.5)+n1[0]*w[0]*.16,lerp(a[1],m[1],.5)+n1[1]*w[0]*.16,(w[0]*.55+w[1]*.45)*mu],C=[lerp(m[0],b[0],.32)+n2[0]*w[1]*.22,lerp(m[1],b[1],.32)+n2[1]*w[1]*.22,(w[1]*.72+w[2]*.28)*mu];
@@ -267,7 +269,7 @@ function shoe(g,x,y,col,a=0,heel,k=1){g.save();g.translate(x,y-9);g.rotate(a);g.
  g.strokeStyle=lumOf(col)>150?INK:'#fff';g.lineWidth=2.6;g.beginPath();for(const q of[0,1,2]){g.moveTo(8+q*6,-9+q*1.6);g.lineTo(13+q*6,-4+q*1.2)}g.stroke();g.restore()}
 const lumOf=h=>{const c=hex2rgb(h);return c[0]*.3+c[1]*.59+c[2]*.11};
 function drawFighter(g,c,p,o={}){ // origine ai piedi, guarda a destra
- const z=c.size||1,bk=c.bulk||1,O=c.out,T=O.t,skin=c.skin,time=o.time||0,bn=buildOf(c),b=BUILDS[bn],hk=o.hands||(GLOVED(c)?['g','g']:['f','f']);
+ const z=c.size||1,bk=c.bulk||1,O=c.out,T=O.t,skin=c.skin,time=o.time||0,bn=buildOf(c),b=corpoDi(c),hk=o.hands||(GLOVED(c)?['g','g']:['f','f']);
  g.save();g.scale(z*(o.flip||1),z);
  if(p[14]){g.translate(0,-(p.up||0)-24*Math.min(1,Math.abs(p[14])));if(f_spin(p[14])){g.translate(0,-90);g.rotate(p[14]);g.translate(0,90)}else g.rotate(p[14])}
  const hip=[p[0],p[1]],L=p[2];

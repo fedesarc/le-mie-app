@@ -134,11 +134,11 @@ class Match{
  atk(f){
   const t=f.t,mv=f.mv;
   if(mv==='thr'){
-   if(t===5){const o=this.foes(f).find(o=>Math.abs(o.x-f.x)<104&&o.y>=0&&o.inv<=0&&!['launch','down','rise','hit','block','cblock'].includes(o.st));
+   if(t===5){const lu=mestiereDi(f.c).d==='presa'?134:104,o=this.foes(f).find(o=>Math.abs(o.x-f.x)<lu&&o.y>=0&&o.inv<=0&&!['launch','down','rise','hit','block','cblock'].includes(o.st));
     if(o){f.conn=1;f.grab=o.i;o.st='hit';o.t=0;o.stun=40;o.vx=0;o.x=f.x+f.dir*62}}
-   if(f.conn&&t===18){const o=this.fs[f.grab];f.dir=-f.dir;this.damage(f,o,125*f.c.pow/o.c.def,f.dir,{up:-12,kb:9,st:20,d:125},1)}
+   if(f.conn&&t===18){const o=this.fs[f.grab];f.dir=-f.dir;const F=mestiereDi(f.c);this.damage(f,o,125*(F.thr||1)*(F.d==='presa'?1.25:1)*f.c.pow/o.c.def,f.dir,{up:-12,kb:9,st:20,d:125},1)}
    if(t>(f.conn?42:30)){f.st='idle';f.t=0}return}
-  if(MV[mv].s){const m=MV[mv];
+  if(MV[mv].s){const m=mossaDi(f.c,mv);
    if(mv[0]!=='j'&&f.y>=0)f.vx*=.8;
    if(t>m.s&&t<=m.s+m.a)this.tryHit(f,m,m.b,0);
    if(mv==='chp'||mv==='shp'){if(t===m.s)f.x+=f.dir*10}
