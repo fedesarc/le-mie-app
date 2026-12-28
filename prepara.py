@@ -147,7 +147,7 @@ function createWindow() {{
     width: {w}, height: {h}, minWidth: 800, minHeight: 500,{fullscreen}
     title: {title},
     backgroundColor: '{bg}',
-    icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
+    icon: path.join(__dirname, 'app', 'icons', {win_icon}),
     autoHideMenuBar: true,
     webPreferences: {{ contextIsolation: true, sandbox: true, backgroundThrottling: false{preload} }},
   }});
@@ -275,7 +275,8 @@ def build(cfg: dict) -> None:
         shutil.rmtree(app_dir)
     shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest"))
     (desk / "build").mkdir(parents=True, exist_ok=True)
-    shutil.copy(icons / "icon-1024.png", desk / "build" / "icon.png")
+    # icona dell'app per computer: con gli angoli tondi e trasparenti se c'è icon-desktop.png (le icone della web app restano piene)
+    shutil.copy(icons / ("icon-desktop.png" if (icons / "icon-desktop.png").exists() else "icon-1024.png"), desk / "build" / "icon.png")
     # Windows: collegamento sul desktop con il nome giusto; toglie quelli vecchi con altri nomi
     # Windows non distingue maiuscole e minuscole: un nome vecchio uguale al nome attuale ("Presa Diretta" = "Presa diretta")
     # cancellerebbe il collegamento del menu Start appena creato, che l'installer usa per "Avvia" alla fine.
@@ -295,7 +296,7 @@ def build(cfg: dict) -> None:
     userdata = (f"app.setPath('userData', path.join(app.getPath('appData'), {json.dumps(cfg['data_dir'])}));\n" if cfg.get("data_dir") else "")
     nat = cfg.get("native_audio")
     au = cfg.get("auto_update")
-    (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata,
+    (desk / "main.js").write_text(MAIN_JS.format(userdata=userdata, win_icon=json.dumps("icon-desktop.png" if (icons / "icon-desktop.png").exists() else "icon-512.png"),
         native_req="// motore audio nativo: tutti gli ingressi delle schede audio\nconst audio = require('./audio-nativo');\n\n" if nat else "",
         preload=", preload: path.join(__dirname, 'preload.js')" if nat else "",
         fullscreen=" fullscreen: true," if cfg.get("fullscreen") else "",

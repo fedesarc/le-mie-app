@@ -22,7 +22,7 @@ function createWindow() {
     width: 1440, height: 900, minWidth: 800, minHeight: 500, fullscreen: true,
     title: "Presa diretta",
     backgroundColor: '#2a343a',
-    icon: path.join(__dirname, 'app', 'icons', 'icon-512.png'),
+    icon: path.join(__dirname, 'app', 'icons', "icon-desktop.png"),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: path.join(__dirname, 'preload.js') },
   });
