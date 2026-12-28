@@ -45,6 +45,9 @@ def comp(t,fondo,con):
     return o
 nF=F.copy();a=np.unique(F[vis]);b=np.unique(F[~vis]);ma=np.full(len(P),-1);mb=ma.copy();ma[a]=np.arange(len(a));mb[b]=len(a)+np.arange(len(b));nF[vis]=ma[F[vis]];nF[~vis]=mb[F[~vis]]
 UF=np.stack([(X[a]-x0)/(x1-x0),1-np.clip((Y[a]-y0)/(y1-y0),0,1)*hF/L],1);UA=np.stack([U[b,0],U[b,1]*hA/L],1)
+def rm(t):# metallo e ruvidità: sulla parte con la foto vale la media dei punti visti, senza macchie
+    if t is None:return None
+    a=np.asarray(t.convert('RGB'));h,w=a.shape[:2];uv=U[np.unique(F[vis])];c=a[np.clip(((1-uv[:,1])*h).astype(int),0,h-1),np.clip((uv[:,0]*w).astype(int),0,w-1)];me=np.median(c,0);return comp(t,tuple(int(v) for v in(255,max(70,me[1]),me[2])),0)
 from trimesh.visual.material import PBRMaterial as Mt
-mat=Mt(baseColorTexture=comp(m.baseColorTexture,(0,0,0),1),normalTexture=comp(m.normalTexture,(128,128,255),0),occlusionTexture=comp(m.occlusionTexture,(255,255,255),0) if m.occlusionTexture else None,metallicRoughnessTexture=m.metallicRoughnessTexture,metallicFactor=1.,roughnessFactor=1.)
+mat=Mt(baseColorTexture=comp(m.baseColorTexture,(0,0,0),1),normalTexture=comp(m.normalTexture,(128,128,255),0),occlusionTexture=comp(m.occlusionTexture,(255,255,255),0) if m.occlusionTexture else None,metallicRoughnessTexture=rm(m.metallicRoughnessTexture),metallicFactor=1.,roughnessFactor=1.)
 o=trimesh.Trimesh(np.concatenate([P[a],P[b]]),nF,vertex_normals=np.concatenate([N[a],N[b]]),process=False,visual=trimesh.visual.TextureVisuals(uv=np.concatenate([UF,UA]),material=mat));o.export(out)
