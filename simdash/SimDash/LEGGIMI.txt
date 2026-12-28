@@ -264,20 +264,44 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
 ASPETTO (IL PULSANTE IN ALTO CON LA MINIATURA)
-Il pulsante "Aspetto" mostra la miniatura del cruscotto e se è Automatico o
-Fisso. Toccalo per aprire la finestra con le miniature:
-- Automatico: il cruscotto cambia da solo con il veicolo. Scegli "Adatto al
-  veicolo", un display (digitale, a colori, racing), "Tecnico" oppure uno
-  dei 13 stili su ogni veicolo. Sotto ci sono "Ricorda le modifiche di ogni
-  auto" (era SEMI-AUTO) e "Annulla le modifiche di questa auto" (era
-  "✎ Modificata").
-- Fisso: scegli tu un cruscotto. In alto filtri per tipo di veicolo; sotto
-  le miniature ci sono le versioni "Tecnico con i tasti di un gioco" (ACC,
-  ETS2...). In "Altre" trovi i veicoli modificati, le schermate create da
-  te e quella di attesa. "Vale per": tutti i dispositivi oppure solo questo
-  (come "Schermata per questo dispositivo" in ⚙). "Usa sempre con questa
-  auto" (era "Ricorda") fa aprire da solo quel cruscotto con l'auto che
-  stai guidando.
+Il pulsante "Aspetto" mostra la miniatura del cruscotto e cosa si sta usando
+(Automatico, una categoria, un cruscotto fisso). Toccalo: si apre una pagina
+con una colonna a sinistra.
+- Automatico: SimDash riconosce gioco e veicolo, prende i dati, trova i tasti
+  che il veicolo ha e li dispone raggruppati. Puoi anche scegliere un display
+  (digitale, a colori, racing), "Tecnico" o uno stile su ogni veicolo. Sotto ci
+  sono "Ricorda le modifiche di ogni auto" (era SEMI-AUTO) e "Annulla le
+  modifiche di questa auto".
+- Categorie: Formula, Gara / GT, Endurance, Rally, Fuoristrada, Drift,
+  Stradale, Camion (accanto c'è scritto "ora" su quella dell'auto che guidi).
+  Per ogni categoria scegli, in qualsiasi gioco: il cruscotto, il tipo di
+  tasti e la disposizione dei tasti ("Raggruppati in automatico" o "Come nel
+  cruscotto"). Le auto che hai modificato restano come le hai fatte.
+  Queste scelte valgono per quel tablet o telefono.
+- Le mie auto e schermate: "Auto modificate" (Modifica, Rinomina, Duplica,
+  Annulla modifiche), "Tecnico per gioco", "Create da me e attesa".
+- Personalizza (pulsante verde in basso), in 3 passi:
+  1 Cruscotto: tutti i cruscotti, anche quelli con i tasti a tema, filtrati
+    per categoria. "Vale per": Questa auto (di partenza), Tutte le auto della
+    categoria, Sempre. "Colori e dettagli" apre le regolazioni dello stile.
+  2 Tasti: scegli il tipo di tasti, vedi subito il risultato a destra.
+  3 Un tasto o un dato: entra in ✎ Modifica per cambiare il singolo tasto o
+    il dato sul display.
+
+DISPLAY A TUTTO SCHERMO
+Sui cruscotti con un display (digitale, a colori, racing) in alto compare
+"⤢ Display": il display riempie lo schermo, senza cornice. "Riduci" in alto a
+destra torna al cruscotto (sparisce dopo qualche secondo: tocca lo schermo per
+rivederlo). Anche un doppio tocco sul display lo ingrandisce o lo riduce.
+In ⚙ > Questo dispositivo: "Doppio tocco sul display" (acceso di partenza) e
+"Apri sempre col display grande" (utile sul telefono).
+
+IMPOSTAZIONI (⚙)
+Su tre colonne: Questo dispositivo (cosa mostra, display grande, schermata per
+questo dispositivo, schermo sempre acceso, grafica, schermo intero), Tasti
+(tasti automatici, assegnazione dei tasti mancanti), SimDash (versione,
+dispositivi collegati, come installare l'app).
+
 Le scelte di prima restano tutte: è cambiato solo dove si trovano.
 - "Automatica · Grafica adatta al veicolo" (di partenza): Formula moderna
   per le formula, Sportiva per gara/GT, Rally alluminio per i rally, Lusso
@@ -387,7 +411,7 @@ in Aspetto › Automatico "Annulla le modifiche di questa auto" le cancella e
 torna all'automatico. Puoi modificarla ancora quando vuoi con ✎ Modifica.
 Se spegni "Ricorda le modifiche di ogni auto" si vede sempre il cruscotto
 automatico (le modifiche restano salvate e tornano riaccendendolo).
-Le trovi anche in Aspetto › Fisso › Altre, "Veicoli modificati".
+Le trovi anche in Aspetto › Le mie auto e schermate.
 
 TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
 Mentre guidi, SimDash sistema da solo i tasti per il veicolo:
