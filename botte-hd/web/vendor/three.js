@@ -1955,7 +1955,7 @@ gl_Position = projectionMatrix * mvPosition;`,Mm=`#ifdef DITHERING
 					texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 4, 5, phi ) * radius, shadowCoord.z ) )
 				) * 0.2;
 			}
-			return mix( 1.0, shadow, shadowIntensity );
+			return mix( 1.0, shadow, shadowIntensity * ( 1.0 - smoothstep( 0.80, 1.0, shadowCoord.y ) ) );
 		}
 	#elif defined( SHADOWMAP_TYPE_VSM )
 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
@@ -1988,7 +1988,7 @@ gl_Position = projectionMatrix * mvPosition;`,Mm=`#ifdef DITHERING
 					shadow = max( hard_shadow, p_max );
 				}
 			}
-			return mix( 1.0, shadow, shadowIntensity );
+			return mix( 1.0, shadow, shadowIntensity * ( 1.0 - smoothstep( 0.80, 1.0, shadowCoord.y ) ) );
 		}
 	#else
 		float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
@@ -2009,7 +2009,7 @@ gl_Position = projectionMatrix * mvPosition;`,Mm=`#ifdef DITHERING
 					shadow = step( shadowCoord.z, depth );
 				#endif
 			}
-			return mix( 1.0, shadow, shadowIntensity );
+			return mix( 1.0, shadow, shadowIntensity * ( 1.0 - smoothstep( 0.80, 1.0, shadowCoord.y ) ) );
 		}
 	#endif
 	#if NUM_SUN_LIGHT_SHADOWS > 0
