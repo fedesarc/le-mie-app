@@ -103,7 +103,7 @@ const Avvio={forte:0,
     // le due anteprime con cui si apre la selezione, se fanno in tempo
     if(TRE.attivo()&&UI.scr==='menu'){const C=allChars();await Promise.race([(async()=>{for(const c of[C[0],C[3%C.length]])if(c.out?.t!=='tv')await Foto3.pronta(c)})(),new Promise(r=>setTimeout(r,this.forte?6000:3500))])}
     if(!document.hidden)await new Promise(r=>{let n=3;const g=()=>--n?requestAnimationFrame(g):r();requestAnimationFrame(g);setTimeout(r,1500)})}}catch(e){console.warn('mostra',e.message)}
-  if(bar)bar.style.transform='scaleX(1)';Grafica.quiete(3000);this.attesaHome=performance.now()-t|0;this.via?.()}};
+  if(bar)bar.style.transform='scaleX(1)';Grafica.quiete(3000);this.attesaHome=performance.now()-t|0;this.entrata=performance.now();this.via?.()}};
 // ---------- Grafica automatica: conta la fluidità in gioco, mai i caricamenti ----------
 Object.assign(Grafica,{
  quiete(ms){this.finoA=Math.max(this.finoA||0,performance.now()+ms);this.F=[];this.salta=6;this.male=0;this.lunghi=0},
