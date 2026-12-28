@@ -54,7 +54,15 @@ def cur(k,no=(),g={}):return [(ev0(k,i),g.get(i,1),1) for i in range(len(V[k][1]
 x=lambda n,g=1,p=1,t=None:(pulisci(fl(n),t),g,p)
 K['salotto']=(26,[(base('salotto'),1),(fl('salotto_a'),.8)],[(onda(fl('x_applauso0'),.7,1.6,.45,.24),.8,1.2),(onda(fl('x_applauso2'),.7,1.6,.45,.24),.8,1.2)]+cur('salotto',(0,1),{4:.38})+[x('salotto_e0',.9)],1)
 K['aula']=(20,[(base('aula'),1),(fl('aula_b'),.16)],cur('aula',(3,5),{0:.8,1:.8})+[(onda(fl('x_applauso1'),.6,1.5,.5,.2),.7,.7),x('x_campanella0',.55,.6),x('x_campanella2',.55,.6)],1)
-K['tappeto']=(26,[(fl('tappeto_b'),1),(fl('tappeto_a'),.6)],[x(f'x_scatti{i}',.95,2.2) for i in range(4)]+[(ev0('tappeto',0),.8,1.6),(ev0('tappeto',1),.8,1.6),x('tappeto_e0',.9,2),(ev0('tappeto',2),.85,.9),(ev0('tappeto',3),.28,.35),x('tappeto_e1',.7,.8),x('tappeto_e2',.7,.5),x('tappeto_e3',.7,.9)],.38)
+def scatti(t,seme):
+    # fotografi con una cadenza: pochi scatti staccati, uno ogni secondo circa, da punti diversi, invece di una raffica continua
+    r=np.random.RandomState(seme);o=np.zeros((2,int((t[-1]+1.6)*S)));c=[ev0('tappeto',0),ev0('tappeto',1)]
+    for k,q in enumerate(t):
+        y=c[r.randint(2)];p=r.uniform(-.7,.7);v=r.uniform(.55,1);a=int((q+r.uniform(-.07,.07)+.1)*S);y=y/np.abs(y).max()*v;o[0,a:a+y.shape[1]]+=y[0]*(1-max(0,p));o[1,a:a+y.shape[1]]+=y[1]*(1+min(0,p))
+    return sala(o,.5,.14)
+# solo onde e brusio lontano nel fondo (niente risate né gabbiani: girando si sentivano sempre uguali); gabbiani diversi, radi, come suoni singoli
+K['lido']=(42,[(fl('s_mare0'),1),(fl('s_mare1'),.7),(fl('s_gente'),.32)],[x('s_gab0',.6,.6),x('s_gab1',.6,.7),x('s_gab2',.5,.4),x('s_gab3',.6,.6),x('s_tuffo',.7,.8),x('s_racch',.55,.6),x('s_onda',.9,1.4),x('s_vela',.6,.7)],1.5)
+K['tappeto']=(26,[(fl('tappeto_b'),1),(fl('tappeto_a'),.6)],[(scatti([0,1.1,2.2],1),.6,.9),(scatti([0,1.2,2.3,3.5],2),.6,.9),(scatti([0,.35,1.6],4),.6,.8),(ev0('tappeto',2),.85,1.1),(ev0('tappeto',3),.28,.35),x('tappeto_e1',.7,1),x('tappeto_e2',.7,.7),x('tappeto_e3',.7,1)],1.15)
 K['piazza']=(28,[(base('piazza'),1),(fl('x_brusio_piazza0'),.95),(fl('piazza_b'),.32)],[(ev0('piazza',0),.55,1)]+[(ev0('piazza',i),g,1) for i,g in((1,.8),(2,1),(3,1))]+[x('piazza_e2',.8,.7),x('piazza_e1',.6,.5)],1)
 K['metro']=(28,[(base('metro'),.8),(sala(fl('x_brusio_metro0'),.5,.2),1)],[(treno(),1.35,1),(sala(ev0('metro',1)),.7,.8),(sala(pulisci(fl('x_cane1')),.5,.25),.6,.6),(sala(pulisci(fl('x_gatto0')),.5,.25),.55,.6),(sala(pulisci(fl('metro_e3')),.5,.2),.55,1),(sala(pulisci(fl('metro_e2')),.5,.2),.6,1)],1)
 K['ring']=(30,[(fl('x_folla0'),1),(fl('ring_a'),.5),(fl('ring_b'),.45)],[(onda(fl(f'x_ovazione{i}'),1.1,2.2,.6,.25),.95,1.3) for i in range(3)]+[x('x_coro0',1.1,1),x('x_coro1',1.1,1),x('x_fischi0',.8,.6),x('ring_e1',1.1,1),x('ring_e3',.8,.8),(sala(ev0('ring',4),.6,.3),.9,.8)],.7)
