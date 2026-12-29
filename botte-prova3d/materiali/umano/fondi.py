@@ -3,7 +3,7 @@ import sys,ctypes,struct,cv2;sys.path.insert(0,'/home/claude/lav');import os;fro
 from ai_edge_litert.interpreter import Interpreter
 L=ctypes.CDLL('/home/claude/lav/ras.so');p_=lambda a:a.ctypes.data_as(ctypes.c_void_p);nz=lambda a:a/(np.linalg.norm(a,axis=-1,keepdims=True)+1e-9);LOT='/home/claude/prova3d/lott/'
 # --- modello di prima
-b=open('/home/claude/repo/botte-prova3d/lott/bruno.bin','rb').read();hl=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+hl]);n=H['nv'];o=4+hl;a4=lambda x:(x+3)&~3
+b=open('/home/claude/base/orig/bruno.bin','rb').read();hl=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+hl]);n=H['nv'];o=4+hl;a4=lambda x:(x+3)&~3
 sP=np.frombuffer(b,'<i2',n*3,o).reshape(-1,3)/80.;o=a4(o+n*6);sN=nz(np.frombuffer(b,'i1',n*4,o).reshape(-1,4)[:,:3]/127.);o+=n*4;sU=np.frombuffer(b,'<u2',n*2,o).reshape(-1,2);o+=n*4;sS=np.frombuffer(b,'u1',n*4,o).reshape(-1,4);o+=n*4;sW=np.frombuffer(b,'u1',n*4,o).reshape(-1,4);o+=n*4
 sI=np.frombuffer(b,'<u2' if n<65536 else '<u4',H['ni'],o).reshape(-1,3).astype(int);o=a4(o+H['ni']*(2 if n<65536 else 4));sX=np.frombuffer(b,'u1',n*4,o).reshape(-1,4)
 J=np.array(H['J']);viso=np.array(H['viso']);K=np.load('/home/claude/lav/bruno_k.npz');kX,kk,kc=K['X'],K['k'],K['c'];st=np.random.RandomState(0).permutation(len(kX))[:900000];kT=cKDTree(kX[st]);kk=kk[st];kc=kc[st].astype(np.float32)

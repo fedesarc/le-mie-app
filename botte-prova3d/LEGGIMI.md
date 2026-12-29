@@ -18,3 +18,10 @@ Copia separata di Botte! HD 1.1.87 con Bruno, Nives e Olaf in tre versioni: 1 at
 - Base MakeHuman/MPFB (CC0) adattata al viso e al corpo di Bruno: `materiali/umano/` nell'ordine `scrivi.py` (usa `corpo.py`, `fondi.py`), `moc.py`, `esporta.py`. Movimenti: Carnegie Mellon (soggetti 13 e 14, pugilato) in `lott/mosse.json`.
 - `js/umano3.js`: pelle con 12 forme del viso, occhi, denti, baffi e capelli a ciocche, guardia, passi e pugni registrati. I vestiti vengono dal modello di prima. Calci, salti e speciali usano ancora le pose vecchie.
 - Per un altro lottatore: aggiungerlo a `Umano.ID` e adattare in `fondi.py`/`scrivi.py` materiali, peli e vestiti (oggi scritti per Bruno).
+
+## Bruno, terza versione (29 dicembre 2026)
+- Viso: volto da scansioni **ICT-FaceKit Light** (USC ICT, licenza MIT, testo in `materiali/umano/LICENZA-ICT-FaceKit.txt`), adattato ai 468 punti del viso di Bruno. 25 muscoli del viso.
+- Corpo e mani: base MakeHuman/MPFB2 (CC0) con muscoli e misure corretti, intera anche sotto i vestiti.
+- Canotta, guanti, fascia e cinta: tagliati sul corpo e orlati (`pezzi.py`, `umano.py`, `peli.py`, `fine.py`).
+- Movimenti: `js/moto3.js` (piedi piantati, passi, guardia, colpi, salto, vittoria). Non usa piu' le registrazioni CMU.
+- Per rigenerare: `python3 umano.py` con il modello di partenza di Bruno (`git show 03e9aed:botte-prova3d/lott/bruno.bin`).

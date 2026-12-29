@@ -13,6 +13,9 @@ def tar(p):
         a=l.split();T[int(a[0])]=[float(x) for x in a[1:4]]
     return T
 B=V+tar('macrodetails/caucasian-male-young')+tar('macrodetails/universal-male-young-maxmuscle-averageweight')
+for q_ in 'lr':
+    for n_,k_ in(('upperarm-muscle',.75),('upperarm-shoulder-muscle',.6),('lowerarm-muscle',.9)):B=B+k_*tar(f'arms/{q_}-{n_}-incr')
+B=B+.4*tar('torso/torso-muscle-dorsi-incr')+.6*tar('torso/torso-muscle-pectoral-incr')
 E={k:tar('expression/units/caucasian/'+k) for k in 'eye-left-closure eye-right-closure eye-left-opened-up eye-right-opened-up eye-left-slit eye-right-slit eyebrows-left-down eyebrows-right-down eyebrows-left-inner-up eyebrows-right-inner-up eyebrows-left-up eyebrows-right-up mouth-open mouth-corner-puller mouth-depression mouth-retraction mouth-elevation mouth-upward-retraction mouth-compression mouth-parling mouth-eversion nose-left-elevation nose-right-elevation nose-left-dilatation nose-right-dilatation neck-platysma nose-compression'.split()}
 R=json.load(open(D+'rigs/standard/rig.default.json'));R=R.get('bones',R);W=json.load(open(D+'rigs/standard/weights.default.json'))['weights']
 cubi={};
