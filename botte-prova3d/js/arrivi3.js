@@ -1,0 +1,41 @@
+// ---------- Nuovi lottatori fissi: oggetti, identità e movenze ----------
+Object.assign(OGG3,{
+ sturalavandini(a){a(G3.cil(2.6,2.6,46,12),tk('#c9975a',.6),0,14,0);a(G3.tor2([[4,-4],[7,-8],[17,-18],[20,-27],[18,-28],[0,-12]],30),tk('#d8402a',.35,0,{due:1}),0,0,0);a(G3.tor(19,1.8,34,8),tk('#a82a1a',.4),0,-27,0,Math.PI/2)},
+ chiave(a){const m=tk('#c4ccd6',.2,1);a(G3.box(9,46,5),m,0,-8,0);a(new T3.TorusGeometry(12,5,10,22,4.7),m,0,22,0,0,0,2.36+Math.PI/2);a(G3.box(12,4,7),tk('#d8402a',.4),0,4,0);a(G3.cil(4.6,4.6,8,16),m,0,-31,0,Math.PI/2)},
+ rubinetto(a){const m=tk('#d0d8e2',.12,1);a(G3.cil(6,7,20,18),m,-6,-12,0);a(G3.tubo([[-6,0,0],[-6,14,0],[4,20,0],[16,16,0],[18,6,0]],5,22,12),m);a(G3.cil(2,2,10,10),m,-6,24,0);for(const s of[-1,1])a(G3.sfe(4.4,12,10),tk(s>0?'#e0182d':'#1d6fe0',.2),-6+s*9,29,0);a(G3.cil(1.6,1.6,18,8),m,-6,29,0,0,0,Math.PI/2);a(G3.sfe(1,12,10),tk('#8ad8ff',.03,.1,{a:.8,env:3,em:.2}),18,-10,0,0,0,0,[5,8,5])},
+ paletta(a){a(G3.cil(3,3.4,30,14),tk('#f4f4f0',.4),0,-20,0);a(G3.cil(20,20,4,40),tk('#f4f4f0',.35),0,14,0,Math.PI/2);a(G3.cil(15,15,5,36),tk('#e0182d',.3,0,{em:.5}),0,14,0,Math.PI/2);a(G3.tor(20,1.6,40,8),tk('#c21f2e',.4),0,14,0)},
+ semaforo(a){a(G3.box(24,62,18),tk('#1f2a24',.4,.3));for(const[y,c,e]of[[20,'#ff2a1a',3],[0,'#ffc21a',.7],[-20,'#2aff6a',.7]]){a(G3.sfe(8,20,14),tk(c,.2,0,{em:e}),0,y,8);a(new T3.CylinderGeometry(9.4,9.4,9,22,1,true,Math.PI/2,Math.PI),tk('#101612',.5,.2,{due:1}),0,y,13,Math.PI/2)}a(G3.cil(3,3,10,12),tk('#3a463e',.5,.5),0,-35,0)},
+ cono(a){a(G3.tor2([[0,30],[3,30],[16,-22],[0,-22]],28),tk('#ff5a1a',.45));for(const[y,r]of[[6,9.6],[-10,13.6]])a(G3.cil(r-1.6,r+.4,8,28),tk('#fbfbf6',.4),0,y,0);a(G3.box(40,4,40),tk('#ff5a1a',.5),0,-24,0)},
+ registro(a){a(G3.box(40,52,8),tk('#8f2340',.5));a(G3.box(38,49,6),tk('#f6f0e0',.8),1.6,0,1.6);a(G3.pia(30,14),carta3(60,28,(g,w,h)=>{g.fillStyle='#f4e4b8';g.fillRect(0,0,w,h);g.fillStyle='#3a1420';g.font='900 13px Testo';g.textAlign='center';g.fillText('REGISTRO',w/2,18)}),0,10,4.9);a(G3.cil(2.4,2.4,52,10),tk('#e0b84a',.3,1),-20,0,0)},
+ cancellino(a){a(G3.box(46,12,20),tk('#c98a4a',.5),0,8,0);a(G3.box(44,14,19),tk('#3a3f4a',.95),0,-5,0);for(let i=0;i<9;i++)a(G3.sfe(1,8,6),tk('#f8f8f4',1,0,{a:.6}),-20+i*5,-15-(i%3)*3,(i%2-.5)*14,0,0,0,[4,3,4])},
+ campanella(a){const m=tk('#e8b83a',.15,1);a(G3.tor2([[0,16],[7,15],[11,6],[14,-6],[21,-14],[20,-16],[0,-12]],34),m);a(G3.sfe(5,14,10),tk('#8a6a1a',.4,.8),0,-17,0);a(G3.cil(4,3,18,14),tk('#5a2a18',.5),0,26,0)},
+ righello(a){a(G3.box(12,72,2.6),carta3(24,144,(g,w,h)=>{g.fillStyle='#f0c860';g.fillRect(0,0,w,h);g.fillStyle='#3a2410';for(let i=0;i<29;i++)g.fillRect(0,4+i*4.8,i%5?6:11,1)}))},
+ elica(a){for(const s of[-1,1]){const g=new T3.SphereGeometry(1,20,10);a(g,tk('#a8582a',.3),s*18,0,0,s*.5,0,0,[19,6,2]);a(G3.box(6,11,3.4),tk('#ffd400',.4),s*33,0,0,s*.5)}a(G3.sfe(7,20,14),tk('#d8dee8',.12,1),0,0,2,0,0,0,[1,1,1.3])},
+ aeroplano(a){const r=tk('#e0402a',.25,.2),y=tk('#f7f1e2',.4);a(new T3.CapsuleGeometry(8,34,6,18).rotateZ(Math.PI/2),r);for(const q of[-1,1])a(G3.box(13,2.4,64),q>0?r:y,6,q>0?13:-5,0);for(const s of[-1,1])for(const x of[2,10])a(G3.cil(.9,.9,18,6),tk('#5a3a22',.6),x,4,s*24);a(G3.box(9,2,26),y,-23,2,0);a(G3.box(9,13,2),r,-23,9,0);a(G3.sfe(4,12,10),tk('#d8dee8',.15,1),26,0,0);a(G3.box(1.6,36,4),tk('#7a4a26',.4),29,0,0,.6);for(const s of[-1,1])a(G3.cil(5,5,3,18),tk('#24242c',.6),10,-17,s*10,Math.PI/2);a(G3.sfe(4.6,14,10),tk('#e3a983',.6),-1,11,0)},
+ colomba(a){const b=tk('#ffffff',.6,0,{em:.12});a(G3.sfe(1,20,14),b,0,0,0,0,0,.25,[20,10,9]);a(G3.sfe(8,18,14),b,19,9,0);a(G3.con(2.4,9,10),tk('#f0a030',.4),29,9,0,0,0,-Math.PI/2);for(const s of[-1,1]){a(G3.sfe(1.5,8,6),tk(N3,.1),23,11,s*6.4);for(let i=0;i<5;i++)a(G3.sfe(1,12,8),b,-1-i*5,9+i*2.4,s*(15+i*3.4),s*.75,0,-.25-i*.12,[5,2,17-i*2])}for(let i=-2;i<=2;i++)a(G3.sfe(1,10,8),b,-26,-3,i*4,0,i*-.22,.1,[12,1.8,3.4])}
+});
+Object.assign(UNICI,{
+ otto:{v:[118,'sega',.5,.94],s:'uh|stuuura|ohi|allaaagaaa|trecento|asecco',h:['latta',.7],m:'sturalavandini',a:{},o:['scia sturalavandini','colonna bolla','gigante chiave'],u:['pioggia rubinetto','gigante sturalavandini'],w:['sturalavandini','trono','dondola'],j:['fiato',46,0,5,4,0,7],k:'SBLUB!',f:['bolle','#3aa8e0','#e8f8ff','vortice','doppia','schizzo']},
+ pino:{v:[170,'quadra',.12,1.08],s:'pi|fermooo|ahi|multaaaaa|circolaaare|rossoo',h:['scatto',1.3],m:'paletta',a:{},o:['ventaglio carte','tornado cono','colonna paletta'],u:['corteo cono','gigante semaforo'],w:['semaforo','podio','saltelli'],j:['fiato',70,0,0,0,7,0],k:'ALT!',f:['scintille','#ff3a2a','#38d46a','raggi','eco','esclama']},
+ bacchetta:{v:[208,'organo',.18,1.02],s:'ts|silenziooo|oh|bocciatooo|seduuto|campanella',h:['legno',1.7],m:'righello',a:{timbro:'cancellino'},o:['martello registro','pioggia cancellino','sotto righello'],u:['muro registro','gigante campanella'],w:['campanella','mano','inchino3'],j:['campana',74,0,-5,0,-5,2],k:'ZERO!',f:['scintille','#8f2340','#f4e4b8','retino','inchiostro','vetro']},
+ nina:{v:[240,'sega',.15,1.14],s:'op|picchiaaataa|ah|squadrigliaaa|atterraata|maydei',h:['frusta',.7],m:'elica',a:{boomerang:'elica'},o:['scia aeroplano','orbita aeroplano','binario elica'],u:['corteo aeroplano','gigante aeroplano'],w:['aeroplano','orbita','salti'],j:['sega',58,0,4,7,12,14,16],k:'VROOOM!',f:['fumo','#ff7a3a','#ffffff','vortice','doppia','nuvola']},
+ colombella:{v:[150,'voce',.1,1.03],s:'op|voilaaa|oh|graaanfinaaaleee|colombee|svanitoo',h:['magia',1.3],m:'cilindro',a:{stella:'colomba'},o:['cupola asso','sotto cilindro','orbita colomba'],u:['ventaglio colomba','esplosione colomba'],w:['colomba','orbita','inchino3'],j:['pizzico',66,0,4,8,11,16],k:'VOILÀ!',f:['stelle','#b58cff','#ffd400','orbite','stelline','girandola']}});
+for(const id of['otto','pino','bacchetta','nina','colombella']){const c=ROSTER.find(c=>c.id===id),[k,a,b,au,sc,im]=UNICI[id].f;c.fx={k,c:a,c2:b,aura:au,scia:sc,imp:im,q:2,w:UNICI[id].k}}
+Object.assign(GUARDIE,{
+ idraulico:[.055,[-2,-98,.1,4,2,.04,60,-132,-46,-128,42,0,-40,0,0],[7,4,.05,4,2,.05,6,7,5,-7],[0,3],'ff'],
+ vigile:[.06,[0,-106,-.05,0,0,.02,78,-196,-66,-176,22,0,-24,0,0],[2,2,.02,2,1,.06,3,8,8,4],[0,0,0,0,0,0,0,0,6],'oo'],
+ preside:[.045,[-2,-105,-.07,-2,0,.1,46,-176,-30,-120,24,0,-28,0,0],[1.5,1.5,.02,2,1,.04,5,7,1,1],0,'pf'],
+ pilota:[.1,[-4,-100,.08,4,0,-.06,68,-164,-62,-158,38,0,-40,0,0],[8,5,.06,4,2,.05,4,13,4,-13],[0,3],'oo'],
+ illusione:[.07,[0,-106,-.07,2,2,.06,86,-172,-60,-196,28,0,-30,0,0],[5,3,.04,3,2,.05,9,10,7,-9],[0,0,0,0,0,0,8],'oo']});
+{const N={otto:'cuoco pesante sumo rana spalla barcolla basso sopra ariete doppio mulino sedere 0 3 slancio scivolo ginocchio affanno stiracchio | gancioalto martello pestone spintone cintura',
+ pino:'politico marcia base soldato fermo indietro dito sotto stoccata pugno piroetta gomito 3 1 corsa salto calmo offeso passeggio | dito palmo stinco dritto saluto',
+ bacchetta:'conserte affondo inchino gru fermo braccia spinta1 gancio stoccata ginocchio gonna falco 3 2 slancio inchino calmo mogio spolvero | stocco taglio laterale alto capelli',
+ nina:'spavaldo corsa palla volo croce saltello piroetta vortice calciovolo razzo ruota falco 1 2 balzo flic molla seduto capriola | jab sventola girato saltato corsa',
+ colombella:'mago passerella inchino spettro palmo braccia bacio sopra siluro vite trottola trapano 3 2 fluttuo inchino molla disperato inchino | ventaglio palmo falce cancan magia'};
+for(const id in N)CASA[id]=riga(N[id])}
+const PORT_NUOVI={
+ otto:{p:[.78,20,4,6,.08,.18,'rema+valigia'],e:[.8,.9],v:[88,'ff',[34,-128,-20,-126,.02,.1],[30,-150,-18,-122,-.12,.2],[40,-196,-20,-124,-.04,.05]]},
+ pino:{p:[1.02,40,0,4,-.08,.02,'saluta+petto'],e:[1.1,.6],v:[84,'oo',[92,-200,-40,-120,-.04],[92,-200,-88,-196,-.02,.2],[30,-240,-88,-196,-.02,-.2]]},
+ bacchetta:{p:[.9,14,0,2,-.1,.02,'dietro'],e:[.9,1.05],v:[88,'pf',[62,-214,null,null,-.02,.12],[70,-204,null,null,.04,.2],[62,-216,null,null,-.02,.12],[70,-204,null,null,.05,.2]]},
+ nina:{p:[1.2,34,0,8,.12,.1,'ali'],e:[1.25,.6],v:[92,'oo',[84,-196,-80,-140,.1,.1],[84,-140,-80,-196,.1,-.1],[84,-196,-80,-140,.06,.1]]},
+ colombella:{p:[1,22,0,3,-.06,.08,'comizio+dietro'],e:[1,.75],v:[90,'oo',[34,-214,-40,-150,-.04,.1],[88,-226,-44,-150,-.1,-.12],[74,-150,-60,-146,.22,.3]]}};

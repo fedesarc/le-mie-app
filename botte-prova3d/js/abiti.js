@@ -1,0 +1,13 @@
+// ---------- Vestiti adatti al posto: pesanti sulla neve, leggeri al mare e al caldo ----------
+// Cambia solo quello che si vede addosso: mosse, misure e carattere restano. Non tocca le specie strane né i personaggi creati dal giocatore
+const Abiti={on:store.get('abiti',1),CLIMA:{neve:'freddo',lido:'caldo',giungla:'caldo',vulcano:'caldo'},m:new Map(),
+ per(c,arena){const k=this.CLIMA[arena];if(!this.on||!k||!c||c.spec||c.custom||c.photo||c.out?.t==='tv'||!ROSTER.includes(c))return c;const q=c.id+k;let n=this.m.get(q);if(!n){n=k==='freddo'?this.inverno(c):this.estate(c);this.m.set(q,n)}return n},
+ copia(c,o){return{...c,...o,out:{...c.out,...o.out}}},
+ inverno(c){const O=c.out,T=O.t,acc=(c.acc||[]).slice(),h={...(c.hat||{s:'none'})},col=c.accC||O.c2||'#c23a3a';let t=T;
+  if(['tank','tee','hawaii','boxer','lucha'].includes(T))t='jacket';else if(['vest','chef','salopette','gi'].includes(T))t='sweater';else if(['dress','tailleur','cardigan','suit'].includes(T))t='coat';
+  const scuri=['#ffffff','#f8f8f4'].includes(O.pants);const n=this.copia(c,{out:{t,shorts:0,glove:O.glove||(lumOf(O.c1)>120?'#3a3340':'#c9a070'),pants:O.shorts||T==='boxer'?'#2b3040':scuri?'#5a6070':O.pants,c1:T==='boxer'?(O.c1||'#a83232'):O.c1}});
+  n.acc=acc.filter(a=>!['necklace','pearls','bowtie','cravatta','chain','ghirlanda','ali','polsini'].includes(a));if(!n.acc.includes('scarf')&&!n.acc.includes('cape')&&n.acc.length<2){n.acc.push('scarf');n.accC=lumOf(O.c1)>130?(lumOf(col)<140?col:'#a83242'):(lumOf(col)>=110?col:'#f0e2c0')}
+  if(!h.s||h.s==='none'||h.s==='headband')if(!['afro','mohawk','quiff','leonino'].includes(c.hair?.s))n.hat={s:'beanie',c:n.accC||col};return n},
+ estate(c){const O=c.out,T=O.t,f=sexOf(c)==='f';let t=T,sh=1;if(['dress','boxer','lucha','tank','tee','hawaii','armatura'].includes(T)){t=T;sh=T==='dress'?0:1}else if(['suit','coat','sweater','cardigan','poncho'].includes(T))t=f?'dress':'hawaii';else if(['jacket','hoodie','gi','chef','salopette','vest'].includes(T))t=f?'tank':'tee';if(f&&T==='tailleur')t='dress';if(t==='dress')sh=0;
+  const chiara=k=>lumOf(k)<70?mixHex(k,'#ffffff',.35):k,n=this.copia(c,{out:{t,shorts:sh,c1:chiara(O.c1),c2:lumOf(O.c2||'#ffffff')<90?'#ffffff':O.c2,pants:lumOf(O.pants||'#333')<70?'#d8c49a':O.pants}});n.acc=(c.acc||[]).filter(a=>!['scarf','bowtie','cravatta','cape'].includes(a));if(['beanie','aviatore'].includes(c.hat?.s))n.hat={s:'bucket',c:'#efe0b0'};return n}};
+{const m0=View.prototype.modelli;View.prototype.modelli=function(){if(this.mod&&this.mod.every(m=>m))return this.mod;const v={};this.mod=this.m.fs.map(f=>{const c=this.abiti?Abiti.per(f.c,this.stage):f.c,k=chiaveM(c),n=v[k]=(v[k]??-1)+1;return modelloDi(c,n)});for(const m of this.mod)m.inUso=1;return this.mod}}
