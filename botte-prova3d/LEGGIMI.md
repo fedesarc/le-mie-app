@@ -10,3 +10,6 @@ Copia separata di Botte! HD 1.1.87 con Bruno, Nives e Olaf in tre versioni: 1 at
 - `js/fisica3.js`: `Caduta` (corpo a giunture per lancio, terra, KO e rialzo), `Stoffa3` (rete di nodi, ossa in piu'), `Ritardo` (capelli e pantaloni). Le stoffe di ognuno stanno in `STOFFE`.
 - In `tre-gara.js`: `st:f.st` passato a `posa`, meno schiacciamento per i corpi nuovi. In `prova3.js`: `guardia` smorza le pose da cartone, viso con poca deformazione.
 - `materiali/cad.js`: fogli di prova di cadute, mosse, camminata e primi piani, senza arena.
+
+## Demo di allenamento (29 dicembre, pomeriggio)
+- Solo tre lottatori, allenamento senza tempo, tasti 4 (butta giu'), 5 (super), 6 (rallentatore). Il livello di grafica non scende mai sotto il 3D; un errore di disegno si mostra in alto invece di spegnere il 3D. Causa del passaggio al 2D non riprodotta.
