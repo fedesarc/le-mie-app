@@ -13,3 +13,8 @@ Copia separata di Botte! HD 1.1.87 con Bruno, Nives e Olaf in tre versioni: 1 at
 
 ## Demo di allenamento (29 dicembre, pomeriggio)
 - Solo tre lottatori, allenamento senza tempo, tasti 4 (butta giu'), 5 (super), 6 (rallentatore). Il livello di grafica non scende mai sotto il 3D; un errore di disegno si mostra in alto invece di spegnere il 3D. Causa del passaggio al 2D non riprodotta.
+
+## Bruno su corpo umano (29 dicembre, sera)
+- Base MakeHuman/MPFB (CC0) adattata al viso e al corpo di Bruno: `materiali/umano/` nell'ordine `scrivi.py` (usa `corpo.py`, `fondi.py`), `moc.py`, `esporta.py`. Movimenti: Carnegie Mellon (soggetti 13 e 14, pugilato) in `lott/mosse.json`.
+- `js/umano3.js`: pelle con 12 forme del viso, occhi, denti, baffi e capelli a ciocche, guardia, passi e pugni registrati. I vestiti vengono dal modello di prima. Calci, salti e speciali usano ancora le pose vecchie.
+- Per un altro lottatore: aggiungerlo a `Umano.ID` e adattare in `fondi.py`/`scrivi.py` materiali, peli e vestiti (oggi scritti per Bruno).
