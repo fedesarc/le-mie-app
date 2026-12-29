@@ -26,7 +26,7 @@ def clip(n,a,b,mir=0,vai=0,yaw=None,am=1.):
         S=np.diag([-1,1,1.]);R={k:S@v@S for k,v in R.items()};x[:,0]*=-1;W={4:7,5:8,6:9,10:13,11:14,12:15};
         for p,q in W.items():R[p],R[q]=R[q],R[p]
     if not vai:# chi sta fermo pende meno: busto e testa tornano piu' dritti, senza perdere il dondolio
-        kb,kt=(.45,.40) if n[:3]=='40_' or n=='113_21' else (.8,.65)
+        kb,kt=(.45,.40) if n[:3] in('40_','41_') or n=='113_21' else (.8,.65)
         for i in range(len(x)):
             u=R[1][i]@np.array([0,1.,0]);w=u*kb+np.array([0,1.,.02])*(1-kb);D=fra(u,w);h=Ro.from_rotvec(Ro.from_matrix(D).as_rotvec()*.5).as_matrix();R[16][i]=h@R[16][i]
             for b in(1,2,3,4,5,6,7,8,9):R[b][i]=D@R[b][i]
@@ -45,7 +45,7 @@ def liscia(c,s):
         q=gf(q,s,axis=0,mode='nearest');c['R'][k]=Ro.from_quat(q).as_matrix()
     c['x']=gf(c['x'],s,axis=0,mode='nearest');return c
 def mani(c,f,solo=None,peso=None):# f(i,t,lato)-> (mano, gomito verso, dita, palmo) nello spazio del petto dritto (y dal suolo); lato 1=sinistra
-    n=len(c['x'])
+    n=len(c['x']);ric={}
     for i in range(n):
         x=c['x'][i];Rp=c['R'][0][i];Rc=c['R'][1][i];pc=x+Rp@(PC-P0)
         for s,k in((1,4),(-1,7)):
@@ -61,7 +61,12 @@ def mani(c,f,solo=None,peso=None):# f(i,t,lato)-> (mano, gomito verso, dita, pal
             w=1 if peso is None else peso(i/n)
             for b,M in((k,Ru),(k+1,Rf),(k+2,Rh)):
                 if w>=1:c['R'][b][i]=M
-                else:a_=Ro.from_matrix(c['R'][b][i]);c['R'][b][i]=(a_*Ro.from_rotvec((a_.inv()*Ro.from_matrix(M)).as_rotvec()*w)).as_matrix()
+                else:# stesso verso di rotazione del fotogramma prima: vicino al mezzo giro altrimenti il braccio salta
+                    a_=Ro.from_matrix(c['R'][b][i]);v_=(a_.inv()*Ro.from_matrix(M)).as_rotvec();pv=ric.get(b)
+                    if pv is not None and np.linalg.norm(v_)>1e-6:
+                        alt=v_*(1-2*np.pi/np.linalg.norm(v_))
+                        if np.linalg.norm(alt-pv)<np.linalg.norm(v_-pv):v_=alt
+                    ric[b]=v_;c['R'][b][i]=(a_*Ro.from_rotvec(v_*w)).as_matrix()
     return c
 def gambe(c,d):# gambe e bacino di un altro movimento, dalla vita in su resta questo
     n=min(len(c['x']),len(d['x']));q=dict(R={k:v[:n].copy() for k,v in c['R'].items()},x=d['x'][:n].copy(),lun=0)
@@ -74,6 +79,13 @@ def braccia(c,d,lati=(1,-1),sfasa=0):# braccia prese da un altro movimento, ripo
         for b in(k,k+1,k+2):
             for i in range(n):
                 j=(i+sfasa)%m;c['R'][b][i]=c['R'][1][i]@d['R'][1][j].T@d['R'][b][j]
+    return c
+def dritto(c,k=.92,s=9):# toglie il voltarsi sul posto: resta solo il movimento veloce del busto
+    fw=c['R'][0]@np.array([0,0,1.])+.8*(c['R'][1]@np.array([0,0,1.]));y=np.unwrap(np.arctan2(fw[:,0],fw[:,2]));y=gf(y,s,mode='nearest')*k
+    for i in range(len(y)):
+        Q=Y(-y[i])
+        for b in c['R']:c['R'][b][i]=Q@c['R'][b][i]
+        c['x'][i]=[*(Q@c['x'][i])]
     return c
 def testa(c,f):
     for i in range(len(c['x'])):
@@ -89,17 +101,17 @@ def busto(c,f):
 S=np.sin;TA=2*np.pi;ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def passo(n,a,b):# un ciclo di passo: comincia quando il piede sinistro tocca terra davanti
     d=leggi(n);X=d['X'];h=(X['LeftUpLeg']+X['RightUpLeg'])/2;v=X['Hips'][b-1]-X['Hips'][a];v[1]=0;v/=np.linalg.norm(v);z=((X['LeftFoot']-h)@v)[a:b];z=gf(z,1);pk=[i for i in range(2,len(z)-2) if z[i]==z[max(0,i-9):i+10].max()];p=[a+i for i in pk];print(n,'passi',p);return p
-C={};base=lambda a=20,b=330:clip('40_10',a,b);bas2=lambda a=100,b=400:clip('40_11',a,b);bas3=lambda a=8,b=330:clip('113_21',a,b)
-C['fermo']=(giro(base(10,395),24),2);C['fermo2']=(giro(bas2(),24),2);C['fermo3']=(giro(bas3(),24),2);C['fianchi']=(giro(clip('40_11',490,690),20),2)
-C['parla']=(giro(clip('19_08',30,165),14),2);C['parla2']=(giro(clip('19_08',165,470),16),2);C['ride']=(giro(clip('79_70',14,190),8),2);C['esulta']=(giro(clip('79_69',22,184),10),2)
+C={};base=lambda a=20,b=330:clip('40_12',a+1300,b+1300);bas2=lambda a=100,b=400:clip('41_10',a+460,b+460);bas3=lambda a=8,b=330:clip('41_11',a+300,b+300) # attori che stanno davvero fermi: quelli di prima si voltavano sul posto (fino a 180 gradi)
+C['fermo']=(giro(base(10,395),24),2);C['fermo2']=(giro(bas2(),24),2);C['fermo3']=(giro(braccia(bas3(8,300),bas2(100,400)),24),2);C['fianchi']=(giro(braccia(bas2(170,370),clip('40_11',490,690)),20),2)
+C['parla']=(giro(gambe(dritto(clip('19_08',30,165)),bas3(30,200)),14),2);C['parla2']=(giro(gambe(dritto(clip('19_08',165,440)),bas2(100,390)),16),2);C['ride']=(giro(dritto(clip('79_70',14,190)),8),2);C['esulta']=(giro(dritto(clip('79_69',22,184)),10),2)
 # braccia conserte: ogni mano sull'altro braccio, avambracci uno sopra l'altro
 C['conserte']=(giro(mani(base(20,320),lambda i,t,s:([-s*17,186+(4 if s<0 else -5)+.7*S(TA*2*t),25+(4 if s<0 else 0)],[s*.9,-1,.15],[-s*1,.25,-.10],[0,-.2,-1])),24),2)
 C['scalda']=(giro(mani(bas2(100,300),lambda i,t,s:([s*(7+2*S(TA*9*t)),176+2*S(TA*2*t),52+4*S(TA*9*t+s)],[s*.7,-1,-.2],[-s*.25,.1,1],[-s*.8,-.8,.1])),20),2)
 C['applaude']=(giro(mani(base(200,290),lambda i,t,s:([s*(2.5+11*abs(S(TA*i/26.))**.8),192+(3 if s<0 else 0)+2*S(TA*i/90.),43],[s*1,-1,-.1],[-s*.25,.75,.65],[-s*1,0,.05])),13),1)
-C['incita']=(giro(mani(busto(clip('79_69',84,184),lambda t:(0,0,0)),lambda i,t,s:([s*(26+3*S(TA*i/29.)),252+22*S(TA*i/29.),26+10*S(TA*i/29.+.6)] if s<0 else [22,196+8*S(TA*i/29.),40],[s*1,-.4,.1],[-s*.1,1,.1] if s<0 else [-.3,.8,.6],[-s*.4,0,1] if s<0 else [-1,0,.1])),12),1)
-C['stupore']=(giro(mani(testa(bas3(20,150),lambda t:(-8*ss(.05,.2,t)*(1-ss(.8,.95,t)),0,0)),lambda i,t,s:([s*13,254,14],[s*1,-.5,.25],[-s*.35,1,-.15],[-s*1,0,-.35]),peso=lambda t:ss(.04,.16,t)*(1-ss(.80,.96,t))),6),2)
-wv=clip('111_37',0,68);C['saluta']=(giro(mani(base(30,190),lambda i,t,s:([-(40+9*S(TA*i/22.)),250,26],[-1,-.8,-.1],[-.35*S(TA*i/22.)-.1,1,.12],[0,.1,1]),(-1,),lambda t:ss(.04,.17,t)*(1-ss(.80,.95,t))),6),1)
-C['indica']=(giro(mani(testa(bas2(120,290),lambda t:(0,-10*ss(.1,.25,t)*(1-ss(.8,.95,t)),0)),lambda i,t,s:([-30-3*S(TA*2*t),219+3*S(TA*3*t),74],[-.6,-1,0],[-.12,.42,1],[.55,-1,0]),(-1,),lambda t:ss(.05,.18,t)*(1-ss(.76,.94,t))),6),2)
+C['incita']=(giro(mani(busto(dritto(clip('79_69',84,184)),lambda t:(0,0,0)),lambda i,t,s:([s*(26+3*S(TA*i/29.)),252+22*S(TA*i/29.),26+10*S(TA*i/29.+.6)] if s<0 else [22,196+8*S(TA*i/29.),40],[s*1,-.4,.1],[-s*.1,1,.1] if s<0 else [-.3,.8,.6],[-s*.4,0,1] if s<0 else [-1,0,.1])),12),1)
+C['stupore']=(giro(mani(testa(bas3(20,150),lambda t:(-8*ss(.05,.2,t)*(1-ss(.8,.95,t)),0,0)),lambda i,t,s:([s*17,270,-2],[s*1,-.35,.15],[-s*.45,.9,-.25],[-s*.9,-.2,.25]),peso=lambda t:ss(.04,.16,t)*(1-ss(.80,.96,t))),6),3)
+wv=clip('111_37',0,68);C['saluta']=(giro(mani(base(30,190),lambda i,t,s:([-(40+9*S(TA*i/22.)),250,26],[-1,-.8,-.1],[-.35*S(TA*i/22.)-.1,1,.12],[0,.1,1]),(-1,),lambda t:ss(.04,.17,t)*(1-ss(.80,.95,t))),6),3)
+C['indica']=(giro(mani(testa(bas2(120,290),lambda t:(0,-10*ss(.1,.25,t)*(1-ss(.8,.95,t)),0)),lambda i,t,s:([-30-3*S(TA*2*t),219+3*S(TA*3*t),74],[-.6,-1,0],[-.12,.42,1],[.55,-1,0]),(-1,),lambda t:ss(.05,.18,t)*(1-ss(.76,.94,t))),6),3)
 def cam(n,a,b):p=passo(n,a,b);k=len(p)//2-1 if len(p)>2 else 0;return p[k],p[k+1]
 def ciclo(n,a,b):
     p,q=cam(n,a,b);d=leggi(n);m=5;c=clip(n,max(0,p-0),q+1,vai=1);L=q-p;R={};
@@ -113,7 +125,7 @@ tz=clip('79_80',150,190);C['camtel']=(testa(braccia(cp(ca),dict(R={k:np.repeat(v
 C['spinge']=(mani(busto(cp(ca),lambda t:(5,0,0)),lambda i,t,s:([s*20,143,56],[s*.6,-1,-.2],[0,.0,1],[-s*.1,-1,.1])),1)
 C['porta']=(mani(cp(ca),lambda i,t,s:([s*13,172,40],[s*.6,-1,-.2],[-s*.55,0,1],[-s*.4,1,0])),1)
 C['tiene']=(giro(mani(base(20,300),lambda i,t,s:([31,192+3*S(TA*2*t),34],[.8,-1,-.1],[-.1,.9,.55],[-1,0,.2]),(1,)),20),2)
-C['telefona']=(giro(clip('80_25',92,222,mir=1),16),2);C['scrive']=(giro(testa(gambe(clip('79_80',62,214),bas3(20,200)),lambda t:(8,0,0)),18),2);C['foto']=(giro(gambe(clip('79_78',82,152),bas3(100,200)),12),2);C['video']=(giro(gambe(clip('79_78',160,294),bas3(60,230)),16),2)
+C['telefona']=(giro(mani(testa(gambe(dritto(clip('80_25',92,222,mir=1)),bas3(40,180)),lambda t:(0,0,4)),lambda i,t,s:([-14,238+1.5*S(TA*2*t),9],[-1,-1,.15],[.12,1,-.18],[1,0,.1]),(-1,)),16),2);C['scrive']=(giro(testa(gambe(clip('79_80',62,214),bas3(20,200)),lambda t:(8,0,0)),18),2);C['foto']=(giro(gambe(clip('79_78',82,152),bas3(100,200)),12),2);C['video']=(giro(gambe(clip('79_78',160,294),bas3(60,230)),16),2)
 C['selfie']=(giro(mani(testa(bas2(100,280),lambda t:(-6,-8,6*S(TA*t))),lambda i,t,s:([-36+3*S(TA*t),247+2*S(TA*2*t),66],[-.7,-1,0],[.15,.85,.5],[.45,.1,-1]),(-1,)),18),2)
 def cal(i,t,s):
     k=ss(.55,.66,t)*(1-ss(.76,.88,t));return([-26+15*k,187+37*k,36-14*k],[-1,-.8,-.05],[.75,.15+.2*k,.65],[.65,.05,-.75])

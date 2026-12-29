@@ -66,7 +66,15 @@ for n in sys.argv[1:]:
         te=ss(J[3][1]-7,J[3][1]+5,y);co=ss(J[2][1]-7,J[2][1]+4,y);pt=ss(J[1][1]-14,J[1][1]+12,y);pa=ss(J[0][1]-2,J[0][1]+20,y)
         W[:,3]=te;W[:,2]=co*(1-te);W[:,1]=pt*(1-co);W[:,16]=pa*(1-pt);W[:,0]=1-pa
         # gambe
-        hy=J[10][1];l=1-ss(hy-30,hy+10,y);lar=20 if gon else np.where(y>o['orlo'],22,5) if 'orlo' in o else 5;sg=ss(-lar,lar,x);kl=24 if gon else 9
+        hy=J[10][1];l=1-ss(hy-30,hy+10,y);lar=20 if gon else np.where(y>o['orlo'],22,5) if 'orlo' in o else 5
+        # sotto l'orlo ogni punto e' di una gamba sola: il confine passa dove c'e' meno roba (lo spazio fra le scarpe, fra i pantaloni)
+        lim=o['orlo']-2 if 'orlo' in o and not gon else 0 if gon else hy-40;x0=np.zeros(len(P))
+        if lim>0:
+            yy=np.arange(0,lim+8,8.);c0=[]
+            for v in yy:
+                q=x[(y>=v-5)&(y<v+13)&(np.abs(x)<12)];cc=np.arange(-7,7.1,1);c0.append(cc[np.argmin([(np.abs(q-c)<1.6).sum()+abs(c)*.6 for c in cc])] if len(q) else 0.)
+            c0=np.convolve(np.pad(c0,1,mode='edge'),[.25,.5,.25],'valid');x0=np.interp(y,yy+4,c0)*(y<lim+6);lar=np.where(y<lim,.4,lar)
+        sg=ss(-lar,lar,x-x0);kl=24 if gon else 9
         for s,k in((1,10),(-1,13)):
             si=sg if s>0 else 1-sg;f=1-ss(J[k+2][1]+2,J[k+2][1]+13,y);t=1-ss(J[k+1][1]-kl,J[k+1][1]+kl,y)
             if gon:f=f*(np.hypot(x-J[k+2][0],z*0)<16)
@@ -75,7 +83,7 @@ for n in sys.argv[1:]:
         # braccia: posizione lungo l'asse del braccio
         for s,k in((1,4),(-1,7)):
             A,B,C=J[k],J[k+1],J[k+2];u1=(B-A)/np.linalg.norm(B-A);u2=(C-B)/np.linalg.norm(C-B);a1=(P-A)@u1;l1=np.linalg.norm(B-A);l2=np.linalg.norm(C-B);a2=(P-B)@u2;so=np.where(a1<l1,y-(A+a1[:,None]*u1)[:,1],y-(B+a2[:,None]*u2)[:,1])
-            ar=ss(-9,11,a1)*np.where(a1<24,ss(-27,-15,so),ss(-60,-45,so))*(s*x>A[0]*s-14)
+            ar=ss(-9,11,a1)*np.where(a1<24,ss(-27,-15,so),ss(-o.get('braccio',60),-o.get('braccio',60)*.75,so))*(s*x>A[0]*s-14)
             ar=np.where(y>A[1]+24,0,ar) if can else ar
             e=ss(-8,8,a2);w=ss(-5,5,a2-l2);W*=(1-ar)[:,None];W[:,k]+=ar*(1-e);W[:,k+1]+=ar*e*(1-w);W[:,k+2]+=ar*e*w
         return W/np.maximum(W.sum(1,keepdims=True),1e-6)
@@ -122,6 +130,9 @@ for n in sys.argv[1:]:
     W[W<.03]=0;i=np.argsort(-W,1)[:,:3];w=np.take_along_axis(W,i,1);w/=w.sum(1,keepdims=True)
     # posa di partenza a braccia mezze abbassate: le spalle si deformano meno (moti4.py ne tiene conto)
     Wf=np.zeros((len(Q),20));np.put_along_axis(Wf,i,w,1);Q2=np.zeros_like(Q);N2=np.zeros_like(Q);GA=np.radians(42)
+    # membrane fra parti che si muovono per conto loro (scarpa con scarpa, polso con fianco): nel modello sono incollate, camminando si stirerebbero. Le taglio
+    gl,gr,bl,br=[Wf[:,k:k+3].sum(1) for k in(10,13,4,7)];sal=lambda w,m=.55:np.ptp(w[F],axis=1)>m;yF=Q[F][:,:,1].mean(1);ponte=(sal(gl)&sal(gr)&(yF<(70 if gon else 135)))|((sal(bl)|sal(br))&(yF<K[4][1]-46))|(sal(bl,.4)&sal(br,.4))
+    if ponte.any():F=F[~ponte];print(n,'membrane tolte',int(ponte.sum()))
     for k in range(20):
         if Wf[:,k].max()<=0:continue
         if 4<=k<=9:s=1 if k<7 else -1;c_,s_=np.cos(-s*GA),np.sin(-s*GA);R=np.array([[c_,-s_,0],[s_,c_,0],[0,0,1.]]);o_=K[4 if s>0 else 7]
