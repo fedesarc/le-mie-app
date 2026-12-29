@@ -1,0 +1,4 @@
+// riduci.mjs in.bin out.bin facce : semplifica (testa e mani contano di piu')
+import fs from'fs';import{createRequire}from'module';const{MeshoptSimplifier:S}=createRequire('/home/claude/c3/')('meshoptimizer');await S.ready;
+const[,,A,B,T]=process.argv,b=fs.readFileSync(A),h=new Uint32Array(b.buffer,b.byteOffset,2),[nv,nf]=h,P=new Float32Array(b.buffer.slice(b.byteOffset+8,b.byteOffset+8+nv*12)),at=new Float32Array(b.buffer.slice(b.byteOffset+8+nv*12,b.byteOffset+8+nv*12+nv*12)),I=new Uint32Array(b.buffer.slice(b.byteOffset+8+nv*24,b.byteOffset+8+nv*24+nf*12));
+let[r,e]=S.simplifyWithAttributes(I,P,3,at,3,[.4,.4,.4],null,T*3,.05,['Prune']);if(r.length/3>T*1.3)[r,e]=S.simplifyWithAttributes(r,P,3,at,3,[.2,.2,.2],null,T*3,.2,['Prune','Permissive']);fs.writeFileSync(B,Buffer.from(r.buffer,r.byteOffset,r.byteLength));console.log(nf,'->',r.length/3,e)

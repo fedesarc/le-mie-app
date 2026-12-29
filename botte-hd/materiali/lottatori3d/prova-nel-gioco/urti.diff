@@ -1,0 +1,11 @@
+--- /home/claude/le-mie-app/botte-hd/web/js/urti.js	2026-12-26 22:04:56.743830455 +0100
++++ /home/claude/prova3d/js/urti.js	2026-12-29 02:25:42.714035936 +0100
+@@ -17,7 +17,7 @@
+   const mano=new Map();for(const o of[6,9])for(const k in m.H?.[o]||{})m.H[o][k]?.traverse?.(x=>mano.set(x,k));
+   const giro=(q,o,M,cap)=>{/* vestiti larghi, accessori, capelli e cappelli non fermano le braccia: cedono loro */if(q.userData.cap)cap=1;if(!cap&&(q.userData.morb||q.userData.panno||(q.userData.fase==='acc'||q.userData.fase==='fin')&&![5,8].includes(rig.get(q))))return;if(rig.has(q)){o=rig.get(q);M=new T3.Matrix4()}else if(o!=null){q.updateMatrix();M=M.clone().multiply(q.matrix)}
+    if(q.isMesh&&!q.isInstancedMesh&&q.geometry?.attributes.position){const g=q.geometry,P=g.attributes.position,ix=g.index?.array,n=ix?ix.length:P.count;
+-    if(q.isSkinnedMesh){const I=g.attributes.skinIndex,W=g.attributes.skinWeight;for(let i=0;i<P.count;i++){let b=I.getX(i),w=W.getX(i);if(W.getY(i)>w){w=W.getY(i);b=I.getY(i)}if(W.getZ(i)>w){w=W.getZ(i);b=I.getZ(i)}if(W.getW(i)>w)b=I.getW(i);p.fromBufferAttribute(P,i);if((b===10||b===13)&&p.y>122)mett(0,p.clone().applyMatrix4(inv[0]));mett(b,p.applyMatrix4(inv[b]))}}
++    if(q.isSkinnedMesh){const I=g.attributes.skinIndex,W=g.attributes.skinWeight;for(let i=0;i<P.count;i++){let b=I.getX(i),w=W.getX(i);if(W.getY(i)>w){w=W.getY(i);b=I.getY(i)}if(W.getZ(i)>w){w=W.getZ(i);b=I.getZ(i)}if(W.getW(i)>w)b=I.getW(i);p.fromBufferAttribute(P,i);if(b>19)b=b>49?(b-50?8:5):b>34?9:6;if((b===10||b===13)&&p.y>122)mett(0,p.clone().applyMatrix4(inv[0]));mett(b,p.applyMatrix4(inv[b]))}}
+     else if(o!=null&&!(mano.has(q)&&!['f','g','o'].includes(mano.get(q)))){const A=v3(),b=v3(),c=v3();for(let i=0;i<n;i+=3){A.fromBufferAttribute(P,ix?ix[i]:i).applyMatrix4(M);b.fromBufferAttribute(P,ix?ix[i+1]:i+1).applyMatrix4(M);c.fromBufferAttribute(P,ix?ix[i+2]:i+2).applyMatrix4(M);const l=Math.max(A.distanceTo(b),b.distanceTo(c),c.distanceTo(A)),k=clamp(Math.ceil(l/4),1,14);for(let u=0;u<=k;u++)for(let v=0;v<=k-u;v++){p.set(0,0,0).addScaledVector(A,1-(u+v)/k).addScaledVector(b,u/k).addScaledVector(c,v/k);mett(cap&&o===3?'c':o,p)}}}}
+    for(const f of q.children)giro(f,o,M,cap)};giro(m.in,null,null);return B},
+  // spessore di un arto a fette lungo l'osso
