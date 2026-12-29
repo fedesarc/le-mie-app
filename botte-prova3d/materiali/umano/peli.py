@@ -16,8 +16,8 @@ def cresci(r_,d0,lun,seg,curva):
     for i in range(seg):p=p+dd*(lun[:,None]/seg);C.append(p.copy());dd=nz(dd+curva(p,(i+1)/seg))
     return np.stack(C,1)
 for up,lo,sg_ in(([70,63,105,66,107],[55,65,52,53,46],0),([300,293,334,296,336],[285,295,282,283,276],0)):
-    r_,Nr=semina(Lm[up+lo][:,:2]+np.r_[np.full((5,2),[0,.15]),np.full((5,2),[0,.1])],430);s_=np.sign(r_[:,:1]-cx);u=np.clip(np.abs(r_[:,0]-cx)/10,0,1)[:,None];n_=len(r_)
-    strisce(cresci(r_,np.c_[s_*(.45+.75*u),.75-1.0*u+.35*rn.randn(n_,1)*.5,0*s_]+Nr*.30,1.35+.8*rn.rand(n_),3,lambda p,x:np.array([0,-.12,-.12])),Nr,.11,scu*(.75+.55*rn.rand(n_))[:,None],morfo(r_))
+    r_,Nr=semina(Lm[up+lo][:,:2]+np.r_[np.full((5,2),[0,-.1]),np.full((5,2),[0,.35])],300);s_=np.sign(r_[:,:1]-cx);u=np.clip(np.abs(r_[:,0]-cx)/10,0,1)[:,None];n_=len(r_)
+    strisce(cresci(r_,np.c_[s_*(.45+.75*u),.75-1.0*u+.35*rn.randn(n_,1)*.5,0*s_]+Nr*.30,1.05+.6*rn.rand(n_),3,lambda p,x:np.array([0,-.12,-.12])),Nr,.085,scu*1.35*(.75+.55*rn.rand(n_))[:,None],morfo(r_))
 # ciglia: dalle strisce ICT, un pelo alla volta
 from scipy.interpolate import LinearNDInterpolator as LN
 for a_,b_ in((25304,25844),(25844,26384)):
@@ -35,12 +35,12 @@ for a_,b_ in((25304,25844),(25844,26384)):
 nb=Lm[2]
 for sg_,ci in((1,None),(-1,None)):
     co=max((Lm[61],Lm[291]),key=lambda q:(q[0]-cx)*sg_);hw=abs(co[0]-cx);yl=Lm[0][1];ys=nb[1]-.35
-    po=[[cx-sg_*.12,yl+.05],[cx-sg_*.12,ys],[cx+sg_*hw*.45,ys-.1],[cx+sg_*hw*.98,co[1]+1.5],[cx+sg_*hw*1.12,co[1]+.2],[cx+sg_*hw*.9,co[1]+.25],[cx+sg_*hw*.4,yl+.1]]
+    po=[[cx-sg_*.12,yl+.05],[cx-sg_*.12,ys],[cx+sg_*hw*.45,ys-.1],[cx+sg_*hw*.98,co[1]+1.5],[cx+sg_*hw*1.10,co[1]-.5],[cx+sg_*hw*.92,co[1]-.2],[cx+sg_*hw*.4,yl+.1]]
     n_=2300;r_,Nr=semina(po,n_);u=np.clip(np.abs(r_[:,0]-cx)/hw,0,1.1);zf=lambda x,y:tf.query(np.c_[x,y,0*x+co[2]+2])[1]
-    G=np.array([[cx+sg_*.25,yl+.2,Lm[0][2]+.55],[cx+sg_*hw*.55,(yl+co[1])/2-.15,(Lm[0][2]+co[2])/2+1.0],[co[0]+sg_*.6,co[1]-.35,co[2]+.95],[co[0]+sg_*3.,co[1]-.35,co[2]-.3],[co[0]+sg_*5.2,co[1]+1.25,co[2]-1.7]]);gs=np.array([0,.55,1.08,1.5,1.85])
-    from scipy.interpolate import CubicSpline;Gs=CubicSpline(gs,G);se=np.minimum(1.85-.12*rn.rand(n_)**2,u+.62+.45*rn.rand(n_));E3=Gs(se);sp_=np.clip(1.9-se,.12,1)*.95;j3=rn.randn(n_,3)*[.35,.62,.30]*sp_[:,None];up_=((r_[:,1]-yl)/(ys-yl))[:,None];E3=E3+j3+np.c_[0*u,up_[:,0]*.9*sp_,0*u];mid=(r_+E3)/2;sm2=Gs((u+se)/2);mid=mid*.45+sm2*.55+np.c_[0*u,up_[:,0]*.8*sp_,0*u]+Nr*(.45+.55*rn.rand(n_))[:,None]*sp_[:,None];t=np.linspace(0,1,6)[None,:,None];C=(1-t)**2*r_[:,None]+2*t*(1-t)*mid[:,None]+t**2*E3[:,None]
-    d,j=tf.query(C.reshape(-1,3));dn=((C.reshape(-1,3)-Pi[j])*NI[j]).sum(1);C=(C.reshape(-1,3)+NI[j]*np.clip(.12-dn,0,2)[:,None]*(np.tile(np.arange(6),n_)>0)[:,None]).reshape(C.shape)
-    Nv=nz(np.repeat(Nr[:,None],6,1)*.6+nz(C-(Gs((u+se)/2)-Nr*1.2)[:,None])*.6);mm=morfo(C.reshape(-1,3)).reshape(n_,6,nM,3);strisce(C,Nv,.19,scu*(np.array([1.15,1.05,.95]))*(.62+.75*rn.rand(n_))[:,None],mm,punta=.75)
+    # baffi folti e dritti, da duro: scendono sul labbro e si aprono verso gli angoli
+    ub=np.clip(np.abs(r_[:,0]-cx)/hw,0,1);bordo_=yl*(1-ub**2)+(co[1]+.1)*ub**2-.25-.55*ub;lun=np.clip(r_[:,1]-bordo_,.5,4)*(1.02+.16*rn.rand(n_))+.25
+    C=cresci(r_+Nr*.03,np.c_[sg_*(.16+.62*ub)+rn.randn(n_)*.10,-np.ones(n_),0*ub]+Nr*(.42+.3*rn.rand(n_))[:,None],lun,5,lambda p,x:np.c_[0*ub,0*ub-.10,0*ub]-Nr*.16);d,j=tf.query(C.reshape(-1,3));dn=((C.reshape(-1,3)-Pi[j])*NI[j]).sum(1);C=(C.reshape(-1,3)+NI[j]*np.clip(.15-dn,0,2)[:,None]*(np.tile(np.arange(6),n_)>0)[:,None]).reshape(C.shape)
+    strisce(C,Nr,.16,scu*1.25*(.62+.75*rn.rand(n_))[:,None],np.repeat(morfo(r_)[:,None],6,1),punta=.7)
 # bocca, denti, lingua, incavi degli occhi
 po_=Z['pol'];mb=((po_>=11144)&(po_<21496));Fb=Tp[mb];ub,iv=np.unique(Fb,return_inverse=True);NB=norm(Pi,Tp[mb]);cb=np.zeros((len(ub),3));cb[:]=[44,12,11];cb[(ub>=13294)&(ub<14062)]=[96,40,36];cb[(ub>=14062)&(ub<17039)]=[150,66,62];cb[(ub>=17039)]=[205,192,166];cio.append(dict(P=Pi[ub],F=iv.reshape(-1,3),C=cb,w=wi[ub]*0+np.eye(56)[3],m=MOR[ub],N=NB[ub],T=np.where(ub>=17039,.85,np.where(ub>=14062,.6,0.))))
 # capelli: nascono dalla cute, pettinati all'indietro, raccolti in ciocche; sotto la fascia scendono fino al collo
@@ -62,13 +62,13 @@ def chioma(r0,n0,lun,seg,alto,sopra,seme):
         C.append(p)
     return np.stack(C,1)
 CC=[];NN_=[];CO=[];WW=[]
-for mask,nh,ncl,L0,L1,hh,sopra in((su_,4600,150,15,24,2.5,True),(gi_,3900,110,15,25,2.3,False)):
+for mask,nh,ncl,L0,L1,hh,sopra in((su_,4600,150,13,19,2.3,True),(gi_,3900,110,8,13,1.7,False)):
     rg,ng=semi(mask,ncl);seme=rn.rand(ncl);lg=L0+(L1-L0)*rn.rand(ncl)
     if not sopra:lg=lg*np.clip(.45+.55*sm(-rg[:,2],-2,9),.45,1)*np.clip((rg[:,1]-243)/22,.45,1)
     G=chioma(rg,ng,lg,7,hh*(.65+.6*rn.rand(ncl)),sopra,seme);r_,Nr=semi(mask,nh);j=cKDTree(rg).query(r_,k=2)[1];pk=(rn.rand(nh)<.14).astype(int);j=j[np.arange(nh),pk];S_h=chioma(r_,Nr,lg[j]*(.85+.25*rn.rand(nh)),7,hh*(.35+.75*rn.rand(nh)),sopra,seme[j]+rn.randn(nh)*.03);x=np.linspace(0,1,8)[None,:,None];gu=G[j]+(rn.randn(nh,1,3)*.42)*(1-.55*x);k=.88*x**.8;C=S_h*(1-k)+gu*k;sh_p=C.reshape(-1,3);sh_p,nn_,_=fuori(sh_p,.22);C=sh_p.reshape(C.shape);cz=C.reshape(-1,3);nn_=nn_.reshape(C.shape)
     if sopra:
         q=incl(C.reshape(-1,3)).reshape(nh,8);C[:,:,1]+=np.clip(6.0-q,0,3)*(q<6.0)*(C[:,:,2]>-3)
-    ce=nz(C-np.array([cx,J[3][1]+8,-4]));vic=nz(C-G[j]+nn_*.25);Nn=nz(nn_*.62+vic*.38);CC.append(C);NN_.append(Nn);ton=(.72+.5*seme[j])*(.82+.36*rn.rand(nh));CO.append(np.array([58,37,25.])*ton[:,None]);W_=np.zeros((nh,8,56));ri=np.clip((yf-2-C[:,:,1])/26,0,.8)*(0 if sopra else 1);W_[:,:,3]=1-ri;W_[:,:,52]=ri;WW.append(W_)
+    ce=nz(C-np.array([cx,J[3][1]+8,-4]));vic=nz(C-G[j]+nn_*.25);Nn=nz(nn_*.62+vic*.38);CC.append(C);NN_.append(Nn);ton=(.72+.5*seme[j])*(.82+.36*rn.rand(nh));CO.append(np.array([58,37,25.])*ton[:,None]);W_=np.zeros((nh,8,56));ri=np.clip((yf-2-C[:,:,1])/40,0,.3)*(0 if sopra else 1);W_[:,:,3]=1-ri;W_[:,:,52]=ri;WW.append(W_)
 C=np.vstack(CC);strisce(C,np.vstack(NN_),.34,np.vstack(CO),None,np.vstack(WW),punta=.7);CH=cio.pop()
 o_=0;Fx=[]
 for c in cio:Fx.append(c['F']+o_);o_+=len(c['P'])

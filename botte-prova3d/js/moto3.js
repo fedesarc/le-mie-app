@@ -8,7 +8,7 @@ const MK=(()=>{const D=0,
  K=(o)=>{const r={};for(const q in base)r[q]=(o[q]||base[q]).slice();return r},da=(a,o)=>{const r={};for(const q in a)r[q]=(o[q]||a[q]).slice();return r};
  const G=K({}),basso=K({b:[-4,64,0],p:[34,14,0],c:[40,26,0],h:[8,6],L:[40,4,-8],R:[25,2,12],s:[36,-15,16,-32,18,50],t:[0,46]});
  const P={guardia:G,basso,cammina:da(G,{b:[2,4,0],p:[14,6,0],c:[24,12,0],L:[42,-4,-14],R:[29,-8,14],s:[10,-9,6,-10,10,16],t:[0,0]}),indietro:da(G,{b:[-2,11,0],p:[26,2,0],c:[36,5,0],L:[44,2,-14],R:[28,-2,14],s:[15,-11,12,-16,13,44],t:[0,8]}),
-  scatto:da(G,{b:[12,20,0],p:[12,16,0],c:[18,28,0],h:[6,14],L:[34,2,-12],R:[22,-4,14],s:[8,-8,4,-8,9,10]}),balzo:da(G,{b:[-6,16,0],c:[36,2,0],s:[16,-12,12,-16,14,44]}),
+  scatto:da(G,{w:[1,1],kL:[44,-124,-12,-12],kR:[-46,-118,14,38],b:[12,16,0],p:[12,16,0],c:[18,28,0],h:[6,14],L:[34,2,-12],R:[22,-4,14],s:[8,-8,4,-8,9,10]}),balzo:da(G,{w:[1,1],kL:[34,-126,-12,-6],kR:[-30,-124,14,26],b:[-6,12,0],c:[36,2,0],s:[16,-12,12,-16,14,44]}),
   para:da(G,{b:[-7,15,0],p:[34,2,0],c:[34,14,0],h:[4,-12],L:[26,15,-7],R:[21,13,9],l:[1,.1,-.25],r:[1,.1,.3],e:[.25,-1,-.25],f:[.2,-1,.25]}),paraB:da(basso,{h:[4,-6],L:[26,14,-7],R:[21,12,9],l:[1,.1,-.25],r:[1,.1,.3],e:[.25,-1,-.25],f:[.2,-1,.25]}),
   pre:da(G,{b:[-4,50,0],p:[28,20,0],c:[30,34,0],h:[8,20],L:[-10,-62,-26],R:[-34,-60,26],l:[0,0,-1],r:[0,0,1],e:[-1,.1,-.4],f:[-1,.1,.4],t:[20,34]}),
   sale:da(G,{b:[0,-2,0],p:[24,2,0],c:[30,2,0],h:[8,6],L:[40,2,-32],R:[10,-6,38],kL:[14,-112,-10,30],kR:[-20,-128,12,45],w:[1,1]}),apice:da(G,{b:[0,0,0],p:[26,10,0],c:[34,16,0],L:[44,-8,-34],R:[4,-16,42],kL:[30,-82,-11,10],kR:[-10,-84,14,34],w:[1,1]}),scende:da(G,{b:[0,0,0],p:[28,4,0],c:[36,10,0],h:[8,-10],L:[42,-14,-34],R:[4,-20,42],kL:[20,-118,-12,4],kR:[-22,-116,15,14],w:[1,1]}),
@@ -46,13 +46,13 @@ class Moto3{
   if(s==='win'){const V=MK.V;let i=0;while(i<V.length-1&&ft>=V[i+1][0])i++;if(i===V.length-1){const l=(ft-V[i][0])%200,a=V[i][1],b=V[5][1],c=V[6][1];return[l<60?a:l<120?b:l<160?c:a,.09]}const u=clamp((ft-V[i][0])/(V[i+1][0]-V[i][0]),0,1);return[this.mix(V[i][1],V[i+1][1],i===1?1-Math.pow(1-u,3):u*u*(3-2*u)),.5]}
   return[P.guardia,.16]}
  // ---- un fotogramma: restituisce le 16 giunture ----
- passo(o,T){const M=this.M,G=M.g,k=o.t||0,R=this.r,sx=Math.abs(G.scale.x)||1,sy=G.scale.y||1,dir=Math.sign(G.scale.x)||1,st=o.st,ft=o.ft||0;let dt=this.t==null?99:k-this.t;this.t=k;const sub=o.subito||dt<0||dt>12;if(sub){this.cur=null;this.f=[null,null];dt=1}dt=clamp(dt,0,4);
+ passo(o,T){const M=this.M,G=M.g,k=o.t||0,R=this.r,sx=(Math.abs(G.scale.x)||1)*(M.ya.scale.x||1),sy=G.scale.y||1,dir=Math.sign(G.scale.x)||1,st=o.st,ft=o.ft||0;let dt=this.t==null?99:k-this.t;this.t=k;const sub=o.subito||dt<0||dt>12;if(sub){this.cur=null;this.f=[null,null];dt=1}dt=clamp(dt,0,4);
   const gx=G.position.x,gy=G.position.y;if(sub||this.gx==null||this.dir!==dir)this.gx=gx,this.gy=gy;const dx=(gx-this.gx)*dir/sx;this.X+=dx;if(dt>0){this.v=lerp(this.v,clamp(dx/dt,-20,20),.5);this.vy=(gy-this.gy)/sy/dt}this.gx=gx;this.gy=gy;this.dir=dir;const terra=-gy/sy,aria=st==='air'||terra<-4;
   if(this.eraAria&&!aria)this.atterra=1;this.eraAria=aria;this.atterra*=Math.pow(.86,dt);
   if(st==='hit'&&(this.stv!=='hit'||ft<this.ftv))this.colpo=(this.colpo||0)+1;
   // --- posa voluta ---
   const at=st==='atk',sp=at&&/^s[pu]/.test(o.mv||'')||at&&!MK.C[o.mv];let K;
-  if(at&&!sp){const m=mossaDi2(M.c,o.mv),S=Math.max(3,m.s),A=m.a,Rr=m.r,C=MK.C[o.mv].k;if(this.stv!=='atk'||ft<this.ftv||this.mvv!==o.mv||!this.da)this.da=this.cur||MK.P.guardia;const casa=o.mv[0]==='c'?MK.P.basso:o.mv[0]==='j'?MK.P.scende:MK.P.guardia,u0=S*.52;
+  if(at&&!sp){const m=mossaDi2(M.c,o.mv),S=Math.max(3,m.s),A=m.a,Rr=m.r,C=MK.C[o.mv].k.map(q=>q&&dir<0&&/^[scj][lh]k$/.test(o.mv)?specchia(q,o.mv[0]==='j'):q);if(this.stv!=='atk'||ft<this.ftv||this.mvv!==o.mv||!this.da)this.da=this.cur||MK.P.guardia;const casa=o.mv[0]==='c'?MK.P.basso:o.mv[0]==='j'?MK.P.scende:MK.P.guardia,u0=S*.52;
    if(ft<=u0){const u=ft/u0;K=this.mix(this.da,C[0],1-Math.pow(1-u,2))}else if(ft<=S){const u=(ft-u0)/(S-u0);K=this.mix(C[0],C[1],Math.pow(u,1.5))}else if(ft<=S+A*.8){K=C[1];const u=(ft-S)/(A+1);K=this.mix(C[1],C[2]||casa,u*u*.10)}else{const a=S+A*.8,b=S+A+Rr,u=clamp((ft-a)/(b-a),0,1);if(C[2]&&u<.4)K=this.mix(this.mix(C[1],C[2],.10),C[2],sfuma3(u,0,.4));else K=this.mix(C[2]||this.mix(C[1],casa,.10),casa,C[2]?sfuma3(u,.4,1):sfuma3(u,0,.92))}
    if(aria&&K.w[0]<.99)K=da3(K,{w:[1,1]});this.cur=K}
   else{const[Z,r]=this.scegli(o);this.cur=this.cur?this.mix(this.cur,Z,1-Math.pow(1-r,dt||0)):Z;K=this.cur}
@@ -63,7 +63,7 @@ class Moto3{
   const Mz=(g,av,la)=>M4().makeRotationZ(-D(av)).multiply(M4().makeRotationX(D(la))).multiply(M4().makeRotationY(D(90-g))),Rp=Mz(K.p[0]+pes*2.5*c,K.p[1]+this.atterra*10,K.p[2]),Rc=Mz(K.c[0]+(pes*3+on(151,1.3)*2)*c,K.c[1]+(res*1.2+mol*.5)*c+vv*.5+this.atterra*14,K.c[2]+on(139,3)*1.1*c);
   const pr=(m,v)=>v.clone().applyMatrix4(m);
   // --- piedi ---
-  const an=R.cav,W=[K.w[0],K.w[1]];if(aria)W[0]=W[1]=1;this.W=(this.W&&!sub)?this.W.map((w,i)=>lerp(w,W[i],at?.75:.45)):W;const s=K.s,off=[[s[0],s[1],s[2]],[s[3],s[4],s[5]]],vel=this.v,cam=Math.abs(vel)>1.6&&!aria&&!at&&['walk','back','dash','bdash'].includes(st),giro=clamp(Math.abs(vel)*24,80,240),sw0=st==='dash'||st==='bdash'?.52:.44;
+  const an=R.cav,W=[K.w[0],K.w[1]];if(aria)W[0]=W[1]=1;this.W=(this.W&&!sub)?this.W.map((w,i)=>lerp(w,W[i],/dash/.test(st)?.9:at?.75:.45)):W;const s=K.s,off=[[s[0],s[1],s[2]],[s[3],s[4],s[5]]],vel=this.v,cam=Math.abs(vel)>1.6&&!aria&&!at&&['walk','back','dash','bdash'].includes(st),giro=clamp(Math.abs(vel)*24,80,240),sw0=st==='dash'||st==='bdash'?.52:.44;
   if(cam){/* partenza e cambio di verso: muove subito il piede rimasto indietro */const v=Math.sign(vel);if(!this.camV||this.camV!==v){const F=this.f;if(F[0]&&F[1])this.fase=(F[0].x-F[1].x)*v<0?0:.5;for(const q of F)if(q)q.vo=0}this.camV=v;for(let i=0;i<2;i++){const q=this.f[i],a=this.f[1-i],f=(this.fase+i*.5)%1;if(q&&a&&!q.vo&&!a.vo&&f>=sw0&&(this.X-q.x+off[i][0]*.55)*v>giro*.40)this.fase=(this.fase+(1-f))%1}}else this.camV=0;if(cam)this.fase=(this.fase+Math.abs(vel)*dt/giro)%1;const sw=sw0;
   for(let i=0;i<2;i++){let F=this.f[i];const[ox,oz,og]=off[i],des=this.X+ox+(at||st==='win'?0:0);if(!F){this.f[i]=F={x:des,z:oz,g:og,y:0,p:0,s:-1};}
    if(aria||this.W[i]>.6){F.lib=1;continue}if(F.lib){/* torna a terra dove si trova */F.lib=0;F.s=-1;F.x=this.X+(F.ux??ox);F.z=F.uz??oz;F.g=og;if(this.atterra>.8){F.x=des;F.z=oz}}
@@ -97,4 +97,6 @@ class Moto3{
   if(this.ma&&w>.3)for(let i=0;i<2;i++){const[f,b]=this.ma[i],p=POS(c[6+i*3]);{/* il polso gira solo quanto puo' un avambraccio vero */const j=5+i*3,X=v3(),Y=v3(),Z=v3(),q=v3();c[j].extractBasis(X,Y,Z);X.normalize();Z.normalize();const T=this.tor||(this.tor=[5,8].map(n=>{const A=v3(),D=v3(),E=v3(),H=v3();M.bind[n].extractBasis(A,D,E);H.setFromMatrixColumn(M.bind[n+1],2);return Math.atan2(H.dot(A),H.dot(E))}));let d=Math.atan2(b.dot(X),b.dot(Z))-T[i];while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;d=clamp(d,-1.25,1.25)+T[i];q.copy(X).multiplyScalar(Math.sin(d)).addScaledVector(Z,Math.cos(d));c[6+i*3].copy(osso(p,f,q))}}
   if(this.pie&&w>.3)for(let i=0;i<2;i++){const{av,su}=this.pie[i],p=POS(c[12+i*3]);c[12+i*3].copy(osso(p,su,av))}
   for(let i=0;i<20;i++)M.B[i].matrixWorld.copy(c[i])}}
+// girato a sinistra il corpo e' allo specchio: perche' calci ancora la destra si scambiano i due lati
+const specchia=(K,aria)=>{const z=a=>[a[0],a[1],-a[2],...a.slice(3)],s=K.s,o={b:z(K.b),p:[-K.p[0],K.p[1],-K.p[2]],c:[-K.c[0]*.6,K.c[1],-K.c[2]],h:[Math.abs(K.h[0]),K.h[1]],L:z(K.R),R:z(K.L),l:z(K.r),r:z(K.l),e:z(K.f),f:z(K.e),kL:z(K.kR),kR:z(K.kL),gL:z(K.gR),gR:z(K.gL),w:[K.w[1],K.w[0]],t:[K.t[1],K.t[0]],s:[s[3]+50,-s[4],-s[5]*.3,2,8,Math.abs(s[2])+20]};if(aria)o.s=K.s.slice();return o};
 const da3=(a,o)=>({...a,...o}),mossaDi2=(c,mv)=>{try{return mossaDi(c,mv)||MV[mv]}catch(e){return MV[mv]}};

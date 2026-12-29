@@ -16,10 +16,12 @@ def liscia(x,n):
     for _ in range(n):x=.5*x+.5*(Dm@(Aad@x))
     return x
 # mani un po' piu' grandi e polsi pieni
-MG=1.20;PM={}
+MG=1.36;PM={}
 for h,i in((0,4),(1,7)):
     a=LA[h];wr=J[i+2];ax_=nz(wr-J[i+1]);t=(P-wr)@ax_;k=np.clip(manoH[h],0,1)*sm(t,-2,5);P=P+(P-wr)*(k*(MG-1))[:,None]
-    r=(P-J[i+1])-((P-J[i+1])@ax_)[:,None]*ax_;m=np.clip(avH[h]+manoH[h],0,1)*sm(t,-26,-6)*(1-sm(t,2,9));P=P+r*(m*.15)[:,None]
+    r=(P-J[i+1])-((P-J[i+1])@ax_)[:,None]*ax_;m=np.clip(avH[h]+manoH[h],0,1)*sm(t,-26,-6)*(1-sm(t,2,9));P=P+r*(m*.20)[:,None]
+    # avambraccio: piu' pieno, massimo vicino al gomito
+    ta=((P-J[i+1])@ax_)/np.linalg.norm(wr-J[i+1]);r=(P-J[i+1])-((P-J[i+1])@ax_)[:,None]*ax_;P=P+r*(np.clip(avH[h],0,1)*(.10+.12*np.exp(-((ta-.28)/.26)**2))*sm(ta,-.12,.18)*(1-sm(ta,.85,1.05)))[:,None]
     PM[h]=lambda x,wr=wr:wr+(x-wr)*MG
 # muscoli: spalle, dorsali, trapezi, petto alto, bicipiti (rilievi larghi e morbidi)
 N=norm(P,F3);sh_=(J[4]+J[7])/2
@@ -90,7 +92,9 @@ def sotto(ok,extra=()):
 pezzi_=[]
 # ---------- 5. canotta
 X=P2;ax=np.abs(X[:,0]-cx);dav=sm(X[:,2],-10,2);spalla=(J[4][1]+J[7][1])/2
-f_=(21.5-3.*(1-dav))+30*np.clip((spalla+4-X[:,1])/34,0,2)**2.6;v1=np.minimum(f_-ax,(.60-bW2)*22)
+f_=(21.5-3.*(1-dav))+30*np.clip((spalla+4-X[:,1])/34,0,2)**2.6;_r=sm(f_-ax,-3,9)*sm(X[:,1],180,205)*(1-sm(X[:,1],248,258))*(piano(X)<0)*(1-sm(bW2,.45,.75))
+for _i in(4,7):_m=W2[:,_i]*_r*.72;W2[:,_i]-=_m;W2[:,1]+=_m
+v1=np.minimum(f_-ax,(.60-bW2)*22)
 n0=(spalla-15)*dav+(spalla+2)*(1-dav);v2=n0+30*(ax/14.)**3.6-X[:,1];v2=np.minimum(v2,-5.7-piano(X));v3=X[:,1]-(176.6+.5*np.sin(np.arctan2(X[:,0]-cx,X[:,2]+6)*3))
 ok=(X[:,1]>166)&(X[:,1]<268)&(bW2<.995)&(piano(X)<14);A_,F_,pi_=sotto(ok);val=np.stack([v1,v2,v3],1)[pi_]
 kc2=kk;off2=S@np.clip(dk-1.2,-5,5);d,j=tT.query(X,k=6);r=tX4[j]-X[:,None];of=np.einsum('nkc,nc->nk',r,N2).mean(1);cw=((np.linalg.norm(r.mean(1)-N2*of[:,None],axis=1)<2)&(of>-.5)&(of<6))*1.
@@ -115,7 +119,7 @@ def orli(seg,larg,alt,uvp,fuori=0.,minimo=20,giri=4):
         B_,NN,FF=orlo(A[:,:64],L_,ch,A[:,3:6],larg,alt,fuori=fuori,giri=giri);B_[:,3:6]=NN;B_[:,6:8]=uvp;w_=np.clip(B_[:,8:64],0,1);B_[:,8:64]=w_/w_.sum(1,keepdims=True);out.append((B_,FF));print('orlo',len(L_),ch,round(ln))
     return out
 # ---------- 4. pelle del corpo: intera, senza la testa
-Ap,Fp,pi_=sotto(piano(P2)<9.);Ap[:,:3]=Pp[pi_];v=piano(Ap[:,:3]);y_=Ap[:,1];Ap,Fp,_s=taglia(Ap,Fp,np.where((y_>232)&(np.abs(Ap[:,0]-cx)<34),2.6-v,9.));vv=piano(Ap[:,:3]);Ap[:,:3]-=Ap[:,3:6]*(.45*sm(vv,-.6,1.2)*(np.abs(Ap[:,0]-cx)<26)*(Ap[:,1]>236))[:,None];PEL=(Ap,Fp)
+Ap,Fp,pi_=sotto(piano(P2)<9.);Ap[:,:3]=Pp[pi_];v=piano(Ap[:,:3]);y_=Ap[:,1];Ap,Fp,_s=taglia(Ap,Fp,np.where((y_>232)&(np.abs(Ap[:,0]-cx)<34),1.0-v,9.));vv=piano(Ap[:,:3]);Ap[:,:3]-=Ap[:,3:6]*(.10*sm(vv,.2,1.)*(np.abs(Ap[:,0]-cx)<26)*(Ap[:,1]>236))[:,None];PEL=(Ap,Fp)
 # posti liberi nella tavola: riquadri di colore pieno
 usa=np.zeros((512,512),np.uint8);
 for f in (np.stack([A_[F_][:,:,6]*512,(1-A_[F_][:,:,7])*512],2)).astype(np.int32):cv2.fillConvexPoly(usa,f,1)
@@ -185,9 +189,9 @@ def pelle(X,testa_=False,ma=None):
 A_,F_=PEL;TS=2048;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);mW_=A_[:,[8+6,8+9]].sum(1)+A_[:,8+20:8+50].sum(1);c=pelle(X,False,np.einsum('nk,nk->n',ww,mW_[f]));gi=(1-sm(X[:,1],180,186))*(np.einsum('nk,nk->n',ww,(A_[:,8+4:8+10].sum(1)+A_[:,8+20:8+52].sum(1))[f])<.5);c=c*(1-gi[:,None])+np.array([40,28,18])*gi[:,None];ro=.47+.10*rumore(X,2.,9);salva(TS,qq,[c,np.stack([235+0*ro,ro*255+gi*110,0*ro],1),np.stack([(1-gi)*255,0*ro,gi*255],1)],['uc','um','uk'])
 # testa: due riquadri della tavola ICT nella stessa immagine
 UI_=Z['UV'];mF=(Z['pol']<11144);TA=Ti[mF];uvT=UI_[TA[:,:,1]].copy();neck=uvT[:,:,0].mean(1)>1;uvT[neck,:,0]-=1;uvT[:,:,0]=np.where(neck[:,None],.735+uvT[:,:,0]*.26,.005+uvT[:,:,0]*.72);pT,uT,FTs=salda(TA[:,:,0],uvT)
-At=np.c_[Pi[pT],NI[pT],uT,wi[pT],pT.astype(float)];vt=piano(At[:,:3]);At[:,:3]+=At[:,3:6]*(-.02*(1-sm(vt,0,2)))[:,None]
+At=np.c_[Pi[pT],NI[pT],uT,wi[pT],pT.astype(float)];vt=piano(At[:,:3]);_d,_j=cKDTree(P2).query(At[:,:3],k=4);_w=1/(_d+.05);_w/=_w.sum(1,keepdims=True);_k=((1-sm(vt,.5,7))*(pT<11248))[:,None];At[:,3:6]=nz(At[:,3:6]*(1-_k)+np.einsum('nk,nkc->nc',_w,N2[_j])*_k);At[:,8:64]=At[:,8:64]*(1-_k)+np.einsum('nk,nkc->nc',_w,W2[_j])*_k;At[:,:3]+=At[:,3:6]*(-.02*(1-sm(vt,0,2)))[:,None]
 qq,f,ww,X=tavola(At[:,:3],At[:,6:8],FTs,TS);c=pelle(X,True);Lm=Pi[ii[:468]]
-q_=sm(X[:,1],viso[152][1]-9,viso[152][1]-2);Lb=med*np.array([.80,.74,.70])*1.04;mf=np.median(c[(X[:,2]>J[3][2]+4)&(X[:,1]>viso[152][1])&(X[:,1]<yf)],0);print('viso',mf,'corpo',Lb);c=c*(1+(Lb/mf-1)*q_[:,None]*.95);fro=(X[:,2]>J[3][2]+4)
+q_=sm(piano(X),1,11)*sm(X[:,2],-12,2);Lb=med*np.array([.80,.74,.70])*1.04;mf=np.median(c[(X[:,2]>J[3][2]+4)&(X[:,1]>viso[152][1])&(X[:,1]<yf)],0);print('viso',mf,'corpo',Lb);c=c*(1+(Lb/mf-1)*q_[:,None]*.95);fro=(X[:,2]>J[3][2]+4)
 def macchia(i,rx,ry):q=Lm[i] if np.ndim(i)==0 else Lm[i].mean(0);return np.exp(-((X[:,0]-q[0])/rx)**2-((X[:,1]-q[1])/ry)**2)*fro
 def tinta(c,k,mul):return c*(1+(np.array(mul)-1)*np.clip(k,0,1)[:,None])
 c=tinta(c,macchia(1,2.6,2.2)+macchia(205,4,3.4)*.8+macchia(425,4,3.4)*.8+macchia([98,327],3,1.5)*.5,[1.05,.90,.87])
@@ -201,7 +205,7 @@ hai=sm(X[:,1],yf+2,yf+5)+sm(-X[:,2],-1,5)*sm(X[:,1]+.35*X[:,2],252,257);hai=np.c
 olio=macchia(1,2.5,4)+macchia([9,8],6,4)+macchia([205,425],20,3)*.3;ro=.50+.10*rumore(X,2.,9)-.10*np.clip(olio,0,1)-.16*lp+.2*hai;salva(TS,qq,[c,np.stack([238+0*ro,ro*255,0*ro],1),np.stack([255+0*ro,0*ro,0*ro],1)],['tc','tm','tk'])
 # vestiti
 qs=[];cs=[];ms=[];ks3=[]
-A_,F_=CAN;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);tq=cKDTree(tX);d,j=tq.query(X,k=5,workers=-1);we=np.exp(-(d/(d[:,:1]+.15))**2);c=np.einsum('nkc,nk->nc',tC[j],we/we.sum(1,keepdims=True));md=np.median(tC,0);k=np.clip((d[:,0]-1.2)/2.5,0,1)[:,None];c=c*(1-k)+md*k;c=c*(md.mean()/np.maximum(c.mean(1,keepdims=True),20))**.35;c=c*(1+.10*rumore(X,.6,3)+.10*rumore(X,3.,4)+.08*rumore(X,11.,5))[:,None];qs.append(qq);cs.append(c);ro=.84+.08*rumore(X,1.,6);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.tile([0,0,255.],(len(qq),1)))
+A_,F_=CAN;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);tq=cKDTree(tX);d,j=tq.query(X,k=5,workers=-1);we=np.exp(-(d/(d[:,:1]+.15))**2);c=np.einsum('nkc,nk->nc',tC[j],we/we.sum(1,keepdims=True));md=np.median(tC,0);k=np.clip((d[:,0]-1.2)/2.5,0,1)[:,None];c=c*(1-k)+md*k;c=c*(md.mean()/np.maximum(c.mean(1,keepdims=True),20))**.35;c=c*(1+.10*rumore(X,.6,3)+.10*rumore(X,3.,4)+.08*rumore(X,11.,5))[:,None];qs.append(qq);cs.append(c);ro=.64+.12*rumore(X,1.,6);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.tile([0,0,255.],(len(qq),1)))
 A_,F_=GUA;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);cu=np.array([62,31,25.]);c=cu*(1+.55*rumore(X,1.1,7)+.4*rumore(X,5.,8)+.3*rumore(X,13.,9))[:,None];qs.append(qq);cs.append(c);ro=.50+.22*rumore(X,3.,10);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.zeros((len(qq),3)))
 for i_,(cl,mt,kt) in enumerate((([160,154,134],[240,215,0],[0,0,255]),([44,22,18],[240,125,0],[0,0,0]),([150,14,18],[240,175,0],[0,0,255]),([56,96,93],[240,215,0],[0,0,255]))):
     x_,y_,r_=PZ[i_];g=int(r_*TS);yy,xx=np.mgrid[-g:g,-g:g];qq=(((1-y_)*TS+yy).astype(int)*TS+(x_*TS+xx).astype(int)).ravel();n_=cv2.GaussianBlur(rn.rand(2*g,2*g).astype(np.float32),(0,0),2)*4-1.5;qs.append(qq);cs.append(np.array(cl)[None]*(.92+.16*n_.ravel())[:,None]);ms.append(np.tile(np.array(mt,float),(len(qq),1)));ks3.append(np.tile(np.array(kt,float),(len(qq),1)))
