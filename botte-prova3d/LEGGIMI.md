@@ -25,3 +25,8 @@ Copia separata di Botte! HD 1.1.87 con Bruno, Nives e Olaf in tre versioni: 1 at
 - Canotta, guanti, fascia e cinta: tagliati sul corpo e orlati (`pezzi.py`, `umano.py`, `peli.py`, `fine.py`).
 - Movimenti: `js/moto3.js` (piedi piantati, passi, guardia, colpi, salto, vittoria). Non usa piu' le registrazioni CMU.
 - Per rigenerare: `python3 umano.py` con il modello di partenza di Bruno (`git show 03e9aed:botte-prova3d/lott/bruno.bin`).
+
+## Bruno, quarta versione (29 dicembre 2026, sera)
+- Corpo: **MHR, Momentum Human Rig** (Meta, licenza Apache 2.0, testo in `materiali/umano/LICENZA-MHR-Apache2.txt`), ricavato da scansioni. `fisico.py` cerca il fisico da militare partendo da misure in centimetri (petto, vita, bicipite, collo...). Sostituisce MakeHuman. Il corpo e' completo anche sotto i vestiti.
+- `testa.py`: tratti piu' virili. `peli.py`: capelli pettinati all'indietro, a ciocche, nati dalla cute.
+- Per rigenerare: `pip install mhr`, `mhr-download-assets --lod 1`, poi `python3 fisico.py` e `python3 umano.py`.

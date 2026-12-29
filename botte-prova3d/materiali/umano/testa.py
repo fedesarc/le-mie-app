@@ -42,7 +42,24 @@ Q=lambda X:(X-am)@Ri.T*kr+bm
 Pi=Q(Ni+np.einsum('i,ivc->vc',al,Ii));print('scala',kr.round(3),'pesi',al.round(1),'scarto',np.abs(Pi[ii]-bersaglio).mean(0).round(2))
 # ritocco liscio, solo di fronte
 r_=(bersaglio-Pi[ii])*np.array([.75,.75,.12]);r_[BAF,2]=0;r_=r_[:n_o];ii=ii[:n_o];bersaglio=bersaglio[:n_o];u_,k_=np.unique(ii,return_index=True);rb=RBFInterpolator(Pi[u_],r_[k_],kernel='gaussian',epsilon=1/9.,smoothing=6.,neighbors=None,degree=-1);Pi=Pi+rb(Pi)
-print('dopo',np.abs(Pi[ii]-bersaglio).mean(0).round(2));yb=viso[105][1]+1;yt=Pi[:11248,1].max();cc=max(0,1-(300-yb)/(yt-yb));CR=lambda Y:np.where(Y>yb,yb+(Y-yb)*(1-cc*np.clip((Y-yb)/(yt-yb),0,1)),Y)
+print('dopo',np.abs(Pi[ii]-bersaglio).mean(0).round(2));# tratti piu' virili: mandibola e mento larghi, arcata delle sopracciglia, zigomi, labbra sottili, solchi del viso
+Lq=Pi[ii].copy();mx=Lq[1][0];virile=[]
+def spingi(X,k,d,r):
+    for i in np.atleast_1d(k):
+        c=Lq[i];s_=np.sign(c[0]-mx) if abs(c[0]-mx)>.8 else 0;X=X+np.exp(-(((X-c)/r)**2).sum(1))[:,None]*np.array([d[0]*s_,d[1],d[2]])
+    return X
+Sg=np.arange(len(Pi))
+for k,d,r in(([172,397],[1.5,-.5,.5],[5,5,6]),([150,379],[1.0,-.7,.4],[4,4,5]),([148,377],[.9,-.6,.5],[3.5,3.5,4]),([152],[0,-1.0,1.0],[4.5,3.5,4]),([63,293],[.1,-.35,.75],[4,1.8,4]),([66,296],[0,-.45,.80],[3,1.7,4]),([9],[0,-.2,.5],[3,2.5,4]),([116,345],[.5,.2,.5],[3.5,2.5,4]),([205,425],[-.35,0,-.45],[3.2,3.5,4]),([195],[0,.1,.55],[1.8,2.4,4]),([98,327],[.35,0,0],[1.6,1.6,3])):Pi=spingi(Pi,k,d,np.array(r,float))
+# labbra
+bo=(Lq[13]+Lq[14])/2;hw_=abs(Lq[61][0]-Lq[291][0])/2;kl=np.exp(-((Pi[:,0]-mx)/(hw_*1.05))**4-((Pi[:,1]-bo[1])/2.6)**4)*(Pi[:,2]>bo[2]-5);kl[11248:21451]*=.0;Pi[:,1]-=(Pi[:,1]-bo[1])*.20*kl;Pi[:,2]-=.35*kl
+# solchi: naso-labbra, sotto gli occhi, fra le sopracciglia
+def solco(X,a,b_,pr,r):
+    u=b_-a;l=np.linalg.norm(u);u=u/l;t=np.clip((X-a)@u,0,l);d=np.linalg.norm((X-a-t[:,None]*u)*[1,1,.5],axis=1);X=X.copy();X[:,2]-=pr*np.exp(-(d/r)**2)*np.sin(np.pi*np.clip(t/l*.9+.05,0,1))*(np.arange(len(X))<9409);return X
+for a_,b_ in((129,61),(358,291)):
+    s_=np.sign(Lq[a_][0]-mx);Pi=solco(Pi,Lq[a_]+[s_*.5,.2,0],Lq[b_]+[s_*1.7,.2,-.5],.42,.75)
+for a_ in(107,336):Pi=solco(Pi,Lq[a_]+[-np.sign(Lq[a_][0]-mx)*.6,-1.0,0],Lq[a_]+[-np.sign(Lq[a_][0]-mx)*.7,1.6,0],.28,.45)
+for a_,b_ in((133,111),(362,340)):Pi=solco(Pi,Lq[a_]+[0,-1.4,0],Lq[b_]+[0,-.3,0],.25,.7)
+yb=viso[105][1]+1;yt=Pi[:11248,1].max();cc=max(0,1-(300-yb)/(yt-yb));CR=lambda Y:np.where(Y>yb,yb+(Y-yb)*(1-cc*np.clip((Y-yb)/(yt-yb),0,1)),Y)
 Pi[:,1]=CR(Pi[:,1]);print('cima',yt,cc)
 ME=lambda X:X@Ri.T*kr
 np.savez('testa.npz',P=Pi,ii=ii,A=Ri*kr,bers=bersaglio)

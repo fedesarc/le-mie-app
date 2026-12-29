@@ -7,7 +7,7 @@ def strisce(C,Nr,larg,col_,mo=None,wv=None,punta=.85):
     elif mo.ndim==3:m=np.repeat(mo,r,0)
     else:m=np.repeat(mo.reshape(-1,nM,3),2,0)
     if wv is None:wv=np.zeros((n_,56));wv[:,3]=1
-    cio.append(dict(P=PP.reshape(-1,3),F=F_,C=np.repeat(col_,r,0)*np.tile(np.repeat(.66+.5*t,2),n_)[:,None],w=np.repeat(wv,r,0),m=m,N=np.repeat(Na.reshape(-1,3),2,0),T=0))
+    cio.append(dict(P=PP.reshape(-1,3),F=F_,C=np.repeat(col_,r,0)*np.tile(np.repeat(.66+.5*t,2),n_)[:,None],w=np.repeat(wv,r,0) if wv.ndim==2 else np.repeat(wv.reshape(-1,wv.shape[-1]),2,0),m=m,N=np.repeat(Na.reshape(-1,3),2,0),T=0))
 FV_=Tp[(Tp.max(1)<9409)]
 def semina(poli,n_):
     pa=PT(poli);c=Pi[FV_];ce=c.mean(1);o_=pa.contains_points(ce[:,:2])&(ce[:,2]>J[3][2]+6)&(NI[FV_[:,0],2]>.05);f=FV_[o_];ar=np.linalg.norm(np.cross(Pi[f[:,1]]-Pi[f[:,0]],Pi[f[:,2]]-Pi[f[:,0]]),axis=1);k=rn.choice(len(f),n_,p=ar/ar.sum());b=rn.dirichlet((1,1,1),n_);f=f[k];return np.einsum('nk,nkc->nc',b,Pi[f]),nz(np.einsum('nk,nkc->nc',b,NI[f]))
@@ -24,7 +24,7 @@ for a_,b_ in((25304,25844),(25844,26384)):
     k=np.unique(Ti[(Z['pol']>=a_)&(Z['pol']<b_)].reshape(-1,2),axis=0);u=UI_[k[:,1]];vs=np.sort(np.unique(np.round(u[:,1],3)));vs=vs[np.r_[True,np.diff(vs)>.01]]
     dat=np.c_[Pi[k[:,0]],MOR[k[:,0]].reshape(len(k),-1)]
     for g in range(6):
-        rg=vs[g*6:g*6+6];C=[];M_=[];n_=60 if g>2 else 26;uu=np.sort(rn.uniform(u[:,0].min()+.004,u[:,0].max()-.004,n_));sb=rn.randn(n_)*.006;lg=(.62+.25*rn.rand(n_)) if g>2 else .45+.2*rn.rand(n_)
+        rg=vs[g*6:g*6+6];C=[];M_=[];n_=34 if g>2 else 10;uu=np.sort(rn.uniform(u[:,0].min()+.004,u[:,0].max()-.004,n_));sb=rn.randn(n_)*.006;lg=(.36+.16*rn.rand(n_)) if g>2 else .24+.1*rn.rand(n_)
         for q in range(4):
             fr=q/3*5*lg;row=np.zeros((n_,dat.shape[1]));
             for e_ in range(6):
@@ -43,14 +43,33 @@ for sg_,ci in((1,None),(-1,None)):
     Nv=nz(np.repeat(Nr[:,None],6,1)*.6+nz(C-(Gs((u+se)/2)-Nr*1.2)[:,None])*.6);mm=morfo(C.reshape(-1,3)).reshape(n_,6,nM,3);strisce(C,Nv,.19,scu*(np.array([1.15,1.05,.95]))*(.62+.75*rn.rand(n_))[:,None],mm,punta=.75)
 # bocca, denti, lingua, incavi degli occhi
 po_=Z['pol'];mb=((po_>=11144)&(po_<21496));Fb=Tp[mb];ub,iv=np.unique(Fb,return_inverse=True);NB=norm(Pi,Tp[mb]);cb=np.zeros((len(ub),3));cb[:]=[44,12,11];cb[(ub>=13294)&(ub<14062)]=[96,40,36];cb[(ub>=14062)&(ub<17039)]=[150,66,62];cb[(ub>=17039)]=[205,192,166];cio.append(dict(P=Pi[ub],F=iv.reshape(-1,3),C=cb,w=wi[ub]*0+np.eye(56)[3],m=MOR[ub],N=NB[ub],T=np.where(ub>=17039,.85,np.where(ub>=14062,.6,0.))))
-# capelli
-su=lambda X:X+np.c_[0*X[:,0],4.*sm(X[:,1],yf+3,297),0*X[:,0]]
-ca=(vk==4)&~bafX(sP)&(sP[:,1]>240);fc=sI[ca[sI].all(1)];fr=np.linalg.norm(np.cross(sP[fc[:,1]]-sP[fc[:,0]],sP[fc[:,2]]-sP[fc[:,0]]),axis=1);nh=9000;k=rn.choice(len(fc),nh,p=fr/fr.sum());b_=rn.dirichlet((1,1,1),nh);f=fc[k];r_=su(np.einsum('nk,nkc->nc',b_,sP[f]));Nr=nz(np.einsum('nk,nkc->nc',b_,sN[f]));cc_=kc[kT.query(np.einsum('nk,nkc->nc',b_,sP[f]))[1]]
-# altri partono dalla cute, sopra la fascia
-cu_=np.flatnonzero((Pi[:11248,1]>yf+5.2)&(np.abs(Pi[:11248,0]-cx)<22));k=rn.choice(cu_,2200);r_=np.vstack([r_,Pi[k]+NI[k]*.2+rn.randn(2200,3)*.25]);Nr=np.vstack([Nr,NI[k]]);cc_=np.vstack([cc_,np.tile(np.median(cc_,0),(2200,1))]);nh+=2200
-kp=~((r_[:,1]>yf-1.5)&(r_[:,1]<yf+8)&(r_[:,2]>-2)&(rn.rand(nh)<.88));r_,Nr,cc_=r_[kp],Nr[kp],cc_[kp];nh=len(r_);Nr=nz(Nr*.45+nz(r_-J[3]-[0,12,0])*.7);gi=np.c_[rn.randn(nh)*.16,-np.ones(nh),rn.randn(nh)*.16];ce_=J[3]+[0,12,0];via_=nz(r_-ce_);gi=gi+via_*[.3,.2,.3]+[0,0,-.12];al_=sm(r_[:,1],yf+6,yf+12)[:,None];gi=gi*(1-al_)+al_*(np.c_[via_[:,0]*.75,.05-.25*(via_[:,2]<-.2),-.8+0*via_[:,2]]+rn.randn(nh,3)*.16);tg=nz(gi-Nr*(gi*Nr).sum(1,keepdims=True));ww_=np.zeros((nh,56));ri=np.clip((yf-r_[:,1])/34,0,.75);ww_[:,3]=1-ri;ww_[:,52]=ri;fa=rn.rand(nh)*6.3
-lu_=np.where(r_[:,1]>yf+4,6+4*rn.rand(nh),np.where(r_[:,1]>yf-6,3+(yf+1-r_[:,1]).clip(0)*.8,6+6*rn.rand(nh)));C=cresci(r_-Nr*.25,tg+Nr*(.08+.10*al_),lu_,5,lambda p,x:np.c_[np.sin(p[:,1]*.55+p[:,2]*.3+fa*.35),-.6+.3*al_[:,0],np.cos(p[:,1]*.55+p[:,2]*.3+fa*.35)]*.17-Nr*.10*al_)
-d,j=tH.query(C.reshape(-1,3));dn=((C.reshape(-1,3)-Pi[j])*NT_[j]).sum(1);C=(C.reshape(-1,3)+NT_[j]*np.clip(.5-dn,0,6)[:,None]).reshape(C.shape);strisce(C,Nr,.25,(cc_*.45+scu*.65)*(.75+.6*rn.rand(nh))[:,None],None,ww_);CH=cio.pop()
+# capelli: nascono dalla cute, pettinati all'indietro, raccolti in ciocche; sotto la fascia scendono fino al collo
+cute=np.arange(11248);an_v=np.abs(np.arctan2(Pi[:,0]-cx,Pi[:,2]+5));hi=incl(Pi);ore_=(np.abs(Pi[:,0]-cx)>17.7)&(hi<3);su_=(hi>5.0)&(np.arange(len(Pi))<11248);gi_=(hi<.8)&(an_v>1.42)&~ore_&(Pi[:,1]+.35*Pi[:,2]>253)&(np.arange(len(Pi))<11248);FT2=Tp[FA]
+def semi(mask,n_):
+    f=FT2[mask[FT2].all(1)];ar=np.linalg.norm(np.cross(Pi[f[:,1]]-Pi[f[:,0]],Pi[f[:,2]]-Pi[f[:,0]]),axis=1);k=rn.choice(len(f),n_,p=ar/ar.sum());b=rn.dirichlet((1,1,1),n_);f=f[k];return np.einsum('nk,nkc->nc',b,Pi[f]),nz(np.einsum('nk,nkc->nc',b,NI[f]))
+tut=np.vstack([Pi[:11248],P2[(P2[:,1]>215)&(np.abs(P2[:,0]-cx)<40)]+N2[(P2[:,1]>215)&(np.abs(P2[:,0]-cx)<40)]*1.2]);nut=np.vstack([NT_,N2[(P2[:,1]>215)&(np.abs(P2[:,0]-cx)<40)]]);tU=cKDTree(tut)
+def fuori(X,h):
+    d,j=tU.query(X,k=4);w_=1/(d+.2);w_/=w_.sum(1,keepdims=True);q=np.einsum('nk,nkc->nc',w_,tut[j]);n=nz(np.einsum('nk,nkc->nc',w_,nut[j]));dn=((X-q)*n).sum(1);return X+n*np.clip(h-dn,0,8)[:,None],n,dn
+def chioma(r0,n0,lun,seg,alto,sopra,seme):
+    n_=len(r0);p=r0.copy();C=[p];d=None;fa=seme*6.28
+    for i in range(seg):
+        x=(i+1)/seg;lat=(p[:,0]-cx)
+        if sopra:flu=np.c_[lat*.022+.10*np.sin(fa),.10-.75*sm(-p[:,2],4,18),-1+0*lat]
+        else:flu=np.c_[lat*.006+.16*np.sin(p[:,1]*.38+fa),-1+0*lat,-.42*sm(p[:,2],-14,2)-.10+.20*np.cos(p[:,1]*.38+fa)]
+        _,nn_,_=fuori(p,0);flu=flu-nn_*(flu*nn_).sum(1,keepdims=True)*(.9 if sopra else .55);flu=nz(flu);d=flu if d is None else nz(d*.45+flu*.55);p=p+d*(lun/seg)[:,None];h=alto*(np.sin(np.pi*min(1,x*.95+.12))**.6);p,_,_=fuori(p,np.maximum(h,np.where((p[:,2]<0)&(incl(p)<6.5)&(incl(p)>-.8),1.75,0)) if sopra else h)
+        if sopra:# si ferma prima della fascia
+            q=incl(p);bas=(q<6.1)&(p[:,2]>-3);p=np.where(bas[:,None],C[-1]+(p-C[-1])*.12,p)
+        C.append(p)
+    return np.stack(C,1)
+CC=[];NN_=[];CO=[];WW=[]
+for mask,nh,ncl,L0,L1,hh,sopra in((su_,4600,150,15,24,2.5,True),(gi_,3900,110,15,25,2.3,False)):
+    rg,ng=semi(mask,ncl);seme=rn.rand(ncl);lg=L0+(L1-L0)*rn.rand(ncl)
+    if not sopra:lg=lg*np.clip(.45+.55*sm(-rg[:,2],-2,9),.45,1)*np.clip((rg[:,1]-243)/22,.45,1)
+    G=chioma(rg,ng,lg,7,hh*(.65+.6*rn.rand(ncl)),sopra,seme);r_,Nr=semi(mask,nh);j=cKDTree(rg).query(r_,k=2)[1];pk=(rn.rand(nh)<.14).astype(int);j=j[np.arange(nh),pk];S_h=chioma(r_,Nr,lg[j]*(.85+.25*rn.rand(nh)),7,hh*(.35+.75*rn.rand(nh)),sopra,seme[j]+rn.randn(nh)*.03);x=np.linspace(0,1,8)[None,:,None];gu=G[j]+(rn.randn(nh,1,3)*.42)*(1-.55*x);k=.88*x**.8;C=S_h*(1-k)+gu*k;sh_p=C.reshape(-1,3);sh_p,nn_,_=fuori(sh_p,.22);C=sh_p.reshape(C.shape);cz=C.reshape(-1,3);nn_=nn_.reshape(C.shape)
+    if sopra:
+        q=incl(C.reshape(-1,3)).reshape(nh,8);C[:,:,1]+=np.clip(6.0-q,0,3)*(q<6.0)*(C[:,:,2]>-3)
+    ce=nz(C-np.array([cx,J[3][1]+8,-4]));vic=nz(C-G[j]+nn_*.25);Nn=nz(nn_*.62+vic*.38);CC.append(C);NN_.append(Nn);ton=(.72+.5*seme[j])*(.82+.36*rn.rand(nh));CO.append(np.array([58,37,25.])*ton[:,None]);W_=np.zeros((nh,8,56));ri=np.clip((yf-2-C[:,:,1])/26,0,.8)*(0 if sopra else 1);W_[:,:,3]=1-ri;W_[:,:,52]=ri;WW.append(W_)
+C=np.vstack(CC);strisce(C,np.vstack(NN_),.34,np.vstack(CO),None,np.vstack(WW),punta=.7);CH=cio.pop()
 o_=0;Fx=[]
 for c in cio:Fx.append(c['F']+o_);o_+=len(c['P'])
 X_={q:np.vstack([c[q] for c in cio]) for q in 'PNCwm'};X_['F']=np.vstack(Fx);X_['T']=np.concatenate([np.broadcast_to(np.asarray(c['T'],float),(len(c['P']),)) for c in cio]);print('peli',len(X_['F']),'capelli',len(CH['F']))
