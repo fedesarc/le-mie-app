@@ -2,13 +2,17 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="../botte-hddemo/manifest.webmanifest">
 <base href="../botte-hd/">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Botte! HD">
+<link rel="icon" type="image/png" sizes="32x32" href="../botte-hddemo/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../botte-hddemo/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Botte! HDdemo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
 window.BPP_CANALE = 'hddemo'; // lottatori salvati e stanze online separati dalle altre versioni
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', () => navigator.serviceWorker.register('../botte-hddemo/sw.js', { scope: '../botte-hddemo/' }).catch(() => {}));
+}
 </script>
 <title>Botte! HDdemo</title>
 <meta name="robots" content="noindex">

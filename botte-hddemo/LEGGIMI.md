@@ -9,6 +9,7 @@ Indirizzo: https://fedesarc.github.io/le-mie-app/botte-hddemo/
 - `index.html` usa `<base href="../botte-hd/">`: prende da Botte! HD tutto ciò che non è diverso. Se cambia Botte! HD, cambia anche la demo.
 - `js/`: solo i file diversi. Nuovi `moto3.js` (movimenti), `umano3.js` (corpo di Bruno, pelle, capelli, borsello, bocca), `prova3.js` (caricamento dei lottatori, materiali), `fisica3.js` (cadute, stoffe). Modificati `scorta`, `tre-corpo`, `tre-gara`, `tre-scena`, `urti`.
 - `lott/`: i lottatori. `img3/`: ritratti e figure dei menu.
+- Si installa come app: `manifest.webmanifest`, `icons/`, `sw.js`. Il service worker non ha elenchi da aggiornare: legge gli script da `index.html` e conserva il resto quando il gioco lo carica. I file con `?v=` li tiene finché il numero non cambia.
 - Il pannello delle prove si apre solo aggiungendo `#prova` all'indirizzo.
 - Quando cambia un file di `lott/`, alzare il numero `?v=` in `umano3.js` o `prova3.js`, altrimenti il browser usa quello vecchio.
 
