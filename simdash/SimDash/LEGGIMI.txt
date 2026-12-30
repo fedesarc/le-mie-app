@@ -94,8 +94,8 @@ Se un gioco è aperto ma non manda dati, l'iPad mostra in alto cosa fare.
                                      poi riavvia il gioco
   Automobilista 2 .................. Opzioni > Sistema > Shared Memory = "Project CARS 2"
   BeamNG.drive ..................... niente da impostare: SimDash installa da solo il
-                                     suo mod "simdash" (mods\unpacked\simdash nella
-                                     cartella utente di BeamNG). Se BeamNG era aperto,
+                                     suo mod "simdash" (mods\simdash.zip nella
+                                     cartella utente di BeamNG; nel menu Mod deve essere acceso). Se BeamNG era aperto,
                                      riavvialo. In alternativa funziona anche OutGauge
                                      (Opzioni > Other > Protocols, IP 127.0.0.1, porta 4444)
   rFactor 2 ........................ serve il plugin gratuito rF2SharedMemoryMapPlugin:
@@ -361,6 +361,11 @@ dei tasti" attiva compaiono da soli i tasti giusti (luci, frecce, clacson, freno
 4x4, nitro, launch control... solo se il veicolo li ha) e anche quelli propri del veicolo
 (verricello, cassone, gru, sospensioni...). I tasti non usano la tastiera: il comando lo
 esegue direttamente il gioco, quindi non serve assegnare niente nelle opzioni di BeamNG.
+Così anche i comandi che in BeamNG non hanno nessun tasto (né tastiera né volante) hanno il loro
+tasto sull'app, senza fare niente. Questo funziona solo se il mod è caricato: senza mod SimDash
+vede solo i comandi che hanno già un tasto nelle opzioni di BeamNG.
+Nelle versioni precedenti il mod era nella cartella mods\unpacked\simdash e BeamNG non lo
+caricava: ora è il file mods\simdash.zip, come gli altri mod.
 Sul tasto c'è scritto "BeamNG". Come sempre puoi modificare la schermata di un veicolo
 (Semi-Auto la ricorda per quel veicolo). Il mod manda anche i dati del cruscotto.
 

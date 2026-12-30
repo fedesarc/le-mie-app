@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Installa (e aggiorna) il mod "simdash" di BeamNG.drive nella cartella utente del gioco:
-<cartella utente>\\mods\\unpacked\\simdash. Il mod manda a SimDash veicolo, comandi e cruscotto
+<cartella utente>\\mods\\simdash.zip. Il mod manda a SimDash veicolo, comandi e cruscotto
 ed esegue i tasti premuti nell'app (vedi beamng_mod/lua/ge/extensions/simdash.lua)."""
 import glob
+import io
+import json
 import os
 import shutil
+import zipfile
 
 
 
@@ -30,31 +33,57 @@ def _files(root):
             yield os.path.relpath(p, root), p
 
 
+def _zip_bytes(src):
+    """Il mod come archivio .zip, sempre uguale a parità di file (per capire se è già aggiornato)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel, p in sorted(_files(src)):
+            info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            with open(p, "rb") as fh:
+                z.writestr(info, fh.read())
+    return buf.getvalue()
+
+
+def stato_db(ud):
+    """Cosa sa BeamNG del mod: None (non ancora visto), True (attivo), False (spento dall'utente)."""
+    try:
+        with open(os.path.join(ud, "mods", "db.json"), "r", encoding="utf-8") as fh:
+            m = (json.load(fh).get("mods") or {}).get("simdash")
+        return None if not m else bool(m.get("active"))
+    except Exception:
+        return None
+
+
 def installa(src, log=print):
-    """src = cartella beamng_mod di SimDash. Restituisce un elenco di (cartella, esito)."""
+    """src = cartella beamng_mod di SimDash. Mette il mod come <cartella utente>\\mods\\simdash.zip
+    (il formato che BeamNG carica sempre; la vecchia cartella mods\\unpacked\\simdash non veniva caricata).
+    Restituisce un elenco di (file, esito)."""
     if not os.path.isdir(src):
         return []
     esiti = []
+    data = _zip_bytes(src)
     for ud in user_dirs():
-        dest = os.path.join(ud, "mods", "unpacked", "simdash")
+        dest = os.path.join(ud, "mods", "simdash.zip")
         try:
-            changed = False
-            for rel, p in _files(src):
-                d = os.path.join(dest, rel)
-                with open(p, "rb") as fh:
-                    new = fh.read()
-                try:
-                    with open(d, "rb") as fh:
-                        same = fh.read() == new
-                except OSError:
-                    same = False
-                if not same:
-                    os.makedirs(os.path.dirname(d), exist_ok=True)
-                    with open(d + ".tmp", "wb") as fh:
-                        fh.write(new)
-                    os.replace(d + ".tmp", d)
-                    changed = True
-            esiti.append((dest, "installato" if changed else "già aggiornato"))
+            try:
+                with open(dest, "rb") as fh:
+                    same = fh.read() == data
+            except OSError:
+                same = False
+            if not same:
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest + ".tmp", "wb") as fh:
+                    fh.write(data)
+                os.replace(dest + ".tmp", dest)
+            old = os.path.join(ud, "mods", "unpacked", "simdash")
+            if os.path.isdir(old):
+                shutil.rmtree(old, ignore_errors=True)
+            act = stato_db(ud)
+            e = "già aggiornato" if same else "installato"
+            if act is False:
+                e += " (spento nel menu Mod di BeamNG)"
+            esiti.append((dest, e))
         except Exception as e:
             esiti.append((dest, "non riuscito (" + str(e)[:120] + ")"))
     for d, e in esiti:
@@ -66,3 +95,7 @@ def installa(src, log=print):
 def rimuovi():
     for ud in user_dirs():
         shutil.rmtree(os.path.join(ud, "mods", "unpacked", "simdash"), ignore_errors=True)
+        try:
+            os.remove(os.path.join(ud, "mods", "simdash.zip"))
+        except OSError:
+            pass

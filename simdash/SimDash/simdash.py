@@ -1434,6 +1434,8 @@ def scs_hint(gid, hint):
         e = BNG_MOD["esito"]
         if e.startswith("non riuscito"):
             return "SimDash non è riuscito a installare il suo mod in BeamNG (" + e + "). " + hint
+        if "spento" in e:
+            return "Il mod «simdash» è spento in BeamNG: accendilo nel menu Mod del gioco per avere i tasti di ogni veicolo."
         return ("SimDash ha messo il suo mod in BeamNG: se il gioco era già aperto chiudilo e riaprilo; "
                 "nel menu Mod deve essere attivo «simdash».")
     if gid not in ("ets2", "ats"):
