@@ -25,3 +25,12 @@ Nonna Teresa in inglese (1.1.44): 7 battute con la voce scelta dall'utente (`anz
 `pubblico/gente.js`: chi c'è in ogni ambiente e come è vestito. `folla2.js` costruisce le persone, `pack.mjs` le alleggerisce, `atl.py` impagina i colori.
 ## Oggetti 3D (1.1.46)
 Edifici, montagne, animali e oggetti di Polvere Gulch: immagine con Z-Image Turbo (Apache 2.0), poi modello con TRELLIS.2 (MIT) in ComfyUI sul PC dell'utente, cartella `output\botte3d`. `oggetti3d/conv.py` trasforma il GLB nel formato del gioco (`img/ogg`), `lod.mjs` lo alleggerisce in due livelli, `mesa.py` ricolora la montagna, `erbe.py` ritaglia le piante, `front.py` serve a trovare insegne e finestre. Nel gioco: `js/tre-ogg.js`.
+
+## Ripartire da zero (30 dicembre 2026)
+`bash botte-hd/materiali/prepara.sh` ricrea in `/home/claude` le cartelle che gli strumenti si aspettano (`t`, `c3`, `glbv`, `folla4`, `amb`, `lott`, `ling`); con `pesanti` scarica anche il ramo `botte-hd-sorgenti` (modelli delle arene con la foto proiettata, persone del pubblico, campioni dei suoni, riprese dei movimenti). Provato il 30 dicembre: foto delle arene, conversione di un oggetto, `moti4.py` e `persone4.py` danno gli stessi file di prima.
+- `prove/`: prove, foto e misure (`shot.js` apre il gioco in un browser vero; `q.sh` lo lancia con un tempo massimo). `prove/visore/`: fogli di controllo dei modelli GLB.
+- `prove/apri-pacchi.py`: rimette in `t/pz` gli oggetti gia' nel gioco. Va lanciato prima di `pacchi3d.py`, che altrimenti rifa' i pacchi vuoti (lo fa gia' `prepara.sh`).
+- `three/fai.sh`: ricostruisce `web/vendor/three.js`, identico; le classi usate sono in `classi.txt`.
+- `artefatto/`: `index.html` e `chars.js` dell'artefatto su claude.ai, diversi da quelli del sito.
+- `comfy/`: flussi e funzioni usate nella pagina di Comfy. `ambienti/campioni/`: descrizioni e montaggio dei campioni dei suoni.
+- `archivio-ritocchi/`: script usati una volta sola per cambiare il codice. Gia' applicati: non rilanciarli, servono solo da memoria.

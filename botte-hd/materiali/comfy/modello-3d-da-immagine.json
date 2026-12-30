@@ -1,0 +1,710 @@
+{
+ "3": {
+  "inputs": {
+   "seed": 42,
+   "steps": 12,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0,
+   "model": [
+    "108",
+    0
+   ],
+   "positive": [
+    "299",
+    0
+   ],
+   "negative": [
+    "299",
+    1
+   ],
+   "latent_image": [
+    "87",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "KSampler",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "12": {
+  "inputs": {
+   "seed": 42,
+   "steps": 12,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0,
+   "model": [
+    "40",
+    0
+   ],
+   "positive": [
+    "98",
+    0
+   ],
+   "negative": [
+    "98",
+    1
+   ],
+   "latent_image": [
+    "98",
+    2
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "KSampler",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "15": {
+  "inputs": {
+   "clip_name": "dino_v3_L_naf_fp32.safetensors"
+  },
+  "class_type": "CLIPVisionLoader",
+  "_meta": {
+   "title": "Carica CLIP Vision",
+   "cnr_id": "comfy-core",
+   "ver": "0.21.1"
+  }
+ },
+ "18": {
+  "inputs": {
+   "seed": 42,
+   "steps": 20,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "normal",
+   "denoise": 1.0,
+   "model": [
+    "126",
+    0
+   ],
+   "positive": [
+    "91",
+    0
+   ],
+   "negative": [
+    "91",
+    1
+   ],
+   "latent_image": [
+    "91",
+    2
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "KSampler",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "23": {
+  "inputs": {
+   "seed": 42,
+   "steps": 12,
+   "cfg": 7.5,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "126",
+    0
+   ],
+   "positive": [
+    "94",
+    0
+   ],
+   "negative": [
+    "94",
+    1
+   ],
+   "latent_image": [
+    "94",
+    2
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "KSampler",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "40": {
+  "inputs": {
+   "unet_name": "trellis_2_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "Carica modello di diffusione",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "87": {
+  "inputs": {
+   "batch_size": 1
+  },
+  "class_type": "EmptyTrellis2LatentStructure",
+  "_meta": {
+   "title": "Struttura latent Trellis2 vuota",
+   "cnr_id": "comfy-core",
+   "ver": "0.21.1"
+  }
+ },
+ "91": {
+  "inputs": {
+   "positive": [
+    "299",
+    0
+   ],
+   "negative": [
+    "299",
+    1
+   ],
+   "voxel": [
+    "119",
+    0
+   ]
+  },
+  "class_type": "Trellis2ShapeStage",
+  "_meta": {
+   "title": "Fase forma Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "92": {
+  "inputs": {
+   "samples": [
+    "23",
+    0
+   ],
+   "vae": [
+    "117",
+    0
+   ]
+  },
+  "class_type": "VaeDecodeShapeTrellis",
+  "_meta": {
+   "title": "Decodifica forma VAE Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "93": {
+  "inputs": {
+   "samples": [
+    "12",
+    0
+   ],
+   "vae": [
+    "118",
+    0
+   ],
+   "shape_subdivides": [
+    "92",
+    1
+   ]
+  },
+  "class_type": "VaeDecodeTextureTrellis",
+  "_meta": {
+   "title": "Decodifica texture VAE Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.21.1"
+  }
+ },
+ "94": {
+  "inputs": {
+   "target_resolution": 1024,
+   "positive": [
+    "91",
+    0
+   ],
+   "negative": [
+    "91",
+    1
+   ],
+   "shape_latent": [
+    "18",
+    0
+   ],
+   "vae": [
+    "117",
+    0
+   ]
+  },
+  "class_type": "Trellis2UpsampleStage",
+  "_meta": {
+   "title": "Fase di upsample Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "98": {
+  "inputs": {
+   "positive": [
+    "94",
+    0
+   ],
+   "negative": [
+    "94",
+    1
+   ],
+   "shape_latent": [
+    "23",
+    0
+   ]
+  },
+  "class_type": "Trellis2TextureStage",
+  "_meta": {
+   "title": "Fase texture Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "108": {
+  "inputs": {
+   "shift": 5.0,
+   "model": [
+    "125",
+    0
+   ]
+  },
+  "class_type": "ModelSamplingSD3",
+  "_meta": {
+   "title": "ModelSamplingSD3",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "117": {
+  "inputs": {
+   "vae_name": "trellis_2_shape_vae_bf16.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Carica VAE",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "118": {
+  "inputs": {
+   "vae_name": "trellis_2_texture_vae_bf16.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "Carica VAE",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "119": {
+  "inputs": {
+   "resolution": "32",
+   "samples": [
+    "3",
+    0
+   ],
+   "vae": [
+    "117",
+    0
+   ]
+  },
+  "class_type": "VaeDecodeStructureTrellis2",
+  "_meta": {
+   "title": "Decodifica struttura VAE Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "122": {
+  "inputs": {
+   "image": "botte/barile_00001_.png [output]"
+  },
+  "class_type": "LoadImage",
+  "_meta": {
+   "title": "Carica Immagine",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  },
+  "is_changed": [
+   "dacc2e432ac7153ee042475266e71a26bd5ea2ab218e6e5048207f3531c6487e"
+  ]
+ },
+ "125": {
+  "inputs": {
+   "multiplier": 0.7,
+   "model": [
+    "199",
+    0
+   ]
+  },
+  "class_type": "RescaleCFG",
+  "_meta": {
+   "title": "RescaleCFG",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "126": {
+  "inputs": {
+   "multiplier": 0.5,
+   "model": [
+    "279",
+    0
+   ]
+  },
+  "class_type": "RescaleCFG",
+  "_meta": {
+   "title": "RescaleCFG",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "147": {
+  "inputs": {
+   "texture_size": [
+    "288",
+    0
+   ],
+   "mesh": [
+    "196",
+    0
+   ],
+   "voxel_colors": [
+    "93",
+    0
+   ],
+   "reference_mesh": [
+    "92",
+    0
+   ]
+  },
+  "class_type": "BakeTextureFromVoxel",
+  "_meta": {
+   "title": "Baking della texture dal voxel",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "186": {
+  "inputs": {
+   "target_face_count": 12000,
+   "placement_mode": "midpoint",
+   "mesh": [
+    "241",
+    0
+   ]
+  },
+  "class_type": "DecimateMesh",
+  "_meta": {
+   "title": "Decima mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "192": {
+  "inputs": {
+   "resolution": 1024,
+   "bg_removal_model": [
+    "193",
+    0
+   ],
+   "image": [
+    "122",
+    0
+   ]
+  },
+  "class_type": "RemoveBackground",
+  "_meta": {
+   "title": "Rimuovi Sfondo",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "193": {
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  },
+  "class_type": "LoadBackgroundRemovalModel",
+  "_meta": {
+   "title": "Carica Modello Rimozione Sfondo",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "196": {
+  "inputs": {
+   "segmenter": "pec",
+   "resolution": [
+    "288",
+    0
+   ],
+   "padding": 1,
+   "weld_distance": 0.0002,
+   "mesh": [
+    "238",
+    0
+   ]
+  },
+  "class_type": "UnwrapMesh",
+  "_meta": {
+   "title": "Sviluppa gli UV della mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "199": {
+  "inputs": {
+   "cfg": 1.0,
+   "start_percent": 0.667,
+   "end_percent": 1.0,
+   "model": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "CFGOverride",
+  "_meta": {
+   "title": "Override CFG",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "202": {
+  "inputs": {
+   "mesh": [
+    "92",
+    0
+   ]
+  },
+  "class_type": "GetMeshInfo",
+  "_meta": {
+   "title": "Ottieni informazioni sulla mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "210": {
+  "inputs": {
+   "mesh": [
+    "196",
+    0
+   ],
+   "base_color": [
+    "147",
+    0
+   ],
+   "metallic": [
+    "147",
+    1
+   ],
+   "roughness": [
+    "147",
+    2
+   ],
+   "occlusion": [
+    "233",
+    0
+   ],
+   "normal_map": [
+    "224",
+    0
+   ]
+  },
+  "class_type": "ApplyTextureToMesh",
+  "_meta": {
+   "title": "Applica texture alla mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "224": {
+  "inputs": {
+   "resolution": 2048,
+   "cage_distance": 0.05,
+   "ignore_backfaces": true,
+   "low_poly": [
+    "196",
+    0
+   ],
+   "high_poly": [
+    "241",
+    0
+   ]
+  },
+  "class_type": "BakeNormalMapFromMesh",
+  "_meta": {
+   "title": "Baking della normal map dalla mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "233": {
+  "inputs": {
+   "resolution": 1024,
+   "samples": 64,
+   "max_distance": 0.71,
+   "strength": 1.0,
+   "bias": 0.01,
+   "low_poly": [
+    "196",
+    0
+   ],
+   "high_poly": [
+    "241",
+    0
+   ]
+  },
+  "class_type": "BakeAmbientOcclusion",
+  "_meta": {
+   "title": "Baking dell'occlusione ambientale",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "238": {
+  "inputs": {
+   "crease_angle": 180.0,
+   "mesh": [
+    "186",
+    0
+   ]
+  },
+  "class_type": "MeshSmoothNormals",
+  "_meta": {
+   "title": "Smussa normali mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "241": {
+  "inputs": {
+   "resolution": 768,
+   "sign_mode": "solid",
+   "sign_mode.fill": 20.0,
+   "sign_mode.qef": false,
+   "band": 1.0,
+   "project_back": 0.0,
+   "fix_poles": false,
+   "smooth_iters": 20,
+   "drop_small_components": 0.01,
+   "precluster_max_verts": 20000000,
+   "mesh": [
+    "202",
+    0
+   ]
+  },
+  "class_type": "RemeshMesh",
+  "_meta": {
+   "title": "Rigenera mesh (DC a banda stretta)",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "260": {
+  "inputs": {
+   "crease_angle": 180.0,
+   "mesh": [
+    "210",
+    0
+   ]
+  },
+  "class_type": "MeshSmoothNormals",
+  "_meta": {
+   "title": "Smussa normali mesh",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "279": {
+  "inputs": {
+   "cfg": 1.0,
+   "start_percent": 0.769,
+   "end_percent": 1.0,
+   "model": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "CFGOverride",
+  "_meta": {
+   "title": "Override CFG",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "288": {
+  "inputs": {
+   "value": 2048
+  },
+  "class_type": "PrimitiveInt",
+  "_meta": {
+   "title": "Texture Resolution",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "299": {
+  "inputs": {
+   "clip_vision_model": [
+    "15",
+    0
+   ],
+   "image": [
+    "312",
+    0
+   ]
+  },
+  "class_type": "Trellis2Conditioning",
+  "_meta": {
+   "title": "Condizionamento Trellis2",
+   "cnr_id": "comfy-core",
+   "ver": "0.17.0"
+  }
+ },
+ "312": {
+  "inputs": {
+   "width": 1024,
+   "height": 1024,
+   "pad_factor": 1.1,
+   "grow_mask": 0,
+   "background": "#000000",
+   "images": [
+    "122",
+    0
+   ],
+   "masks": [
+    "192",
+    0
+   ]
+  },
+  "class_type": "ImageCropToMask",
+  "_meta": {
+   "title": "Ritaglia immagine in base alla maschera",
+   "cnr_id": "comfy-core",
+   "ver": "0.33.0"
+  }
+ },
+ "S": {
+  "class_type": "SaveGLB",
+  "inputs": {
+   "mesh": [
+    "260",
+    0
+   ],
+   "filename_prefix": "botte3d/barile"
+  }
+ }
+}

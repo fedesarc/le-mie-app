@@ -1,0 +1,4 @@
+require('./shot.js')(async p=>{const t=Date.now();while(Date.now()-t<250000){if(await p.evaluate(()=>typeof Scorta!=='undefined'&&Scorta.on))break;await p.waitForTimeout(500)}
+await p.evaluate(()=>{window.C=[];const c0=creaModello;creaModello=c=>{const t=performance.now(),r=Scolpi.rec.has(Scolpi.chiave(c)),m=c0(c);C.push([c.name,c.out?.t,c.hat?.s,'dato '+r,performance.now()-t|0,new Error().stack.split('\n').slice(2,6).map(s=>s.trim().split(' ')[1]).join('<')].join(' '));return m}});
+console.log(JSON.stringify(await p.evaluate(()=>({forte:Avvio.forte,mod:_mod.size,liv:Grafica.liv,tre:QUAL.tre,ricchi:[..._mod.values()].map(m=>m.ricco+''+(adatto(m)?1:0)).join(),ms:Avvio.ms}))));
+await p.mouse.click(5,5);await p.evaluate(()=>{Snd.init();UI.go('versus')});await p.waitForTimeout(30000);console.log(JSON.stringify(await p.evaluate(()=>({C,st:UI.arenaDi('random'),n:_mod.size,liv:Grafica.liv,tre:QUAL.tre})),null,1))},{wait:500});

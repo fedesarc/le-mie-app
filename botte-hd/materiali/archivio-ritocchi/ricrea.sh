@@ -1,0 +1,1 @@
+cd /home/claude/le-mie-app; git checkout -q botte-hd/web/js/tre-*.js botte-hd/web/js/scorta.js; python3 /home/claude/t/arene2.py && for f in botte-hd/web/js/tre-*.js; do node --check $f || echo $f; done

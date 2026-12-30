@@ -1,0 +1,1 @@
+require('./shot.js')(async p=>{console.log(await p.evaluate(()=>{window.__stop=1;return ROSTER.map(c=>[c.id,c.out.t3||c.out.t,sexOf(c),c.spec||'',(c.acc||[]).join('+'),c.out.shorts?'corti':'',c.out.skirt?'gonna':''].join(' ')).join('\n')}))},{wait:1500})

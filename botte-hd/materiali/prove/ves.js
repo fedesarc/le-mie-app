@@ -1,0 +1,1 @@
+require('./shot.js')(async p=>{await p.waitForTimeout(2500);console.log(await p.evaluate(()=>ROSTER.map(c=>[c.id,VEST[c.out.t3]?c.out.t3:c.out.t,c.hat?.s||'',(c.acc||[]).join('+')].join(':')).join(' ')));process.exit()});

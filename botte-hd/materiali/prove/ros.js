@@ -1,0 +1,1 @@
+require('./shot.js')(async p=>{const r=await p.evaluate(()=>ROSTER.map(c=>{const o={};for(const k of Object.keys(c))if(!['sp','spn','art','fx','voci','mosse','stats','supArt','frase','win','quote','q','lines','bio'].includes(k)&&typeof c[k]!=='function')o[k]=c[k];return JSON.stringify(o).slice(0,900)}));console.log(r.join('\n'))},{wait:3000});
