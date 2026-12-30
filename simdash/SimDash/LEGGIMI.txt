@@ -288,6 +288,26 @@ con una colonna a sinistra.
   3 Un tasto o un dato: entra in ✎ Modifica per cambiare il singolo tasto o
     il dato sul display.
 
+SCORRERE COL DITO E SECONDA PAGINA DI TASTI
+- Se i tasti del veicolo non ci stanno, SimDash prima li rimpicciolisce (sempre leggibili).
+  Solo se non bastano li mette su più pagine: a metà della zona dei tasti compare una
+  freccetta a destra (pagina dopo) e, nella seconda pagina, una a sinistra (pagina prima).
+  I puntini sotto i tasti dicono in che pagina sei.
+- Scorrendo col dito in orizzontale nella zona dei tasti cambi pagina; oltre l'ultima o la
+  prima pagina (o se la pagina è una sola) cambi il tipo di pulsantiera.
+- Scorrendo nella parte del cruscotto cambi cruscotto, fra quelli della categoria del veicolo.
+- Le scelte fatte scorrendo valgono per la categoria del veicolo, su quel dispositivo, come in
+  Aspetto. Per non premere tasti per sbaglio mentre scorri, un tasto "a tocco" parte quando
+  alzi il dito; clacson e lampeggio (da tenere premuti) partono subito.
+- Non si scorre mentre sei in ✎ Modifica, col display a tutto schermo e sul telefono in verticale.
+
+TORNA ALL'ORIGINALE
+In Aspetto, sotto Personalizza, "↺ Torna all'originale" cancella le modifiche e le scelte fatte
+per il veicolo che guidi e la sua categoria (cruscotto, tipo di tasti, disposizione, schermata
+fissa) e rimette il cruscotto com'era all'inizio: torna tutto automatico.
+Per ripartire da zero su tutto (solo dal PC): apri http://127.0.0.1:8800/ripristina-tutto.
+Prima SimDash salva una copia: config-copia-prima-del-ripristino-<data>.json.
+
 DISPLAY A TUTTO SCHERMO
 Sui cruscotti con un display (digitale, a colori, racing) in alto compare
 "⤢ Display": il display riempie lo schermo, senza cornice. "Riduci" in alto a

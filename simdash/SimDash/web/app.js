@@ -509,15 +509,19 @@ function loadBind(g){
   return fetch("/comandi?game="+encodeURIComponent(g)).then(r=>r.json()).then(j=>{
     const changed=JSON.stringify(j.roles||{})!==JSON.stringify(BIND.roles||{}); BIND=j; if(changed && CFG && !editing) render(); }).catch(()=>{});
 }
-function pressButton(el,w,down){
+// Il tasto a "tocco" parte quando alzi il dito, se non hai fatto uno scorrimento: così scorrere sulla
+// zona dei tasti non preme niente. Il tasto da tenere premuto (clacson, lampeggio) parte subito.
+function pressButton(el,w,down,fire){
   if(down){
     const ek=effKey(w);
     if(!ek.key){ hint("Questo tasto non ha ancora un tasto della tastiera: tocca ✎ Modifica, poi il tasto e Proprietà", 4000); return; }
-    el.querySelector(".btn").classList.add("down");
-    if(w.mode==="hold"){ el._held=ek; sendKey("down",ek.key,ek.mods); } else sendKey("tap",ek.key,ek.mods);
+    el.querySelector(".btn").classList.add("down"); el._dn=ek;
+    if(w.mode==="hold"){ el._held=ek; sendKey("down",ek.key,ek.mods); }
   } else {
+    const ek=el._dn; el._dn=null;
     el.querySelector(".btn")?.classList.remove("down");
-    if(el._held){ const ek=el._held; el._held=false; sendKey("up",ek.key,ek.mods); }
+    if(el._held){ const h=el._held; el._held=false; sendKey("up",h.key,h.mods); }
+    else if(ek && fire && !SW.on) sendKey("tap",ek.key,ek.mods);
   }
 }
 
@@ -604,6 +608,7 @@ function render(){
   const s=scr(); const st=$("stage"); st.innerHTML=""; RENDERED=[]; capKey="";
   if(!s) return;
   applyTheme(themeOf(s));
+  KEYPG={n:1,page:0};
   let ws=visibleWidgets(autoLayoutOn() ? {...s, widgets:autoLayout(s.widgets.map(withAlt))} : s);
   if(bigDisp && !editing){ const dw=dispWidget(); if(dw) ws=[{...dw, x:0, y:0, w:COLS, h:ROWS, case:false}]; }   // display a tutto schermo, senza cornice
   // telefono in verticale: elementi impilati in colonna, si scorre col dito
@@ -625,11 +630,24 @@ function render(){
     el.insertAdjacentHTML("beforeend",'<div class="handle"></div>');
     attach(el,w,w0); st.appendChild(el); RENDERED.push([el,w]);
   }
+  // più pagine di tasti: freccetta a destra (pagina dopo) o a sinistra (pagina prima), a metà della zona dei tasti
+  if(KEYPG.n>1 && !editing && !flow && !bigDisp){
+    const my=((KEYPG.y0+KEYPG.y1)/2-y0)*sy;
+    const arrow=(dir,txt)=>{ const a=document.createElement("button"); a.type="button"; a.className="pgarrow "+(dir>0?"r":"l");
+      a.textContent=txt; a.setAttribute("aria-label",dir>0?"Altri tasti":"Tasti di prima"); a.style.top=my+"%";
+      a.style[dir>0?"left":"left"]=(dir>0?(KEYPG.x1-x0)*sx:(KEYPG.x0-x0)*sx)+"%";
+      a.addEventListener("pointerdown",e=>{ e.stopPropagation(); e.preventDefault(); goKeyPage(dir); });
+      st.appendChild(a); };
+    if(KEYPG.page<KEYPG.n-1) arrow(1,"›");
+    if(KEYPG.page>0) arrow(-1,"‹");
+    const d=document.createElement("div"); d.className="pgdots"; d.style.top=((KEYPG.y1-y0)*sy)+"%"; d.style.left=(((KEYPG.x0+KEYPG.x1)/2-x0)*sx)+"%";
+    d.innerHTML=Array.from({length:KEYPG.n},(_,i)=>`<i class="${i===KEYPG.page?"on":""}"></i>`).join(""); st.appendChild(d);
+  }
   const r=st.getBoundingClientRect(); st.style.setProperty("--cw",r.width/COLS+"px"); st.style.setProperty("--ch",r.height/ROWS+"px");
   updateEdbar();
 }
 function attach(el,w,w0){
-  if(w.type==="digi"||w.type==="tft"||w.type==="mx") el.addEventListener("click",()=>{ if(editing) return;
+  if(w.type==="digi"||w.type==="tft"||w.type==="mx") el.addEventListener("click",()=>{ if(editing||justSwiped()) return;
     const flip=()=>{ el._pg=((el._pg||0)+1)%(w.type==="mx"?mxPages(w):digiPages(w)).length; ({tft:updTft,mx:updMx,digi:updDigi})[w.type](el,w); };
     if(!dblDispOn()){ flip(); return; }
     if(el._tapT){ clearTimeout(el._tapT); el._tapT=0; setBigDisp(!bigDisp); return; }   // doppio tocco: display grande / normale
@@ -638,7 +656,8 @@ function attach(el,w,w0){
     el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake();
       if(el.classList.contains("nocap")){ openSwap(w0||w); return; }   // comando che il veicolo non ha: proponi un'altra funzione
       pressButton(el,w,true); });
-    ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing) pressButton(el,w,false); }));
+    el.addEventListener("pointerup",()=>{ if(!editing && el._dn) pressButton(el,w,false,true); });
+    ["pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing && el._dn) pressButton(el,w,false,false); }));
   }
   if(w.type==="bias"){
     el.querySelectorAll("[data-bias]").forEach(b=>{
@@ -650,6 +669,54 @@ function attach(el,w,w0){
     });
   }
 }
+
+// ----- scorrimento orizzontale col dito -----
+// zona dei tasti: pagina dopo / prima; oltre l'ultima o la prima pagina cambia il tipo di pulsantiera.
+// resto della schermata (cruscotto): cambia il cruscotto della categoria del veicolo.
+const SW={on:false, sx:0, sy:0, zone:"", id:null, end:0};
+function swipeZone(x,y){
+  const bs=RENDERED.filter(([el,w])=>w.type==="button").map(([el])=>el.getBoundingClientRect());
+  if(bs.length){ const l=Math.min(...bs.map(r=>r.left)), r=Math.max(...bs.map(r=>r.right)), t=Math.min(...bs.map(r=>r.top)), b=Math.max(...bs.map(r=>r.bottom));
+    if(x>=l-12 && x<=r+12 && y>=t-12 && y<=b+12) return "tasti"; }
+  return "cruscotto";
+}
+function swipeAllowed(){ return !editing && !bigDisp && !$("stage").classList.contains("flow") && view==="dash" && !document.querySelector(".modal.on"); }
+function goKeyPage(dir){
+  const p=KEYPG.page+dir;
+  if(KEYPG.n>1 && p>=0 && p<KEYPG.n){ keyPage=p; render(); updateAll(); return true; }
+  return false;
+}
+function cycleKeyType(dir){
+  if(fromVehicle && isVehicleScr(screenId)){ hint("Quest’auto l’hai modificata tu: cambia i tasti da ✎ Modifica o torna all’originale in Aspetto",3500); return; }
+  const ids=BTN_TYPES.map(t=>t[0]), cur=catOverride("btn")!==undefined?catOverride("btn"):look(themeOf(scr()||{})).btn;
+  let i=ids.indexOf(cur); i=((i<0?0:i)+dir+ids.length)%ids.length;
+  setCatPref(curCat()||"*",{btn:ids[i]}); keyPage=0; render(); updateAll(); hint("Tasti: "+btnName(ids[i]),1600);
+}
+function cycleDash(dir){
+  const cc=curCat();
+  if(!cc){ hint("Apri un gioco: il cruscotto si cambia per il tipo di veicolo che guidi",2500); return; }
+  if(fromVehicle && isVehicleScr(screenId)){ hint("Quest’auto l’hai modificata tu: torna all’originale in Aspetto per cambiare cruscotto",3500); return; }
+  const list=(CAT_SCREENS[cc]||[]).filter(id=>CFG.screens[id]); if(!list.length) return;
+  let i=list.indexOf(screenId); i=i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length;
+  setCatPref(cc,{scr:list[i]});
+  if(store("screen")) store("screen",null);
+  if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
+  keyPage=0; refreshScreen(true); buildScreenSelect(); hint(CAT_NAME[cc]+": "+screenName(list[i]),1800);
+}
+(function(){
+  const st=$("stage");
+  st.addEventListener("pointerdown",e=>{ if(!swipeAllowed()||SW.id!==null) return; SW.id=e.pointerId; SW.on=false; SW.sx=e.clientX; SW.sy=e.clientY; SW.zone=swipeZone(e.clientX,e.clientY); },true);
+  st.addEventListener("pointermove",e=>{ if(e.pointerId!==SW.id||SW.on) return; const dx=e.clientX-SW.sx, dy=e.clientY-SW.sy;
+    if(Math.abs(dx)>24 && Math.abs(dx)>1.5*Math.abs(dy)){ SW.on=true;   // è uno scorrimento: nessun tasto premuto
+      for(const [el,w] of RENDERED) if(el._dn) pressButton(el,w,false,false); } },true);
+  const end=e=>{ if(e.pointerId!==SW.id) return; SW.id=null; if(!SW.on) return;
+    const dx=e.clientX-SW.sx; SW.end=Date.now(); setTimeout(()=>{ SW.on=false; },0);
+    if(e.type!=="pointerup" || Math.abs(dx)<60) return;
+    const dir=dx<0?1:-1;   // dito verso sinistra = avanti
+    if(SW.zone==="tasti"){ if(!goKeyPage(dir)) cycleKeyType(dir); } else cycleDash(dir); };
+  st.addEventListener("pointerup",end,true); st.addEventListener("pointercancel",end,true);
+})();
+function justSwiped(){ return Date.now()-SW.end<450; }
 
 // ----- funzione diversa per i tasti dei comandi che il veicolo non ha -----
 // w.alt = { "<veicolo>": {...}, "*": {...} }: "*" vale per tutti i veicoli che non hanno il comando originale
@@ -664,7 +731,7 @@ function withAlt(w){
 let altKey="";
 function checkAltRender(){
   const k=(S.carKey||"")+"|"+JSON.stringify(S.has||{})+"|"+(S.gameId||"")+"|"+(S.autoProfile||"")+"|"+(S.autoClass||"")+"|"+!!S.connected+"|"+JSON.stringify(BIND.roles||{});
-  if(k===altKey) return; const first=!altKey; altKey=k;
+  if(k===altKey) return; const first=!altKey; if((altKey.split("|")[0])!==(S.carKey||"")) keyPage=0; altKey=k;
   if(!first && !editing && ((scr()?.widgets||[]).some(w=>w.alt) || autoLayoutOn())) render();
 }
 
@@ -732,6 +799,8 @@ function bngIcon(a){
   return "";
 }
 function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
+// pagine dei tasti quando non ci stanno tutti (KEYPG = quante pagine, quale si vede, zona dei tasti)
+let keyPage=0, KEYPG={n:1,page:0};
 function autoLayout(ws){
   const btns=ws.filter(w=>w.type==="button"); if(!btns.length) return ws;
   const data=ws.filter(w=>w.type!=="button");
@@ -775,15 +844,24 @@ function autoLayout(ws){
         def:false, mode:a.hold?"hold":"tap"}});
     });
   }
-  // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno);
-  // se nemmeno così, restano i più importanti
+  // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno, ma sempre leggibili);
+  // se nemmeno così, i tasti vanno su più pagine (si scorre col dito o con la freccia)
   const count=rs=>rs.reduce((n,r)=>n+r.length,0);
   if(count(rows)<items.length){
-    const sizes=[[cw,ch],[4,2],[3,3],[3,2],[4,1],[3,1],[2,2],[2,1]].filter(([w,h])=>w<=cw&&h<=ch).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
-    for(const [w,h] of sizes){ const rs=grid(w,h); rows=rs; cw=w; ch=h; if(count(rs)>=items.length) break; }
+    const sizes=[[cw,ch],[4,3],[4,2],[3,3],[3,2]].filter(([w,h])=>w<=cw&&h<=ch).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
+    let fit=false;
+    for(const [w,h] of sizes){ const rs=grid(w,h); if(count(rs)>=items.length){ rows=rs; cw=w; ch=h; fit=true; break; } }
+    if(!fit){   // più pagine: la misura più grande con cui bastano due pagine, altrimenti la più piccola
+      const two=sizes.find(([w,h])=>count(grid(w,h))*2>=items.length) || sizes[sizes.length-1] || [cw,ch];
+      cw=two[0]; ch=two[1]; rows=grid(cw,ch);
+    }
   }
-  const cap=count(rows);
-  items.sort((a,b)=>a.p-b.p); const kept=items.slice(0,cap);
+  const cap=Math.max(1,count(rows));
+  items.sort((a,b)=>a.p-b.p);
+  const npages=Math.max(1,Math.ceil(items.length/cap));
+  keyPage=Math.min(Math.max(0,keyPage),npages-1);
+  KEYPG={n:npages, page:keyPage, x0:bx0, x1:bx1, y0:by0, y1:ROWS};
+  const kept=items.slice(keyPage*cap,(keyPage+1)*cap);
   // ordine per gruppi, poi per la posizione nel gruppo
   const gi=r=>{ for(let i=0;i<ROLE_GROUPS.length;i++){ const j=ROLE_GROUPS[i].indexOf(r); if(j>=0) return [i,j]; } return [ROLE_GROUPS.length,0]; };
   kept.sort((a,b)=>{ const A=gi(a.role),B=gi(b.role); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
@@ -1353,6 +1431,7 @@ function aspNav(){
   h+=`<div class="nl">CATEGORIE</div>`+CATS.map(([k,n])=>it("cat:"+k,n,catPref(k).scr||catPref(k).btn!==undefined?"Scelta tua":"",k===cc?"ora":"")).join("");
   h+=`<div class="nl">LE MIE AUTO E SCHERMATE</div>`+it("mie",vs+(vs===1?" auto modificata":" auto modificate")+" · altre","Tecnico per gioco, attesa, le tue");
   h+=`<button class="pz" id="aspPers">Personalizza…</button>`;
+  h+=`<button class="pz orig" id="aspOrig" title="Toglie le modifiche e le scelte fatte per questo veicolo e questa categoria">↺ Torna all’originale</button>`;
   $("aspNav").innerHTML=h;
 }
 function card(attr,id,name,sub,on){ return `<button class="card2${on?" on":""}" ${attr} aria-pressed="${!!on}">${aspThumb(id)}<span>${escapeHtml(name)}${sub?`<small>${escapeHtml(sub)}</small>`:""}</span></button>`; }
@@ -1425,12 +1504,27 @@ function undoVehicle(id){
   post("/screen-delete",{id}).then(()=>{ delete CFG.screens[id]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===id) delete vs[k];
     buildScreenSelect(); refreshScreen(true); aspRender(); hint("Modifiche cancellate"); });
 }
+// "Torna all'originale": il cruscotto e i tasti che SimDash sceglie da solo per questo veicolo,
+// con il cruscotto com'era all'inizio
+async function backToOriginal(){
+  const cc=curCat(), vid=isVehicleScr(screenId)?screenId:(vehicleScreen&&vehicleScreen());
+  const cosa=(S.car?S.car:"questo veicolo")+(cc?" e la categoria "+CAT_NAME[cc]:"");
+  if(!confirm("Tornare alla combinazione originale per "+cosa+"?\nCancello le modifiche e le scelte fatte qui: torna tutto automatico.")) return;
+  if(vid && CFG.screens[vid] && CFG.screens[vid].vehicle){ await post("/screen-delete",{id:vid}); delete CFG.screens[vid]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===vid) delete vs[k]; }
+  if(cc) setCatPref(cc,{scr:null,btn:null,lay:null}); setCatPref("*",{scr:null,btn:null,lay:null});
+  store("screen",null); store("stileAuto",null); if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
+  if(S.carKey) post("/profile",{forget:true,carKey:S.carKey});
+  fromVehicle=false; refreshScreen(true);
+  if(screenId && CFG.screens[screenId] && !CFG.screens[screenId].vehicle) await post("/screen-reset",{id:screenId});
+  await loadConfig(); refreshScreen(true); buildScreenSelect(); aspRender(); hint("Tornato all’originale");
+}
 function startEditOn(id){ closeAspetto(); closePers(); screenId=id; fromAuto=false; curScreenKey=""; render(); setEditing(true); }
 $("asp").onclick=openAspetto;
 $("mAsp").addEventListener("keydown",e=>{ if(e.key==="Escape") closeAspetto(); });
 $("aspNav").onclick=e=>{
   if(e.target.closest("#aspClose")){ closeAspetto(); return; }
   if(e.target.closest("#aspPers")){ closeAspetto(); openPers(); return; }
+  if(e.target.closest("#aspOrig")){ backToOriginal(); return; }
   const n=e.target.closest("[data-sec]"); if(n){ aspSec=n.dataset.sec; aspRender(); $("aspBody").scrollTop=0; }
 };
 $("aspBody").onclick=e=>{
@@ -1720,8 +1814,12 @@ function linkCheck(force){
 setInterval(()=>linkCheck(false),1000);
 ["online","pageshow","focus"].forEach(ev=>window.addEventListener(ev,()=>linkCheck(true)));
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) linkCheck(true); });
+// scelte di questo dispositivo che tornano come all'inizio (categorie, Personalizza, stile automatico, schermata fissa)
+function deviceReset(){ ["catPref","stileAuto","semiAuto","screen"].forEach(k=>store(k,null)); }
 function loadConfig(){
-  return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{}; buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
+  return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{};
+    const rg=String(CFG.resetGen||0); if(CFG.resetGen && store("resetGen")!==rg){ deviceReset(); store("resetGen",rg); }   // ripristino fatto sul PC: anche questo dispositivo riparte da capo
+    buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
 }
 applyMode();
 function start(){   // se il PC non risponde all'apertura della pagina, riprovo finché non risponde

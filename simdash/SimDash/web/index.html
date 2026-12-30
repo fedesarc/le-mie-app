@@ -647,6 +647,7 @@ body.asp-open #app *{animation-play-state:paused!important}
 #mAsp .anav .ni b{font-weight:600}#mAsp .anav .ni small{display:block;font-size:12px;color:var(--dim);font-weight:400}
 #mAsp .anav .ni em{font-style:normal;font-size:12px;font-weight:700;color:#2fd36b}
 #mAsp .anav .pz{margin-top:auto;min-height:50px;border:0;border-radius:12px;background:#2fd36b;color:#06210f;font:inherit;font-weight:700;cursor:pointer}
+#mAsp .anav .pz.orig{margin-top:8px;min-height:42px;background:transparent;color:var(--txt);border:1px solid rgba(255,255,255,.22);font-weight:600}
 #mAsp .amain{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 22px;box-sizing:border-box}
 #mAsp .amain .abody{flex:1}
 #mAsp .atitle{display:flex;align-items:center;gap:14px}#mAsp .atitle h2{margin:0;font-size:20px;flex:1}
@@ -714,6 +715,13 @@ body.bigdisp.exithide #dispExit{display:none}
 #mDev .setcols section{padding:12px 14px;border-radius:14px;background:#12151b;border:1px solid var(--line)}
 #mDev .setcols h4{margin:0 0 6px;font-size:15px}
 @media (max-width:900px){ #mDev .setcols{grid-template-columns:1fr} }
+/* pagine dei tasti e scorrimento */
+#stage:not(.flow){touch-action:none}
+#stage .pgarrow{position:absolute;z-index:6;width:34px;height:64px;margin:0;padding:0;border:0;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:700 30px/60px system-ui,sans-serif;box-shadow:0 0 0 1px rgba(255,255,255,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#stage .pgarrow.r{transform:translate(-100%,-50%)} #stage .pgarrow.l{transform:translate(0,-50%)}
+#stage .pgarrow:active{background:var(--accent);color:#000}
+#stage .pgdots{position:absolute;z-index:6;transform:translate(-50%,-100%);display:flex;gap:6px;padding:3px 6px;pointer-events:none}
+#stage .pgdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)} #stage .pgdots i.on{background:var(--accent)}
 </style>
 </head>
 <body>

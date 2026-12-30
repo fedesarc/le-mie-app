@@ -592,6 +592,29 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False}, 403)
             UPDATE_NOW.set()
             return self._json({"ok": True})
+        if path == "/ripristina-tutto":
+            # solo dal PC: copia del config, poi via le auto modificate, cruscotti come all'inizio,
+            # e i dispositivi dimenticano le loro scelte (resetGen)
+            if self.client_address[0] not in ("127.0.0.1", "::1"):
+                return self._json({"ok": False}, 403)
+            with open(DEFAULT_CONFIG_PATH, "r", encoding="utf-8") as fh:
+                default = json.load(fh)
+            with cfg_lock:
+                copia = os.path.join(os.path.dirname(CONFIG_PATH), "config-copia-prima-del-ripristino-" + time.strftime("%Y%m%d-%H%M%S") + ".json")
+                with open(copia, "w", encoding="utf-8") as fh:
+                    json.dump(CONFIG, fh, ensure_ascii=False, indent=1)
+                tolte = [k for k, v in CONFIG["screens"].items() if v.get("vehicle")]
+                for k in tolte:
+                    CONFIG["screens"].pop(k)
+                for k, v in default["screens"].items():
+                    CONFIG["screens"][k] = v
+                CONFIG["gameScreens"] = default["gameScreens"]
+                CONFIG["vehicleScreens"], CONFIG["carProfiles"] = {}, {}
+                CONFIG["resetGen"] = int(CONFIG.get("resetGen") or 0) + 1
+                save_config(CONFIG)
+                CONFIG_VERSION[0] += 1
+            MANUAL["profile"] = None
+            return self._json({"ok": True, "copia": copia, "tolte": tolte, "resetGen": CONFIG["resetGen"]})
         if path == "/giochi-installati":
             from giochi import installati
             return self._json({"giochi": installati.trova()})
