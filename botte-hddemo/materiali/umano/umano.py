@@ -19,9 +19,7 @@ def liscia(x,n):
 MG=1.36;PM={}
 for h,i in((0,4),(1,7)):
     a=LA[h];wr=J[i+2];ax_=nz(wr-J[i+1]);t=(P-wr)@ax_;k=np.clip(manoH[h],0,1)*sm(t,-2,5);P=P+(P-wr)*(k*(MG-1))[:,None]
-    r=(P-J[i+1])-((P-J[i+1])@ax_)[:,None]*ax_;m=np.clip(avH[h]+manoH[h],0,1)*sm(t,-26,-6)*(1-sm(t,2,9));P=P+r*(m*.20)[:,None]
-    # avambraccio: piu' pieno, massimo vicino al gomito
-    ta=((P-J[i+1])@ax_)/np.linalg.norm(wr-J[i+1]);r=(P-J[i+1])-((P-J[i+1])@ax_)[:,None]*ax_;P=P+r*(np.clip(avH[h],0,1)*(.10+.12*np.exp(-((ta-.28)/.26)**2))*sm(ta,-.12,.18)*(1-sm(ta,.85,1.05)))[:,None]
+    pass
     PM[h]=lambda x,wr=wr:wr+(x-wr)*MG
 # muscoli: spalle, dorsali, trapezi, petto alto, bicipiti (rilievi larghi e morbidi)
 N=norm(P,F3);sh_=(J[4]+J[7])/2
@@ -29,6 +27,28 @@ for h,i in((0,4),(1,7)):
     sg=np.sign(J[i][0]-cx);u=nz(J[i+1]-J[i]);G_=lambda c,r:np.exp(-(((P-c)/r)**2).sum(1))
     for c,r,am_ in((J[i]+u*9+[sg*7,2,0],[11,13,12],1.9),(J[i]+u*8+[0,0,9],[10,12,8],.9),(J[i]+u*8+[0,0,-9],[10,12,8],.9),([cx+sg*27,215,-14],[9,20,15],2.6),([cx+sg*13,250,-14],[11,8,9],1.3),([cx+sg*14,232,16],[13,10,9],1.2),(J[i]+u*27+[0,0,8],[10,11,8],1.3),(J[i]+u*24+[0,0,-9],[10,13,8],1.4)):
         P=P+N*(G_(np.array(c,float),np.array(r,float))*am_)[:,None]
+# braccia: la circonferenza segue quella di un braccio allenato (raggi in cm), la forma dei muscoli resta quella della scansione
+def profilo(P,a,b,peso,tt,rr,forza=1.):
+    u=nz(b-a);l=np.linalg.norm(b-a);t=(P-a)@u/l;r=(P-a)-((P-a)@u)[:,None]*u;m_=peso>.5;g=np.linspace(-.1,1.1,37);c=np.zeros((37,3));R_=np.zeros(37)
+    for q,x in enumerate(g):
+        z_=m_&(np.abs(t-x)<.045)
+        if z_.sum()>8:p=r[z_];c[q]=(p.max(0)+p.min(0))/2;R_[q]=np.linalg.norm(p-c[q],axis=1).mean()
+    ok_=R_>0;R_=np.interp(g,g[ok_],R_[ok_]);c=np.stack([np.interp(g,g[ok_],c[ok_][:,z]) for z in range(3)],1);cc_=np.stack([np.interp(t,g,c[:,z]) for z in range(3)],1);k=np.interp(t,tt,np.array(rr)*1.74)/np.interp(t,g,R_);k=np.clip(1+(k-1)*forza,.7,1.7);w_=np.clip(peso,0,1)*sm(t,-.02,.16);return P+(r-cc_)*((k-1)*w_)[:,None],u,t
+for h,i in((0,4),(1,7)):
+    a=LA[h];br=pw(a+'_uparm');av=avH[h];mn=manoH[h]
+    P,u,t=profilo(P,J[i],J[i+1],br,[.0,.18,.42,.55,.75,.92,1.],[6.9,7.2,7.5,7.6,6.7,5.6,5.4],.95)
+    P,u2,t2=profilo(P,J[i+1],J[i+2],np.clip(av+mn*sm(1.1-(P-J[i+1])@nz(J[i+2]-J[i+1])/np.linalg.norm(J[i+2]-J[i+1]),0,.2),0,1),[-.1,.0,.14,.26,.42,.62,.82,1.,1.1],[5.5,5.7,6.5,6.7,6.2,5.1,4.1,3.7,3.7],.95)
+    # solchi fra i muscoli: bicipite/tricipite ai due lati, brachioradiale e flessori sull'avambraccio
+    N=norm(P,F3);pi_=nz(np.array(np.cross(u,u2)));pi_=pi_ if np.linalg.norm(pi_)>.1 else np.array([1.,0,0]);fr_=nz(np.cross(pi_,u)*np.sign(np.cross(pi_,u)[2]+1e-6));la_=nz(np.cross(u,fr_))
+    q=(P-J[i]);q=nz(q-(q@u)[:,None]*u);an=np.arctan2(q@la_,q@fr_)
+    def riga(an,c,l):d=np.abs((an-c+np.pi)%(2*np.pi)-np.pi);return np.exp(-(d/l)**2)
+    kb=sm(t,.22,.42)*(1-sm(t,.80,1.))*np.clip(br*1.6-.6,0,1);P=P+N*(kb*(-.85*(riga(an,1.65,.26)+riga(an,-1.65,.26))+.75*riga(an,0,.75)*np.exp(-((t-.58)/.22)**2)+.65*riga(an,np.pi-.45,.5)*np.exp(-((t-.42)/.2)**2)+.45*riga(an,-np.pi+.5,.5)*np.exp(-((t-.5)/.2)**2)))[:,None]
+    # deltoide staccato dal braccio
+    P=P-N*(np.exp(-((t-.36)/.07)**2)*(riga(an,1.2,.8)+riga(an,-1.2,.8))*np.clip(br*1.6-.6,0,1)*.55)[:,None]
+    fr2=nz(fr_-(fr_@u2)*u2);l2=nz(np.cross(u2,fr2));q=(P-J[i+1]);q=nz(q-(q@u2)[:,None]*u2);an=np.arctan2(q@l2,q@fr2);kf_=np.clip(av*1.6-.6,0,1)*sm(t2,.06,.2)*(1-sm(t2,.55,.85));sgx=1 if h==0 else -1
+    P=P+N*(kf_*(.8*riga(an,sgx*.9,.5)*np.exp(-((t2-.2)/.2)**2)+.6*riga(an,-sgx*1.2,.6)*np.exp(-((t2-.3)/.2)**2)-.65*riga(an,0,.22)-.55*riga(an,sgx*2.1,.25)))[:,None]
+    # polso ovale
+    nn_=nz(np.cross(PM[h](jj_(a+'_index1'))-J[i+2],PM[h](jj_(a+'_pinky1'))-J[i+2]));pz_=np.clip(av+mn,0,1)*np.exp(-((t2-1.)/.16)**2);rz=(P-J[i+2])@nn_;P=P-nn_*(rz*.16*pz_)[:,None]
 P[:,0]=cx+(P[:,0]-cx)*(1-.05*np.exp(-((P[:,1]-194)/12)**2)*(1-np.clip(bracW*3,0,1)))
 # collo: la pelle del corpo raggiunge quella della testa
 FT_=Tp[FA];NT_=norm(Pi,FT_)[:11248];Tc=__import__('trimesh').Trimesh(Pi[:11248],FT_,process=False)
@@ -121,7 +141,7 @@ for f in (np.stack([A_[F_][:,:,6]*512,(1-A_[F_][:,:,7])*512],2)).astype(np.int32
 Ah,Fh,ph=sotto(mW2>.3)
 for f in (np.stack([Ah[Fh][:,:,6]*512,(1-Ah[Fh][:,:,7])*512],2)).astype(np.int32):cv2.fillConvexPoly(usa,f,1)
 PZ=[]
-for _ in range(4):
+for _ in range(6):
     e=distance_transform_edt(np.pad(usa,1,constant_values=1)==0)[1:-1,1:-1];y,x=np.unravel_index(e.argmax(),e.shape);r=int(min(e[y,x]*.7,26));PZ.append((x/512,1-y/512,r/512));usa[y-r-3:y+r+4,x-r-3:x+r+4]=1
 print('riquadri',[tuple(round(z_,3) for z_ in q) for q in PZ]);uP=lambda i:np.array(PZ[i][:2])
 pezzi_.append(CAN);
@@ -155,12 +175,12 @@ c0=np.array([J[0][0],0,-6.]);na=140;an_=np.linspace(0,2*np.pi,na,endpoint=False)
 R0=np.array([np.quantile(rq[np.abs((aq-a_+np.pi)%(2*np.pi)-np.pi)<.05],.93) for a_ in an_])
 for _ in range(5):R0=np.maximum((np.roll(R0,1)+2*R0+np.roll(R0,-1))/4,R0-.25)
 for _ in range(3):R0=(np.roll(R0,1)+2*R0+np.roll(R0,-1))/4
-q=CAN[0];an2=np.arctan2(q[:,0]-c0[0],q[:,2]-c0[2])%(2*np.pi);r2=np.hypot(q[:,0]-c0[0],q[:,2]-c0[2]);rr=np.interp(an2,np.r_[an_,2*np.pi],np.r_[R0,R0[0]]);y2=q[:,1];z_=1-sm(y2,184,203);tr_=np.maximum(r2,rr+.25+.3*np.sin(an2*9+1)*np.sin(an2*4));tr_=np.maximum(r2,rr+1.35+(.45*np.sin(an2*9+1)*np.sin(an2*4)+.35*np.sin(an2*17))*.42);nr_=np.where(y2>184.9,r2+(tr_-r2)*z_,np.maximum(r2*0,rr+1.35+(.45*np.sin(an2*9+1)*np.sin(an2*4)+.35*np.sin(an2*17))*np.clip((190-y2)/12,0,1)));q[:,0]=c0[0]+(q[:,0]-c0[0])*nr_/r2;q[:,2]=c0[2]+(q[:,2]-c0[2])*nr_/r2;q[:,3:6]=norm(q[:,:3],CAN[1])
+q=CAN[0];an2=np.arctan2(q[:,0]-c0[0],q[:,2]-c0[2])%(2*np.pi);r2=np.hypot(q[:,0]-c0[0],q[:,2]-c0[2]);rr=np.interp(an2,np.r_[an_,2*np.pi],np.r_[R0,R0[0]]);y2=q[:,1];z_=1-sm(y2,184,203);tr_=np.maximum(r2,rr+.25+.3*np.sin(an2*9+1)*np.sin(an2*4));tr_=np.maximum(r2,rr+1.35+(.22*np.sin(an2*9+1)*np.sin(an2*4)+.14*np.sin(an2*17))*.42);nr_=np.where(y2>184.9,r2+(tr_-r2)*z_,np.maximum(r2*0,rr+1.35+(.22*np.sin(an2*9+1)*np.sin(an2*4)+.14*np.sin(an2*17))*np.clip((190-y2)/12,0,1)));q[:,0]=c0[0]+(q[:,0]-c0[0])*nr_/r2;q[:,2]=c0[2]+(q[:,2]-c0[2])*nr_/r2;q[:,3:6]=norm(q[:,:3],CAN[1])
 Vc=np.array([[c0[0]+np.sin(a_)*(r_+.6),y_,c0[2]+np.cos(a_)*(r_+.6)] for y_ in yy for a_,r_ in zip(an_,R0)]);i=np.arange(6)[:,None];j=np.arange(na)[None];q=lambda i,j:(i*na+j%na).ravel();Fc=np.stack([q(i+0*j,j),q(i+0*j,j+1),q(i+1+0*j,j+1),q(i+0*j,j),q(i+1+0*j,j+1),q(i+1+0*j,j)],1).reshape(-1,3);Nc=norm(Vc,Fc);px,py,pr_=PZ[3];uvc=np.c_[px+np.sin(np.tile(an_,7)*3)*pr_*.8,py+(np.repeat(yy,na)-181.6)/4.2*pr_*.8];Ac=np.c_[Vc,Nc,uvc,pesi(Vc)];print('cinta',R0.min().round(1),R0.max().round(1))
 q_=CAN[0];eb=[(a_.copy(),b_.copy()) for a_,b_ in sgT[2]]
 for c_ in eb:
     for a_ in c_:
-        a2=np.arctan2(a_[0]-c0[0],a_[2]-c0[2])%(2*np.pi);l_=np.hypot(a_[0]-c0[0],a_[2]-c0[2]);t_r=np.interp(a2,np.r_[an_,2*np.pi],np.r_[R0,R0[0]])+1.35+(.45*np.sin(a2*9+1)*np.sin(a2*4)+.35*np.sin(a2*17));a_[0]=c0[0]+(a_[0]-c0[0])*t_r/l_;a_[2]=c0[2]+(a_[2]-c0[2])*t_r/l_;a_[3:6]=[np.sin(a2),0,np.cos(a2)]
+        a2=np.arctan2(a_[0]-c0[0],a_[2]-c0[2])%(2*np.pi);l_=np.hypot(a_[0]-c0[0],a_[2]-c0[2]);t_r=np.interp(a2,np.r_[an_,2*np.pi],np.r_[R0,R0[0]])+1.35+(.22*np.sin(a2*9+1)*np.sin(a2*4)+.14*np.sin(a2*17));a_[0]=c0[0]+(a_[0]-c0[0])*t_r/l_;a_[2]=c0[2]+(a_[2]-c0[2])*t_r/l_;a_[3:6]=[np.sin(a2),0,np.cos(a2)]
 pezzi_+=orli(eb,.75,.32,uP(3),minimo=40)
 # ---------- 8. tavole dei colori
 def rumore(X,f,s_):
@@ -183,7 +203,16 @@ def pelle(X,testa_=False,ma=None):
     # le ombre dipinte del modello di prima si schiariscono: le fa la luce vera
     lu_=c.mean(1,keepdims=True);ll=la.mean(1,keepdims=True);c=c*np.clip(ll/np.maximum(lu_,1),.6,2.2)**(.62 if testa_ else .5);c=c*(1-k)+la*k;c=c*np.array([.80,.74,.70])
     c=c*(1+.09*rumore(X,1.3,1)+.10*rumore(X,4.1,2)+.10*rumore(X,9.,3)+.06*rumore(X,17.,4))[:,None];c[:,0]*=1+.10*rumore(X,.9,5);c[:,1]*=1-.06*rumore(X,.9,5);return c
-A_,F_=PEL;TS=2048;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);mW_=A_[:,[8+6,8+9]].sum(1)+A_[:,8+20:8+50].sum(1);c=pelle(X,False,np.einsum('nk,nk->n',ww,mW_[f]));gi=(1-sm(X[:,1],180,186))*(np.einsum('nk,nk->n',ww,(A_[:,8+4:8+10].sum(1)+A_[:,8+20:8+52].sum(1))[f])<.5);c=c*(1-gi[:,None])+np.array([40,28,18])*gi[:,None];ro=.47+.10*rumore(X,2.,9);salva(TS,qq,[c,np.stack([235+0*ro,ro*255+gi*110,0*ro],1),np.stack([(1-gi)*255,0*ro,gi*255],1)],['uc','um','uk'])
+def cavita(P_,F_,passi):
+    n_=len(P_);A=sp.coo_matrix((np.ones(len(F_)*3),(np.r_[F_[:,0],F_[:,1],F_[:,2]],np.r_[F_[:,1],F_[:,2],F_[:,0]])),(n_,n_)).tocsr();A=((A+A.T)>0)*1.;D=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1));q=P_.copy()
+    for _ in range(passi):q=.4*q+.6*(D@(A@q))
+    return ((q-P_)*norm(P_,F_)).sum(1)
+_cb=cavita(P,F3,5)*.55+cavita(P,F3,22)*.30;_ct=cavita(Pi[:11248],FT_,4)*1.1+cavita(Pi[:11248],FT_,18)*.5;tCa=cKDTree(np.vstack([P[piano(P)<-6],Pi[:11248][piano(Pi[:11248])>1]]));vCa=np.r_[_cb[piano(P)<-6],_ct[piano(Pi[:11248])>1]]
+def vivo(c,X):
+    d,j=tCa.query(X,k=4,workers=-1);we=1/(d+.15);cv_=(vCa[j]*we).sum(1)/we.sum(1);cv_=np.clip(cv_,-1.,1.2);m=np.median(c,0);l=c.mean(1,keepdims=True)/m.mean();c=c*np.clip(l,.4,1.8)**.45;s_=np.clip(cv_,0,1.2)[:,None];c=c*(1-s_*np.array([.34,.46,.50]))*(1+np.clip(-cv_,0,1)[:,None]*np.array([.20,.17,.13]));g=c.mean(1,keepdims=True);c=g+(c-g)*1.0
+    for _i in(5,8):r=np.exp(-(np.linalg.norm(X-J[_i],axis=1)/8.)**2)[:,None];c=c*(1-r*np.array([.02,.16,.14]))
+    return c*(1+.10*rumore(X,.35,61)+.08*rumore(X,2.3,62))[:,None]
+A_,F_=PEL;TS=2048;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);mW_=A_[:,[8+6,8+9]].sum(1)+A_[:,8+20:8+50].sum(1);c=pelle(X,False,np.einsum('nk,nk->n',ww,mW_[f]));c=vivo(c,X);gi=(1-sm(X[:,1],180,186))*(np.einsum('nk,nk->n',ww,(A_[:,8+4:8+10].sum(1)+A_[:,8+20:8+52].sum(1))[f])<.5);c=c*(1-gi[:,None])+np.array([88,58,33])*gi[:,None];ro=.47+.10*rumore(X,2.,9);salva(TS,qq,[c,np.stack([235+0*ro,ro*255+gi*110,0*ro],1),np.stack([(1-gi)*255,0*ro,gi*255],1)],['uc','um','uk'])
 # testa: due riquadri della tavola ICT nella stessa immagine
 UI_=Z['UV'];mF=(Z['pol']<11144);TA=Ti[mF];uvT=UI_[TA[:,:,1]].copy();neck=uvT[:,:,0].mean(1)>1;uvT[neck,:,0]-=1;uvT[:,:,0]=np.where(neck[:,None],.715+uvT[:,:,0]*.155,.005+uvT[:,:,0]*.70);pT,uT,FTs=salda(TA[:,:,0],uvT)
 At=np.c_[Pi[pT],NI[pT],uT,wi[pT],pT.astype(float)];At,FTs,sgH=taglia(At,FTs,piano(At[:,:3])-1.)
@@ -205,7 +234,7 @@ for q,(k,n_) in {0:(1,nB),1:(1,nB),2:(.6,nB),3:(.25,nB),nr-1:(1,nH),nr-2:(1,nH),
 vg=np.vstack(rows).reshape(nr,na,3);cg=np.concatenate([vg,vg[:,:1]],1);ng=np.concatenate([Nk,Nk[:,:1]],1);wg=np.stack(WC);wg=np.concatenate([wg,wg[:,:1]],1);uu,vv_=np.meshgrid(np.linspace(.885,.99,na+1),np.linspace(.03,.97,nr));i_=np.arange(nr-1)[:,None];j_=np.arange(na)[None];q_i=lambda i,j:(i*(na+1)+j).ravel();Fg=np.stack([q_i(i_,j_),q_i(i_,j_+1),q_i(i_+1,j_+1),q_i(i_,j_),q_i(i_+1,j_+1),q_i(i_+1,j_)],1).reshape(-1,3)
 e_=np.cross(cg.reshape(-1,3)[Fg[:,1]]-cg.reshape(-1,3)[Fg[:,0]],cg.reshape(-1,3)[Fg[:,2]]-cg.reshape(-1,3)[Fg[:,0]]);Fg=Fg if (e_*ng.reshape(-1,3)[Fg[:,0]]).sum()>0 else Fg[:,::-1]
 Ak=np.c_[cg.reshape(-1,3),ng.reshape(-1,3),uu.ravel(),vv_.ravel(),wg.reshape(-1,56),np.full(cg.shape[0]*cg.shape[1],-1.)];FTs=np.vstack([FTs,Fg+len(At)]);At=np.vstack([At,Ak]);print('collo nuovo',len(Fg),'altezza',dl.min().round(1),dl.max().round(1))
-qq,f,ww,X=tavola(At[:,:3],At[:,6:8],FTs,TS);c=pelle(X,True);Lm=Pi[ii[:468]]
+qq,f,ww,X=tavola(At[:,:3],At[:,6:8],FTs,TS);c=vivo(pelle(X,True),X);Lm=Pi[ii[:468]]
 q_=sm(piano(X),-7,10);Lb=med*np.array([.80,.74,.70])*1.04;mf=np.median(c[(X[:,2]>J[3][2]+4)&(X[:,1]>viso[152][1])&(X[:,1]<yf)],0);print('viso',mf,'corpo',Lb);c=c*(1+(Lb/mf-1)*q_[:,None]*.95);fro=(X[:,2]>J[3][2]+4)
 def macchia(i,rx,ry):q=Lm[i] if np.ndim(i)==0 else Lm[i].mean(0);return np.exp(-((X[:,0]-q[0])/rx)**2-((X[:,1]-q[1])/ry)**2)*fro
 def tinta(c,k,mul):return c*(1+(np.array(mul)-1)*np.clip(k,0,1)[:,None])
@@ -220,9 +249,9 @@ hai=sm(X[:,1],yf+2,yf+5)+sm(-X[:,2],-1,5)*sm(X[:,1]+.35*X[:,2],252,257);hai=np.c
 olio=macchia(1,2.5,4)+macchia([9,8],6,4)+macchia([205,425],20,3)*.3;ro=.50+.10*rumore(X,2.,9)-.10*np.clip(olio,0,1)-.16*lp+.2*hai;salva(TS,qq,[c,np.stack([238+0*ro,ro*255,0*ro],1),np.stack([255+0*ro,0*ro,0*ro],1)],['tc','tm','tk'])
 # vestiti
 qs=[];cs=[];ms=[];ks3=[]
-A_,F_=CAN;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);tq=cKDTree(tX);d,j=tq.query(X,k=5,workers=-1);we=np.exp(-(d/(d[:,:1]+.15))**2);c=np.einsum('nkc,nk->nc',tC[j],we/we.sum(1,keepdims=True));md=np.median(tC,0);k=np.clip((d[:,0]-1.2)/2.5,0,1)[:,None];c=c*(1-k)+md*k;c=c*(md.mean()/np.maximum(c.mean(1,keepdims=True),20))**.35;c=c*(1+.10*rumore(X,.6,3)+.10*rumore(X,3.,4)+.08*rumore(X,11.,5))[:,None];qs.append(qq);cs.append(c);ro=.64+.12*rumore(X,1.,6);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.tile([0,0,255.],(len(qq),1)))
+A_,F_=CAN;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);tq=cKDTree(tX);d,j=tq.query(X,k=5,workers=-1);we=np.exp(-(d/(d[:,:1]+.15))**2);c=np.einsum('nkc,nk->nc',tC[j],we/we.sum(1,keepdims=True));md=np.median(tC,0);k=np.clip((d[:,0]-1.2)/2.5,0,1)[:,None];c=c*(1-k)+md*k;c=c*(md.mean()/np.maximum(c.mean(1,keepdims=True),20))**.35;c=c*(1+.10*rumore(X,.6,3)+.10*rumore(X,3.,4)+.08*rumore(X,11.,5))[:,None];_g=c.mean(1,keepdims=True);c=np.clip(_g+(c-_g)*1.35,0,255);c=c*(c.mean(1,keepdims=True)/c.mean())**.35;qs.append(qq);cs.append(c);ro=.64+.12*rumore(X,1.,6);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.tile([0,0,255.],(len(qq),1)))
 A_,F_=GUA;qq,f,ww,X=tavola(A_[:,:3],A_[:,6:8],F_,TS);cu=np.array([62,31,25.]);c=cu*(1+.55*rumore(X,1.1,7)+.4*rumore(X,5.,8)+.3*rumore(X,13.,9))[:,None];qs.append(qq);cs.append(c);ro=.50+.22*rumore(X,3.,10);ms.append(np.stack([235+0*ro,ro*255,0*ro],1));ks3.append(np.zeros((len(qq),3)))
-for i_,(cl,mt,kt) in enumerate((([160,154,134],[240,215,0],[0,0,255]),([44,22,18],[240,125,0],[0,0,0]),([150,14,18],[240,175,0],[0,0,255]),([56,96,93],[240,215,0],[0,0,255]))):
+for i_,(cl,mt,kt) in enumerate((([160,154,134],[240,215,0],[0,0,255]),([44,22,18],[240,125,0],[0,0,0]),([150,14,18],[240,175,0],[0,0,255]),([56,96,93],[240,215,0],[0,0,255]),([88,34,24],[240,118,0],[0,0,0]),([196,158,84],[240,70,255],[0,0,0]))):
     x_,y_,r_=PZ[i_];g=int(r_*TS);yy,xx=np.mgrid[-g:g,-g:g];qq=(((1-y_)*TS+yy).astype(int)*TS+(x_*TS+xx).astype(int)).ravel();n_=cv2.GaussianBlur(rn.rand(2*g,2*g).astype(np.float32),(0,0),2)*4-1.5;qs.append(qq);cs.append(np.array(cl)[None]*(.92+.16*n_.ravel())[:,None]);ms.append(np.tile(np.array(mt,float),(len(qq),1)));ks3.append(np.tile(np.array(kt,float),(len(qq),1)))
 salva(TS,np.concatenate(qs),[np.vstack(x) for x in(cs,ms,ks3)],['vc','vm','vk'])
 # ---------- 9. espressioni

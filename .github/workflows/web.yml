@@ -33,7 +33,7 @@ jobs:
           cp -r botte-in-prima-pagina/web site/botte
           cp -r botte-beta/web site/botte-beta
           cp -r botte-hd/web site/botte-hd
-          for d in botte-prova3d botte-hddemo; do if [ -d $d ]; then cp -r $d site/$d; fi; done
+          for d in botte-prova3d botte-hddemo; do if [ -d $d ]; then cp -r $d site/$d; rm -rf site/$d/materiali; fi; done
           cp -r presa-diretta/web site/presa-diretta
           # SimDash: pagina di presentazione + zip da scaricare, creato dalla cartella del programma
           cp -r simdash/pagina site/simdash

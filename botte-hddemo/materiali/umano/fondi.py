@@ -6,7 +6,7 @@ L=ctypes.CDLL('/home/claude/lav/ras.so');p_=lambda a:a.ctypes.data_as(ctypes.c_v
 b=open('/home/claude/base/orig/bruno.bin','rb').read();hl=struct.unpack('<I',b[:4])[0];H=json.loads(b[4:4+hl]);n=H['nv'];o=4+hl;a4=lambda x:(x+3)&~3
 sP=np.frombuffer(b,'<i2',n*3,o).reshape(-1,3)/80.;o=a4(o+n*6);sN=nz(np.frombuffer(b,'i1',n*4,o).reshape(-1,4)[:,:3]/127.);o+=n*4;sU=np.frombuffer(b,'<u2',n*2,o).reshape(-1,2);o+=n*4;sS=np.frombuffer(b,'u1',n*4,o).reshape(-1,4);o+=n*4;sW=np.frombuffer(b,'u1',n*4,o).reshape(-1,4);o+=n*4
 sI=np.frombuffer(b,'<u2' if n<65536 else '<u4',H['ni'],o).reshape(-1,3).astype(int);o=a4(o+H['ni']*(2 if n<65536 else 4));sX=np.frombuffer(b,'u1',n*4,o).reshape(-1,4)
-J=np.array(H['J']);viso=np.array(H['viso']);K=np.load('/home/claude/lav/bruno_k.npz');kX,kk,kc=K['X'],K['k'],K['c'];st=np.random.RandomState(0).permutation(len(kX))[:900000];kT=cKDTree(kX[st]);kk=kk[st];kc=kc[st].astype(np.float32)
+J=np.array(H['J']);viso=np.array(H['viso']);K=dict(np.load('/home/claude/base/bruno_k_ridotto.npz'));K['X']=(K['Xq']*K['s']+K['a']).astype(np.float32);kX,kk,kc=K['X'],K['k'],K['c'];st=np.arange(len(kX));kT=cKDTree(kX[st]);kk=kk[st];kc=kc[st].astype(np.float32)
 vk=np.stack([(kk[kT.query(sP,k=5)[1]]==q).sum(1) for q in range(6)],1).argmax(1);sw=np.zeros((n,52),np.float32);[np.add.at(sw,(np.arange(n),sS[:,i]),sW[:,i]/255.) for i in range(4)]
 # --- base nella posa del modello
 hd=lambda k:testa(B,R[k],'head');nm=lambda *P:[nomi.index(k) for k in nomi if any(k.startswith(q) for q in P)]
