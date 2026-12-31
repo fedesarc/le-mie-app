@@ -386,7 +386,13 @@ tasto sull'app, senza fare niente. Questo funziona solo se il mod è caricato: s
 vede solo i comandi che hanno già un tasto nelle opzioni di BeamNG.
 Nelle versioni precedenti il mod era nella cartella mods\unpacked\simdash e BeamNG non lo
 caricava: ora è il file mods\simdash.zip, come gli altri mod.
-Sul tasto c'è scritto "BeamNG". Come sempre puoi modificare la schermata di un veicolo
+Comandi doppi: se c'è un tasto che accende e spegne (per esempio il differenziale), SimDash usa
+solo quello e scarta i tasti "blocca" / "sblocca" separati. I tasti on/off restano illuminati
+finché la funzione è accesa (BeamNG non manda lo stato di questi comandi: SimDash lo ricorda,
+quindi se la cambi dal gioco la luce può non corrispondere: un tocco la rimette a posto).
+Sui tasti c'è solo l'icona e un nome corto, nella lingua del sistema (⚙ > Lingua dei tasti per
+sceglierla); il tasto della tastiera si vede in ✎ Modifica.
+Come sempre puoi modificare la schermata di un veicolo
 (Semi-Auto la ricorda per quel veicolo). Il mod manda anche i dati del cruscotto.
 
 NUMERO DI VERSIONE

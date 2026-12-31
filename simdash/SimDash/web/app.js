@@ -480,7 +480,8 @@ function buttonHTML(w){
     : ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
   const ob = typeof catOverride==="function" ? catOverride("btn") : undefined;
   const bt = w.bt || (ob!==undefined ? ob : look(themeOf(scr()||{})).btn) || "";
-  return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${bt?` data-bt="${bt}"`:""}${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${kn}</div>`;
+  const knShow = editing || !ek.key || ek.src==="wheelmiss" ? kn : "";
+  return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${bt?` data-bt="${bt}"`:""}${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${knShow}</div>`;
 }
 function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role}); }
 // ----- comandi letti dal file del gioco sul PC -----
@@ -511,6 +512,7 @@ function loadBind(g){
 }
 // Il tasto a "tocco" parte quando alzi il dito, se non hai fatto uno scorrimento: così scorrere sulla
 // zona dei tasti non preme niente. Il tasto da tenere premuto (clacson, lampeggio) parte subito.
+const TOGGLED={};   // funzioni accese/spente con un tasto (veicolo|tasto -> acceso)
 function pressButton(el,w,down,fire){
   if(down){
     const ek=effKey(w);
@@ -521,7 +523,8 @@ function pressButton(el,w,down,fire){
     const ek=el._dn; el._dn=null;
     el.querySelector(".btn")?.classList.remove("down");
     if(el._held){ const h=el._held; el._held=false; sendKey("up",h.key,h.mods); }
-    else if(ek && fire && !SW.on) sendKey("tap",ek.key,ek.mods);
+    else if(ek && fire && !SW.on){ sendKey("tap",ek.key,ek.mods);
+      if(w.lamp==="latch"){ const k=(S.carKey||"")+"|"+w.id; TOGGLED[k]=!TOGGLED[k]; el.querySelector(".btn")?.classList.toggle("lit",!!TOGGLED[k]); } }
   }
 }
 
@@ -763,6 +766,12 @@ const ROLE_LABEL={"low-beam":"Luci","high-beam":"Abbaglianti","flash":"Lampeggio
   "map-up":"Mappa +","ers-down":"ERS −","ers-up":"ERS +","boost":"Overtake","drs":"DRS","cruise":"Cruise control","trailer":"Rimorchio",
   "diff-lock":"Blocco differenziale","lift-axle":"Asse sollevabile","gearbox":"Modalità cambio","wiper":"Tergicristalli","horn":"Clacson",
   "pit":"Richiesta box","radio":"Radio box","camera":"Telecamera","reset":"Rimetti in strada"};
+const ROLE_EN={"low-beam":"Lights","high-beam":"High beam","flash":"Flash","rain-light":"Rain light","beacon":"Beacon","signal-left":"Left signal","hazard":"Hazards","signal-right":"Right signal",
+  "ignition":"Ignition","starter":"Starter","engine":"Engine","limiter":"Pit limiter","tc-down":"TC −","tc":"TC","tc-up":"TC +","abs-down":"ABS −","abs":"ABS","abs-up":"ABS +","bias-up":"Bias fwd",
+  "bias-down":"Bias rear","engine-brake-down":"Engine brake −","engine-brake":"Engine brake","engine-brake-up":"Engine brake +","retarder-down":"Retarder −","retarder-up":"Retarder +",
+  "parking":"Parking brake","handbrake":"Handbrake","map-down":"Map −","map-up":"Map +","ers-down":"ERS −","ers-up":"ERS +","boost":"Overtake","drs":"DRS","cruise":"Cruise",
+  "trailer":"Trailer","diff-lock":"Diff lock","lift-axle":"Lift axle","gearbox":"Gearbox mode","wiper":"Wipers","horn":"Horn","pit":"Pit request","radio":"Pit radio","camera":"Camera","reset":"Recover"};
+function roleLabel(r){ return (lang()==="en"?ROLE_EN[r]:ROLE_LABEL[r])||ROLE_LABEL[r]||r; }
 const ROLE_ICON=r=>({"engine-brake-down":"engine-brake","engine-brake-up":"engine-brake","retarder-down":"retarder","retarder-up":"retarder"}[r]||r);
 const HOLD_ROLES=new Set(["horn","flash"]);
 // comandi che non hanno senso per un tipo di veicolo (anche se il gioco ha un tasto)
@@ -798,6 +807,40 @@ function bngIcon(a){
   for(const [re,ic] of m) if(re.test(t)) return "lib:"+ic;
   return "";
 }
+// Doppioni: se c'è "Toggle X" (un tasto che accende e spegne) tolgo "Lock/Unlock/Open/Close/Set... X"
+const BNG_VERBS=/^(lock|unlock|open|close|set|enable|disable|activate|deactivate|turn|engage|disengage)\b/i;
+function bngBase(n){ return n.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/)
+  .filter(w=>w && !["toggle","lock","unlock","open","close","set","enable","disable","activate","deactivate","engage","disengage","turn","on","off","mode","to","locked","unlocked","high","low","gear","the","state"].includes(w)).join(" "); }
+function bngDedup(list){
+  const tog=new Set(list.filter(a=>/^toggle\b/i.test(a.name)).map(a=>bngBase(a.name)));
+  return list.filter(a=>!(BNG_VERBS.test(a.name) && tog.has(bngBase(a.name))));
+}
+// lingua dei nomi dei tasti: quella del sistema, oppure quella scelta in ⚙
+function lang(){ const l=store("lang"); return l==="it"||l==="en" ? l : ((navigator.language||"it").toLowerCase().startsWith("it")?"it":"en"); }
+// nome corto e leggibile di un comando di BeamNG (in inglese nel gioco)
+const BNG_IT={differential:"Differenziale",diff:"Differenziale",door:"Portiera",doors:"Portiere",tailgate:"Sponda",sunvisor:"Aletta",hood:"Cofano",bonnet:"Cofano",trunk:"Baule",boot:"Baule",
+  tire:"Gomme",tires:"Gomme",tyre:"Gomme",tyres:"Gomme",pressure:"pressione",transfercase:"Riduttore",rangebox:"Ridotte",tow:"Gancio",hitch:"traino",winch:"Verricello",crane:"Gru",bed:"Cassone",
+  suspension:"Sospensioni",height:"altezza",window:"Finestrino",windows:"Finestrini",beacon:"Lampeggiante",beacons:"Lampeggianti",siren:"Sirena",horn:"Clacson",lights:"Luci",light:"Luce",lightbar:"Barra luci",
+  fog:"Fendinebbia",roof:"Tetto",mirror:"Specchio",mirrors:"Specchi",wing:"Alettone",spoiler:"Alettone",nitrous:"Nitro",nos:"Nitro",ramp:"Rampa",arm:"Braccio",boom:"Braccio",bucket:"Benna",
+  steering:"Sterzo",brake:"Freno",engine:"Motore",wipers:"Tergicristalli",cab:"Cabina",cover:"Copertura",hatch:"Portellone",gate:"Sponda",seat:"Sedile",axle:"Asse",lift:"Sollevamento",
+  launch:"Partenza",control:"controllo",linelock:"Line lock",transbrake:"Transbrake",dump:"Ribalta",trailer:"Rimorchio",coupler:"Gancio",ladder:"Scala",outrigger:"Stabilizzatore",outriggers:"Stabilizzatori",
+  rotate:"Ruota",extend:"Estendi",retract:"Ritrai",raise:"Alza",lower:"Abbassa",up:"su",down:"giù",increase:"+",decrease:"−",lock:"Blocca",unlock:"Sblocca",open:"Apri",close:"Chiudi",
+  mode:"modalità",cycle:"cambia",reset:"Azzera",camera:"Telecamera",radio:"Radio",gear:"marcia",high:"alta",low:"bassa",locked:"bloccato",unlocked:"sbloccato"};
+const BNG_POS_IT={front:"ant.",rear:"post.",left:"sx",right:"dx",first:"1",second:"2",third:"3",all:"tutte",center:"centr.",centre:"centr."};
+const BNG_DROP=new Set(["toggle","actuate","management","the","to","set","activate","system"]);
+function bngLabel(n){
+  if(lang()!=="it") return String(n).replace(/^Toggle\s+/i,"").replace(/\s+Management$/i,"");
+  const words=String(n).replace(/[_]/g," ").split(/\s+/).filter(Boolean), main=[], pos=[];
+  let sign="";
+  for(const w0 of words){ const w=w0.toLowerCase();
+    if(BNG_DROP.has(w)) continue;
+    if(w==="increase"){ sign="+"; continue; } if(w==="decrease"){ sign="−"; continue; }
+    if(BNG_POS_IT[w]){ pos.push(BNG_POS_IT[w]); continue; }
+    main.push(BNG_IT[w]||w0); }
+  let t=main.join(" ")+(pos.length?" "+pos.join(" "):"")+(sign?" "+sign:"");
+  t=t.replace(/^Gomme pressione/,"Pressione gomme").replace(/^Differenziale modalità/,"Modalità diff.").replace(/^Riduttore modalità/,"Modalità riduttore").replace(/^Ridotte modalità/,"Ridotte");
+  t=t.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1);
+}
 function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
 // pagine dei tasti quando non ci stanno tutti (KEYPG = quante pagine, quale si vede, zona dei tasti)
 let keyPage=0, KEYPG={n:1,page:0};
@@ -832,16 +875,17 @@ function autoLayout(ws){
     const k=defaultKeyFor(r); if(!k) continue;
     seen.add(r);
     const ba=(BIND.actions||[]).find(a=>a.role===r && a.keys.length);
-    items.push({role:r, p:prio.includes(r)?prio.indexOf(r):100+extra.indexOf(r), w:{type:"button", id:"auto-"+r, label:ROLE_LABEL[r]||r, icon:"lib:"+ROLE_ICON(r), key:k[0], mods:k[1]||[],
+    items.push({role:r, p:prio.includes(r)?prio.indexOf(r):100+extra.indexOf(r), w:{type:"button", id:"auto-"+r, label:roleLabel(r), icon:"lib:"+ROLE_ICON(r), key:k[0], mods:k[1]||[],
       def:true, mode:(HOLD_ROLES.has(r)||(ba&&ba.hold))?"hold":"tap", lamp:"auto"}});
   }
   // BeamNG (mod SimDash): anche i comandi propri del veicolo (verricello, gru, cassone, sospensioni...)
   // e quelli comuni che non hanno una funzione nell'elenco dell'app
   if(BIND.mod){
     const have=new Set(items.map(it=>it.w.key).filter(Boolean));
-    (BIND.actions||[]).filter(a=>!a.role && a.keys.length && !have.has(a.keys[0][0])).forEach((a,i)=>{
-      items.push({role:"", p:(a.vehicle?60:200)+i, w:{type:"button", id:"auto-bng-"+a.id, label:a.name, icon:bngIcon(a), key:a.keys[0][0], mods:[],
-        def:false, mode:a.hold?"hold":"tap"}});
+    bngDedup((BIND.actions||[]).filter(a=>!a.role && a.keys.length && !have.has(a.keys[0][0]))).forEach((a,i)=>{
+      const tog=/^toggle\b/i.test(a.name) && !a.hold;
+      items.push({role:"", p:(a.vehicle?60:200)+i, w:{type:"button", id:"auto-bng-"+a.id, label:bngLabel(a.name), icon:bngIcon(a), key:a.keys[0][0], mods:[],
+        def:false, mode:a.hold?"hold":"tap", lamp:tog?"latch":""}});
     });
   }
   // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno, ma sempre leggibili);
@@ -945,7 +989,9 @@ function updateAll(){
   applyCaps();
   for(const [el,w] of RENDERED){
     if(w.type==="button"){
-      const lamp=lampOf(w); const b=el.firstElementChild; if(!lamp){ b.classList.remove("lit"); continue; }
+      const b=el.firstElementChild;
+      if(w.lamp==="latch"){ b.classList.toggle("lit",!!TOGGLED[(S.carKey||"")+"|"+w.id]); continue; }
+      const lamp=lampOf(w); if(!lamp){ b.classList.remove("lit"); continue; }
       b.classList.toggle("lit",lampState(lamp)===1); continue;
     }
     el.querySelectorAll("[data-f]").forEach(e=>{
@@ -1000,6 +1046,7 @@ function setEditing(on){
 }
 $("hint").onclick=()=>{ $("hint").style.display="none"; };
 $("grafSel").value=G2_ON?"nuova":"attuale";
+$("langSel").value=store("lang")||""; $("langSel").onchange=()=>{ store("lang",$("langSel").value||null); render(); updateAll(); };
 $("grafSel").onchange=()=>{ store("grafica",$("grafSel").value); location.reload(); };
 $("autoTasti").checked=autoKeysPref();
 $("autoTasti").onchange=()=>{ store("autoTasti",$("autoTasti").checked?"1":"0"); altKey=""; render(); };
