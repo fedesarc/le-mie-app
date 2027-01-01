@@ -12,7 +12,7 @@ Object.assign(ARENE3,{
    yield;A.cascatella(X,Z,H*.250,H*.586,H*.170,{ap:H*.045,d:.52,n:230});yield;A.cascatella(X,Z,H*.152,H*.794,H*.577,{ap:H*.026,d:.46,n:130});
    yield;A.zampillo(X,H*.985,Z,2.7,{s:.42,n:170,giu:H*.785,dim:4});yield;A.zampillo(X,H*.985,Z,3.6,{s:.16,n:70,giu:H*.785,dim:4.6});yield;for(let k=0;k<6;k++){yield;const a=k*TAU/6+.3;yield;A.zampillo(X+Math.cos(a)*H*.335,H*.17,Z+Math.sin(a)*H*.335,3.7,{dir:a+Math.PI,s:1.25,n:44,giu:H*.17,dim:3.8})}}
   // mercato: banchi veri, tavolini del caffe', fioriere, botti dell'osteria
-  yield;for(const[n,x,z,h,r]of[['bancov',250,-450,330,0],['bancoform',1560,-450,330,.1],['bancopesce',-170,-420,330,.2],['bancov',2010,-420,330,-.35],['bancoform',-600,-470,330,.3],['bancopesce',2430,-470,330,-.3]]){yield;A.ogg(n,x,-2,z,h,r)}
+  yield;for(const[n,x,z,h,r]of[['bancofruttah',250,-450,345,.22],['bancofiorih',1560,-450,335,-.45],['bancopesce',-170,-420,330,.2],['bancov',2010,-420,330,-.35],['bancoform',-600,-470,330,.3],['bancopesce',2430,-470,330,-.3]]){yield;A.ogg(n,x,-2,z,h,r)}
   yield;A.cosa('tavolobar',1295,-640,150,{});yield;A.cosa('tavolobar',1455,-700,146,{gira:1});yield;A.cosa('tavolobar',545,-660,150,{gira:1});yield;for(const[x,z]of[[690,-660],[1110,-660],[40,-560],[1790,-560]])A.verde('fioriera',x,-2,z,128,x);
   yield;A.cassa(438,0,-420,60,.3);yield;A.cassa(1362,0,-424,60,-.4);yield;A.sacco(1420,0,-404,.8);yield;A.bandierine(-300,900,600,-560);yield;A.bandierine(900,2100,600,-560);
   // lampioni di ghisa

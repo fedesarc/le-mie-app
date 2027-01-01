@@ -26,6 +26,9 @@ Servono Playwright con Chromium (percorso scritto in `prove/shot.js`), gcc e Pyt
 - `umano/fisico.py`: misure del corpo in centimetri (MHR; serve `pip install mhr` e `mhr-download-assets --lod 1`). Il risultato è già in `dati/fisico.npz`.
 - `umano/umano.py`: monta Bruno. Usa `testa.py`, `fondi.py`, `corpo.py`, `pezzi.py`, `peli.py` (capelli e baffi), `fine.py` (vestiti, borsello, scrittura dei file).
 - `umano/altri.py id...`: gli altri 44. Legge `/home/claude/tutti/`, cioè `versione-per-il-gioco.zip` scompattato. Lo zip (58 MB) sta solo sul PC dell'utente: `Documents\FS APP\Botte! COMFY\lottatori-3d\`.
+- `lottatori/ripara.py id...`: ripara i 44 modelli unici (toglie le membrane sotto le braccia, chiude i buchi, rifa' i pesi). Parte sempre dagli originali in `/home/claude/lott_orig/` (i file di `lott/` nel commit prima del 1 gennaio sera) e dalle pose di `lottatori/pose.js`. galassia e tex restano originali.
+- `dritto.py`: raddrizza i modelli nati storti da Comfy e mette un telo intero ai banchi; lo chiama `fai.sh`, che porta un modello di Comfy in `ogg/`.
+- `prove/ogg.js`: oggetti nuovi da quattro lati. `prove/testa.js`: teste del pubblico da vicino. `prove/albumg.js n`: ritratti dei menu, cinque lottatori per volta.
 - `prove/gf.sh`: foglio di pose. Campi: `c` lottatore, `st` stato, `mv` mossa, `n` fotogramma, `z` ingrandimento, `x` `y` centro, `gira` gradi, `vx` velocità, `d` -1 girato a sinistra.
 - `prove/menu.js`: prova vera di menu, selezione e partita. `gioca.js`: tre partite. `album.js` (con `ROOT=/home/claude/prova3d`): rifà ritratti e figure, da copiare in `img3/`; lento, da lanciare da solo.
 
