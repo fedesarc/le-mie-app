@@ -5,6 +5,11 @@
    - Parti suonate: Magenta MusicRNN (Google, Apache-2.0) per batteria e melodie.
    - Pulizia della voce: RNNoise (Xiph, BSD) toglie il rumore e dice dove c'è voce.
    - Montaggio: face-api (MIT) trova i volti e la bocca che si muove in ogni videocamera.
+   - Voce più pulita: DeepFilterNet3 (H. Schröter, MIT o Apache-2.0); RNNoise resta come riserva e per sapere dove si canta.
+   - Chi parla o canta: LR-ASD (Liao Junhua, MIT) confronta la voce con le labbra. Pesi "AVA".
+   - Testo e sottotitoli: Whisper base (OpenAI, MIT). È grande: si scarica solo al primo uso e resta sul dispositivo.
+   - Motore delle ultime tre: ONNX Runtime Web (Microsoft, MIT).
+   Tutte queste licenze permettono anche la vendita; i testi completi sono in ia/LICENZE.txt.
    I modelli sono script nella cartella modelli/: si caricano con <script>, quindi funzionano anche
    offline, dall'app desktop (file://) e nell'anteprima. Se un modello manca, la funzione lancia un
    errore e l'app torna al suo metodo di sempre. */
@@ -159,7 +164,29 @@
     return ev.map(n => ({ s: n.startTimeSeconds, d: n.durationSeconds, p: n.pitchMidi, a: n.amplitude }));
   }
 
-  // ---------- Pulizia della voce: RNNoise ----------
+  // ---------- Reti ONNX: girano in un Worker ----------
+  const sgonfia = async b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+  let cervP = null, cervN = 0;
+  const cervello = () => cervP ??= (async () => {
+    await script('onnx.js');
+    const O = self.IA_ONNX, att = new Map();
+    const w = new Worker(URL.createObjectURL(new Blob([O.js], { type: 'text/javascript' })));
+    const c = { reti: {}, chiudi(e) { c.morto = e || new Error('interrotto'); w.terminate(); cervP = null; for (const a of att.values()) a.ko(e || new Error('interrotto')); att.clear(); },
+      chiama: (op, a, tr, su, segnale) => new Promise((ok, ko) => { if (c.morto) return ko(c.morto); if (segnale?.aborted) return ko(new Error('interrotto')); const id = ++cervN, stop = () => c.chiudi(); segnale?.addEventListener('abort', stop, { once: true }); const via = f => x => { segnale?.removeEventListener('abort', stop); f(x); }; att.set(id, { ok: via(ok), ko: via(ko), su }); w.postMessage({ id, op, a }, tr || []); }) };
+    w.onmessage = e => { const m = e.data, a = att.get(m.id); if (!a) return; if (m.ok) { att.delete(m.id); a.ok(m.r); } else if (m.err != null) { att.delete(m.id); a.ko(new Error(m.err)); } else a.su?.(m); };
+    w.onerror = e => c.chiudi(new Error(e.message || 'motore delle reti fermo'));
+    const wasm = await sgonfia(O.wasm);
+    await c.chiama('avvia', { mjs: O.mjs, wasm }, [wasm]);
+    return c;
+  })().catch(e => { cervP = null; throw e; });
+  // Carica le reti di un modello piccolo (script in modelli/).
+  async function reti(nome) {
+    const c = await cervello();
+    await (c.reti[nome] ??= (async () => { await script('modelli/' + nome + '.js'); const M = self.IA_MODELLI[nome].reti; for (const k in M) { const buf = await sgonfia(M[k]); await c.chiama('rete', { nome: k, buf }, [buf]); } })().catch(e => { delete c.reti[nome]; throw e; }));
+    return c;
+  }
+
+  // ---------- Pulizia della voce: DeepFilterNet3, con RNNoise di riserva ----------
   let rnP = null;
   const rnnoise = () => rnP ??= (async () => {
     await script('pulizia.js');
@@ -167,7 +194,12 @@
   })().catch(e => { rnP = null; throw e; });
 
   // y: voce senza rumore alla stessa frequenza; vad: per ogni 10 ms quanto è probabile che ci sia voce (0-1).
-  async function pulisci(x, rate, prog) {
+  async function pulisci(x, rate, prog, segnale) {
+    const r = await rnPulisci(x, rate, p => prog?.(p * .3));
+    try { const c = await reti('voce'), a = Float32Array.from(await ricampiona(x, rate, 48000)), y = await c.chiama('voce', { x: a }, [a.buffer], m => m.p != null && prog?.(.3 + .7 * m.p), segnale); return { y: await ricampiona(y, 48000, rate), vad: r.vad, rete: 'DeepFilterNet' }; }
+    catch (e) { if (segnale?.aborted) throw e; console.warn('DeepFilterNet non usata:', e.message); return { ...r, rete: 'RNNoise' }; }
+  }
+  async function rnPulisci(x, rate, prog) {
     const R = 48000, N = 480, M = await rnnoise(), y = await ricampiona(x, rate, R);
     const st = M._rnnoise_create(0), p = M._malloc(N * 4), out = new Float32Array(y.length), v = new Float32Array(Math.ceil(y.length / N));
     try {
@@ -200,6 +232,18 @@
     return f;
   })().catch(e => { faP = null; throw e; });
 
+  // Il rilevatore non vede i primi piani stretti: se non trova nessuno riprova con l'immagine rimpicciolita al centro di un fondo grigio.
+  const largo = document.createElement('canvas');
+  async function cerca(f, cv, opz, punti) {
+    const vai = c => punti ? f.detectAllFaces(c, opz).withFaceLandmarks(true) : f.detectAllFaces(c, opz);
+    let D = await vai(cv), W = cv.width, H = cv.height;
+    const box = d => punti ? d.detection.box : d, pts = d => punti ? d.landmarks.positions.map(p => ({ x: p.x, y: p.y })) : null;
+    if (D.length) return [...D].map(d => { const b = box(d).box || box(d); return { b: { x: b.x, y: b.y, width: b.width, height: b.height }, p: pts(d) }; });
+    largo.width = W; largo.height = H; const g = largo.getContext('2d', { willReadFrequently: true }); g.fillStyle = 'rgb(110,110,110)'; g.fillRect(0, 0, W, H); g.drawImage(cv, W / 4, H / 4, W / 2, H / 2);
+    D = await vai(largo); const q = (x, L) => (x - L / 4) * 2;
+    return [...D].map(d => { const b = box(d).box || box(d); return { b: { x: q(b.x, W), y: q(b.y, H), width: b.width * 2, height: b.height * 2 }, p: pts(d)?.map(p => ({ x: q(p.x, W), y: q(p.y, H) })) }; });
+  }
+
   // Per ogni istante: i volti visti, con grandezza (s, parte dell'immagine) e apertura della bocca (m).
   async function volti(src, tempi, prog, segnale) {
     const f = await faceapi(), v = document.createElement('video');
@@ -214,9 +258,9 @@
         if (!v.videoWidth) { out.push([]); continue; }
         cv.width = W; cv.height = Math.round(W * v.videoHeight / v.videoWidth);
         g.drawImage(v, 0, 0, cv.width, cv.height);
-        const D = await f.detectAllFaces(cv, opz).withFaceLandmarks(true);
+        const D = await cerca(f, cv, opz, true);
         out.push(D.map(d => {
-          const b = d.detection.box, P = d.landmarks.positions, h = b.height || 1, W2 = cv.width, H2 = cv.height;
+          const b = d.b, P = d.p, h = b.height || 1, W2 = cv.width, H2 = cv.height;
           return { x: (b.x + b.width / 2) / W2, y: (b.y + b.height / 2) / H2, s: Math.min(1, b.width * b.height / (W2 * H2)), m: Math.hypot(P[62].x - P[66].x, P[62].y - P[66].y) / h };
         }));
         prog?.((i + 1) / tempi.length);
@@ -224,6 +268,74 @@
     } finally { v.removeAttribute('src'); v.load(); }
     return out;
   }
+
+  // ---------- Chi parla o canta: LR-ASD ----------
+  // Per ogni finestra (secondi nel video, con la sua voce a 16 kHz) guarda 2 secondi di video e dice, per i tre volti più grandi,
+  // quanto le labbra seguono la voce: p da 0 a 1. Restituisce [{t, v:[{x, y, s, p}]}].
+  async function parlante(src, fin, prog, segnale, max = 1e9) {
+    const c = await reti('parlante'), f = await faceapi(), v = document.createElement('video'), N = 50, out = [], t0 = performance.now();
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
+    await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = () => ko(new Error('video illeggibile')); setTimeout(ok, 8000); });
+    const pic = document.createElement('canvas'), pg = pic.getContext('2d', { willReadFrequently: true }), boc = document.createElement('canvas'), bg = boc.getContext('2d', { willReadFrequently: true }), opz = new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 });
+    boc.width = boc.height = 112;
+    try {
+      for (let i = 0; i < fin.length; i++) {
+        if (segnale?.aborted) throw new Error('interrotto');
+        if (performance.now() - t0 > max) break; // computer lento: bastano le finestre già viste
+        const { t, x } = fin[i], F = [];
+        await new Promise(ok => { const z = setTimeout(ok, 4000); v.onseeked = () => { clearTimeout(z); ok(); }; v.currentTime = Math.max(0, t); });
+        const vw = v.videoWidth, vh = v.videoHeight; if (!vw) continue;
+        const W = Math.min(960, vw), H = Math.round(W * vh / vw);
+        // fotogrammi: si lascia scorrere il video (saltare da un punto all'altro sarebbe molto più lento)
+        await new Promise(ok => {
+          const fine = () => { clearTimeout(z); v.pause(); ok(); }, z = setTimeout(fine, 6000);
+          const presa = mt => { if (mt >= t - .05) F.push([mt - t, createImageBitmap(v, { resizeWidth: W, resizeHeight: H })]); if (mt - t >= N / 25 || v.ended) fine(); else prossimo(); };
+          const prossimo = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback((_, m) => presa(m.mediaTime)) : setTimeout(() => presa(v.currentTime), 33);
+          prossimo(); v.play().catch(fine);
+        });
+        for (const q of F) q[1] = await q[1].catch(() => null);
+        const B = F.filter(q => q[1]); if (B.length < 12) { for (const q of B) q[1].close(); continue; }
+        // volti in 4 punti della finestra, poi si segue ognuno per vicinanza (il volto si ritaglia intero, come nell'addestramento)
+        pic.width = Math.min(640, W); pic.height = Math.round(pic.width * H / W); const tr = [];
+        for (let z = 0; z < 4; z++) { const k = Math.round(z * (B.length - 1) / 3); pg.drawImage(B[k][1], 0, 0, pic.width, pic.height); const D = await cerca(f, pic, opz), q = pic.width; for (const d of D) { const b = d.b, n = { k, x: (b.x + b.width / 2) / q * W, y: (b.y + b.height / 2) / q * W, r: Math.max(b.width, b.height) / 2 / q * W }; const a = tr.find(a => a.at(-1).k < k && Math.hypot(a.at(-1).x - n.x, a.at(-1).y - n.y) < n.r * 1.2); if (a) a.push(n); else tr.push([n]); } }
+        const L = tr.filter(a => a.length >= 2).sort((a, b) => b[0].r * b.length - a[0].r * a.length).slice(0, 3), ris = [];
+        for (const a of L) { const im = new Uint8Array(N * 112 * 112);
+          for (let n = 0; n < N; n++) { let j = 0; while (j < B.length - 1 && Math.abs(B[j + 1][0] - n / 25) < Math.abs(B[j][0] - n / 25)) j++; let p = a[0], q = a.at(-1); for (let u = 0; u < a.length - 1; u++) if (a[u].k <= j && a[u + 1].k >= j) { p = a[u]; q = a[u + 1]; } const w = q.k > p.k ? Math.max(0, Math.min(1, (j - p.k) / (q.k - p.k))) : 0, m = (a, b) => a + (b - a) * w, r = m(p.r, q.r), cx = m(p.x, q.x), cy = m(p.y, q.y);
+            bg.fillStyle = 'rgb(110,110,110)'; bg.fillRect(0, 0, 112, 112); bg.drawImage(B[j][1], cx - r, cy - r, 2 * r, 2 * r, 0, 0, 112, 112); const d = bg.getImageData(0, 0, 112, 112).data; for (let u = 0, o = n * 12544; u < 12544; u++) im[o + u] = .299 * d[u * 4] + .587 * d[u * 4 + 1] + .114 * d[u * 4 + 2]; }
+          const sc = await c.chiama('parlante', { x: Float32Array.from(x), v: im, n: N }, [im.buffer], null, segnale); let p = 0; for (const z of sc) p += 1 / (1 + Math.exp(-z)); ris.push({ x: a[0].x / W, y: a[0].y / H, s: Math.min(1, 4 * a[0].r ** 2 / (W * H)), p: p / sc.length, sc: segnale?.prova ? [...sc] : undefined }); }
+        for (const q of B) q[1].close(); out.push({ t, v: ris }); prog?.((i + 1) / fin.length);
+      }
+    } finally { v.pause(); v.removeAttribute('src'); v.load(); }
+    return out;
+  }
+
+  // ---------- Testo: Whisper ----------
+  // I file (107 MB) stanno accanto all'app sul sito; l'app per computer li prende dallo stesso sito. Restano salvati nel dispositivo.
+  const GR = { 'testo-ascolto.onnx': ['0b8fb1304b6109976038efff5ace81720e00386f3ff6b54ee8c75291ca0a1e11', 29120534], 'testo-scrittura.onnx': ['55781443df634071f4ae3e385d1e9c43a99802935be9788dc0cc3fe38c42d38a', 77563205], 'testo-parole.json': ['5dcd686687bb0d82075718b28fb8083fe2b1853c4c7f335295d6c6e6b93ce400', 677068] }, SITO = 'https://fedesarc.github.io/le-mie-app/presa-diretta/';
+  const dbP = () => new Promise((ok, ko) => { const r = indexedDB.open('presa-diretta-ia', 1); r.onupgradeneeded = () => r.result.createObjectStore('file'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+  const db = async (m, f) => { const d = await dbP(); try { return await new Promise((ok, ko) => { const t = d.transaction('file', m), r = f(t.objectStore('file')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => ko(t.error); }); } finally { d.close(); } };
+  const sha = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const testoPronto = async () => { try { const k = await db('readonly', s => s.getAllKeys()); return Object.entries(GR).every(([n, h]) => k.includes(n + '#' + h[0])); } catch { return false; } };
+  async function grande(nome, su, segnale) {
+    const [h, dim] = GR[nome], k = nome + '#' + h; try { const b = await db('readonly', s => s.get(k)); if (b?.byteLength === dim) { su(dim); return b; } } catch {}
+    const base = /^https?:$/.test(location.protocol) ? BASE.replace(/ia\/$/, '') : SITO, r = await fetch(base + 'modelli-grandi/' + nome, { signal: segnale }); if (!r.ok) throw new Error('modello non disponibile (' + r.status + ')');
+    const u = new Uint8Array(dim), rd = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; if (n + value.length > dim) throw new Error('file più grande del previsto'); u.set(value, n); n += value.length; su(n); }
+    if (n !== dim || await sha(u) !== h) throw new Error('file arrivato rovinato, riprova'); // ogni file si controlla con la sua impronta
+    try { await db('readwrite', s => s.put(u.buffer, k)); } catch (e) { console.warn('modello non salvato:', e?.message); }
+    return u.buffer;
+  }
+  // x: audio mono; lingua: codice o null (la riconosce). su({p, m}) avanzamento, frase({s, e, t}) una frase alla volta.
+  async function trascrivi(x, rate, lingua, su, frase, segnale) {
+    const c = await cervello();
+    await (c.reti.testo ??= (async () => { const tot = Object.values(GR).reduce((a, g) => a + g[1], 0), g = []; let fatto = 0;
+      for (const n in GR) { g.push(await grande(n, q => su({ m: 'Scarico il modello della trascrizione (solo la prima volta)', p: (fatto + q) / tot }), segnale)); fatto += GR[n][1]; }
+      su({ m: 'Preparo il modello', p: 1 }); const tok = JSON.parse(new TextDecoder().decode(g[2])).map(s => Uint8Array.from(atob(s), q => q.charCodeAt(0)));
+      await c.chiama('parole', { tok }); await c.chiama('rete', { nome: 'testo_enc', buf: g[0] }, [g[0]]); await c.chiama('rete', { nome: 'testo_dec', buf: g[1] }, [g[1]]); })().catch(e => { delete c.reti.testo; throw e; }));
+    const y = Float32Array.from(await ricampiona(x, rate, 16000)), i = lingua ? LINGUE.indexOf(lingua) : -1; let lg = lingua;
+    const r = await c.chiama('testo', { x: y, lingua: i < 0 ? null : i }, [y.buffer], m => { if (m.f) frase?.(m.f); if (m.lang != null) lg = LINGUE[m.lang]; if (m.p != null) su({ m: 'Trascrivo', p: m.p }); }, segnale);
+    return { frasi: r.f, lingua: lg || LINGUE[r.lang] };
+  }
+  const LINGUE = 'en zh de es ru ko fr ja pt tr pl ca nl ar sv it id hi fi vi he uk el ms cs ro da hu ta no th ur hr bg lt la mi ml cy sk te fa lv bn sr az sl kn et mk br eu is hy ne mn bs kk sq sw gl mr pa si km sn yo so af oc ka be tg sd gu am yi lo uz fo ht ps tk nn mt sa lb my bo tl mg as tt haw ln ha ba jw su'.split(' ');
 
   // ---------- Parti suonate: Magenta MusicRNN ----------
   const rnn = {};
@@ -306,5 +418,5 @@
     try { await script('modelli/' + nome + '.js'); return true; } catch { return false; }
   }
 
-  self.IA = { strumenti, note, pulisci, volti, suona, c_e, versione: '1' };
+  self.IA = { strumenti, note, pulisci, volti, parlante, trascrivi, testoPronto, ricampiona, suona, c_e, versione: '2' };
 })();
