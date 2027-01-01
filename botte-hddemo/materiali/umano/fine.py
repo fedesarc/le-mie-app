@@ -10,6 +10,9 @@ def agg(a):
 def quattro(w):
     i4=np.argsort(-w,1)[:,:4];x=np.take_along_axis(w,i4,1);x/=x.sum(1,keepdims=True)+1e-9;y=np.round(x*255).astype(int);y[:,0]+=255-y.sum(1);return i4.astype(np.uint8),y.astype(np.uint8)
 def pezzo(nome,P_,N_,I_,w_,m_=None,mn=None,**k):
+    # cuciture della tavola: stessi punti, stessa normale
+    if nome in('pelle','vesti','testa'):
+        _q=np.round(np.asarray(P_)*50).astype(np.int64);_u,_iv=np.unique(_q,axis=0,return_inverse=True);_iv=_iv.ravel();_s=np.zeros((len(_u),3));np.add.at(_s,_iv,nz(np.asarray(N_)));_m=nz(_s)[_iv];N_=np.where(((_m*np.asarray(N_)).sum(1)>.3)[:,None],_m,N_)
     i4,w8=quattro(np.asarray(w_,float));d={'n':nome,'P':agg(np.round(P_*100).astype('<i2')),'N':agg(np.round(np.clip(nz(N_),-1,1)*127).astype('i1')),'I':agg(np.asarray(I_).astype('<u4')),'S':agg(i4),'W':agg(w8)}
     if m_ is not None:d['M']=[agg(np.round(np.clip(m_[:,i]*1200,-32767,32767)).astype('<i2')) for i in range(nM)]
     if mn is not None:d['Q']=[agg(np.round(np.clip(mn[:,i],-1.99,1.99)*63).astype('i1')) for i in range(nM)]
