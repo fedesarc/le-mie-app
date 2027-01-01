@@ -9,7 +9,7 @@
    - Chi parla o canta: LR-ASD (Liao Junhua, MIT) confronta la voce con le labbra. Pesi "AVA".
    - Testo e sottotitoli: Whisper base (OpenAI, MIT). È grande: si scarica solo al primo uso e resta sul dispositivo.
    - Motore delle ultime tre: ONNX Runtime Web (Microsoft, MIT).
-   Tutte queste licenze permettono anche la vendita; i testi completi sono in ia/LICENZE.txt.
+   Tutte queste licenze permettono anche la vendita; i testi completi sono in ia/LICENZE.md.
    I modelli sono script nella cartella modelli/: si caricano con <script>, quindi funzionano anche
    offline, dall'app desktop (file://) e nell'anteprima. Se un modello manca, la funzione lancia un
    errore e l'app torna al suo metodo di sempre. */
