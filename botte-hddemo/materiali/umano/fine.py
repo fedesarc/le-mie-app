@@ -4,7 +4,7 @@ _g=[]
 for a_,s_,b_ in((21451,22221,23021),(23021,23791,24591)):
     q=Pi[a_:s_];A=np.c_[2*q,np.ones(len(q))];c_=np.linalg.lstsq(A,(q**2).sum(1),rcond=None)[0][:3];m=(uo>=a_)&(uo<b_);El[m]=nz(Pi[uo[m]]-c_);gi_=nz((Pi[s_:b_]-c_).mean(0));_g.append(gi_);print('occhio',gi_.round(2),c_.round(1),np.linalg.norm(q-c_,axis=1).mean().round(2))
 for a_,b_,x_ in((21451,23021,3.12),(23021,24591,-3.12)):m=(uo>=a_)&(uo<b_);El[m]=nz(Ni[uo[m]]-np.array([x_,3.6,7.98]))
-H['uman']=1;head={'nm':nM,'pezzi':[]};body=[];ln_=0
+H['uman']=1;head={'nm':nM,'ril':1,'pezzi':[]};body=[];ln_=0
 def agg(a):
     global ln_;b=np.ascontiguousarray(a).tobytes();o=ln_;b+=b'\0'*((4-len(b)%4)%4);body.append(b);ln_+=len(b);a=np.asarray(a);return[o,a.dtype.str[1:],int(a.size)]
 def quattro(w):

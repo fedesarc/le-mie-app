@@ -98,7 +98,7 @@ class Match{
    if(f.c.dummy){this.phys(f);return}
    if(this.doSpecial(f))return;
    if(b&&!(b&B.SP)){
-    if(b&B.LP&&(b&B.LK||inp&B.LK)||b&B.HP&&inp&fw()&&tg&&Math.abs(tg.x-f.x)<96&&tg.y>=0&&!['hit','block','cblock','launch','down','rise'].includes(tg.st)){this.start(f,'thr');return}
+    if(b&B.LP&&(b&B.LK||inp&B.LK)||b&B.HP&&inp&fw()&&tg&&Math.abs(tg.x-f.x)<Math.max(108,44*(f.c.bulk*f.c.size+tg.c.bulk*tg.c.size)+14)&&tg.y>=0&&!['hit','block','cblock','launch','down','rise'].includes(tg.st)){this.start(f,'thr');return}
     const c=inp&B.D?'c':'s';this.start(f,c+(b&B.HK?'hk':b&B.HP?'hp':b&B.LK?'lk':'lp'));return}
    const h=f.h,L=h.length;
    if(L>=3&&h[L-1][1]===this.frame){const a=h[L-3],q=h[L-2],c=h[L-1];if(c[0]===a[0]&&(a[0]===6||a[0]===4)&&q[0]===5&&c[1]-a[1]<=16){f.st=a[0]===6?'dash':'bdash';f.t=0;f.h=[];this.ev('dash',f.x,0,a[0]===6?1:-1);return}}
@@ -134,13 +134,13 @@ class Match{
  atk(f){
   const t=f.t,mv=f.mv;
   if(mv==='thr'){
-   if(t===5){const lu=mestiereDi(f.c).d==='presa'?134:104,o=this.foes(f).find(o=>Math.abs(o.x-f.x)<lu&&o.y>=0&&o.inv<=0&&!['launch','down','rise','hit','block','cblock'].includes(o.st));
+   if(t===5){const lu=mestiereDi(f.c).d==='presa'?146:118,o=this.foes(f).find(o=>Math.abs(o.x-f.x)<lu&&o.y>=0&&o.inv<=0&&!['launch','down','rise','hit','block','cblock'].includes(o.st));
     if(o){f.conn=1;f.grab=o.i;o.st='hit';o.t=0;o.stun=40;o.vx=0;o.x=f.x+f.dir*62}}
    if(f.conn&&t===18){const o=this.fs[f.grab];f.dir=-f.dir;const F=mestiereDi(f.c);this.damage(f,o,125*(F.thr||1)*(F.d==='presa'?1.25:1)*f.c.pow/o.c.def,f.dir,{up:-12,kb:9,st:20,d:125},1)}
    if(t>(f.conn?42:30)){f.st='idle';f.t=0}return}
   if(MV[mv].s){const m=mossaDi(f.c,mv);
    if(mv[0]!=='j'&&f.y>=0)f.vx*=.8;
-   if(t>m.s&&t<=m.s+m.a)this.tryHit(f,m,m.b,0);
+   if(t>m.s&&t<=m.s+m.a){/* la zona di colpo arriva dove arrivano davvero pugno e piede */const B=m.b2||(m.b2=[m.b[0]-(mv[0]==='j'?0:16),m.b[1]-8,m.b[2]+(mv[0]==='j'?16:42),m.b[3]+16]);this.tryHit(f,m,B,0)}
    if(mv==='chp'||mv==='shp'){if(t===m.s)f.x+=f.dir*10}
    if(mv==='chp'&&f.conn===1&&t>m.s+1&&(f.inp&B.U||(f.upAt|0)>f.mvAt)){f.st='air';f.t=0;f.vy=-24;f.vx=(f.inp&B.R?1:f.inp&B.L?-1:0)*5;f.y=-1;f.airAtk=0;f.airN=0;this.ev('jump',f.x,0);return}
    if(mv[0]==='j'&&f.conn===1&&t>m.s+1&&f.buf&&!(f.buf&B.SP)&&(f.airN|0)<2){f.airN=(f.airN|0)+1;const b=f.buf,vx=f.vx;this.start(f,'j'+(b&B.HK?'hk':b&B.HP?'hp':b&B.LK?'lk':'lp'));f.vx=vx;return}
@@ -198,7 +198,7 @@ class Match{
  }
  bodies(){const a=this.fs;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(p.team===q.team||p.hp<=0||q.hp<=0)continue;
    if(['down','launch'].includes(p.st)||['down','launch'].includes(q.st)||Math.abs(p.y-q.y)>150)continue;
-   const w=39*(p.c.bulk*p.c.size+q.c.bulk*q.c.size),dx=q.x-p.x;if(Math.abs(dx)<w){const s=(w-Math.abs(dx))/2*(dx>=0?1:-1),pf=p.c.dummy?0:q.c.dummy?2:1;p.x=clamp(p.x-s*pf,70,STAGE_W-70);q.x=clamp(q.x+s*(2-pf),70,STAGE_W-70)}}
+   const w=44*(p.c.bulk*p.c.size+q.c.bulk*q.c.size),dx=q.x-p.x;if(Math.abs(dx)<w){const s=(w-Math.abs(dx))/2*(dx>=0?1:-1),pf=p.c.dummy?0:q.c.dummy?2:1;p.x=clamp(p.x-s*pf,70,STAGE_W-70);q.x=clamp(q.x+s*(2-pf),70,STAGE_W-70)}}
   const xs=a.filter(f=>f.hp>0).map(f=>f.x);const lo=Math.min(...xs),hi=Math.max(...xs);if(hi-lo>1140){for(const f of a)if(f.hp>0)f.x=clamp(f.x,(lo+hi)/2-570,(lo+hi)/2+570)}}
  projs(){
   for(const p of this.pj){p.t++;p.x+=p.vx;p.vy+=p.g;p.y+=p.vy;if(p.x<-60||p.x>STAGE_W+60||p.t>160)p.dead=1;if(p.y>-18&&p.g){p.dead=1;this.ev('boom',p.x,-20,0)}
@@ -240,7 +240,7 @@ function aiInput(m,f,lvl){ // lvl 0..1
   else if(tg.st==='atk'&&d<160&&r()<lvl*.25){a.seq=[bk,bk,0,0,bk,bk,bk];a.n=0;return 0}
   else if(d>420){if(z<.3+lvl*.1){a.b=0;a.press=B.SP}else if(z<.8)a.b=fw;else a.b=B.U|fw}
   else if(d>190){if(z<.45)a.b=fw;else if(z<.58){a.b=fw;a.press=B.SP}else if(z<.7){a.b=0;a.press=B.SP}else if(z<.82)a.b=B.U|fw;else if(z<.9)a.b=bk;else a.b=0}
-  else{if(z<.2)a.b=B.D,a.press=B.LK;else if(z<.34)a.b=0,a.press=B.LP;else if(z<.48)a.b=0,a.press=B.HP;else if(z<.6)a.b=0,a.press=B.HK;else if(z<.7)a.b=B.D,a.press=B.HK;else if(z<.78)a.b=fw,a.press=d<96?B.HP:B.SP;else if(z<.88)a.b=bk;else a.b=0;if(r()>.35+lvl*.65)a.press=0}
+  else{if(z<.2)a.b=B.D,a.press=B.LK;else if(z<.34)a.b=0,a.press=B.LP;else if(z<.48)a.b=0,a.press=B.HP;else if(z<.6)a.b=0,a.press=B.HK;else if(z<.7)a.b=B.D,a.press=B.HK;else if(z<.78)a.b=fw,a.press=d<106?B.HP:B.SP;else if(z<.88)a.b=bk;else a.b=0;if(r()>.35+lvl*.65)a.press=0}
   a.fresh=1}
  a.n--;
  if(f.conn===1&&f.st==='atk'&&r()<lvl*.3)return fw|B.SP;
