@@ -508,23 +508,22 @@ function loadBind(g){
   if(!g){ if(BIND.game){ BIND={game:"",roles:{},actions:[]}; if(CFG&&!editing) render(); } return Promise.resolve(); }
   try{ localStorage.setItem("sdLastGame",g); }catch(e){}
   return fetch("/comandi?game="+encodeURIComponent(g)).then(r=>r.json()).then(j=>{
-    const changed=JSON.stringify(j.roles||{})!==JSON.stringify(BIND.roles||{}); BIND=j; if(changed && CFG && !editing) render(); }).catch(()=>{});
+    const sig=b=>JSON.stringify([b.roles||{},(b.actions||[]).map(a=>[a.id,a.keys])]);
+    const changed=sig(j)!==sig(BIND); BIND=j; if(changed && CFG && !editing){ keyPage=0; render(); } }).catch(()=>{});
 }
-// Il tasto a "tocco" parte quando alzi il dito, se non hai fatto uno scorrimento: così scorrere sulla
-// zona dei tasti non preme niente. Il tasto da tenere premuto (clacson, lampeggio) parte subito.
+// Tutti i tasti partono al tocco. Quelli da tenere premuti (clacson, lampeggio) restano premuti finché tieni il dito.
 const TOGGLED={};   // funzioni accese/spente con un tasto (veicolo|tasto -> acceso)
-function pressButton(el,w,down,fire){
+function pressButton(el,w,down){
   if(down){
     const ek=effKey(w);
     if(!ek.key){ hint("Questo tasto non ha ancora un tasto della tastiera: tocca ✎ Modifica, poi il tasto e Proprietà", 4000); return; }
     el.querySelector(".btn").classList.add("down"); el._dn=ek;
     if(w.mode==="hold"){ el._held=ek; sendKey("down",ek.key,ek.mods); }
+    else { sendKey("tap",ek.key,ek.mods);
+      if(w.lamp==="latch"){ const k=(S.carKey||"")+"|"+w.id; TOGGLED[k]=!TOGGLED[k]; el.querySelector(".btn").classList.toggle("lit",!!TOGGLED[k]); } }
   } else {
-    const ek=el._dn; el._dn=null;
-    el.querySelector(".btn")?.classList.remove("down");
+    el._dn=null; el.querySelector(".btn")?.classList.remove("down");
     if(el._held){ const h=el._held; el._held=false; sendKey("up",h.key,h.mods); }
-    else if(ek && fire && !SW.on){ sendKey("tap",ek.key,ek.mods);
-      if(w.lamp==="latch"){ const k=(S.carKey||"")+"|"+w.id; TOGGLED[k]=!TOGGLED[k]; el.querySelector(".btn")?.classList.toggle("lit",!!TOGGLED[k]); } }
   }
 }
 
@@ -659,8 +658,7 @@ function attach(el,w,w0){
     el.addEventListener("pointerdown",e=>{ if(editing) return; e.preventDefault(); wake();
       if(el.classList.contains("nocap")){ openSwap(w0||w); return; }   // comando che il veicolo non ha: proponi un'altra funzione
       pressButton(el,w,true); });
-    el.addEventListener("pointerup",()=>{ if(!editing && el._dn) pressButton(el,w,false,true); });
-    ["pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing && el._dn) pressButton(el,w,false,false); }));
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>el.addEventListener(ev,()=>{ if(!editing && el._dn) pressButton(el,w,false); }));
   }
   if(w.type==="bias"){
     el.querySelectorAll("[data-bias]").forEach(b=>{
@@ -673,15 +671,13 @@ function attach(el,w,w0){
   }
 }
 
-// ----- scorrimento orizzontale col dito -----
-// zona dei tasti: pagina dopo / prima; oltre l'ultima o la prima pagina cambia il tipo di pulsantiera.
-// resto della schermata (cruscotto): cambia il cruscotto della categoria del veicolo.
-const SW={on:false, sx:0, sy:0, zone:"", id:null, end:0};
+// ----- scorrimento orizzontale col dito, solo sulla parte del cruscotto: cambia cruscotto -----
+// (sui tasti niente scorrimento: i tasti partono al tocco; le pagine si cambiano con le freccette)
+const SW={id:null, sx:0, sy:0, on:false, zone:"", end:0};
 function swipeZone(x,y){
-  const bs=RENDERED.filter(([el,w])=>w.type==="button").map(([el])=>el.getBoundingClientRect());
-  if(bs.length){ const l=Math.min(...bs.map(r=>r.left)), r=Math.max(...bs.map(r=>r.right)), t=Math.min(...bs.map(r=>r.top)), b=Math.max(...bs.map(r=>r.bottom));
-    if(x>=l-12 && x<=r+12 && y>=t-12 && y<=b+12) return "tasti"; }
-  return "cruscotto";
+  for(const [el,w] of RENDERED){ if(w.type!=="button") continue; const r=el.getBoundingClientRect();
+    if(x>=r.left-8 && x<=r.right+8 && y>=r.top-8 && y<=r.bottom+8) return "tasti"; }
+  return document.elementFromPoint(x,y)?.closest(".pgarrow") ? "tasti" : "cruscotto";
 }
 function swipeAllowed(){ return !editing && !bigDisp && !$("stage").classList.contains("flow") && view==="dash" && !document.querySelector(".modal.on"); }
 function goKeyPage(dir){
@@ -689,17 +685,16 @@ function goKeyPage(dir){
   if(KEYPG.n>1 && p>=0 && p<KEYPG.n){ keyPage=p; render(); updateAll(); return true; }
   return false;
 }
-function cycleKeyType(dir){
-  if(fromVehicle && isVehicleScr(screenId)){ hint("Quest’auto l’hai modificata tu: cambia i tasti da ✎ Modifica o torna all’originale in Aspetto",3500); return; }
-  const ids=BTN_TYPES.map(t=>t[0]), cur=catOverride("btn")!==undefined?catOverride("btn"):look(themeOf(scr()||{})).btn;
-  let i=ids.indexOf(cur); i=((i<0?0:i)+dir+ids.length)%ids.length;
-  setCatPref(curCat()||"*",{btn:ids[i]}); keyPage=0; render(); updateAll(); hint("Tasti: "+btnName(ids[i]),1600);
+function dashList(cc){   // tutti i cruscotti: prima quelli della categoria, poi gli altri
+  const own=(CAT_SCREENS[cc]||[]).filter(id=>CFG.screens[id]), seen=new Set(own), all=[...own];
+  for(const [k] of CATS) for(const id of (CAT_SCREENS[k]||[])) if(CFG.screens[id] && !seen.has(id)){ seen.add(id); all.push(id); }
+  return all;
 }
 function cycleDash(dir){
   const cc=curCat();
-  if(!cc){ hint("Apri un gioco: il cruscotto si cambia per il tipo di veicolo che guidi",2500); return; }
+  if(!cc){ hint("Apri un gioco: il cruscotto si cambia per la categoria del veicolo che guidi",2500); return; }
   if(fromVehicle && isVehicleScr(screenId)){ hint("Quest’auto l’hai modificata tu: torna all’originale in Aspetto per cambiare cruscotto",3500); return; }
-  const list=(CAT_SCREENS[cc]||[]).filter(id=>CFG.screens[id]); if(!list.length) return;
+  const list=dashList(cc); if(!list.length) return;
   let i=list.indexOf(screenId); i=i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length;
   setCatPref(cc,{scr:list[i]});
   if(store("screen")) store("screen",null);
@@ -708,16 +703,13 @@ function cycleDash(dir){
 }
 (function(){
   const st=$("stage");
-  st.addEventListener("pointerdown",e=>{ if(!swipeAllowed()||SW.id!==null) return; SW.id=e.pointerId; SW.on=false; SW.sx=e.clientX; SW.sy=e.clientY; SW.zone=swipeZone(e.clientX,e.clientY); },true);
-  st.addEventListener("pointermove",e=>{ if(e.pointerId!==SW.id||SW.on) return; const dx=e.clientX-SW.sx, dy=e.clientY-SW.sy;
-    if(Math.abs(dx)>24 && Math.abs(dx)>1.5*Math.abs(dy)){ SW.on=true;   // è uno scorrimento: nessun tasto premuto
-      for(const [el,w] of RENDERED) if(el._dn) pressButton(el,w,false,false); } },true);
-  const end=e=>{ if(e.pointerId!==SW.id) return; SW.id=null; if(!SW.on) return;
-    const dx=e.clientX-SW.sx; SW.end=Date.now(); setTimeout(()=>{ SW.on=false; },0);
-    if(e.type!=="pointerup" || Math.abs(dx)<60) return;
-    const dir=dx<0?1:-1;   // dito verso sinistra = avanti
-    if(SW.zone==="tasti"){ if(!goKeyPage(dir)) cycleKeyType(dir); } else cycleDash(dir); };
-  st.addEventListener("pointerup",end,true); st.addEventListener("pointercancel",end,true);
+  st.addEventListener("pointerdown",e=>{ SW.id=null; if(!swipeAllowed()) return; const z=swipeZone(e.clientX,e.clientY); if(z!=="cruscotto") return;
+    SW.id=e.pointerId; SW.on=false; SW.sx=e.clientX; SW.sy=e.clientY; },true);
+  addEventListener("pointermove",e=>{ if(e.pointerId!==SW.id||SW.on) return; const dx=e.clientX-SW.sx, dy=e.clientY-SW.sy;
+    if(Math.abs(dx)>30 && Math.abs(dx)>1.5*Math.abs(dy)) SW.on=true; },true);
+  const end=e=>{ if(e.pointerId!==SW.id) return; SW.id=null; if(!SW.on) return; SW.on=false; SW.end=Date.now();
+    const dx=e.clientX-SW.sx; if(e.type==="pointerup" && Math.abs(dx)>=70) cycleDash(dx<0?1:-1); };
+  addEventListener("pointerup",end,true); addEventListener("pointercancel",end,true);
 })();
 function justSwiped(){ return Date.now()-SW.end<450; }
 
@@ -841,6 +833,20 @@ function bngLabel(n){
   t=t.replace(/^Gomme pressione/,"Pressione gomme").replace(/^Differenziale modalità/,"Modalità diff.").replace(/^Riduttore modalità/,"Modalità riduttore").replace(/^Ridotte modalità/,"Ridotte");
   t=t.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1);
 }
+// Gruppi dei tasti, in quest'ordine. I comandi del veicolo (BeamNG) vanno nel gruppo del loro tipo.
+const KEY_GROUPS=["luci","frecce","motore","aiuti","freni","mappe","trasmissione","gomme","carrozzeria","guida","altro","veicolo"];
+const ROLE_GRP={}; ROLE_GROUPS.forEach((g,i)=>g.forEach((r,j)=>ROLE_GRP[r]=[["luci","frecce","motore","aiuti","freni","mappe","guida","altro"][i],j]));
+Object.assign(ROLE_GRP,{"diff-lock":["trasmissione",0],"gearbox":["trasmissione",1],"lift-axle":["trasmissione",2]});
+function bngGroup(n){ const t=String(n).toLowerCase();
+  if(/diff|transfer|rangebox|range|4wd|awd|4x4|locker|gear|transmission|axle/.test(t)) return "trasmissione";
+  if(/tire|tyre|pressure|inflat/.test(t)) return "gomme";
+  if(/light|beacon|siren|strobe|lamp/.test(t)) return "luci";
+  if(/door|tailgate|hood|bonnet|trunk|boot|sunvisor|window|roof|mirror|hatch|ramp|bed|gate|cover|seat|wing|spoiler|hitch|tow|coupl|trailer/.test(t)) return "carrozzeria";
+  return "veicolo"; }
+function groupOf(it){
+  const rg=it.role?ROLE_GRP[it.role]:null, name=rg?rg[0]:(it.grp||"veicolo");
+  const i=KEY_GROUPS.indexOf(name); return [i<0?KEY_GROUPS.length:i, rg?rg[1]:100];
+}
 function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
 // pagine dei tasti quando non ci stanno tutti (KEYPG = quante pagine, quale si vede, zona dei tasti)
 let keyPage=0, KEYPG={n:1,page:0};
@@ -882,10 +888,11 @@ function autoLayout(ws){
   // e quelli comuni che non hanno una funzione nell'elenco dell'app
   if(BIND.mod){
     const have=new Set(items.map(it=>it.w.key).filter(Boolean));
-    bngDedup((BIND.actions||[]).filter(a=>!a.role && a.keys.length && !have.has(a.keys[0][0]))).forEach((a,i)=>{
-      const tog=/^toggle\b/i.test(a.name) && !a.hold;
+    // niente comandi "da tenere premuto" del veicolo: sono fatti per interruttori veri, non per il touch
+    bngDedup((BIND.actions||[]).filter(a=>!a.role && !a.hold && a.keys.length && !have.has(a.keys[0][0]))).forEach((a,i)=>{
+      const tog=/^toggle\b/i.test(a.name);
       items.push({role:"", p:(a.vehicle?60:200)+i, w:{type:"button", id:"auto-bng-"+a.id, label:bngLabel(a.name), icon:bngIcon(a), key:a.keys[0][0], mods:[],
-        def:false, mode:a.hold?"hold":"tap", lamp:tog?"latch":""}});
+        def:false, mode:"tap", lamp:tog?"latch":""}, grp:bngGroup(a.name)});
     });
   }
   // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno, ma sempre leggibili);
@@ -907,9 +914,9 @@ function autoLayout(ws){
   KEYPG={n:npages, page:keyPage, x0:bx0, x1:bx1, y0:by0, y1:ROWS};
   const kept=items.slice(keyPage*cap,(keyPage+1)*cap);
   // ordine per gruppi, poi per la posizione nel gruppo
-  const gi=r=>{ for(let i=0;i<ROLE_GROUPS.length;i++){ const j=ROLE_GROUPS[i].indexOf(r); if(j>=0) return [i,j]; } return [ROLE_GROUPS.length,0]; };
-  kept.sort((a,b)=>{ const A=gi(a.role),B=gi(b.role); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
-  const groups=[]; for(const it of kept){ const g=gi(it.role)[0]; if(!groups.length||groups[groups.length-1].g!==g||g===ROLE_GROUPS.length) groups.push({g,items:[it]}); else groups[groups.length-1].items.push(it); }
+  const gi=it=>groupOf(it);
+  kept.sort((a,b)=>{ const A=gi(a),B=gi(b); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
+  const groups=[]; for(const it of kept){ const g=gi(it)[0]; if(!groups.length||groups[groups.length-1].g!==g) groups.push({g,items:[it]}); else groups[groups.length-1].items.push(it); }
   // un gruppo non si spezza tra due righe se sta intero nella successiva (e lo spazio basta comunque)
   const out=[...data]; let ri=0, si=0, left=kept.length;
   const slotsFrom=(r,i)=>rows.slice(r).reduce((n,row,k)=>n+row.length-(k?0:i),0);
@@ -1485,24 +1492,26 @@ function card(attr,id,name,sub,on){ return `<button class="card2${on?" on":""}" 
 function aspRender(){
   aspNav(); const b=$("aspBody"); let h="";
   if(aspSec==="auto"){
-    const fixed=aspFixedId(), fam=autoStyle(), on=!fixed;
-    h+=`<div class="atitle"><h2>Automatico</h2></div><div class="asub">SimDash riconosce il gioco e il veicolo, prende tutti i dati, trova i tasti che il veicolo ha e li dispone raggruppati. Per ogni categoria usa la scelta che hai fatto a sinistra.</div>`;
+    const fixed=aspFixedId(), cc=curCat();
+    h+=`<div class="atitle"><h2>Automatico</h2></div><div class="asub">SimDash riconosce il veicolo e la sua categoria, e usa il cruscotto e la pulsantiera scelti per quella categoria. I tasti del veicolo sono riconosciuti e raggruppati da soli. Tocca una categoria per cambiare la sua scelta.</div>`;
     if(fixed) h+=`<div class="banner"><span>Stai usando sempre «${escapeHtml(screenName(fixed))}», scelto a mano${store("screen")?" su questo dispositivo":""}.</span><button class="abtn" id="aspBackAuto">Torna all’automatico</button></div>`;
-    h+=`<div class="lbl">Quando una categoria è su “Automatico”, usa</div><div class="cards">`+ASP_FAM.map(([v,n,sub])=>card(`data-auto="${v}"`,autoScreenFor(v),n,sub,on&&fam===v)).join("")+`</div>`;
-    h+=`<h3>Oppure uno stile solo, su ogni veicolo</h3><div class="cards small">`+Object.keys(STYLES).filter(k=>k!=="tecnico").map(k=>card(`data-auto="${k}"`,aspStyleScreen(k)||autoScreenFor(k),STYLES[k].name.split(" (")[0],"",on&&fam===k)).join("")+`</div>`;
+    if(cc) h+=`<div class="banner"><span>Adesso: <b>${escapeHtml(S.car||"veicolo")}</b> · categoria <b>${escapeHtml(CAT_NAME[cc])}</b></span><button class="abtn" data-gocat="${cc}">Cambia per ${escapeHtml(CAT_NAME[cc])}</button></div>`;
+    h+=`<div class="lbl">Cosa usa ogni categoria</div><div class="cats">`+CATS.map(([k,n])=>{ const p=catPref(k), id=autoScreenForCat(k);
+      return card(`data-gocat="${k}"`,id,n,(p.scr&&CFG.screens[p.scr]?screenName(p.scr):"Cruscotto automatico")+" · tasti "+btnName(p.btn!==undefined&&p.btn!==null?p.btn:undefined),k===cc); }).join("")+`</div>`;
     const mod=fromVehicle&&isVehicleScr(screenId);
-    h+=`<div class="afoot"><button class="tog${semiAuto()?" on":""}" id="aspSemi" aria-pressed="${semiAuto()}"><span class="t"><b>Ricorda le modifiche di ogni auto</b><small>Se modifichi un cruscotto, quell’auto lo ritrova la volta dopo (era SEMI-AUTO).</small></span><i></i></button>
+    h+=`<div class="afoot"><button class="tog${semiAuto()?" on":""}" id="aspSemi" aria-pressed="${semiAuto()}"><span class="t"><b>Ricorda le modifiche di ogni auto</b><small>Se modifichi un cruscotto con ✎ Modifica, quell’auto lo ritrova la volta dopo.</small></span><i></i></button>
       <button class="abtn" id="aspUndo"${mod?"":" disabled"}>Annulla le modifiche di questa auto</button></div>`;
-    h+=`<div class="lbl">Cosa usa per ogni categoria</div><div class="cats">`+CATS.map(([k,n])=>{ const p=catPref(k), id=p.scr&&CFG.screens[p.scr]?p.scr:autoScreenForCat(k);
-      return card(`data-gocat="${k}"`,id,n,p.scr&&CFG.screens[p.scr]?screenName(p.scr):"Automatico",k===curCat()); }).join("")+`</div>`;
   } else if(aspSec.startsWith("cat:")){
-    const k=aspSec.slice(4), p=catPref(k), n=CAT_NAME[k];
-    h+=`<div class="atitle"><h2>${escapeHtml(n)}</h2></div><div class="asub">Vale per tutte le auto di questa categoria, in qualsiasi gioco${k===curCat()?" · è la categoria dell’auto che stai guidando":""}. Le auto che hai modificato restano come le hai fatte.</div>`;
-    const list=(CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]);
-    h+=`<div class="lbl">Cruscotto</div><div class="cards">`+card(`data-cscr=""`,autoScreenForCat(k,true),"Automatico","Adatto all’auto",!p.scr)+list.map(id=>card(`data-cscr="${escapeHtml(id)}"`,id,screenName(id),"Tasti: "+btnName(look(themeOf(CFG.screens[id])).btn),p.scr===id)).join("")+`</div>`;
-    const bts=[undefined,"",...BTN_TYPES.map(t=>t[0]).filter(x=>x)];
-    h+=`<div class="lbl">Tasti</div><div class="chips">`+bts.map(x=>`<button class="chip${p.btn===x?" on":""}" data-cbtn="${x===undefined?"*":x}">${escapeHtml(btnName(x))}</button>`).join("")+`</div>`;
-    h+=`<div class="lbl">Disposizione dei tasti</div><div class="chips"><button class="chip${p.lay!=="cru"?" on":""}" data-clay="">Raggruppati in automatico</button><button class="chip${p.lay==="cru"?" on":""}" data-clay="cru">Come nel cruscotto</button></div>`;
+    const k=aspSec.slice(4), p=catPref(k), n=CAT_NAME[k], rec=autoScreenForCat(k,true);
+    h+=`<div class="atitle"><h2>${escapeHtml(n)}</h2></div><div class="asub">Vale per tutti i veicoli di questa categoria, in qualsiasi gioco${k===curCat()?" · è la categoria del veicolo che stai guidando":""}. Puoi scegliere anche cruscotti e pulsantiere delle altre categorie.</div>`;
+    h+=`<div class="lbl">Cruscotto</div><div class="cards">`+card(`data-cscr=""`,rec,"Automatico","Consigliato: "+screenName(rec),!p.scr)+`</div>`;
+    const bts=[undefined,...BTN_TYPES.map(t=>t[0])];
+    h+=`<div class="lbl">Pulsantiera</div><div class="chips">`+bts.map(x=>`<button class="chip${(p.btn===undefined||p.btn===null?undefined:p.btn)===x?" on":""}" data-cbtn="${x===undefined?"*":x}">${escapeHtml(x===undefined?"Come il cruscotto":btnName(x))}</button>`).join("")+`</div>`;
+    h+=`<div class="lbl">Tutti i cruscotti</div>`;
+    const own=(CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]), seen=new Set(own);
+    h+=`<div class="lbl2">${escapeHtml(n)}</div><div class="cards small">`+own.map(id=>card(`data-cscr="${escapeHtml(id)}"`,id,screenName(id),"",p.scr===id)).join("")+`</div>`;
+    for(const [k2,n2] of CATS){ if(k2===k) continue; const l=(CAT_SCREENS[k2]||[]).filter(id=>CFG.screens[id]&&!seen.has(id)); if(!l.length) continue; l.forEach(id=>seen.add(id));
+      h+=`<div class="lbl2">${escapeHtml(n2)}</div><div class="cards small">`+l.map(id=>card(`data-cscr="${escapeHtml(id)}"`,id,screenName(id),"",p.scr===id)).join("")+`</div>`; }
   } else if(aspSec==="mie"){
     h+=`<div class="atitle"><h2>Le mie auto e schermate</h2><button class="abtn" id="mieNew">+ Nuova schermata</button></div>`;
     h+=`<div class="tabs">`+[["auto","Auto modificate"],["game","Tecnico per gioco"],["mine","Create da me e attesa"]].map(([k,n])=>`<button data-mtab="${k}" class="${aspTabMie===k?"on":""}">${n}</button>`).join("")+`</div>`;
@@ -1862,6 +1871,7 @@ setInterval(()=>linkCheck(false),1000);
 ["online","pageshow","focus"].forEach(ev=>window.addEventListener(ev,()=>linkCheck(true)));
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) linkCheck(true); });
 // scelte di questo dispositivo che tornano come all'inizio (categorie, Personalizza, stile automatico, schermata fissa)
+(function(){ try{ if(!store("defTasti2")){ store("autoTasti",null); const c=JSON.parse(store("catPref")||"{}"); for(const k in c) if(c[k]) delete c[k].lay; store("catPref",JSON.stringify(c)); store("defTasti2","1"); } }catch(e){} })();
 function deviceReset(){ ["catPref","stileAuto","semiAuto","screen"].forEach(k=>store(k,null)); }
 function loadConfig(){
   return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{};
