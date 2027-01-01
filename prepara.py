@@ -120,6 +120,7 @@ self.addEventListener('fetch', e => {{
   }}
   const sameOrigin = url.origin === location.origin;
   if (!sameOrigin && !CDN.some(p => req.url.startsWith(p))) return;
+  if (url.pathname.includes('/modelli-grandi/')) return; // li conserva l'app (IndexedDB), non due volte
   e.respondWith(caches.match(req).then(hit => {{
     const net = fetch(req).then(r => {{
       if (r.ok || r.type === 'opaque') {{ const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }}
@@ -261,7 +262,8 @@ def build(cfg: dict) -> None:
         files = {}
         for f in sorted(web.rglob("*")):
             rel = f.relative_to(web).as_posix()
-            if f.is_file() and rel not in ("sw.js", "manifest.webmanifest", "versione.json"):
+            # modelli-grandi/ si scarica solo quando serve, non con gli aggiornamenti
+            if f.is_file() and not rel.startswith("modelli-grandi/") and rel not in ("sw.js", "manifest.webmanifest", "versione.json"):
                 files[rel] = [hashlib.sha256(f.read_bytes()).hexdigest(), f.stat().st_size]
         (web / "versione.json").write_text(json.dumps({"versione": pkg_ver, "nativo": h.hexdigest()[:16], "file": files}, ensure_ascii=False), encoding="utf-8")
 
@@ -273,7 +275,7 @@ def build(cfg: dict) -> None:
     app_dir = desk / "app"
     if app_dir.exists():
         shutil.rmtree(app_dir)
-    shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest"))
+    shutil.copytree(web, app_dir, ignore=shutil.ignore_patterns("sw.js", "manifest.webmanifest", "modelli-grandi"))
     (desk / "build").mkdir(parents=True, exist_ok=True)
     # icona dell'app per computer: con gli angoli tondi e trasparenti se c'è icon-desktop.png (le icone della web app restano piene)
     shutil.copy(icons / ("icon-desktop.png" if (icons / "icon-desktop.png").exists() else "icon-1024.png"), desk / "build" / "icon.png")

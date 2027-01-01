@@ -1,5 +1,5 @@
-// Service worker generato da prepara.py - versione b4b28f8190
-const CACHE = 'presa-diretta-b4b28f8190';
+// Service worker generato da prepara.py - versione b47b2f8819
+const CACHE = 'presa-diretta-b47b2f8819';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
@@ -27,6 +27,7 @@ self.addEventListener('fetch', e => {
   }
   const sameOrigin = url.origin === location.origin;
   if (!sameOrigin && !CDN.some(p => req.url.startsWith(p))) return;
+  if (url.pathname.includes('/modelli-grandi/')) return; // li conserva l'app (IndexedDB), non due volte
   e.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
