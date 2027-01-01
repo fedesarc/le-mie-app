@@ -102,3 +102,7 @@ Non è una PWA da installare dal sito: gira sul PC dove c'è il gioco e i dispos
 ## Cosa cambia rispetto all'anteprima in Claude
 
 Le funzioni che usano l'IA di Claude (generare un lottatore con l'IA, far suonare all'IA uno strumento) e le stanze di Claude esistono solo dentro Claude: nelle versioni installate le app usano già da sole il loro ripiego, come nella versione in file. Il gioco online passa dal collegamento diretto PeerJS.
+
+## Travel Safely
+
+Nella pagina iniziale c'è solo la scheda: l'app sta in un repository a parte, [fedesarc/travel-safely](https://github.com/fedesarc/travel-safely), pubblicata su https://fedesarc.github.io/travel-safely/.
