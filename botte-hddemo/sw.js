@@ -1,7 +1,7 @@
 // Service worker di Botte! HDdemo. Nessun elenco da aggiornare: gli script li legge da index.html,
 // il resto (anche i file presi da ../botte-hd/) si conserva la prima volta che il gioco lo carica.
-const CACHE = 'botte-hddemo-1';
-const BASE = ['js/scultore.js', 'img3/volti.webp?v=1', 'img3/figure.webp?v=1', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'botte-hddemo-2';
+const BASE = ['js/scultore.js', 'img3/volti.webp?v=2', 'img3/figure.webp?v=2', 'manifest.webmanifest', 'icons/icon-192.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/peerjs';
 const HOME = new URL('./', self.location).href;
 

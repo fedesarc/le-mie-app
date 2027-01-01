@@ -36,7 +36,7 @@ nb=Lm[2]
 for sg_,ci in((1,None),(-1,None)):
     co=max((Lm[61],Lm[291]),key=lambda q:(q[0]-cx)*sg_);hw=abs(co[0]-cx);yl=Lm[0][1];ys=nb[1]-.35
     po=[[cx-sg_*.12,yl+.05],[cx-sg_*.12,ys],[cx+sg_*hw*.45,ys-.1],[cx+sg_*hw*.98,co[1]+1.5],[cx+sg_*hw*1.10,co[1]-.5],[cx+sg_*hw*.92,co[1]-.2],[cx+sg_*hw*.4,yl+.1]]
-    n_=2300;r_,Nr=semina(po,n_);u=np.clip(np.abs(r_[:,0]-cx)/hw,0,1.1);zf=lambda x,y:tf.query(np.c_[x,y,0*x+co[2]+2])[1]
+    n_=2300;r_,Nr=semina(po,n_);kb=r_[:,2]<Lm[0][2]+.25;print('baffi sulla punta del naso',int((~kb).sum()),r_[:,2].max()-Lm[0][2]);r_=r_[kb];Nr=Nr[kb];n_=len(r_);u=np.clip(np.abs(r_[:,0]-cx)/hw,0,1.1);zf=lambda x,y:tf.query(np.c_[x,y,0*x+co[2]+2])[1]
     # baffi folti e dritti, da duro: scendono sul labbro e si aprono verso gli angoli
     ub=np.clip(np.abs(r_[:,0]-cx)/hw,0,1);bordo_=yl*(1-ub**2)+(co[1]+.1)*ub**2-.25-.55*ub;lun=np.clip(r_[:,1]-bordo_,.5,4)*(1.02+.16*rn.rand(n_))+.25
     C=cresci(r_+Nr*.03,np.c_[sg_*(.16+.62*ub)+rn.randn(n_)*.10,-np.ones(n_),0*ub]+Nr*(.42+.3*rn.rand(n_))[:,None],lun,5,lambda p,x:np.c_[0*ub,0*ub-.10,0*ub]-Nr*.16);d,j=tf.query(C.reshape(-1,3));dn=((C.reshape(-1,3)-Pi[j])*NI[j]).sum(1);C=(C.reshape(-1,3)+NI[j]*np.clip(.15-dn,0,2)[:,None]*(np.tile(np.arange(6),n_)>0)[:,None]).reshape(C.shape)
