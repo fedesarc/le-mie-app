@@ -18,6 +18,18 @@ DL_LOWBEAM = 1 << 11
 DL_SHIFT, DL_OILWARN, DL_BATTERY = 1 << 0, 1 << 8, 1 << 9
 
 
+# tipo di mezzo per la categoria automatica: Type / Body Style del modello (dal mod) e, se manca,
+# il nome del file del veicolo per i mezzi pesanti di BeamNG
+BNG_HEAVY = {"midtruck": "truck", "semi": "truck", "us_semi": "truck", "citybus": "truck bus", "bus": "truck bus",
+             "rollback": "truck", "dumptruck": "truck"}
+
+
+def vehicle_kind(st):
+    k = (st.get("kind") or "").strip()
+    heavy = BNG_HEAVY.get((st.get("veh") or "").lower(), "")
+    return (k + " " + heavy).strip()
+
+
 class ModLink:
     """Collegamento con il mod SimDash dentro BeamNG (UDP 4445 in arrivo, 4446 in uscita)."""
     PORT_IN, PORT_OUT = 4445, 4446
@@ -139,6 +151,7 @@ class BeamNGReader:
         if st.get("veh"):
             name = " ".join(x for x in (st.get("brand"), st.get("model")) if x) or st["veh"]
             f["car"] = name + (" · " + st["cfg"] if st.get("cfg") else "")
+            f["carClass"] = vehicle_kind(st)
             f["carKey"] = "beamng:" + st["veh"]
             f["bngActions"] = LINK.version
         f["rpm"] = rpm
@@ -203,6 +216,7 @@ class BeamNGReader:
         f["game"], f["gameId"] = self.name, "beamng"
         name = " ".join(x for x in (st.get("brand"), st.get("model")) if x) or st["veh"]
         f["car"] = name + (" · " + st["cfg"] if st.get("cfg") else "")
+        f["carClass"] = vehicle_kind(st)
         f["carKey"] = "beamng:" + st["veh"]
         f["bngActions"] = LINK.version
         mx = num("maxrpm") or self.max_seen

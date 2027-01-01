@@ -51,18 +51,19 @@ local function playerVehicle()
 end
 
 local function vehicleNames(veh)
-  local model, brand, cfg = veh:getJBeamFilename(), "", ""
+  local model, brand, cfg, kind = veh:getJBeamFilename(), "", "", ""
   local ok, d = pcall(function() return core_vehicles.getCurrentVehicleDetails() end)
   if ok and type(d) == "table" then
     if d.model then
       model = d.model.Name or model
       brand = d.model.Brand or ""
+      kind = tostring(d.model.Type or "") .. " " .. tostring(d.model["Body Style"] or "")
     end
     if d.current and d.configs and d.current.config_key and d.configs[d.current.config_key] then
       cfg = d.configs[d.current.config_key].Name or d.current.config_key
     end
   end
-  return model, brand, cfg
+  return model, brand, cfg, kind
 end
 
 -- elenco dei comandi utili per il veicolo guidato
@@ -186,8 +187,8 @@ local function onUpdate(dtReal)
   end
   if now - tStatus > 0.03 then
     tStatus = now
-    local model, brand, cfg = vehicleNames(veh)
-    send({ t = "s", v = VERSION, veh = vehName, vid = vid, model = model, brand = brand, cfg = cfg,
+    local model, brand, cfg, kind = vehicleNames(veh)
+    send({ t = "s", v = VERSION, veh = vehName, vid = vid, model = model, brand = brand, cfg = cfg, kind = kind,
            sig = actionsSig, c = vehInfo.c, e = vehInfo.e })
   end
   if now - tActions > 10 then tActions = now; sendActions(vehName) end

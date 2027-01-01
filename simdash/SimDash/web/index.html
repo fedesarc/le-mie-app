@@ -611,6 +611,7 @@ body.asp-open #app *{animation-play-state:paused!important}
 #mAsp .abody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px}
 #mAsp h3{margin:2px 0 0;font-size:15px;font-weight:600}
 #mAsp .lbl{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:6px}
+#mAsp .alb{font-size:14px;font-weight:700;color:#e9edf2;margin:14px 0 6px}
 #mAsp .lbl2{font-size:12px;font-weight:600;color:var(--dim);margin:10px 0 4px;opacity:.8}
 #mAsp .cards.small{grid-template-columns:repeat(5,minmax(0,1fr))}
 #mAsp .cards{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -620,6 +621,16 @@ body.asp-open #app *{animation-play-state:paused!important}
 #mAsp .card2 img{display:block;width:100%;aspect-ratio:360/232;object-fit:cover;background:#1b2028}
 #mAsp .card2 .ph{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:360/232;font-size:26px;font-weight:800;color:#fff}
 #mAsp .card2 span{padding:7px 10px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600}
+#mAsp .card2.dash img{aspect-ratio:360/140;object-fit:cover;object-position:top}
+#mAsp .card2 .kprev,#kpPop .kprev{width:100%;aspect-ratio:360/150;background-color:#000}
+#mAsp .cards.keysrow{grid-template-columns:repeat(5,minmax(0,1fr))}
+#mAsp .banner.warn{border-color:#e0a030;background:rgba(224,160,48,.12)}
+#kpBtn{min-width:0}
+#kpPop{position:fixed;z-index:60;left:50%;top:64px;transform:translateX(-50%);display:none;gap:8px;padding:10px;border-radius:14px;background:#14171d;border:1px solid #2a313c;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:96vw;overflow-x:auto}
+#kpPop.on{display:flex}
+#kpPop button{flex:0 0 130px;padding:0;border:2px solid #2a313c;border-radius:10px;overflow:hidden;background:#1b2028;color:#e9edf2;font:600 12px system-ui,sans-serif;cursor:pointer;text-align:left}
+#kpPop button.on{border-color:#2fd36b}
+#kpPop button span{display:block;padding:5px 8px}
 #mAsp .card2 small{font-size:12px;color:var(--dim);font-weight:400}
 #mAsp .chips{display:flex;flex-wrap:wrap;gap:10px}
 #mAsp .chip{min-height:46px;padding:0 18px;border:2px solid #2a313c;border-radius:12px;background:#14171d;color:#e9edf2;font:inherit;font-weight:600;cursor:pointer}
@@ -731,6 +742,7 @@ body.bigdisp.exithide #dispExit{display:none}
 <div id="app">
   <div id="top">
     <div id="status"><div id="dot"></div><div id="carname">Connessione…</div><div id="ver"></div></div>
+    <button class="tbtn" id="kpBtn" title="Cambia pulsantiera">▦ Tasti</button>
     <button class="tbtn" id="asp" title="Aspetto del cruscotto"><img id="aspImg" alt=""><span class="at"><b>Aspetto</b><small id="aspSub">Automatico</small></span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg></button>
     <div class="oldsel"><select id="scrSel" class="tsel" title="Schermata"></select>
     <button class="tbtn" id="semi">SEMI-AUTO</button><button class="tbtn" id="vbadge">✎ Modificata</button><button class="tbtn" id="pin">📌 Ricorda</button></div>
@@ -885,5 +897,6 @@ body[data-style="elettrica"] #stage .btn .lab{text-shadow:none}
 
 <script src="icone.js"></script>
 <script src="app.js"></script>
+<div id="kpPop" role="dialog" aria-label="Pulsantiera"></div>
 </body>
 </html>

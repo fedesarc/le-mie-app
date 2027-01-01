@@ -289,6 +289,21 @@ SECONDA PAGINA DI TASTI E SCORRIMENTO
   riduttore, ridotte), gomme (pressione), carrozzeria (portiere, sponda, cofano…), il resto.
 - Tasti automatici e raggruppati sono accesi di partenza.
 
+PULSANTIERA RAPIDA E MEZZI PERSONALIZZATI
+- "▦ Tasti" nella barra in alto: tutte le pulsantiere con l'anteprima; un tocco e cambia per la
+  categoria del veicolo che guidi.
+- In Aspetto le anteprime mostrano solo quello che cambia: i tasti per la pulsantiera, il
+  cruscotto per i cruscotti.
+- Se il mezzo che guidi ha una schermata personalizzata o è legato sempre a un cruscotto, le
+  scelte delle categorie (e lo scorrimento sul cruscotto) per lui non valgono: Aspetto lo dice in
+  alto, con il pulsante "Usa le scelte della categoria". Il legame "usa sempre" cade da solo
+  quando scegli qualcosa per la sua categoria.
+- BeamNG: la categoria viene dal tipo di mezzo (camion, autobus…). Niente tasti per le marce
+  (folle, retro, marcia +/−, modalità cambio). Se il mezzo ha i suoi comandi per differenziali,
+  ridotte o riduttore, i comandi generali uguali non vengono messi. Pressione gomme +/−,
+  cruise +/− e simili restano premuti finché tieni il dito. Portiere, alette, sponda e
+  "scendi / sali" vanno per ultimi.
+
 TORNA ALL'ORIGINALE
 In Aspetto, sotto Personalizza, "↺ Torna all'originale" cancella le modifiche e le scelte fatte
 per il veicolo che guidi e la sua categoria (cruscotto, tipo di tasti, disposizione, schermata
