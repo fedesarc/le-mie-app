@@ -1,6 +1,6 @@
 // Service worker di Botte! HDdemo. Nessun elenco da aggiornare: gli script li legge da index.html,
 // il resto (anche i file presi da ../botte-hd/) si conserva la prima volta che il gioco lo carica.
-const CACHE = 'botte-hddemo-8';
+const CACHE = 'botte-hddemo-9';
 const BASE = ['js/scultore.js', 'img3/volti.webp?v=5', 'img3/figure.webp?v=5', 'manifest.webmanifest', 'icons/icon-192.png'];
 const CDN = 'https://cdn.jsdelivr.net/npm/peerjs';
 const HOME = new URL('./', self.location).href;
@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     if (fisso) { const h = await c.match(req); if (h) return h; }
     try {
-      const r = await fetch(req, mio && !fisso && !nav ? { cache: 'no-cache' } : undefined);
+      const r = await (nav && mio ? fetch(HOME, { cache: 'no-cache' }) : fetch(req, mio && !fisso ? { cache: 'no-cache' } : undefined));
       if (r.status === 200 || r.type === 'opaque') {
         const copia = r.clone();
         e.waitUntil((async () => { if (fisso) await c.delete(req, { ignoreSearch: true }); await c.put(chiave, copia); })().catch(() => {}));

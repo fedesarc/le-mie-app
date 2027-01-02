@@ -19,7 +19,7 @@ const Scorta={fatti:new Set(),lav:new Map(),tocco:0,
  incontro(ch,tm,st){const tre=TRE.attivo(),k=[tre,QUAL.tre,QUAL.ombra3,cvR(),st,tm.join(''),...ch.map(chiaveM)].join('/');let o=this.lav.get(k);if(o){this.lav.delete(k);this.lav.set(k,o);return o}
   const P=[],su=()=>this.suoni(ch,st);
   P.push({audio:1,ok:()=>su().ok(),f:()=>{if(tre)for(const c of ch)Scolpi.prepara(c);return entro(su().f(),7000)}});
-  if(tre){const n={};for(const c of ch){if(c.out?.t==='tv'){P.push({ok:()=>_mod.has('tv'),f:()=>{modelloDi(c)}});continue}const q=chiaveM(c),i=n[q]=(n[q]??-1)+1;P.push({ok:()=>{const m=_mod.get(q+'#'+i);return adatto(m)&&(!m.vecchio||m.tent)},f:async()=>{const m=_mod.get(q+'#'+i);/* un modello vecchio fatto in fretta non vale: prima dell'incontro si aspetta quello nuovo */if(m?.vecchio&&!m.inUso){_mod.delete(q+'#'+i);m.butta()}return modelloPiano(c,i)}})}
+  if(tre){const n={};for(const c of ch){if(c.out?.t==='tv'){P.push({ok:()=>_mod.has('tv'),f:()=>{modelloDi(c)}});continue}const q=chiaveM(c),i=n[q]=(n[q]??-1)+1;P.push({ok:()=>{const m=_mod.get(q+'#'+i);return adatto(m)&&(!m.vecchio||tenta(m))},f:async()=>{const m=_mod.get(q+'#'+i);/* un modello vecchio fatto in fretta non vale: prima dell'incontro si aspetta quello nuovo */if(m?.vecchio&&!m.inUso){_mod.delete(q+'#'+i);m.butta()}return modelloPiano(c,i)}})}
    /* gli attrezzi di chi combatte: prima i modelli veri, poi i pezzi */const at=[...new Set(ch.flatMap(c=>{const u=unicoDi(c);return u?[u.m,u.w[0],...Object.values(u.a||{}),...u.o.map(s=>s.split(' ')[1]),...u.u.map(s=>s.split(' ')[1])]:[]}))];
    P.push({ok:()=>Veri3.pronti(at),f:()=>entro(Promise.all(at.map(k=>Veri3.carica(k))),7000)});
    P.push({ok:()=>o.pz,f:()=>{o.pz=1;for(const z of at)Cose3.pezzi(z)}});
