@@ -5,7 +5,7 @@ from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter
 import ripara as rp
 nz=rp.nz;sm=rp.sm;C=ctypes.CDLL('./veste.so');fp=ctypes.POINTER(ctypes.c_float);ip=ctypes.POINTER(ctypes.c_int);f4=lambda a:np.ascontiguousarray(a,np.float32);i4=lambda a:np.ascontiguousarray(a,np.int32);pf=lambda a:a.ctypes.data_as(fp);pi=lambda a:a.ctypes.data_as(ip)
-MANI_SUE=set('gino lavastov piumino mascella mannaggia brace zorp tentacoli costola'.split());GONNE=set('fulvia ada lola teresa gelida bacchetta wanda nives olaf ciro cerotti galassia'.split());DI=('thumb','index','middle','ring','pinky');BR=[4,5,6,7,8,9,50,51]+list(range(20,50))
+MANI_SUE=set('gino lavastov piumino mascella mannaggia brace zorp tentacoli costola'.split());GONNE=set('fulvia ada lola teresa gelida bacchetta wanda nives olaf ciro galassia'.split());DI=('thumb','index','middle','ring','pinky');BR=[4,5,6,7,8,9,50,51]+list(range(20,50))
 def lancia(O,D,co,T,TN,ct,lo,hi,cmin):
     O,D,T,TN=f4(O),f4(D),f4(T.reshape(-1,9)),f4(TN);co,ct=i4(co),i4(ct);hi=f4(np.broadcast_to(hi,len(O)).copy());td=np.zeros(len(O),np.float32);ti=np.zeros(len(O),np.int32);C.lancia(len(O),pf(O),pf(D),pi(co),len(T),pf(T),pf(TN),pi(ct),ctypes.c_float(lo),pf(hi),ctypes.c_float(cmin),pf(td),pi(ti));return td,ti
 def tavola(uv,W,H,mar=0.):
@@ -69,7 +69,7 @@ def vesti(id,prova=0):
     wb=pesi_gioco(WM,jn,Jn);cx=(Jn[4][0]+Jn[7][0])/2;hy=(Jn[10][1]+Jn[13][1])/2
     # via la testa e i piedi del corpo: restano quelli del modello
     tienI=(testa[F].max(1)<.5)&(pie[F].min(1)<.55)
-    if gon:tienI&=V[F][:,:,1].max(1)>hy-(75 if id=='galassia' else 7)
+    if gon:tienI&=V[F][:,:,1].max(1)>hy-7
     if suo:tienI&=np.maximum(man[0],man[1])[F].min(1)<.6
     F=F[tienI];FU=FU[tienI]
     # ---- del modello: cosa e' testa, mano, braccio
@@ -106,14 +106,12 @@ def vesti(id,prova=0):
     for _ in range(3):so=A@(ok*d);nn=np.maximum(A@ok.astype(float),1);ok&=np.abs(d-so/nn)<1.6
     for _ in range(2):so=A@(ok*d);nn=A@ok.astype(float);d=np.where(ok,d,np.where(nn>0,so/np.maximum(nn,1)*.6,0))
     d=.75*d+.25*(D@d);Vv=Vv+ns*d[:,None];n=norme(Vv,F)
-    if id=='galassia':
-        b_=(bm.max(1)<.3)&(Vv[:,1]<hy+14);k_=sm(hy+14-Vv[:,1],0,30);cz=(Jn[10][2]+Jn[13][2])/2;a_=np.arctan2(Vv[:,2]-cz,Vv[:,0]-cx);rx=abs(Jn[10][0]-cx)+19+.10*(hy-Vv[:,1]);rz=18+.10*(hy-Vv[:,1]);Vv[b_]=(Vv+k_[:,None]*(np.c_[cx+rx*np.cos(a_),Vv[:,1],cz+rz*np.sin(a_)]-Vv))[b_];n=norme(Vv,F)
     # ---- cosa resta del modello
     kt=cKDTree(Vv[us]);ds,js=kt.query(tc,k=1);fu=((tc-Vv[us][js])*n[us][js]).sum(1);mo=tw[:,[6,9]+list(range(20,50))].sum(1);vt_=((tc-Jn[6])@nz(Jn[6]-Jn[5])>-3)&(bt[0]>.5)|((tc-Jn[9])@nz(Jn[9]-Jn[8])>-3)&(bt[1]>.5)
     pi_=(tw[:,[12,15]].sum(1)>.5);tes=(tw[:,[2,3]].sum(1)>.55)|(tc[:,1]>J[2][1]+2)&(np.abs(tc[:,0]-J[2][0])<15)&(tw[:,[2,3]].sum(1)>.2);ten=tes|pi_|((fu>2.2)&(ds>2.2)&(ds<60)&(tro>8))
     sti=rp.stira(P,w,I,{k:v[:56] for k,v in rp.ossa(id).items()});memb=sti>3.2;ten&=~(memb&~tes&~pi_)&~(pi_&(sti>2.6)&(np.abs(tc[:,0]-cx)<11))
     ten&=~((tc[:,1]>hy+8)&(np.maximum(*bt)>.04)&~tes&~((fu>9)&(np.maximum(*bt)<.25)));
-    if gon:ten|=(tc[:,1]<hy+6)&(np.maximum(*bt)<.2)&(sti<(99 if id in('gelida','fulvia','lola','wanda') else 6.5))|(tc[:,1]<hy+6)&(np.maximum(*bt)<.5)&~memb
+    if gon:ten|=(tc[:,1]<hy+6)&(np.maximum(*bt)<.2)&(sti<(99 if id in('gelida','fulvia','lola','wanda') else 3.8 if id=='cerotti' else 6.5))|(tc[:,1]<hy+6)&(np.maximum(*bt)<.5)&~memb
     if not suo:
         # dove stavano le vecchie mani non resta niente attaccato ai fianchi
         for h in(0,1):
@@ -124,6 +122,12 @@ def vesti(id,prova=0):
     if id=='nives':ten|=(ct==1)&~memb&(np.maximum(*bt)<.12)
     if id in('bislacco','colombella'):
         ca=np.minimum(np.abs(tc[:,0]-J[12][0]),np.abs(tc[:,0]-J[15][0]));ten&=~((tc[:,1]<48)&((ca>10)&(np.abs(tc[:,0]-cx)<abs(J[12][0]-cx))|(tc[:,2]<min(J[12][2],J[15][2])-11)|(sti>1.9)))
+    if id=='cerotti':
+        # il camice intero resta, i calzoni sono quelli nuovi: li distingue il bianco
+        T_=np.asarray(Image.open(f'{rp.O}{id}_c.webp').convert('RGB')).astype(float);uq=U[I];bi=np.zeros(len(I))
+        for k_ in((1,1,1),(4,1,1),(1,4,1),(1,1,4)):
+            u_=(uq*(np.array(k_)/sum(k_))[None,:,None]).sum(1);p_=T_[np.clip(((1-u_[:,1])*T_.shape[0]).astype(int),0,T_.shape[0]-1),np.clip((u_[:,0]*T_.shape[1]).astype(int),0,T_.shape[1]-1)];bi+=((p_.max(1)-p_.min(1)<46)&(p_.max(1)>95))|((p_[:,0]>p_[:,1]*1.5)&(p_[:,0]>70))
+        gi_=(tc[:,1]<hy+26)&(tc[:,1]>hy-105)&(np.maximum(*bt)<.12)&(ct==1);ten=np.where(gi_,(bi>=2)&(sti<5.5),ten)&~((tc[:,1]<hy-105)&~pi_)&~(pi_&(sti>1.8))&~((tc[:,1]<hy-40)&(sti>2.6))
     if id=='mascella':ten|=(fu>1.)&(tc[:,2]<Jn[0][2]-10)&(tc[:,1]<hy+30)&(np.maximum(*bt)<.3)
     # accessori veri: pezzi grandi attaccati; i brandelli spariscono
     gs,ng=rp.salda(P,I);f=gs[I[ten]];l=rp.componenti(np.ones(ng,bool),np.vstack([f[:,[0,1]],f[:,[1,2]]]),ng);ar=.5*np.linalg.norm(np.cross(P[I[ten]][:,1]-P[I[ten]][:,0],P[I[ten]][:,2]-P[I[ten]][:,0]),axis=1);sa=np.bincount(l[f[:,0]],ar,minlength=l.max()+1);k=np.flatnonzero(ten);lim_=np.where((tc[k][:,1]<hy+4)&(not gon),520,np.where((tc[k][:,1]<hy+4),160,90));ten[k[(sa[l[f[:,0]]]<lim_)&~tes[k]&~pi_[k]&~(suo&vt_[k])]]=0
@@ -193,7 +197,7 @@ def vesti(id,prova=0):
     kh=cKDTree(P);nk=sm(Vv[:,1],J[2][1]-14,J[2][1]+4)*(bm.max(1)<.3);d_,j_=kh.query(Vv,k=6);wn=w[j_].mean(1);wb=wb*(1-nk[:,None])+wn*nk[:,None]
     # dove il modello resta sopra, il corpo sta appena sotto
     if ten.any():
-        d_,j_=cKDTree(tc[ten]).query(Vv);e=Vv-tc[ten][j_];fo=(e*tn[ten][j_]).sum(1);so=(d_<5)&(fo>-.5)&(mk<.5);x=np.where(so,-(fo+.7),0.);x=.5*x+.5*(D@x);Vv=Vv+n*np.clip(x,-3,0)[:,None]
+        d_,j_=cKDTree(tc[ten]).query(Vv);e=Vv-tc[ten][j_];fo=(e*tn[ten][j_]).sum(1);gr_=id=='cerotti';so=(d_<(13 if gr_ else 5))&(fo>(-2.5 if gr_ else -.5))&(mk<.5);x=np.where(so,-(fo+(3. if gr_ else .7)),0.);x=.5*x+.5*(D@x);x=D@(D@x) if gr_ else x;Vv=Vv+n*np.clip(x,-9 if gr_ else -3,0)[:,None]
     uu,iv=np.unique(np.stack([F.ravel(),FU.ravel()],1),axis=0,return_inverse=True);Fb=iv.reshape(-1,3);Pb=Vv[uu[:,0]];Nb=n[uu[:,0]];Ub=UV[uu[:,1]];wB=wb[uu[:,0]];Ua=U[ut]*[1,.5]+[0,.5];Ub=Ub*[1,.5]
     P2=np.vstack([Pt,Pb]);N2=np.vstack([N[ut],Nb]);U2=np.vstack([Ua,Ub]);w2=np.vstack([wt_,wB]);I2=np.vstack([It,Fb+len(Pt)]);X2=None if X is None else np.vstack([X[ut],np.zeros((len(Pb),4),X.dtype)])
     H['J']=Jn.round(4).tolist()
