@@ -1,0 +1,77 @@
+# Compila Monta (app per computer) per Windows, Mac con chip Apple e Linux.
+# Parte quando cambia monta/package.json e pubblica la versione monta-vN.N.N; a mano compila soltanto.
+name: Monta
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'monta/package.json'
+      - '.github/workflows/monta.yml'
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      go: ${{ steps.v.outputs.go }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          T="monta-v$(node -p "require('./monta/package.json').version")"; GO=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && git ls-remote --exit-code --tags origin "refs/tags/$T" >/dev/null; then GO=false; fi
+          echo "tag=$T" >> "$GITHUB_OUTPUT"; echo "go=$GO" >> "$GITHUB_OUTPUT"
+      # la pagina della versione nasce subito; ogni sistema aggiunge il suo installer appena e' pronto, senza aspettare gli altri
+      - if: steps.v.outputs.go == 'true' && github.event_name != 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Monta ${{ steps.v.outputs.tag }}
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+
+  build:
+    needs: check
+    if: needs.check.outputs.go == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: monta
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v5
+        with:
+          name: monta-${{ runner.os }}
+          path: |
+            monta/dist/*.dmg
+            monta/dist/*.exe
+            monta/dist/*.AppImage
+          if-no-files-found: error
+      - if: github.event_name != 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.check.outputs.tag }}
+          make_latest: false
+          files: |
+            monta/dist/*.dmg
+            monta/dist/*.exe
+            monta/dist/*.AppImage
