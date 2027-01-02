@@ -48,3 +48,12 @@ ICT-FaceKit Light (MIT), MHR (Apache 2.0), dati MakeHuman (CC0). I testi sono in
 `js/tre-scimmie.js`: modelli 3D, pelo a strati, ossa libere. Oranghi a masse vere su liane, gibbone che si sposta di mano in mano, scimpanzé che cammina sulle nocche. Prove: `prove/scim.js`, `gib.js`, `sci2.js`, `muso.js`, `capp.js`, `slancio.js`.
 
 A ogni pubblicazione alzare `VERSIONE` in `js/lingua.js` e `CACHE` in `sw.js`: la pagina aperta si ricarica da sola.
+
+## Versione 1.1.90: corpi, vestiti e stile di ciascuno
+
+- **Colpi personali**: `Moto3.suo` (js/moto3.js) traduce in tre dimensioni i colpi in piedi di ciascuno (`HITS`); Bruno tiene i suoi. Guardia, passo, vittoria e sconfitta passano da `indole`.
+- **Limiti del corpo**: `piegaVera` per gomiti e ginocchia, `CORPO3` per sesso, eta', peso e muscoli, `colloG` per il collo nelle capriole.
+- **Stoffe** (js/fisica3.js): gonne e vesti in tondo con le gambe vere sotto, mantelli, camice aperto; `Coda3` per le code di mascella e brace.
+- **Catena dei modelli**: `materiali/lottatori/corpo1.sh id...` rifa' tutto (vesti, gengive, colli, gonne, mantelli). Non rilanciare `viso.sh` da solo su chi ha `gonna` nel file: la tavola dei colori e' allungata di un quinto.
+- **Prove** in `materiali/prove/`: `esame.js` (incontro intero, misure e foto dei difetti), `colpi.js`, `volti.js`, `costo.js`, `giro.sh` per tutti.
+- Lo studio sul corpo umano sta nel progetto, `claude/studio-corpo-umano.md`.
