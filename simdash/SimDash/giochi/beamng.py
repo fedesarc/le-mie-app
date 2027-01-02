@@ -52,9 +52,25 @@ def mod_states(f, st):
     f["cruise"] = bool(e.get("cruiseControlActive"))      # il gioco crea il dato solo al primo uso
     if f["cruise"] and isinstance(e.get("cruiseControlTarget"), (int, float)):
         f["cruiseSpeed"] = e["cruiseControlTarget"] * 3.6
+    if "gearIndex" in e or "reverse" in e:
+        f["reverse"] = bool(e.get("reverse")) or (e.get("gearIndex") or 0) < 0
+    if "brake" in e:
+        f["brakeLight"] = (e.get("brake") or 0) > 0.03
+    if isinstance(e.get("watertemp"), (int, float)):
+        f["warnWater"] = e["watertemp"] >= 115          # BeamNG non ha questa spia: la ricavo dalla temperatura
     if "tcsActive" in e or "escActive" in e:
         f["tcActive"] = bool(e.get("tcsActive")) or bool(e.get("escActive"))
     dev = st.get("m") if isinstance(st.get("m"), dict) else {}
+    rng = [v for v in dev.values() if isinstance(v, list) and v and v[0] == "rangeBox"]
+    if rng:
+        f["rangeLow"] = any(device_on(v) for v in rng)
+    awd = [v for k, v in dev.items() if isinstance(v, list) and v and (v[0] in ("splitShaft", "shaft") or "transfer" in k.lower())]
+    if awd:
+        f["awdOn"] = any(device_on(v) for v in awd)
+    ex = st.get("x") if isinstance(st.get("x"), dict) else {}
+    doors = [v for k, v in ex.items() if k.endswith("_notAttached") and re.search(r"door|tailgate|hood|trunk", k.lower())]
+    if doors:
+        f["doorOpen"] = any(doors)
     diffs = [v for v in dev.values() if isinstance(v, list) and v and v[0] == "differential"]
     if diffs:
         f["diffLock"] = any(device_on(v) for v in diffs)

@@ -35,7 +35,9 @@ const FIELDS = {
   delta:["Delta sul migliore","s",2,"n"], lapInvalid:["Giro non valido","",0,"b"],
   speedLimit:["Limite di velocità","km/h",0,"n"], cruise:["Cruise control","",0,"b"], cruiseSpeed:["Velocità cruise","km/h",0,"n"],
   retarder:["Retarder","",0,"n"], retarderMax:["Livelli retarder","",0,"n"], engineBrake:["Freno motore","",0,"b"], airPressure:["Aria freni","psi",0,"n"],
-  diffLock:["Blocco differenziale","",0,"b"], beacon:["Lampeggianti","",0,"b"], fogLights:["Fendinebbia","",0,"b"], checkEngine:["Spia motore","",0,"b"], twoStep:["Launch control","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
+  diffLock:["Blocco differenziale","",0,"b"], parkLights:["Luci di posizione","",0,"b"], brakeLight:["Luci di stop","",0,"b"], reverse:["Retromarcia","",0,"b"], airEmergency:["Aria freni in emergenza","",0,"b"], warnAdblue:["Spia AdBlue","",0,"b"],
+  retarderOn:["Retarder attivo","",0,"b"], trailerLift:["Asse rimorchio sollevato","",0,"b"], trailerOn:["Rimorchio agganciato","",0,"b"], rangeLow:["Marce ridotte","",0,"b"], awdOn:["Trazione integrale","",0,"b"], doorOpen:["Portiera aperta","",0,"b"],
+  beacon:["Lampeggianti","",0,"b"], fogLights:["Fendinebbia","",0,"b"], checkEngine:["Spia motore","",0,"b"], twoStep:["Launch control","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
 };
 const HIDDEN = new Set(["ts","cfgVer","updState","appDir","appLabel","appVer","has","autoClass","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct","sw","underglow","bngActions"]);
 function derived(k){ if(k==="fuelLaps") return (S.fuelPerLap && S.fuel!=null) ? S.fuel/S.fuelPerLap : null; return S[k]; }
@@ -321,7 +323,28 @@ const LAMP_SETS = {
   assistenze:["absActive","tcActive","pitLimiter","revLimiter","drs"], camion:["cruise","engineBrake","diffLock","beacon","warnAir"]};
 const LAMP_COLORS = {signalL:"c-g",signalR:"c-g",hazard:"c-r",highBeam:"c-b",lights:"c-g",handbrake:"c-r",warnOil:"c-r",warnWater:"c-r",warnBattery:"c-r",warnFuel:"c-y",
   absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",p2p:"c-r",pitRequest:"c-y",tcOn:"c-g",absOn:"c-g",cruise:"c-g",engineBrake:"c-g",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g",
-  flashLights:"c-b",fogLights:"c-g",rainLights:"c-y",wipers:"c-g",ignition:"c-y",liftAxle:"c-y",twoStep:"c-y",checkEngine:"c-y",underglow:"c-g"};
+  flashLights:"c-b",fogLights:"c-g",rainLights:"c-y",wipers:"c-g",ignition:"c-y",liftAxle:"c-y",twoStep:"c-y",checkEngine:"c-y",underglow:"c-g",
+  parkLights:"c-g",brakeLight:"c-r",reverse:"c-y",airEmergency:"c-r",warnAdblue:"c-y",retarderOn:"c-g",trailerLift:"c-y",trailerOn:"c-g",rangeLow:"c-y",awdOn:"c-g",doorOpen:"c-r"};
+// ----- pannello spie: tante spie con il nome; mostra solo quelle che il gioco può accendere -----
+const SPIE_GUIDA=["signalL","signalR","hazard","parkLights","lights","highBeam","fogLights","beacon","brakeLight","reverse","wipers","cruise","engineBrake","retarderOn"];
+const SPIE_AVVISI=["handbrake","warnAir","airEmergency","engineOn","checkEngine","warnOil","warnWater","warnBattery","warnFuel","warnAdblue","doorOpen","absActive","tcActive"];
+const SPIE_TRASM=["diffLock","rangeLow","awdOn","liftAxle","trailerLift","trailerOn"];
+const SPIE_SETS={tutte:[...SPIE_GUIDA,...SPIE_AVVISI,...SPIE_TRASM], guida:SPIE_GUIDA, avvisi:[...SPIE_AVVISI,...SPIE_TRASM]};
+const SPIE_NOMI={it:{signalL:"Sinistra",signalR:"Destra",hazard:"4 frecce",parkLights:"Posizione",lights:"Luci",highBeam:"Abbagl.",fogLights:"Nebbia",beacon:"Girofari",brakeLight:"Stop",reverse:"Retro",wipers:"Tergi",cruise:"Cruise",
+  engineBrake:"Freno mot.",retarderOn:"Retarder",handbrake:"Freno",warnAir:"Aria",airEmergency:"Aria STOP",engineOn:"Motore",checkEngine:"Avaria",warnOil:"Olio",warnWater:"Acqua",warnBattery:"Batteria",warnFuel:"Riserva",warnAdblue:"AdBlue",
+  doorOpen:"Portiera",absActive:"ABS",tcActive:"TC",diffLock:"Diff.",rangeLow:"Ridotte",awdOn:"4x4",liftAxle:"Asse su",trailerLift:"Asse rim.",trailerOn:"Rimorchio"},
+  en:{signalL:"Left",signalR:"Right",hazard:"Hazard",parkLights:"Side",lights:"Lights",highBeam:"High",fogLights:"Fog",beacon:"Beacon",brakeLight:"Brake",reverse:"Reverse",wipers:"Wipers",cruise:"Cruise",
+  engineBrake:"Eng. brake",retarderOn:"Retarder",handbrake:"Parking",warnAir:"Air",airEmergency:"Air STOP",engineOn:"Engine",checkEngine:"Check",warnOil:"Oil",warnWater:"Water",warnBattery:"Battery",warnFuel:"Fuel",warnAdblue:"AdBlue",
+  doorOpen:"Door",absActive:"ABS",tcActive:"TC",diffLock:"Diff",rangeLow:"Low range",awdOn:"4x4",liftAxle:"Lift axle",trailerLift:"Trl. axle",trailerOn:"Trailer"}};
+function updSpie(el,w){
+  const box=el.querySelector(".spie"), all=SPIE_SETS[w.set]||SPIE_SETS.tutte, known=S.connected&&!editing ? all.filter(k=>S[k]!==null&&S[k]!==undefined) : all;
+  const ks=known.length?known:all, key=ks.join()+"|"+lang()+"|"+innerWidth+"x"+innerHeight;
+  if(box._k!==key && box.clientWidth){ box._k=key; const names=w.nomi!==false, W=box.clientWidth, H=box.clientHeight, asp=names?1.18:1;
+    let best=1, size=0; for(let c=1;c<=ks.length;c++){ const z=Math.min(W/c, H/Math.ceil(ks.length/c)/asp); if(z>size+.5){ size=z; best=c; } }
+    box.style.gridTemplateColumns=`repeat(${best},minmax(0,1fr))`; box.style.setProperty("--sp",size+"px");
+    box.innerHTML=ks.map(k=>`<div class="sp ${LAMP_COLORS[k]||"c-y"}" data-lamp="${k}">${iconHTML("lib:"+LAMP_ICONS[k])}${names?`<span>${SPIE_NOMI[lang()][k]}</span>`:""}</div>`).join(""); }
+  for(const i of box.children) i.classList.toggle("on",lampState(i.dataset.lamp)===1);
+}
 const P_KEY = (pre,lab) => ({k:pre,label:lab,type:"key"});
 // marcia rossa vicino al limitatore: 0 = no, 1 = soglia superata, 2 = sul limitatore (lampeggia)
 const P_SHIFT = [{k:"shiftMode",label:"Diventa rossa vicino al limitatore",type:"select",opts:[["pct","Sì, alla percentuale qui sotto"],["game","Sì, quando lo dice il gioco"],["off","No"]]},
@@ -372,6 +395,8 @@ const WT = {
   lights:{name:"Spie",size:[6,2],props:[{k:"set",label:"Quali spie",type:"select",opts:[["luci","Luci e frecce"],["motore","Motore e avvisi"],["assistenze","Assistenze e box"],["camion","Camion"]]}],
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
+  spie:{name:"Pannello spie (tante, col nome)",size:[10,8],props:[{k:"set",label:"Quali spie",type:"select",opts:[["tutte","Tutte"],["guida","Luci e guida"],["avvisi","Avvisi e trasmissione"]]},{k:"nomi",label:"Scrivi il nome sotto ogni spia",type:"check",def:true}],
+    html:()=>`<div class="spie"></div>`, upd:updSpie},
   digi:{name:"Display digitale (gara/rally)",size:[16,8],props:[...DIGI_PROPS,...P_SHIFT],html:digiHTML,upd:updDigi},
   standby:{name:"Schermata di attesa (nessun gioco)",size:[24,16],props:[],html:standbyHTML,upd:updStandby},
   mx:{name:"Display racing (banda giri curva)",size:[20,10],props:[...MX_PROPS.slice(0,2),...P_SHIFT,...MX_PROPS.slice(2)],html:mxHTML,upd:updMx},
@@ -761,7 +786,7 @@ function defaultKeyFor(role){
 }
 function bngIcon(a){
   const t=(a.id+" "+a.name).toLowerCase();
-  const m=[[/light|luci|lamp|beacon|strobe/,"low-beam"],[/horn|clacson|siren/,"horn"],[/4wd|4x4|awd|trazione/,"awd"],[/diff/,"diff-lock"],[/tpsm|tire|tyre|gomm/,"tyre"],[/range|ridott/,"range"],[/transfer/,"awd"],[/sunvisor/,"sunvisor"],[/two ?step|2-step/,"limiter"],
+  const m=[[/fog|nebbia/,"fog"],[/light|luci|lamp|beacon|strobe/,"low-beam"],[/horn|clacson|siren/,"horn"],[/4wd|4x4|awd|trazione/,"awd"],[/diff/,"diff-lock"],[/tpsm|tire|tyre|gomm/,"tyre"],[/range|ridott/,"range"],[/transfer/,"awd"],[/sunvisor/,"sunvisor"],[/two ?step|2-step/,"limiter"],
     [/trailer|coupl|aggancia|hitch/,"trailer"],[/door|porta|hatch|tailgate|trunk|bed|cassone|ramp/,"door"],[/seat|walking|scendi/,"seat"],
     [/nitro|boost/,"boost"],[/camera|telecamera|look/,"camera"],[/cruise/,"cruise"],[/axle|asse|suspension|sospens|height|ride|lift/,"lift-axle"],
     [/gear|marcia|shift|cambio/,"gearbox"],[/engine|motore|ignition|starter/,"engine"],[/brake|freno/,"parking"],[/fuel|benzina/,"fuel"]];
@@ -1372,7 +1397,7 @@ const CAT_SCREENS={
   fuoristrada:["stile-fuoristrada","stile-rally","display-rally","display-colori-rally"],
   drift:["stile-drift","stile-supercar","display-racing-strada","display-colori-strada"],
   stradale:["stile-lusso","stile-elettrica","stile-supercar","stile-classica","stile-ottanta","display-racing-strada","display-colori-strada","stradale"],
-  camion:["stile-camion","stile-usa","camion","display-colori-strada"]};
+  camion:["stile-camion","camion-spie","camion-usa-spie","camion-digitale","stile-usa","camion","display-colori-strada"]};
 const CAT_TYPE={formula:"formula",gara:"gara",endurance:"gara",rally:"rally",fuoristrada:"stradale",drift:"stradale",stradale:"stradale",camion:"camion"};
 const CAT_AUTO={endurance:"stile-prototipo",drift:"stile-drift",fuoristrada:"stile-fuoristrada"};
 // categoria del veicolo che stai guidando, dal tipo e dalla classe che SimDash riconosce
@@ -1395,7 +1420,7 @@ function setCatPref(k,ch){ const all=jstore("catPref"), c={...(all[k]||{}),...ch
 // ("rally" ha gli stessi dati di "gara"); restano comunque tutti nella configurazione
 const DUP_SCREENS=new Set(["attesa","rally"]);
 function allDash(){ const g=gameScreenIds(), ids=Object.keys(CFG.screens).filter(id=>!CFG.screens[id].vehicle && !g.has(id) && !DUP_SCREENS.has(id));
-  const rank=id=>/^stile-/.test(id)?0:/^display-racing/.test(id)?1:/^display-colori/.test(id)?2:/^display-/.test(id)?3:TYPES[id]?4:5;
+  const rank=id=>/^stile-|^camion-(spie|usa-spie|digitale)$/.test(id)?0:/^display-racing/.test(id)?1:/^display-colori/.test(id)?2:/^display-/.test(id)?3:TYPES[id]?4:5;
   return ids.sort((a,b)=>rank(a)-rank(b)); }
 function catDash(k){ const l=(catPref(k).list||CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]); return l.length?l:(CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]); }
 function dashName(id){ return TYPES[id] ? "Tecnico · "+TYPES[id] : screenName(id); }
@@ -1464,7 +1489,7 @@ function catOverride(k){
 function effBtn(scrId,btn){ return btn!==undefined&&btn!==null ? btn : look((CFG.screens[scrId]||{}).theme).btn; }
 
 // ---------- anteprime ----------
-const MINI_DASH=new Set(["attesa", "camion", "display-colori-pista", "display-colori-rally", "display-colori-strada", "display-formula", "display-pista", "display-racing-notte", "display-racing-pista", "display-racing-strada", "display-racing-verde", "display-rally", "formula", "gara", "stile-camion", "stile-classica", "stile-drift", "stile-elettrica", "stile-fuoristrada", "stile-lusso", "stile-monoposto", "stile-ottanta", "stile-prototipo", "stile-rally", "stile-sportiva", "stile-supercar", "stile-usa", "stradale"]);
+const MINI_DASH=new Set(["attesa", "camion", "camion-digitale", "camion-spie", "camion-usa-spie", "display-colori-pista", "display-colori-rally", "display-colori-strada", "display-formula", "display-pista", "display-racing-notte", "display-racing-pista", "display-racing-strada", "display-racing-verde", "display-rally", "formula", "gara", "stile-camion", "stile-classica", "stile-drift", "stile-elettrica", "stile-fuoristrada", "stile-lusso", "stile-monoposto", "stile-ottanta", "stile-prototipo", "stile-rally", "stile-sportiva", "stile-supercar", "stile-usa", "stradale"]);
 function thumbId(id){ let k=id, n=0; while(k && !MINI_DASH.has(k) && n++<4){ const sc=CFG.screens[k]; k=sc&&sc.vehicle?sc.vehicle.base:null; } return k&&MINI_DASH.has(k)?k:null; }
 function dashImg(id){ const t=thumbId(id); if(t) return `<img class="di" src="miniature/cru-${encodeURIComponent(t)}.jpg" alt="">`;
   const sc=CFG.screens[id]||{}, th=sc.theme||{}; return `<div class="di ph" style="background:${escapeHtml(th.bg||"#14171d")};color:${escapeHtml(th.accent||"#2fd36b")}">${escapeHtml((sc.name||"?").slice(0,1))}</div>`; }

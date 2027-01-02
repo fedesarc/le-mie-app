@@ -305,6 +305,15 @@ BEAMNG: COSA FANNO I TASTI
   Serve la versione nuova del mod: SimDash la installa da solo, poi BeamNG va riavviato.
 - Niente tasti per le marce e niente comandi per interruttori veri.
 
+CRUSCOTTI PER CAMION CON TUTTE LE SPIE
+Tre cruscotti: "Camion · tutte le spie", "Camion americano · strumenti e spie", "Camion · digitale
+con spie". Il pannello mostra solo le spie che il gioco può accendere, con il nome sotto.
+- ETS2 / ATS: anche AdBlue, aria freni in emergenza, posizione, stop, retromarcia, retarder, asse
+  sollevato di camion e rimorchio, rimorchio agganciato.
+- BeamNG: anche ridotte, 4x4, portiera aperta, stop, retromarcia, avaria motore. La spia dell'acqua
+  è ricavata dalla temperatura (da 115 °C), perché il gioco non ce l'ha.
+Il pannello si può mettere su qualsiasi schermata: Modifica > Aggiungi > Pannello spie.
+
 COLORI DELLE SPIE
 Verde: anabbaglianti, frecce, fendinebbia, cruise, motore acceso. Blu: abbaglianti. Giallo: blocco
 differenziale, ridotte, riserva, ABS/TC in azione, spia motore. Rosso: freno a mano, quattro frecce,

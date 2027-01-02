@@ -85,6 +85,12 @@ body.editing #stage{background-image:linear-gradient(to right,rgba(255,255,255,.
 .lamps{display:flex;justify-content:space-around;align-items:center;height:100%;gap:3%}
 .lamps .ic{width:min(70cqh,22cqw);height:min(70cqh,22cqw);opacity:.13}
 .lamps .ic.on{opacity:1}
+.spie{display:grid;width:100%;height:100%;align-content:space-evenly;justify-items:center}
+.spie .sp{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:0;color:#59616d}
+.spie .sp .ic{width:calc(var(--sp)*.6);height:calc(var(--sp)*.6);opacity:.38}
+.spie .sp span{font-size:max(8px,min(15px,calc(var(--sp)*.2)));font-weight:600;line-height:1.15;white-space:nowrap;opacity:.75}
+.spie .sp.on{--k:var(--yellow);color:var(--k)}.spie .sp.on .ic{opacity:1;filter:drop-shadow(0 0 5px var(--k))}.spie .sp.on span{opacity:1}
+.spie .sp.on.c-g{--k:var(--green)}.spie .sp.on.c-b{--k:var(--blue)}.spie .sp.on.c-r{--k:var(--red)}
 .lamps .ic.c-g{color:var(--green)}.lamps .ic.c-b{color:var(--blue)}.lamps .ic.c-y{color:var(--yellow)}.lamps .ic.c-r{color:var(--red)}
 .blink{animation:blink .8s steps(1) infinite}
 @keyframes blink{50%{opacity:.15}}

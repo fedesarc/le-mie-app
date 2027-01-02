@@ -55,6 +55,15 @@ const ICONS = {
   "flag":       ['<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', "Bandiera"],
   "steering":   ['<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.5 10.5l6.5 1M20.5 10.5l-6.5 1M12 14v7"/>', "Volante"],
   "seat":       ['<path d="M8 3h4l1 8h5l2 8h-3l-1-5H9z"/>', "Sedile"],
+  "fog":        [LAMP + '<path d="M15.5 8h6M15.5 12h6M15.5 16h6"/><path d="M18.5 5.5c-1.5 2 1.5 3 0 5s1.5 3 0 5 1.5 2 0 3.5"/>', "Fendinebbia"],
+  "side-light": ['<path d="M10 7c-3 0-5 2.2-5 5s2 5 5 5zM14 7c3 0 5 2.2 5 5s-2 5-5 5z"/><path d="M3 8L1 7M3 12H.5M3 16l-2 1M21 8l2-1M21 12h2.5M21 16l2 1"/>', "Luci di posizione"],
+  "stop-light": ['<circle cx="12" cy="12" r="5"/><path d="M4.5 6a9.5 9.5 0 0 0 0 12M19.5 6a9.5 9.5 0 0 1 0 12"/><circle cx="12" cy="12" r="2" fill="currentColor"/>', "Luci di stop"],
+  "air":        ['<rect x="3" y="7.5" width="18" height="10" rx="3"/><path d="M8 7.5V5M16 7.5V5M7 20.5h10"/>' + T("AIR", 14.8), "Aria freni"],
+  "air-stop":   ['<path d="M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z"/>' + T("AIR", 14.3), "Aria freni in emergenza"],
+  "adblue":     ['<path d="M12 2.5c4 5 7 8 7 11.8a7 7 0 0 1-14 0C5 10.5 8 7.5 12 2.5z"/>' + T("AdB", 16.5), "AdBlue"],
+  "reverse":    ['<circle cx="12" cy="12" r="8.5"/>' + T("R"), "Retromarcia"],
+  "trailer-axle": ['<path d="M3 5h18v6H3z"/><circle cx="8" cy="17" r="2.5"/><circle cx="16" cy="14.5" r="2.5"/><path d="M16 22v-3M14.5 20.5L16 19l1.5 1.5"/>', "Asse del rimorchio sollevato"],
+  "check-engine": ['<path d="M4 10h2V8h4V6h5v2h3l2 3h1v5h-1l-2 3H9l-3-3H4z"/>' + T("!", 16.5), "Spia motore"],
   "tyre":       ['<path d="M5 4c-2 5-2 11 0 15h14c2-4 2-10 0-15"/><path d="M8 19l1.5 2.5L12 19l2.5 2.5L16 19M12 6v6M12 15.5v.5"/>', "Pressione gomme"],
   "range":      ['<path d="M4 20L20 6v14z"/><path d="M10 20v-5M15 20v-9"/>', "Ridotte"],
   "sunvisor":   ['<path d="M3 6h18v6c-5 3-13 3-18 0z"/><path d="M12 17v4M7 17l-2 3M17 17l2 3"/>', "Aletta parasole"],
@@ -65,7 +74,9 @@ const ICONS = {
 const LAMP_ICONS = { signalL: "signal-left", lights: "low-beam", highBeam: "high-beam", handbrake: "parking", signalR: "signal-right",
   hazard: "hazard", engineOn: "engine", warnOil: "oil", warnWater: "water", warnBattery: "battery", warnFuel: "fuel",
   absActive: "abs", tcActive: "tc", pitLimiter: "limiter", cruise: "cruise", beacon: "beacon", wipers: "wiper",
-  rainLights: "rain-light", diffLock: "diff-lock", engineBrake: "engine-brake", warnAir: "warning", revLimiter: "warning" };
+  rainLights: "rain-light", diffLock: "diff-lock", engineBrake: "engine-brake", warnAir: "air", revLimiter: "warning",
+  airEmergency: "air-stop", warnAdblue: "adblue", parkLights: "side-light", fogLights: "fog", brakeLight: "stop-light", reverse: "reverse", retarderOn: "retarder",
+  liftAxle: "lift-axle", trailerLift: "trailer-axle", trailerOn: "trailer", rangeLow: "range", awdOn: "awd", doorOpen: "door", checkEngine: "check-engine" };
 
 function iconHTML(icon) {
   if (!icon) return "";
