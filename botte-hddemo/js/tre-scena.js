@@ -4,7 +4,7 @@ const _mod=new Map();
 let chiaveM=c=>[c.id,c.build,c.bulk,c.belly,c.size,c.skin,c.sex,c.spec,c.specC,c.lash,c.lips,c.jaw,c.nose,c.brow,c.eye,c.toon,c.glasses,c.accC,JSON.stringify([c.hair,c.beard,c.hat,c.out,c.acc]),c.photo?c.photo.img.length:0,Q3.res].join('|');
 // Modelli già scolpiti: si tengono gli ultimi usati
 // i materiali dipendono dal livello grafico: se cambia, fuori dagli incontri il modello si rifà
-const adatto=m=>!!m&&(m.inUso||UI.inGame||m.ricco===undefined||m.ricco===QUAL.tre>1||/* la grafica automatica che scende non butta via i lottatori già pronti */m.ricco&&Avvio.forte&&Grafica.scelta==='auto');
+const adatto=m=>!!m&&!(m.vecchio&&!m.inUso&&typeof Prova3!=='undefined'&&Prova3.ha(m.c))&&(m.inUso||UI.inGame||m.ricco===undefined||m.ricco===QUAL.tre>1||/* la grafica automatica che scende non butta via i lottatori già pronti */m.ricco&&Avvio.forte&&Grafica.scelta==='auto');
 function modelloDi(c,n=0,fatto=null){const k=chiaveM(c)+'#'+n;let m=_mod.get(k);if(m&&!adatto(m)){_mod.delete(k);m.butta();m=null}if(m){_mod.delete(k);_mod.set(k,m);return m}const ricco=QUAL.tre>1;m=fatto||creaModello(c);m.k=k;m.ricco=ricco;_mod.set(k,m);const mx=Avvio.forte?96:QUAL.tre>1?16:10;for(const[q,o]of _mod){if(_mod.size<=mx)break;if(o.inUso||q===k)continue;_mod.delete(q);o.butta()}return m}
 // il modello costruito a fettine; se i dati scolpiti mancano si fa in un colpo solo
 const _inp=new Map();function modelloPiano(c,n=0){const k=chiaveM(c)+'#'+n,ha=()=>adatto(_mod.get(k));if(ha())return Promise.resolve(modelloDi(c,n));if(c.out?.t==='tv')return Promise.resolve(modelloDi(c));if(_inp.has(k))return _inp.get(k);
