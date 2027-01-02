@@ -86,3 +86,5 @@ metti('	windowController.reset ();\n	plugProvider', '''	windowController.reset (
 	}
 	plugProvider''')
 src.write_text(s); print('finestra pronta')
+cm = src.parent.parent / 'CMakeLists.txt'; c = cm.read_text(); k = '${SDK_ROOT}/public.sdk/source/vst/hosting/plugprovider.cpp'
+if 'memorystream.cpp' not in c: cm.write_text(c.replace(k, k + '\n        ${SDK_ROOT}/public.sdk/source/common/memorystream.cpp', 1))
