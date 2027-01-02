@@ -14,7 +14,9 @@ jobs:
       - run: git clone --recursive --depth 1 --shallow-submodules https://github.com/steinbergmedia/vst3sdk vst3sdk
       - run: python3 monta/plugin-host/finestra.py vst3sdk || python monta/plugin-host/finestra.py vst3sdk
         shell: bash
-      - run: cmake -S monta/plugin-host -B b -DVST3=$PWD/vst3sdk -DPROVE=OFF -DFINESTRA=ON -DCMAKE_BUILD_TYPE=Release && cmake --build b --config Release --target monta-plugin editorhost
+      - run: cmake -S monta/plugin-host -B b -DVST3=$PWD/vst3sdk -DPROVE=ON -DFINESTRA=ON -DCMAKE_BUILD_TYPE=Release && cmake --build b --config Release --target monta-plugin editorhost adelay mda-vst3
+        shell: bash
+      - run: (pip install numpy || pip3 install --break-system-packages numpy) && (python monta/prove/plugin.py b || python3 monta/prove/plugin.py b)
         shell: bash
       - run: find b -name "monta-plugin*" -o -name "editorhost*" | grep -v "\.dir" | head -30
         shell: bash
