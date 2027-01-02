@@ -70,7 +70,8 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then cp -R "$(find ospite -type d -name editorhost.app | head -1)" monta/plugin-host/bin/; fi
           ls -la monta/plugin-host/bin
       - run: npm install
-      - run: npm run dist
+      - run: npm run dist || (sleep 30 && npm run dist) # su Windows l'antivirus a volte blocca un file appena copiato
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v5
