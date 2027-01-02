@@ -1,0 +1,12 @@
+node_modules/
+dist/
+modelli/testo-ascolto.onnx
+modelli/testo-scrittura.onnx
+modelli/zone.onnx
+modelli/somiglianza.onnx
+ui/ia/audio.js
+ui/ia/motori.js
+ui/ia/onnx.js
+ui/ia/pulizia.js
+ui/ia/mediapipe/
+ui/ia/modelli/

@@ -1,0 +1,4 @@
+const s=require('../motore/sync'),m=require('../motore/media'),fs=require('fs');(async()=>{const p=JSON.parse(fs.readFileSync('/tmp/dati/ultimo.presamontaggio')),pc=async f=>{const x=await m.sonda(f);return{pcm:await m.pcm8k(x),durata:x.durata}};
+const mk=async(f,id)=>{const q=await pc(f);return{id,pcm:q.pcm,imp:s.impronta(q.pcm)}};
+for(const t of Object.values(p.take))if(t.pulita){const r=s.abbina(await mk(t.voce,'v'),[await mk(t.pulita,'p')],new s.Spettri())[0];console.log('pulita/voce ms',(r.pos*1000).toFixed(2))}
+const S=p.scene['1'];let T=0;const film=await pc('/tmp/usc2/Scena 1.mp4');for(const c of S.clip){const d=c.a-c.da,a=Math.round(T*8000),x=film.pcm.slice(a+2000,a+Math.round(d*8000)-2000),X=new Int16Array(new SharedArrayBuffer(x.length*2));X.set(x);const r=s.abbina({id:'x',pcm:X,imp:s.impronta(X)},[await mk(p.media[c.video].file,'c')],new s.Spettri())[0];console.log('suono nel film contro camera, ms',((r.pos-.25-c.da)*1000).toFixed(1));T+=d}})()
