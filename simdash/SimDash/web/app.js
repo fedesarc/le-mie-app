@@ -487,6 +487,7 @@ function sendKey(action,key,mods,role){ return post("/key",{action,key,mods,role
 // ----- comandi letti dal file del gioco sul PC -----
 let BIND={game:"",roles:{},actions:[]}, bindGame=null, bindTime=0, bindVeh="";
 function roleOf(w){
+  if(String(w.id||"").startsWith("auto-bng-")) return "";      // comando proprio di BeamNG: l'icona è solo un disegno
   if(!w.icon||!w.icon.startsWith("lib:")) return ""; let r=w.icon.slice(4); const l=(w.label||"").trim();
   if(["retarder","engine-brake","tc","abs"].includes(r)){ if(/\+$/.test(l)) r+="-up"; else if(/[−-]$/.test(l)) r+="-down"; }
   return r;
@@ -710,7 +711,9 @@ function justSwiped(){ return Date.now()-SW.end<450; }
 // ----- funzione diversa per i tasti dei comandi che il veicolo non ha -----
 // w.alt = { "<veicolo>": {...}, "*": {...} }: "*" vale per tutti i veicoli che non hanno il comando originale
 const ALT_FIELDS=["label","icon","key","mods","def","joy"];
-function capMissing(w){ const cap = w.type==="button" ? CAP_OF_ROLE[roleOf(w)] : CAP_OF_WIDGET[w.type]; return !!cap && (S.has||{})[cap]===false; }
+function capMissing(w){ const cap = w.type==="button" ? CAP_OF_ROLE[roleOf(w)] : CAP_OF_WIDGET[w.type]; return !!cap && capNo(cap); }
+// il veicolo non ha questa funzione (in BeamNG il "limitatore" è il launch control, che ha un suo dato)
+function capNo(c){ return (S.has||{})[c]===false && !(c==="pitLimiter" && S.twoStep!==null && S.twoStep!==undefined); }
 function withAlt(w){
   if(!w.alt) return w;
   const a = (S.carKey && w.alt[S.carKey]) || (capMissing(w) && w.alt["*"]);
@@ -757,7 +760,7 @@ const ROLE_EN={"low-beam":"Lights","high-beam":"High beam","flash":"Flash","rain
   "bias-down":"Bias rear","engine-brake-down":"Engine brake −","engine-brake":"Engine brake","engine-brake-up":"Engine brake +","retarder-down":"Retarder −","retarder-up":"Retarder +",
   "parking":"Parking brake","handbrake":"Handbrake","map-down":"Map −","map-up":"Map +","ers-down":"ERS −","ers-up":"ERS +","boost":"Overtake","drs":"DRS","cruise":"Cruise",
   "trailer":"Trailer","diff-lock":"Diff lock","lift-axle":"Lift axle","gearbox":"Gearbox mode","wiper":"Wipers","horn":"Horn","pit":"Pit request","radio":"Pit radio","camera":"Camera","reset":"Recover"};
-function roleLabel(r){ return (lang()==="en"?ROLE_EN[r]:ROLE_LABEL[r])||ROLE_LABEL[r]||r; }
+function roleLabel(r){ if(r==="limiter" && BIND.mod) return "Launch control"; return (lang()==="en"?ROLE_EN[r]:ROLE_LABEL[r])||ROLE_LABEL[r]||r; }
 const ROLE_ICON=r=>({"engine-brake-down":"engine-brake","engine-brake-up":"engine-brake","retarder-down":"retarder","retarder-up":"retarder"}[r]||r);
 const HOLD_ROLES=new Set(["horn","flash"]);
 // comandi che non hanno senso per un tipo di veicolo (anche se il gioco ha un tasto)
@@ -847,8 +850,8 @@ function bngGroup(n){ const t=String(n).toLowerCase();
   if(/light|beacon|siren|strobe|lamp|luci|fendinebbia|underglow/.test(t)) return ["luci",100+end];
   if(/hitch|tow|coupl|trailer|gancio/.test(t)) return ["guida",100];
   return ["veicolo",end]; }
-function groupOf(it){ const g=(it.role&&ROLE_GRP[it.role])||it.grp||["veicolo",100], i=KEY_GROUPS.indexOf(g[0]); return [i<0?KEY_GROUPS.length:i, g[1]]; }
-function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
+function groupOf(it){ const g=it.grp||(it.role&&ROLE_GRP[it.role])||["veicolo",100], i=KEY_GROUPS.indexOf(g[0]); return [i<0?KEY_GROUPS.length:i, g[1]]; }
+function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && capNo(c); }
 // pagine dei tasti quando non ci stanno tutti (KEYPG = quante pagine, quale si vede, zona dei tasti)
 let keyPage=0, KEYPG={n:1,page:0};
 function autoLayout(ws){
@@ -856,7 +859,7 @@ function autoLayout(ws){
   const data=ws.filter(w=>w.type!=="button");
   const prof=PROFILE_ROLES[S.autoProfile] ? S.autoProfile : (PROFILE_ROLES[(scr()||{}).type] ? scr().type : "stradale");
   // zona dei tasti e misura di un tasto (quella più usata nella schermata)
-  const by0=Math.min(...btns.map(b=>b.y)), bx0=Math.min(...btns.map(b=>b.x)), bx1=Math.max(...btns.map(b=>b.x+b.w));
+  let by0=Math.min(...btns.map(b=>b.y)), bx0=Math.min(...btns.map(b=>b.x)), bx1=Math.max(...btns.map(b=>b.x+b.w));
   const med=a=>a.slice().sort((p,q)=>p-q)[a.length>>1];
   const occ=new Set(); for(const d of data) for(let x=d.x;x<d.x+d.w;x++) for(let y=d.y;y<d.y+d.h;y++) occ.add(x+","+y);
   const grid=(cw,ch)=>{ const free=(x,y)=>{ for(let i=x;i<x+cw;i++) for(let j=y;j<y+ch;j++) if(occ.has(i+","+j)) return false; return true; };
@@ -873,7 +876,7 @@ function autoLayout(ws){
     if(!usable(b)) continue;                                  // nessun tasto che funzioni
     if(r) seen.add(r);
     const p = r && prio.includes(r) ? prio.indexOf(r) : (r ? 50 : 30);   // i tuoi tasti personali restano in mezzo
-    items.push({w: r && !b.joy && keysKnown() ? {...b, def:true, ...(r==="engine"?{label:roleLabel(r)}:{})} : b, role:r, p});   // usa il tasto che c'è nel gioco
+    items.push({w: r && !b.joy && keysKnown() ? {...b, def:true, ...(r==="engine"||(r==="limiter"&&BIND.mod)?{label:roleLabel(r)}:{})} : b, role:r, p});   // usa il tasto che c'è nel gioco
   }
   // tutti i comandi utilizzabili del veicolo: prima quelli importanti per il tipo di mezzo, poi gli altri
   const extra=Object.keys(ROLE_LABEL).filter(r=>!prio.includes(r) && !(NOT_FOR[prof]||[]).includes(r));
@@ -895,6 +898,8 @@ function autoLayout(ws){
     if(/rangebox|range/.test(vtxt)) dropGen.add("toggleRangeStatus");
     if(/transfercase|4wd|awd/.test(vtxt)) dropGen.add("toggle4WDStatus");
     for(let i=items.length-1;i>=0;i--){ const k=effKey(items[i].w).key||""; if(k.startsWith("@bng:") && (dropGen.has(k.slice(5)) || BNG_NOGEAR.test(k.slice(5)))) items.splice(i,1); }
+    if(capOff("limiter") || (NOT_FOR[prof]||[]).includes("limiter")) ["toggleTwoStep","increaseTwoStepRPM","decreaseTwoStepRPM"].forEach(x=>dropGen.add(x));   // senza launch control non servono nemmeno i suoi giri
+    for(const it of items) if(it.role==="limiter") it.grp=["partenza",-1];
     const have=new Set(items.map(it=>effKey(it.w).key).filter(Boolean));
     // niente comandi "da tenere premuto" del veicolo: sono fatti per interruttori veri, non per il touch
     bngDedup((BIND.actions||[]).filter(a=>!a.role && !a.hold && a.keys.length && !have.has(a.keys[0][0]) && !dropGen.has(a.id) && !BNG_NOGEAR.test(a.id) && !BNG_SAME.has(a.id))).forEach((a,i)=>{
@@ -903,47 +908,52 @@ function autoLayout(ws){
         def:false, mode:press?"hold":"tap", lamp:BNG_LAMP[a.id]||(tog?"latch":"")}, grp:bngGroup(a.id+" "+a.name)});
     });
   }
-  // se non ci stanno tutti, tasti più piccoli (la misura più grande con cui ci stanno, ma sempre leggibili);
-  // se nemmeno così, i tasti vanno su più pagine (si scorre col dito o con la freccia)
-  const count=rs=>rs.reduce((n,r)=>n+r.length,0);
-  if(count(rows)<items.length){
-    const sizes=[[cw,ch],[4,3],[4,2],[3,3],[3,2]].filter(([w,h])=>w<=cw&&h<=ch).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
-    let fit=false;
-    for(const [w,h] of sizes){ const rs=grid(w,h); if(count(rs)>=items.length){ rows=rs; cw=w; ch=h; fit=true; break; } }
-    if(!fit){   // più pagine: la misura più grande con cui bastano due pagine, altrimenti la più piccola
-      const two=sizes.find(([w,h])=>count(grid(w,h))*2>=items.length) || sizes[sizes.length-1] || [cw,ch];
-      cw=two[0]; ch=two[1]; rows=grid(cw,ch);
-    }
-  }
-  const cap=Math.max(1,count(rows));
-  // ordine per gruppi su tutto l'elenco (così un gruppo resta insieme anche tra le pagine), poi la pagina
+  // ordine per gruppi; il tasto del motore va sempre per ultimo nella prima pagina (in basso a destra)
   items.sort((a,b)=>{ const A=groupOf(a),B=groupOf(b); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
-  // un gruppo non si spezza tra due pagine, se questo non ne aggiunge un'altra
-  const split=whole=>{ const ps=[[]]; for(let i=0;i<items.length;){ const g=groupOf(items[i])[0]; let j=i; while(j<items.length && groupOf(items[j])[0]===g) j++;
-      let p=ps[ps.length-1]; if(whole && p.length && p.length+(j-i)>cap && j-i<=cap) ps.push(p=[]);
-      for(;i<j;i++){ if(p.length>=cap) ps.push(p=[]); p.push(items[i]); } } return ps; };
-  const plain=split(false), whole=split(true), pages=whole.length<=plain.length?whole:plain, npages=pages.length;
-  keyPage=Math.min(Math.max(0,keyPage),npages-1);
+  const eng=items.find(it=>it.role==="engine") || items.find(it=>it.role==="starter"), tail=eng?[items.find(it=>it.role==="ignition"),eng].filter(Boolean):[];
+  // blocchi che stanno sempre sulla stessa riga: frecce, − e +, apri e chiudi, ant. e post., sx e dx
+  const blocks=[]; for(const it of items){ if(tail.includes(it)) continue; const k=blockOf(it), l=blocks[blocks.length-1]; if(l && l.k===k) l.push(it); else { const b=[it]; b.k=k; blocks.push(b); } }
+  // tasti più piccoli se non ci stanno (sempre leggibili); se non basta, più pagine con le freccette
+  const sizes=[[cw,ch],[4,3],[4,2],[3,3],[3,2]].filter(([w,h],i)=>!i||(w<=cw&&h<=ch&&w*h<cw*ch)).sort((a,b)=>b[0]*b[1]-a[0]*a[1]);
+  const attempt=()=>sizes.map(([w,h])=>({w,h,pages:packKeys(blocks,tail,grid(w,h),w)})).filter(t=>t.pages.length);
+  let tries=attempt();
+  if(!tries.some(t=>t.pages.length===1) && (bx0>0||bx1<COLS)){ bx0=0; bx1=COLS; tries=attempt(); }   // zona stretta: uso tutta la larghezza
+  const best=tries.find(t=>t.pages.length===1) || tries.find(t=>t.pages.length===2) || tries[tries.length-1];
+  if(!best) return data;
+  const npages=best.pages.length; keyPage=Math.min(Math.max(0,keyPage),npages-1);
   KEYPG={n:npages, page:keyPage, x0:bx0, x1:bx1, y0:by0, y1:ROWS};
-  const kept=pages[keyPage].slice();
-  // ordine per gruppi, poi per la posizione nel gruppo
-  const gi=it=>groupOf(it);
-  kept.sort((a,b)=>{ const A=gi(a),B=gi(b); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
-  const groups=[]; for(const it of kept){ const g=gi(it)[0]; if(!groups.length||groups[groups.length-1].g!==g) groups.push({g,items:[it]}); else groups[groups.length-1].items.push(it); }
-  // un gruppo non si spezza tra due righe se sta intero nella successiva (e lo spazio basta comunque)
-  const out=[...data]; let ri=0, si=0, left=kept.length;
-  const slotsFrom=(r,i)=>rows.slice(r).reduce((n,row,k)=>n+row.length-(k?0:i),0);
-  for(const grp of groups){
-    const rem=rows[ri] ? rows[ri].length-si : 0;
-    if(rows[ri] && si>0 && grp.items.length>rem && rows[ri+1] && grp.items.length<=rows[ri+1].length && slotsFrom(ri+1,0)>=left){ ri++; si=0; }
-    for(const it of grp.items){
-      while(rows[ri] && si>=rows[ri].length){ ri++; si=0; }
-      if(!rows[ri]) break;
-      const [x,y]=rows[ri][si++]; left--;
-      out.push({...it.w, x, y, w:cw, h:ch, _auto:true});
-    }
+  return data.concat(best.pages[keyPage].map(([it,x,y])=>({...it.w, x, y, w:best.w, h:best.h, _auto:true})));
+}
+// nome del blocco di un tasto: i tasti con lo stesso nome restano affiancati
+function blockOf(it){
+  const r=it.role||"";
+  if(["signal-left","signal-right","hazard"].includes(r)) return "frecce";
+  const g=groupOf(it), name=KEY_GROUPS[g[0]];
+  if(name==="cruise"||name==="partenza") return name;
+  if(r) return r.replace(/-(up|down)$/,"");
+  const t=String(it.w.id).replace(/^auto-bng-/,"").replace(/^.*?__/,"")+" "+(it.w.label||"");
+  if(name==="gomme") return /_up|_down|[+−]$/.test(t) ? "gomme-press" : "gomme-gruppi";
+  if(name==="trasmissione" && /diff/i.test(t)) return "diff";
+  if(name==="carrozzeria"){ if(/sunvisor/i.test(t)) return "alette"; if(/door/i.test(t)) return "portiere"; }
+  const base=t.toLowerCase().replace(/increase|decrease|raise|lower|extend|retract|open|close|left|right|front|rear|[+−]|_(up|down|l|r|f)(?![a-z])|\b(up|down|su|giù|apri|chiudi|alza|abbassa|estendi|ritrai|sx|dx|ant\.|post\.)/g,"").replace(/[^a-z0-9]+/g,"");
+  return base||it.w.id;
+}
+// sistema i blocchi nelle righe libere; restituisce le pagine: [[tasto,x,y],...]
+function packKeys(blocks,tail,rows,w){
+  const segs=[]; for(const r of rows){ let c=[]; for(const p of r){ if(c.length && p[0]!==c[c.length-1][0]+w){ segs.push(c); c=[]; } c.push(p); } if(c.length) segs.push(c); }
+  if(!segs.length) return [];
+  const max=Math.max(...segs.map(x=>x.length)), todo=[];
+  for(const b of blocks){ let rest=b.slice(); while(rest.length>max) todo.push(rest.splice(0,max-max%2||1)); if(rest.length) todo.push(rest); }   // un blocco più lungo della riga si divide
+  const pages=[];
+  while(todo.length || !pages.length){
+    const pg=[], ss=segs.map(x=>x.slice());
+    if(!pages.length) for(let i=tail.length-1;i>=0;i--){ const last=ss[ss.length-1]; if(!last||!last.length) break; pg.push([tail[i],...last.pop()]); }
+    for(const sg of ss){ while(sg.length && todo.length){
+        let k=todo[0].length<=sg.length?0:todo.findIndex((b,i)=>i<10 && b.length<=sg.length); if(k<0) break;   // riempio il buco con il primo che ci sta
+        for(const it of todo.splice(k,1)[0]) pg.push([it,...sg.shift()]); } }
+    if(!pg.length) break; pages.push(pg);
   }
-  return out;
+  return pages;
 }
 function swapOptions(w){
   const has=S.has||{}, seen=new Set(), out=[];
@@ -1002,7 +1012,9 @@ function applyCaps(){
   if(key===capKey) return; capKey=key;
   document.body.dataset.caps=mode;
   for(const [el,w] of RENDERED){
-    el.classList.toggle("nocap", capMissing(w) && mode!=="show" && !editing);
+    const no=capMissing(w) && mode!=="show" && !editing;
+    el.classList.toggle("nocap",no);
+    if(w.type==="button") el.style.visibility = no && (fromVehicle || w._auto) ? "hidden" : "";   // tasti che non si possono usare: non si vedono
   }
 }
 function updateAll(){

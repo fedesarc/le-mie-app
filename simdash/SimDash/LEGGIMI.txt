@@ -293,7 +293,9 @@ salva una copia: config-copia-prima-del-ripristino-<data>.json.
 
 SECONDA PAGINA DI TASTI
 Se i tasti non ci stanno, SimDash prima li rimpicciolisce; solo se non bastano li mette su più pagine
-(freccette a destra e a sinistra). I tasti partono al tocco. Ordine: motore, luci, frecce, aiuti,
+(freccette a destra e a sinistra). I tasti partono al tocco. Il motore è sempre l'ultimo
+tasto della prima pagina, in basso a destra. I tasti che vanno insieme (frecce, − e +, ant. e post.,
+apri e chiudi) stanno sempre sulla stessa riga. Ordine: luci, frecce, aiuti,
 freni, mappe, trasmissione, gomme, cruise, partenza, il resto, e per ultimi portiere, alette, sponda,
 scendi/sali.
 
