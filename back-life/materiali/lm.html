@@ -1,0 +1,11 @@
+<body><script src="three.min.js"></script><script type="module">
+import {FaceLandmarker,FilesetResolver} from './vision_bundle.mjs';
+const fl=await FaceLandmarker.createFromOptions({wasmLoaderPath:'vision_wasm_internal.js',wasmBinaryPath:'vision_wasm_internal.wasm'},{baseOptions:{modelAssetPath:'face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true});
+const f32=async u=>new Float32Array(await(await fetch(u)).arrayBuffer()),u32=async u=>new Uint32Array(await(await fetch(u)).arrayBuffer());
+const F=await u32('t_F.bin'),C=await f32('t_C.bin'),PP=await f32('t_P.bin'),nv=C.length/3,K=PP.length/3/nv;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(512,512);document.body.append(r.domElement);
+const s=new THREE.Scene;s.background=new THREE.Color('#9aa');s.add(new THREE.HemisphereLight('#fff','#a98',1.6));const l=new THREE.DirectionalLight('#fff',1.8);l.position.set(-1,2,4);s.add(l);
+const cam=new THREE.PerspectiveCamera(14,1,1,1000);const out=[];const rc=new THREE.Raycaster;
+for(let k=0;k<K;k++){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(PP.slice(k*nv*3,(k+1)*nv*3),3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setIndex(new THREE.BufferAttribute(F,1));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}));s.add(m);
+ const a=(k%5-2)*.12;cam.position.set(Math.sin(a)*150,0,Math.cos(a)*150);cam.lookAt(0,-1,0);r.render(s,cam);const q=fl.detect(r.domElement);if(q.faceLandmarks[0]){out.push(q.faceLandmarks[0].map(p=>{rc.setFromCamera(new THREE.Vector2(p.x*2-1,1-p.y*2),cam);const h=rc.intersectObject(m)[0];if(!h)return null;const f=h.face,b=new THREE.Vector3;const A=i=>new THREE.Vector3().fromBufferAttribute(g.attributes.position,i);THREE.Triangle.getBarycoord(h.point,A(f.a),A(f.b),A(f.c),b);return[f.a,f.b,f.c,b.x,b.y,b.z]}))}s.remove(m)}
+window.out=out;window.K=K;</script>

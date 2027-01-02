@@ -87,6 +87,10 @@ Le app non sono firmate digitalmente (la firma costa: Apple Developer 99 $/anno,
 
 `botte-hd/web/` è la versione con la grafica rifatta, pubblicata in `.../botte-hd/`. Come la beta non passa da `prepara.py`. Usa `window.BPP_CANALE = 'hd'`: alla prima apertura copia i lottatori salvati nella beta e nel gioco normale.
 
+## Back Life
+
+`back-life/` è il creatore di avatar 3D da foto, pubblicato in `.../back-life/`. Non passa da `prepara.py`. La foto resta nel browser. `materiali/` contiene gli script che preparano `umano.bin`, e non viene pubblicata. Le licenze dei modelli sono in `licenze/`.
+
 ## SimDash (programma per Windows)
 
 `simdash/` contiene **SimDash**, il cruscotto e pulsantiera per simulatori di guida:
