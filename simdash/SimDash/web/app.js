@@ -1407,15 +1407,15 @@ function recForCat(k){ const id=k===curCat() ? autoScreenRec() : CAT_AUTO[k]||MA
 
 // ---------- memoria per veicolo ----------
 let FREE=null;          // scelta fatta senza nessun gioco aperto: vale finché la pagina resta aperta
-let vsDirty=new Set(), vsTimer=0;
+let vsDirty=new Map(), vsRev=0, vsTimer=0;   // veicoli con scelte non ancora salvate sul PC
 function vsEntry(k){ k=k||vehicleKey(); return k ? (CFG.vehicleSetups||{})[k] : null; }
 function vSel(k){ const e=vsEntry(k), v=jstore("vSel")[k||vehicleKey()]; if(v==="auto") return "auto";
   if(e && e.list.some(x=>x.id===v)) return v; return e && e.list.length ? (e.list.some(x=>x.id===e.last)?e.last:e.list[0].id) : "auto"; }
 function curSetup(){ const e=vsEntry(); if(!e) return null; const v=vSel(); return v==="auto" ? null : e.list.find(x=>x.id===v && CFG.screens[x.scr])||null; }
 function setVSel(v,k){ k=k||vehicleKey(); const a=jstore("vSel"); a[k]=v; store("vSel",JSON.stringify(a)); }
-function vsSave(k){ vsDirty.add(k); clearTimeout(vsTimer); vsTimer=setTimeout(vsFlush,500); }
+function vsSave(k){ vsDirty.set(k,++vsRev); clearTimeout(vsTimer); vsTimer=setTimeout(vsFlush,500); }
 function vsFlush(){ clearTimeout(vsTimer); const ks=[...vsDirty];
-  return Promise.all(ks.map(k=>post("/veicoli",{key:k,entry:(CFG.vehicleSetups||{})[k]||null}).then(()=>vsDirty.delete(k)).catch(()=>{}))); }
+  return Promise.all(ks.map(([k,rev])=>post("/veicoli",{key:k,entry:(CFG.vehicleSetups||{})[k]||null}).then(()=>{ if(vsDirty.get(k)===rev) vsDirty.delete(k); }).catch(()=>{}))); }
 addEventListener("pagehide",()=>{ if(vsDirty.size) vsFlush(); });
 // aggiunge una combinazione al veicolo (o riusa quella identica) e la mette in uso
 function addSetup(scr,btn){
@@ -1763,7 +1763,7 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) linkChec
 function deviceReset(){ ["catPref","vSel","stileAuto","semiAuto","screen"].forEach(k=>store(k,null)); }
 function loadConfig(){
   return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{
-    const keep={}; for(const k of vsDirty) keep[k]=((CFG||{}).vehicleSetups||{})[k];   // scelte non ancora salvate
+    const keep={}; for(const k of vsDirty.keys()) keep[k]=((CFG||{}).vehicleSetups||{})[k];   // scelte non ancora salvate
     CFG=j.config; CFG.vehicleSetups=CFG.vehicleSetups||{}; for(const k in keep){ if(keep[k]) CFG.vehicleSetups[k]=keep[k]; else delete CFG.vehicleSetups[k]; } KEYS=j.keys; GAMES=j.games||{};
     const rg=String(CFG.resetGen||0); if(CFG.resetGen && store("resetGen")!==rg){ deviceReset(); store("resetGen",rg); }   // ripristino fatto sul PC: anche questo dispositivo riparte da capo
     buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
