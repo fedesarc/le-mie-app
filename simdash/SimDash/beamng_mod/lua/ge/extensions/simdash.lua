@@ -4,7 +4,7 @@
 local M = {}
 
 local PORT_OUT, PORT_IN, HOST = 4445, 4446, "127.0.0.1"
-local VERSION = 2
+local VERSION = 3
 local udp = nil
 local tStatus, tActions, tVeh, tFull, tModes = 0, 0, 0, 0, 0
 local lastVid, lastVehName = nil, nil
@@ -129,13 +129,21 @@ local MODES_LUA = [==[
   obj:queueGameEngineLua("if simdash then simdash.fromVehicle(" .. string.format("%q", jsonEncode(t)) .. ") end")
 ]==]
 
+-- luci montate davvero sul veicolo: quelle usate da un materiale o da un faro (BeamNG dà il comando anche a chi non le ha)
+local LIGHTS_LUA = [==[
+    local L = {}
+    for _, f in pairs((v.data._materials or {}).triggerList or {}) do if type(f) == "string" then L[f] = 1 end end
+    for _, p in pairs(v.data.props or {}) do if type(p) == "table" and type(p.func) == "string" then L[p.func] = 1 end end
+    t.l = {ok = (L.lowbeam or L.highbeam or L.lowhighbeam or L.brakelights) and 1 or 0, underglow = L.underglow or 0, fog = L.fog or 0}
+]==]
+
 local function askVehicle(veh, full)
   -- il veicolo risponde chiamando simdash.fromVehicle(...) nel motore di gioco
   local keys = {}
   for _, k in ipairs(ELECTRICS) do table.insert(keys, string.format("%q", k)) end
   veh:queueLuaCommand([[
     local t = {e = {}}
-    ]] .. (full and "t.c = {} for _, c in pairs(controller.getAllControllers() or {}) do if c.typeName then t.c[c.typeName] = 1 end end" or "") .. [[
+    ]] .. (full and "t.c = {} for _, c in pairs(controller.getAllControllers() or {}) do if c.typeName then t.c[c.typeName] = 1 end end\n" .. LIGHTS_LUA or "") .. [[
     for _, k in ipairs({]] .. table.concat(keys, ",") .. [[}) do
       local v = electrics.values[k]
       if type(v) == "number" or type(v) == "boolean" or type(v) == "string" then t.e[k] = v end
@@ -150,6 +158,7 @@ local function fromVehicle(s)
     if t.e then vehInfo.e = t.e end
     if t.m then vehInfo.m, vehInfo.x = t.m, t.x end
     if t.c then vehInfo.c = t.c end
+    if t.l then vehInfo.l = t.l end
   end
 end
 
@@ -220,7 +229,7 @@ local function onUpdate(dtReal)
     tStatus = now
     local model, brand, cfg, kind = vehicleNames(veh)
     send({ t = "s", v = VERSION, veh = vehName, vid = vid, model = model, brand = brand, cfg = cfg, kind = kind,
-           sig = actionsSig, c = vehInfo.c, e = vehInfo.e, m = vehInfo.m, x = vehInfo.x })
+           sig = actionsSig, c = vehInfo.c, e = vehInfo.e, m = vehInfo.m, x = vehInfo.x, l = vehInfo.l })
   end
   if now - tActions > 10 then tActions = now; sendActions(vehName) end
 end

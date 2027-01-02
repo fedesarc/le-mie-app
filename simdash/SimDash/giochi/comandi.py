@@ -734,12 +734,15 @@ BNG_MOD = {
     "switch_camera_next": ("camera", "Telecamera"), "look_back": ("", "Guarda dietro"),
     "couplersToggle": ("trailer", "Aggancia / sgancia"), "toggleWalkingMode": ("", "Scendi / sali"),
 }
-BNG_NEED = {"toggle4WDStatus": "4wd", "toggleRangeStatus": "4wd", "toggleDiffMode": "4wd",
+BNG_NEED = {"toggle4WDStatus": "4wd", "toggleRangeStatus": "4wd",
+            "toggleESCMode": ("esc", "driveModes"), "previousESCMode": ("esc", "driveModes"),
             "toggleTransbrake": "braking/transbrake", "toggleLineLock": "lineLock",
             "toggleNitrousOxide": "nitrousOxideInjection", "overrideNitrousOxide": "nitrousOxideInjection",
             "toggleTwoStep": "twoStepLaunch", "increaseTwoStepRPM": "twoStepLaunch",
             "decreaseTwoStepRPM": "twoStepLaunch", "toggle_lightbar_signal": "lightbar",
             "toggleLightbarMode": "lightbar"}
+# luci che il comando accende: il tasto si mette solo se il veicolo le monta
+BNG_LIGHT = {"toggle_underglow": "underglow", "toggle_foglights": "fog"}
 BNG_SKIP = {"accelerate", "brake", "accelerate_brake", "steer_left", "steer_right", "steering", "clutch",
             "parkingbrake_temporary", "setIgnitionLevel1Momentary", "setIgnitionLevel2Momentary",
             "setIgnitionLevel3Momentary", "setIgnitionLevel1", "setIgnitionLevel2", "setIgnitionLevel3",
@@ -757,6 +760,10 @@ def read_beamng_mod():
     if not acts:
         return None
     ctrl = (link.status.get("c") or {}) if isinstance(link.status.get("c"), dict) else {}
+    lt = link.status.get("l") if isinstance(link.status.get("l"), dict) else {}
+    dev = link.status.get("m")
+    if dev == []:
+        dev = {}
     out = []
     if int(link.status.get("v") or 1) >= 2:      # abbaglianti sì/no: comando del mod SimDash
         act = _action("simdash_highbeams", [["@bng:simdash_highbeams", []]], [], writable=False)
@@ -767,8 +774,13 @@ def read_beamng_mod():
         if aid in BNG_SKIP or a.get("kind") == "change" and not a.get("veh") and aid not in BNG_MOD:
             continue
         need = BNG_NEED.get(aid)
-        if need and ctrl and not any(k == need or k.endswith("/" + need) for k in ctrl):
+        need = (need,) if isinstance(need, str) else need
+        if need and ctrl and not any(k == n or k.endswith("/" + n) for k in ctrl for n in need):
             continue
+        if aid in BNG_LIGHT and lt.get("ok") and not lt.get(BNG_LIGHT[aid]):
+            continue
+        if aid == "toggleDiffMode" and isinstance(dev, dict) and not any(v[0] == "differential" for v in dev.values() if v):
+            continue          # nessun differenziale bloccabile
         if a.get("veh"):
             if a.get("kind") == "change" and a.get("centered"):
                 continue          # comandi analogici (sterzo, ecc.): non da un tasto
@@ -872,7 +884,7 @@ def _source_mtime(game):
         elif game == "beamng":
             fs = bng_files()
             b = bng_base_dir()
-            mod = (BNG_LINK.vehicle() + ":" + str(BNG_LINK.version) + ":" + str(sorted((BNG_LINK.status.get("c") or {}))))\
+            mod = (BNG_LINK.vehicle() + ":" + str(BNG_LINK.version) + ":" + str(sorted((BNG_LINK.status.get("c") or {}))) + str(BNG_LINK.status.get("l")) + str(sorted(BNG_LINK.status.get("m") or {})))\
                 if BNG_LINK and BNG_LINK.alive() else ""
             return ("|".join(fs) + "|" + str(b) + str(CONNECTED) + "|" + mod, max([os.path.getmtime(f) for f in fs] + [1]))
         else:

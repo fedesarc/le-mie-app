@@ -31,6 +31,12 @@ def vehicle_kind(st):
     return (k + " " + heavy).strip()
 
 
+def has_light(st, name):
+    """Il veicolo monta queste luci? Senza notizie certe (mod vecchio, veicolo senza dati) si dice di sì."""
+    lt = st.get("l")
+    return not (isinstance(lt, dict) and lt.get("ok") and not lt.get(name))
+
+
 def mod_states(f, st):
     """Spie dal mod SimDash (più precise di OutGauge). Un dato che il veicolo non ha resta com'è."""
     e = st.get("e") or {}
@@ -43,6 +49,9 @@ def mod_states(f, st):
                        ("p2p", "nitrousOxideActive"), ("twoStep", "twoStep")):
         if key in e:
             f[field] = bool(e[key])
+    for field, lamp in (("fogLights", "fog"), ("underglow", "underglow")):
+        if not has_light(st, lamp):
+            f[field] = None                 # il veicolo non ha queste luci: niente spia
     if "lights_state" in e:
         f["lights"] = (e.get("lights_state") or 0) >= 1
     if "parkingbrake" in e:
@@ -136,6 +145,7 @@ class ModLink:
         self.status, self.status_time = {}, 0.0
         self.actions = {}          # veicolo -> (sig, [azioni])
         self._parts = {}           # (veh, sig) -> {parte: lista}
+        self._equip = None         # controller e luci montati sul veicolo
         self.version = 0           # cresce quando arriva un elenco nuovo
         self.sock = None
         threading.Thread(target=self.listen, daemon=True).start()
@@ -162,6 +172,10 @@ class ModLink:
             if not isinstance(t, dict):
                 continue
             if t.get("t") == "s":
+                parti = (t.get("veh"), str(t.get("c") and sorted(t["c"])), str(t.get("l") and sorted(t["l"].items())))
+                if parti != self._equip:          # so adesso cosa monta il veicolo: l'elenco dei tasti va rifatto
+                    self._equip = parti
+                    self.version += 1
                 self.status, self.status_time = t, time.time()
             elif t.get("t") == "a" and t.get("veh"):
                 key = (t["veh"], t.get("sig", ""))
