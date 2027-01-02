@@ -14,6 +14,7 @@ Avvio:  python simdash.py          (oppure doppio clic su AVVIA.bat)
 import csv
 import ctypes
 import json
+import re
 import os
 import socket
 import sys
@@ -105,7 +106,36 @@ def load_config():
     for sc in cfg["screens"].values():
         led_two_rows(sc)
         p2p_lamp(sc)
+    vehicle_setups(cfg)
     return cfg
+
+
+def vehicle_setups(cfg):
+    """Memoria per veicolo: "gioco|veicolo" -> {car, game, last, list:[{id, scr, btn}]}.
+    Le schermate per veicolo delle versioni precedenti diventano "Questo veicolo 1" (una volta sola)."""
+    vs = cfg.setdefault("vehicleSetups", {})
+    for key, sid in (cfg.get("vehicleScreens") or {}).items():
+        sc = cfg["screens"].get(sid)
+        if key not in vs and sc:
+            v = sc.get("vehicle") or {}
+            vs[key] = {"car": v.get("car", ""), "game": v.get("game", ""), "last": 1, "list": [{"id": 1, "scr": sid}]}
+    cfg["vehicleScreens"] = {}
+    # fino alla 1.4.64 il salvataggio toglieva i comandi BeamNG dai tasti: li rimetto dal nome del tasto
+    for sc in cfg["screens"].values():
+        if sc.get("vehicle"):
+            for w in sc.get("widgets", []):
+                wid = str(w.get("id") or "")
+                if w.get("type") == "button" and not w.get("key") and wid.startswith("auto-bng-"):
+                    w["key"] = "@bng:" + wid[9:]
+
+
+def drop_setups(cfg, sid):
+    """Toglie dalla memoria dei veicoli le combinazioni che usano una schermata cancellata."""
+    vs = cfg.setdefault("vehicleSetups", {})
+    for key in list(vs):
+        vs[key]["list"] = [x for x in vs[key].get("list", []) if x.get("scr") != sid]
+        if not vs[key]["list"]:
+            vs.pop(key)
 
 
 def _overlap(a, b):
@@ -542,7 +572,7 @@ def valid_screen(scr):
     for w in scr["widgets"]:
         if not isinstance(w, dict) or not isinstance(w.get("type"), str):
             return False
-        if w.get("key") and w["key"] not in SCANCODES:
+        if w.get("key") and w["key"] not in SCANCODES and not re.match(r"@bng:\w{1,120}$", str(w["key"])):
             w["key"] = ""
     return True
 
@@ -609,7 +639,7 @@ class Handler(BaseHTTPRequestHandler):
                 for k, v in default["screens"].items():
                     CONFIG["screens"][k] = v
                 CONFIG["gameScreens"] = default["gameScreens"]
-                CONFIG["vehicleScreens"], CONFIG["carProfiles"] = {}, {}
+                CONFIG["vehicleScreens"], CONFIG["vehicleSetups"], CONFIG["carProfiles"] = {}, {}, {}
                 CONFIG["resetGen"] = int(CONFIG.get("resetGen") or 0) + 1
                 save_config(CONFIG)
                 CONFIG_VERSION[0] += 1
@@ -780,13 +810,21 @@ class Handler(BaseHTTPRequestHandler):
                 CONFIG["screens"][sid] = scr
                 save_config(CONFIG)
             return self._json({"ok": True})
-        if path == "/vehicle-screen":
-            # Semi-Auto: schermata personalizzata per un veicolo di un gioco ("gioco|veicolo" -> id)
-            key, sid = str(body.get("key") or "")[:200], body.get("id")
+        if path == "/veicoli":
+            # memoria per veicolo: combinazioni cruscotto + tasti ("gioco|veicolo" -> elenco)
+            key, ent = str(body.get("key") or "")[:200], body.get("entry")
             with cfg_lock:
-                vs = CONFIG.setdefault("vehicleScreens", {})
-                if sid and sid in CONFIG["screens"]:
-                    vs[key] = sid
+                vs = CONFIG.setdefault("vehicleSetups", {})
+                lst = []
+                for x in ((ent or {}).get("list") or [])[:20]:
+                    if isinstance(x, dict) and x.get("scr") in CONFIG["screens"]:
+                        it = {"id": int(x.get("id") or 0), "scr": x["scr"]}
+                        if isinstance(x.get("btn"), str):
+                            it["btn"] = x["btn"][:20]
+                        lst.append(it)
+                if key and lst:
+                    vs[key] = {"car": str(ent.get("car") or "")[:120], "game": str(ent.get("game") or "")[:20],
+                               "last": int(ent.get("last") or 0), "list": lst}
                 else:
                     vs.pop(key, None)
                 save_config(CONFIG)
@@ -797,9 +835,7 @@ class Handler(BaseHTTPRequestHandler):
             with cfg_lock:
                 if sid in CONFIG["screens"] and len(CONFIG["screens"]) > 1:
                     CONFIG["screens"].pop(sid)
-                    vs = CONFIG.setdefault("vehicleScreens", {})
-                    for k in [k for k, v in vs.items() if v == sid]:
-                        vs.pop(k)
+                    drop_setups(CONFIG, sid)
                     for m in CONFIG["gameScreens"].values():
                         for t in [t for t, v in m.items() if v == sid]:
                             m.pop(t)

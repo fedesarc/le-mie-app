@@ -4,9 +4,9 @@
 local M = {}
 
 local PORT_OUT, PORT_IN, HOST = 4445, 4446, "127.0.0.1"
-local VERSION = 1
+local VERSION = 2
 local udp = nil
-local tStatus, tActions, tVeh, tFull = 0, 0, 0, 0
+local tStatus, tActions, tVeh, tFull, tModes = 0, 0, 0, 0, 0
 local lastVid, lastVehName = nil, nil
 local vehInfo = {}         -- dal veicolo: controller presenti e qualche valore elettrico
 local actionsSig = ""
@@ -26,7 +26,14 @@ local ELECTRICS = {
   "lights_state", "lowbeam", "highbeam", "fog", "signal_L", "signal_R", "hazard", "hazard_enabled",
   "parkingbrake", "ignitionLevel", "engineRunning", "lightbar", "horn", "abs", "absActive",
   "esc", "escActive", "tcs", "tcsActive", "twoStep", "nitrousOxideActive", "cruiseControlActive",
+  "cruiseControlTarget", "underglow", "mode4WD", "modeRangeBox", "hasESC", "hasTCS", "hasABS",
   "checkengine", "oil", "lowfuel", "lowpressure", "battery", "reverse", "running", "engineLoad",
+}
+
+-- comandi di SimDash che in BeamNG non esistono come tasto singolo (eseguiti nel veicolo)
+local CUSTOM = {
+  simdash_lights = "electrics.setLightsState((electrics.values.lights_state or 0) == 0 and 1 or 0)",
+  simdash_highbeams = "electrics.setLightsState((electrics.values.lights_state or 0) == 2 and 1 or 2)",
 }
 
 local function send(t)
@@ -85,6 +92,7 @@ local function collectActions(vehName)
           kind = kind,
           centered = a.isCentered and true or nil,
           order = a.order,
+          cmd = mine and string.sub(tostring(a.onDown or a.onChange or ""), 1, 240) or nil,   -- per sapere quale pezzo del veicolo comanda
         })
       end
     end
@@ -105,6 +113,22 @@ local function sendActions(vehName)
   end
 end
 
+-- stato vero di differenziali, ridotte, riduttore, portiere, gomme: per le spie dei tasti
+local MODES_LUA = [==[
+  local t = {m = {}, x = {}}
+  for name, d in pairs(powertrain.getDevices() or {}) do
+    if type(d.availableModes) == "table" and #d.availableModes > 1 and d.mode then
+      t.m[tostring(name)] = {tostring(d.type or ""), tostring(d.mode), tostring(d.defaultMode or d.availableModes[1])}
+    end
+  end
+  for k, v in pairs(electrics.values) do
+    if type(k) == "string" and (k:find("_isActive$") or k:find("_notAttached$")) and (type(v) == "number" or type(v) == "boolean") then
+      t.x[k] = (v == true or v == 1) and 1 or 0
+    end
+  end
+  obj:queueGameEngineLua("if simdash then simdash.fromVehicle(" .. string.format("%q", jsonEncode(t)) .. ") end")
+]==]
+
 local function askVehicle(veh, full)
   -- il veicolo risponde chiamando simdash.fromVehicle(...) nel motore di gioco
   local keys = {}
@@ -123,12 +147,18 @@ end
 local function fromVehicle(s)
   local ok, t = pcall(jsonDecode, s)
   if ok and type(t) == "table" then
-    vehInfo.e = t.e
+    if t.e then vehInfo.e = t.e end
+    if t.m then vehInfo.m, vehInfo.x = t.m, t.x end
     if t.c then vehInfo.c = t.c end
   end
 end
 
 local function execute(name, value)
+  if CUSTOM[name] then
+    local _, veh = playerVehicle()
+    if veh and value > 0 then veh:queueLuaCommand(CUSTOM[name]) end
+    return
+  end
   local ok, all = pcall(function() return core_input_actions.getActiveActions() end)
   if not ok or type(all) ~= "table" then return end
   local evt = all[name]
@@ -177,7 +207,7 @@ local function onUpdate(dtReal)
   local vehName = veh:getJBeamFilename()
   if vid ~= lastVid or vehName ~= lastVehName then
     lastVid, lastVehName, vehInfo = vid, vehName, {}
-    tActions, tVeh, tFull = now - 9, 0, 0      -- elenco tra poco (il veicolo deve finire di caricarsi)
+    tActions, tVeh, tFull, tModes = now - 9, 0, 0, 0      -- elenco tra poco (il veicolo deve finire di caricarsi)
   end
   if now - tVeh > 0.03 then
     tVeh = now
@@ -185,11 +215,12 @@ local function onUpdate(dtReal)
     if full then tFull = now end
     askVehicle(veh, full)
   end
+  if now - tModes > 0.2 then tModes = now; veh:queueLuaCommand(MODES_LUA) end
   if now - tStatus > 0.03 then
     tStatus = now
     local model, brand, cfg, kind = vehicleNames(veh)
     send({ t = "s", v = VERSION, veh = vehName, vid = vid, model = model, brand = brand, cfg = cfg, kind = kind,
-           sig = actionsSig, c = vehInfo.c, e = vehInfo.e })
+           sig = actionsSig, c = vehInfo.c, e = vehInfo.e, m = vehInfo.m, x = vehInfo.x })
   end
   if now - tActions > 10 then tActions = now; sendActions(vehName) end
 end

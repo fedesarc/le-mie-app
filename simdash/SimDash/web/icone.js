@@ -55,6 +55,9 @@ const ICONS = {
   "flag":       ['<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>', "Bandiera"],
   "steering":   ['<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3.5 10.5l6.5 1M20.5 10.5l-6.5 1M12 14v7"/>', "Volante"],
   "seat":       ['<path d="M8 3h4l1 8h5l2 8h-3l-1-5H9z"/>', "Sedile"],
+  "tyre":       ['<path d="M5 4c-2 5-2 11 0 15h14c2-4 2-10 0-15"/><path d="M8 19l1.5 2.5L12 19l2.5 2.5L16 19M12 6v6M12 15.5v.5"/>', "Pressione gomme"],
+  "range":      ['<path d="M4 20L20 6v14z"/><path d="M10 20v-5M15 20v-9"/>', "Ridotte"],
+  "sunvisor":   ['<path d="M3 6h18v6c-5 3-13 3-18 0z"/><path d="M12 17v4M7 17l-2 3M17 17l2 3"/>', "Aletta parasole"],
   "door":       ['<path d="M5 21V8l6-5h8v18z"/><path d="M5 11h14M15 14h2"/>', "Porta"],
   "star":       ['<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', "Stella"],
 };
