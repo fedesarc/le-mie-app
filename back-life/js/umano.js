@@ -1,0 +1,50 @@
+'use strict';
+// ---------- Corpo e volto parametrici: volto da scansioni ICT (MIT), corpo MHR (Apache 2.0) ----------
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),lim=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{const t=lim((x-a)/(b-a));return t*t*(3-2*t)};
+const Dati={async carica(url,prog){const r=await fetch(url);if(!r.ok)throw Error('dati '+r.status);const rd=r.body.getReader(),pz=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;pz.push(value);n+=value.length;prog?.(n/4.57e6)}
+  let b=await new Response(new Blob(pz)).arrayBuffer();const h=new Uint8Array(b,0,2);if(h[0]===31&&h[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),z=4+hl,T={f4:Float32Array,i1:Int8Array,u1:Uint8Array,u2:Uint16Array,u4:Uint32Array};Object.assign(this,H);for(const k in H.a){const[t,o,l]=H.a[k];this[k]=new T[t](b,z+o,l)}this.nh=this.hP.length/3;this.nb=this.bP.length/3;this.ns=11248;return this}};
+
+// Parametri del volto: spostamenti locali attorno ai punti del viso. p=spingi, s=scala attorno a un centro, r=ruota
+const VOLTO=[
+['Testa',[['tw','Larghezza della testa',[['s',[10,152],[.10,0,0],22]]],['td','Profondità della testa',[['s',[10,152],[0,0,.10],22]]],['th','Altezza del cranio',[['p',[10],[0,1.5,-1.5],9]]],['fh','Fronte alta',[['p',[10,151],[0,.9,-.15],4.5]]],['fs','Fronte sporgente',[['p',[151,10],[0,0,.9],4.5]]],['te','Tempie',[['p',[54,284,21,251],[.6,0,.1],3.6]]]]],
+['Occhi',[['os','Grandezza',[['s',['L','R'],[.22,.22,.1],2.7]]],['ow','Larghezza',[['s',['L','R'],[.24,0,0],2.5]]],['oa','Apertura',[['p',[159,386],[0,.22,.03],.9],['p',[145,374],[0,-.14,0],.9]]],['od','Distanza',[['p',['L','R'],[.42,0,0],2.9]]],['oy','Altezza',[['p',['L','R'],[0,.55,0],2.9]]],['oi','Inclinazione',[['r',['L','R'],.20,2.5]]],['oz','Profondità',[['p',['L','R'],[0,0,.5],2.9]]],['ob','Borse',[['p',[230,450,119,348],[0,-.05,.26],1.0]]],['ol','Palpebra pesante',[['p',[27,257,28,258],[0,-.24,.16],.95]]]]],
+['Sopracciglia',[['bs','Arcata sporgente',[['p',[105,334,66,296],[0,0,.55],2.1],['p',[9],[0,0,.35],1.8]]],['by','Altezza',[['p',[105,334,63,293,66,296],[0,.45,0],1.9]]],['bi','Inclinazione',[['p',[107,336],[0,-.32,0],1.5],['p',[70,300],[0,.32,0],1.5]]],['bd','Distanza',[['p',[107,336,55,285],[.32,0,0],1.7]]]]],
+['Naso',[['nw','Larghezza',[['p',[129,358,49,279],[.42,0,0],1.5]]],['nl','Lunghezza',[['p',[2,1,98,327],[0,-.65,0],1.9]]],['ns','Sporgenza della punta',[['p',[1,4],[0,0,.8],1.7]]],['nt','Punta in su',[['p',[1,4],[0,.5,.1],1.3],['p',[2],[0,.28,0],1.1]]],['ng','Punta larga',[['p',[44,274,45,275],[.26,0,.02],.9]]],['nb','Ponte alto',[['p',[6,197],[0,0,.6],1.5]]],['nh','Gobba',[['p',[195,197],[0,0,.38],.95]]],['np','Ponte largo',[['p',[196,419,122,351],[.28,0,0],1.1]]],['nr','Radice',[['p',[168,8],[0,0,.5],1.3]]],['nn','Narici',[['p',[98,327],[.22,-.04,.05],.75]]]]],
+['Zigomi e guance',[['zw','Zigomi larghi',[['p',[116,345,123,352],[.6,0,.15],2.7]]],['zs','Zigomi sporgenti',[['p',[117,346,50,280],[.1,.1,.6],2.1]]],['zy','Zigomi alti',[['p',[117,346],[0,.5,0],2.4]]],['gp','Guance piene',[['p',[205,425,187,411],[.5,0,.55],2.7]]],['gs','Solco naso-labbra',[['p',[206,426],[0,0,-.24],.8]]]]],
+['Bocca',[['mw','Larghezza',[['p',[61,291],[.45,0,-.06],1.6]]],['my','Altezza',[['p',[13,61,291],[0,.38,0],2.2]]],['mz','Sporgenza',[['p',[0,17],[0,0,.55],2.]]],['lu','Labbro superiore',[['p',[0,37,267,39,269],[0,.17,.14],.62]]],['ld','Labbro inferiore',[['p',[17,84,314,181,405],[0,-.19,.15],.72]]],['lc','Arco di Cupido',[['p',[37,267],[0,.13,0],.42],['p',[0],[0,-.09,0],.32]]],['la','Angoli in su',[['p',[61,291],[0,.28,0],1.]]],['lf','Spazio naso-labbra',[['p',[164],[0,0,.18],.7],['p',[0,13,17,61,291],[0,-.3,0],1.5]]]]],
+['Mandibola e mento',[['jw','Mandibola larga',[['p',[172,397,58,288],[.75,0,0],3.]]],['ja','Angolo marcato',[['p',[172,397],[.42,-.42,0],1.9]]],['jp','Mascella pronunciata',[['p',[150,379,136,365],[.25,-.2,.38],2.2]]],['cl','Mento lungo',[['p',[152,175],[0,-.9,0],2.6]]],['cw','Mento largo',[['p',[148,377,176,400],[.48,0,.05],1.6]]],['cz','Mento sporgente',[['p',[152,175,199],[0,0,.8],2.2]]],['cf','Fossetta',[['p',[175],[0,0,-.2],.38]]],['dc','Doppio mento',[['p',[152],[0,-.9,-2.2],2.6]]]]],
+['Orecchie',[['es','Grandezza',[['s',['EL','ER'],[.1,.24,.24],3]]],['ew','Sporgenza',[['p',['EL','ER'],[.65,0,.1],2.4]]],['ey','Altezza',[['p',['EL','ER'],[0,.6,0],3]]]]]];
+const PARTI=Object.fromEntries(VOLTO.flatMap(g=>g[1]).map(p=>[p[0],p]));
+// Corpo: modi statistici piu' proporzioni
+const CORPO=[['b0','Corporatura',0,2.6],['b1','Forme più femminili',1,2.8],['b2','Petto e ventre',2,2.5],['b3','Fianchi e torace',3,2.5],['b4','Cosce',4,2.5],['b5','Spalle e dorso',5,2.5],['b6','Braccia piene',6,2.5],['b7','Postura del bacino',7,2.5]],PROP=[['g0','Gambe'],['g1','Busto'],['g2','Spalle'],['g3','Bacino'],['g4','Braccia']];
+
+function normali(P,F,n,N){N.fill(0);for(let i=0;i<F.length;i+=3){const a=F[i]*3,b=F[i+1]*3,c=F[i+2]*3,x1=P[b]-P[a],y1=P[b+1]-P[a+1],z1=P[b+2]-P[a+2],x2=P[c]-P[a],y2=P[c+1]-P[a+1],z2=P[c+2]-P[a+2],x=y1*z2-z1*y2,y=z1*x2-x1*z2,z=x1*y2-y1*x2;N[a]+=x;N[a+1]+=y;N[a+2]+=z;N[b]+=x;N[b+1]+=y;N[b+2]+=z;N[c]+=x;N[c+1]+=y;N[c+2]+=z}for(let i=0;i<n*3;i+=3){const l=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=l;N[i+1]/=l;N[i+2]/=l}return N}
+
+class Umano{
+ constructor(D){this.D=D;const nh=D.nh;
+  this.id=new Float32Array(50);this.sem={};this.cor=new Float32Array(20);this.pro=new Float32Array(5);this.alt=172;this.rit=null;this.exp={};
+  // indici delle facce senza le cuciture delle uv, per le normali
+  const su=F=>Uint32Array.from(F,v=>D.hV[v]);this.Fp=su(D.hF_pelle);this.Ft=new Uint32Array([...this.Fp,...su(D.hF_bocca),...su(D.hF_denti),...su(D.hF_occhi),...su(D.hF_lacrima)]);
+  this.L0=k=>this.punto(k,D.hP);this.centri={L:D.occhi[0],R:D.occhi[1]};let el=0,er=0;for(let i=0;i<9409;i++){if(D.hP[i*3]>D.hP[el*3])el=i;if(D.hP[i*3]<D.hP[er*3])er=i}this.centri.EL=[...D.hP.slice(el*3,el*3+3)];this.centri.ER=[...D.hP.slice(er*3,er*3+3)];
+  this.campi={};// espressioni: solo i vertici che si muovono
+  this.esp={};D.E.forEach((k,e)=>{const s=D.hE_s[e],ix=[],dv=[];for(let i=0;i<nh;i++){const q=(e*nh+i)*3,x=D.hE[q]*s,y=D.hE[q+1]*s,z=D.hE[q+2]*s;if(x*x+y*y+z*z>4e-6){ix.push(i);dv.push(x,y,z)}}this.esp[k]=[new Uint32Array(ix),new Float32Array(dv)]});
+  this.H=new Float32Array(nh*3);this.He=new Float32Array(nh*3);this.Hn=new Float32Array(nh*3);this.B=new Float32Array(D.nb*3);this.Bn=new Float32Array(D.nb*3);this.X=new Float32Array(nh*3)}
+ punto(k,P){const D=this.D,o=[0,0,0];for(let j=0;j<3;j++){const v=D.lmV[k*3+j]*3,w=D.lmB[k*3+j];o[0]+=P[v]*w;o[1]+=P[v+1]*w;o[2]+=P[v+2]*w}return o}
+ centro(k){return typeof k==='string'?this.centri[k]:this.L0(k)}
+ campo(id){if(this.campi[id])return this.campi[id];const D=this.D,P=D.hP,n=D.nh,ix=[],dv=[],ops=[];for(const[t,ks,v,r]of PARTI[id][2]){if(t==='s'&&typeof ks[0]==='number'){const c=[0,0,0];for(const k of ks){const q=this.centro(k);for(let a=0;a<3;a++)c[a]+=q[a]/ks.length}c[0]=0;c[2]-=8;ops.push([t,c,v,r,1,1])}else{const C=ks.map(k=>this.centro(k));C.forEach((c,i)=>{/* punti vicini dello stesso lato: non si sommano */let m=0;for(const q of C)m+=Math.exp(-((q[0]-c[0])**2+(q[1]-c[1])**2+(q[2]-c[2])**2)/r/r);ops.push([t,c,v,r,Math.abs(c[0])>.6?Math.sign(c[0]):0,1/m])})}}
+  for(let i=0;i<n;i++){let x=0,y=0,z=0;const a=P[i*3],b=P[i*3+1],c=P[i*3+2];for(const[t,o,v,r,s,m]of ops){const X=a-o[0],Y=b-o[1],Z=c-o[2],d=(X*X+Y*Y+Z*Z)/r/r;if(d>7)continue;const g=Math.exp(-d)*m;if(t==='p'){x+=v[0]*s*g;y+=v[1]*g;z+=v[2]*g}else if(t==='s'){x+=X*v[0]*g;y+=Y*v[1]*g;z+=Z*v[2]*g}else{const w=v*s*g;x-=Y*w;y+=X*w}}if(x*x+y*y+z*z>1e-7){ix.push(i);dv.push(x,y,z)}}return this.campi[id]=[new Uint32Array(ix),new Float32Array(dv)]}
+ // testa neutra dai parametri (senza collo): serve anche all'adattamento alla foto
+ testa(id=this.id,sem=this.sem,out=this.H){const D=this.D,n=D.nh*3;out.set(D.hP);for(let k=0;k<50;k++){const w=id[k]*D.hI_s[k];if(Math.abs(w)<1e-7)continue;const o=k*n;for(let i=0;i<n;i++)out[i]+=D.hI[o+i]*w}for(const k in sem){const w=sem[k];if(!w||!PARTI[k])continue;const[ix,dv]=this.campo(k);for(let i=0;i<ix.length;i++){const q=ix[i]*3;out[q]+=dv[i*3]*w;out[q+1]+=dv[i*3+1]*w;out[q+2]+=dv[i*3+2]*w}}return out}
+ somma(out,exp){for(const k in exp){const w=exp[k],e=this.esp[k];if(!e||Math.abs(w)<.004)continue;const[ix,dv]=e;for(let i=0;i<ix.length;i++){const q=ix[i]*3;out[q]+=dv[i*3]*w;out[q+1]+=dv[i*3+1]*w;out[q+2]+=dv[i*3+2]*w}}return out}
+ // ritocco dalla foto: 468 spostamenti distribuiti in modo liscio
+ ritocca(P){const r=this.rit;if(!r)return P;if(!r.F){/* campo calcolato una volta */const n=this.D.nh,F=r.F=new Float32Array(n*3),B=this.D.hP,s2=1/(r.s*r.s),K=r.k,C=r.C,W=r.W;for(let i=0;i<n;i++){const a=B[i*3],b=B[i*3+1],c=B[i*3+2];if(c<-4||b<138)continue;let x=0,y=0,z=0;for(let k=0;k<K;k++){const X=a-C[k*3],Y=b-C[k*3+1],Z=c-C[k*3+2],d=(X*X+Y*Y+Z*Z)*s2;if(d<9){const g=Math.exp(-d);x+=W[k*3]*g;y+=W[k*3+1]*g;z+=W[k*3+2]*g}}F[i*3]=x;F[i*3+1]=y;F[i*3+2]=z}}const F=r.F;for(let i=0;i<F.length;i++)P[i]+=F[i];return P}
+ calcola(){const D=this.D,n=D.nh;this.testa();this.ritocca(this.H);
+  // corpo
+  const B=this.B,m=D.nb*3;B.set(D.bP);for(let k=0;k<20;k++){const w=this.cor[k]*D.bI_s[k];if(Math.abs(w)<1e-7)continue;const o=k*m;for(let i=0;i<m;i++)B[i]+=D.bI[o+i]*w}for(let k=0;k<5;k++){const w=this.pro[k]*D.bR_s[k];if(!w)continue;const o=k*m;for(let i=0;i<m;i++)B[i]+=D.bR[o+i]*w}
+  this.J=D.bones.map((b,j)=>b.j.map((v,a)=>{let x=v;for(let k=0;k<5;k++)x+=this.pro[k]*D.bRj[(k*D.bones.length+j)*3+a];return x}));
+  const dh=this.J[6].map((v,a)=>v-D.bones[6].j[a]);this.dh=dh;
+  // collo: dalla testa alla superficie del corpo
+  const H=this.H;for(let i=0;i<n;i++){let x=H[i*3]+dh[0],y=H[i*3+1]+dh[1],z=H[i*3+2]+dh[2];if(i<D.ns){const k=D.hK[i]/255;if(k>0){let a=0,b=0,c=0;for(let j=0;j<3;j++){const v=D.hKf[i*3+j]*3,w=D.hKb[i*3+j];a+=B[v]*w;b+=B[v+1]*w;c+=B[v+2]*w}x=mix(x,a,k);y=mix(y,b,k);z=mix(z,c,k)}}H[i*3]=x;H[i*3+1]=y;H[i*3+2]=z}
+  normali(B,D.bFf,D.nb,this.Bn);return this}
+}

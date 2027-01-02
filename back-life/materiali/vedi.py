@@ -1,0 +1,11 @@
+import numpy as np,base64,json
+from playwright.sync_api import sync_playwright
+H='''<body style="margin:0;background:#888"><script src="http://x/three.js"></script><script>
+window.go=(ms,o)=>{const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;const sc=new THREE.Scene;sc.background=new THREE.Color('#7f858c');const w=o.w,h=o.h,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(w*ms.length,h);document.body.append(r.domElement);r.setScissorTest(true);ms.forEach((m,i)=>{const s=new THREE.Scene;s.background=new THREE.Color('#7f858c');s.add(new THREE.HemisphereLight('#cfe','#654',1.3));const l=new THREE.DirectionalLight('#fff',2.2);l.position.set(-2,3,4);s.add(l);for(const q of m.parts){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(d(q.P)),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(d(q.F)),1));g.computeVertexNormals();if(q.C)g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(d(q.C)),3));s.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:q.c||'#fff',vertexColors:!!q.C,roughness:.6,side:2})))}const a=m.a||0,c=new THREE.PerspectiveCamera(o.fov||12,w/h,1,5000);const D=o.l/2/Math.tan((o.fov||12)*Math.PI/360);c.position.set(o.c[0]+Math.sin(a)*D,o.c[1],o.c[2]+Math.cos(a)*D);c.lookAt(...o.c);r.setViewport(i*w,0,w,h);r.setScissor(i*w,0,w,h);r.render(s,c)})}</script>'''
+b6=lambda a,t:base64.b64encode(np.ascontiguousarray(a,t).tobytes()).decode()
+def part(P,F,c='#d8b49a',C=None):
+    u=np.unique(F);return dict(P=b6(P,'f4'),F=b6(F,'u4'),c=c,**({'C':b6(C,'f4')} if C is not None else {}))
+def foto(ms,out,c,l,w=400,h=500,fov=12):
+    with sync_playwright() as p:
+        b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':w*len(ms),'height':h})
+        g.route('http://x/three.js',lambda r:r.fulfill(path='/tmp/three/package/build/three.min.js',content_type='text/javascript'));g.on('console',lambda m:m.type=='error' and print(m.text[:300]));g.set_content(H);g.wait_for_function('window.THREE');g.evaluate('([m,o])=>go(m,o)',[ms,dict(c=c,l=l,w=w,h=h,fov=fov)]);g.screenshot(path=out);b.close()
