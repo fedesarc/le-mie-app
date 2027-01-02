@@ -1,0 +1,10 @@
+// node forte.js : come su un computer potente (tutto al massimo): prima pagina, selezione scorsa su 14 lottatori, due incontri. Nessun modello vecchio deve restare
+const fs=require('fs');let s=fs.readFileSync('/home/claude/t/allena.js','utf8').replace("/botte-prova3d/'","/botte-hddemo/'").replace('bppprova3d_','bpphddemo_').replace("&&document.getElementById('p3m')","&&UI.scr==='menu'").replace('width:560,height:420','width:900,height:560');
+s=s.replace("await p.goto(","await p.addInitScript(()=>{Object.defineProperty(navigator,'deviceMemory',{get:()=>16});Object.defineProperty(window,'__forza',{value:1})});await p.goto(");
+const i=s.indexOf("await p.selectOption('[data-o=m]'");s=s.slice(0,i)+`
+const st=()=>p.evaluate(()=>({forte:Avvio.forte,liv:Grafica.liv,tre:QUAL.tre,mod:[..._mod.values()].map(m=>m.c?.id+(m.nuovo?'':m.vecchio?' VECCHIO':' ?')+(m.inUso?'*':''))}));
+L('home',JSON.stringify(await st()));await p.evaluate(()=>{Avvio.forte=1;UI.go('versus')});await p.waitForTimeout(3000);
+for(const k of [3,9,14,20,26,33,38,41,44,5,12,18,29,36]){await p.evaluate(k=>{const S=UI.sel;S.cur[0]=k%S.cs.length;UI.upSel()},k);await p.waitForFunction(k=>{const c=UI.sel.cs[k%UI.sel.cs.length];return c.id==='?'||haModello(c)},k,{timeout:60000}).catch(()=>0);L(k,await p.evaluate(k=>{const c=UI.sel.cs[k%UI.sel.cs.length];if(c.id==='?')return'?';const m=modelloDi(c,0);return c.id+' nuovo '+!!m.nuovo+' vecchio '+!!m.vecchio},k))}
+for(const[a,b]of[['wanda','remo'],['greta','nina']]){await p.evaluate(([a,b])=>UI.train([a,b].map(i=>ROSTER.find(q=>q.id===i)),'ring'),[a,b]);await p.waitForFunction(()=>UI.inGame&&UI.v?.pre===2&&UI.m.phase==='fight',null,{timeout:200000}).catch(e=>L('NON PARTE'));L(a,b,JSON.stringify(await p.evaluate(()=>UI.v.mod.map(m=>[m.c.id,!!m.nuovo,!!m.vecchio]))));await p.evaluate(()=>UI.show('menu'));await p.waitForTimeout(2000)}
+L('fine',JSON.stringify(await st()));console.log('FINE');process.exit()})()`;
+fs.writeFileSync('/home/claude/t/forte_.js',s);require('/home/claude/t/forte_.js');

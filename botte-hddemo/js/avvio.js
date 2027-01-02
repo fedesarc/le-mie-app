@@ -89,8 +89,8 @@ const Avvio={forte:0,
    await Promise.race([Lingua.pronta,new Promise(r=>setTimeout(r,3000))]);dire('Apro il giornale',.02);await fia();Foto3.carica();if(Grafica.liv>1)Gente.carica();await Promise.race([Promise.all([...Foto3.att||[],Gente.pronta]),new Promise(r=>setTimeout(r,6000))]);
    dire('Preparo gli attrezzi',.07);await fia();const K=Object.keys(OGG3);for(let i=0;i<K.length;i++){Cose3.pezzi(K[i]);if(i%8===7)await fia()}
     // lottatori: tutti su computer potente, altrimenti solo quelli del menu
-   UI.sceglieDemo();const cs=this.forte?[...new Set([...UI.ult3.cs,...ROSTER,...customs.slice(0,16)])]:[...new Set(UI.ult3.cs)];Palco.metti(UI.ult3.st);let n=0;await Promise.all(cs.map(c=>Scolpi.prepara(c).then(()=>{n++;dire(`I lottatori si scaldano: ${n} di ${cs.length}`,.1+.45*n/cs.length)})));
-   const C=new T3.PerspectiveCamera(20,1,10,3000);n=0;for(const c of cs){modelloDi(c);dire(`Si vestono: ${++n} di ${cs.length}`,.55+.25*n/cs.length);await fia()}
+   UI.sceglieDemo();const cs=[...new Set(UI.ult3.cs)];/* gli altri si caricano quando servono: qui bastano i due della prima pagina */await Promise.race([Promise.all(cs.map(c=>Prova3.nostro(c)?Prova3.prendi(c.id):0)),new Promise(r=>setTimeout(r,25000))]);Palco.metti(UI.ult3.st);let n=0;await Promise.all(cs.map(c=>Scolpi.prepara(c).then(()=>{n++;dire(`I lottatori si scaldano: ${n} di ${cs.length}`,.1+.45*n/cs.length)})));
+   const C=new T3.PerspectiveCamera(20,1,10,3000);n=0;for(const c of cs){await modelloPiano(c);dire(`Si vestono: ${++n} di ${cs.length}`,.55+.25*n/cs.length);await fia()}
    dire('Accendo le luci',.79);await Palco.completa(UI.ult3.st);
    // prova generale dell'incontro del menu, poi si misura quanto pesa davvero un fotogramma
    this.tara=1;const G=$('cv').getContext('2d'),P=()=>Prova.passi(UI.ult3.cs,[0,1],UI.ult3.st,G);let L=P();const Tp=performance.now();for(let i=0;i<L.length;i++){if(i<L.length-1&&performance.now()-Tp>12000)continue;try{L[i]()}catch(e){console.warn('prova',e.message)}if(i%2)await fia();dire('Prova generale',.8+.14*i/L.length)}Prova.fatte.add(Prova.chiave(UI.ult3.cs,UI.ult3.st));
