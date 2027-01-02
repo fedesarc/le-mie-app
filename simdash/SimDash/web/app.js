@@ -35,9 +35,11 @@ const FIELDS = {
   delta:["Delta sul migliore","s",2,"n"], lapInvalid:["Giro non valido","",0,"b"],
   speedLimit:["Limite di velocità","km/h",0,"n"], cruise:["Cruise control","",0,"b"], cruiseSpeed:["Velocità cruise","km/h",0,"n"],
   retarder:["Retarder","",0,"n"], retarderMax:["Livelli retarder","",0,"n"], engineBrake:["Freno motore","",0,"b"], airPressure:["Aria freni","psi",0,"n"],
-  diffLock:["Blocco differenziale","",0,"b"], beacon:["Lampeggianti","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
+  diffLock:["Blocco differenziale","",0,"b"], parkLights:["Luci di posizione","",0,"b"], brakeLight:["Luci di stop","",0,"b"], reverse:["Retromarcia","",0,"b"], airEmergency:["Aria freni in emergenza","",0,"b"], warnAdblue:["Spia AdBlue","",0,"b"],
+  retarderOn:["Retarder attivo","",0,"b"], trailerLift:["Asse rimorchio sollevato","",0,"b"], trailerOn:["Rimorchio agganciato","",0,"b"], rangeLow:["Marce ridotte","",0,"b"], awdOn:["Trazione integrale","",0,"b"], doorOpen:["Portiera aperta","",0,"b"],
+  beacon:["Lampeggianti","",0,"b"], fogLights:["Fendinebbia","",0,"b"], checkEngine:["Spia motore","",0,"b"], twoStep:["Launch control","",0,"b"], liftAxle:["Asse sollevato","",0,"b"],
 };
-const HIDDEN = new Set(["ts","cfgVer","updState","appDir","appLabel","appVer","has","autoClass","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct"]);
+const HIDDEN = new Set(["ts","cfgVer","updState","appDir","appLabel","appVer","has","autoClass","clients","hint","manualScreen","carScreen","autoWhy","logging","demo","connected","autoProfile","profile","gameId","carKey","tyreTemp","brakeTemp","tyrePress","pressUnit","fuelPct","sw","underglow","bngActions"]);
 function derived(k){ if(k==="fuelLaps") return (S.fuelPerLap && S.fuel!=null) ? S.fuel/S.fuelPerLap : null; return S[k]; }
 function fmtField(k, v){
   const f=FIELDS[k]; if(v===null||v===undefined||v==="") return null;
@@ -57,85 +59,59 @@ const BLINK = new Set(["signalL","signalR","hazard"]);
 // così il lampeggio è regolare e non serve un'animazione CSS (su Safari faceva sparire altri elementi).
 const LATCH={};
 function lampState(k){
+  if(k.startsWith("sw:")) return (S.sw||{})[k.slice(3)]?1:0;      // stato vero di un comando del veicolo (BeamNG)
   if(!BLINK.has(k)) return S[k]?1:0;
   const now=Date.now(); if(S[k]) LATCH[k]=now;
   if(now-(LATCH[k]||0)>800) return 0;
   return ((now/400|0)%2===0) ? 1 : 2;   // 1 = acceso, 2 = momento spento del lampeggio
 }
-function lampOf(w){ if(w.lamp==="auto" && roleOf(w)==="limiter" && S.pitLimiter==null && S.twoStep!=null) return "twoStep"; if(w.lamp==="auto") return w.icon && w.icon.startsWith("lib:") ? (ICON_LAMP[w.icon.slice(4)]||"") : ""; return w.lamp||""; }
+function lampOf(w){
+  if(w.lamp!=="auto") return w.lamp||"";
+  const ic=w.icon && w.icon.startsWith("lib:") ? w.icon.slice(4) : "";
+  if(ic==="limiter" && S.pitLimiter==null && S.twoStep!=null) return "twoStep";
+  return ICON_LAMP[ic]||"";
+}
+// colore vero della spia (come sulle auto): verde, blu, giallo ambra, rosso
+const LAMP_CLR={"c-g":"verde","c-b":"blu","c-y":"giallo","c-r":"rosso"};
+function lampColor(k){ if(k.startsWith("sw:")||k==="latch") return "giallo"; return LAMP_CLR[LAMP_COLORS[k]]||"giallo"; }
 
 // ===================== stato =====================
 let CFG=null, KEYS=[], GAMES={}, S={}, view="dash", editing=false, selId=null, screenId=null, curScreenKey=null, cfgVer=null;
 let devMode = store("mode") || "all";
 const TYPES = {formula:"Formula", gara:"Gara / GT", rally:"Rally", stradale:"Stradale", camion:"Camion"};
 function scr(){ return CFG && CFG.screens[screenId]; }
-// Schermata automatica: segue il veicolo (tipo e gioco) e lo stile scelto in questo dispositivo.
-//  "abbinato" = per ogni tipo di veicolo la grafica adatta; "<stile>" = quello stile su ogni veicolo;
-//  "tecnico" = le schermate di sempre.
+// Schermata automatica: la grafica adatta al tipo, alla classe e al gioco del veicolo.
 // grafiche di qualità (plance fatte con Higgsfield) e display digitali, per tipo e categoria del veicolo
 const MATCH_SCREENS={formula:"stile-monoposto", gara:"stile-sportiva", rally:"stile-rally", stradale:"stile-lusso", camion:"stile-camion"};
 const MATCH_BY_CLASS={gara:{prototipo:"stile-prototipo", turismo:"display-pista", storica:"stile-classica", gt:"stile-sportiva", supercar:"stile-supercar", drift:"stile-drift"},
   stradale:{drift:"stile-drift", fuoristrada:"stile-fuoristrada", supercar:"stile-supercar", storica:"stile-ottanta"},
   formula:{storica:"stile-classica"}};
 const MATCH_BY_GAME={ats:{camion:"stile-usa"}};
-const DIGITAL_SCREENS={formula:"display-formula", gara:"display-pista", rally:"display-rally", stradale:"display-colori-strada"};
-const RACING_SCREENS={formula:"display-racing-verde", gara:"display-racing-pista", rally:"display-racing-notte", stradale:"display-racing-strada"};
-const COLOR_SCREENS={formula:"display-colori-pista", gara:"display-colori-pista", rally:"display-colori-rally", stradale:"display-colori-strada"};
 let fromAuto=false, fromVehicle=false, pendingVehicle=null;
-// Semi-Auto: la schermata resta automatica, ma i veicoli che modifichi vengono ricordati (gioco + veicolo)
-function semiAuto(){ return store("semiAuto")!=="0"; }
 function vehicleKey(){ return S.gameId && S.carKey ? S.gameId+"|"+S.carKey : ""; }
-function vehicleScreen(){ const k=vehicleKey(), id=k && (CFG.vehicleScreens||{})[k]; return id && CFG.screens[id] ? id : null; }
 function isVehicleScr(id){ return !!(CFG && CFG.screens[id] && CFG.screens[id].vehicle); }
-function autoStyle(){ const v=store("stileAuto"); return v==="abbinato"||v==="digitale"||v==="colori"||v==="racing"||STYLES[v] ? v : "abbinato"; }
 function pickScreen(){
   if(!CFG) return null;
-  fromAuto=false;
   const has = id => id && CFG.screens[id];
   if(editing && has(screenId)) return screenId;
-  fromVehicle=false;
+  fromAuto=false; fromVehicle=false;
   const dev=store("screen");
-  if(has(dev) || has(S.manualScreen)){   // schermata scelta a mano: se l'hai modificata per questo veicolo, quella
-    const m=has(dev)?dev:S.manualScreen, v=vehicleScreen();
-    if(v && CFG.screens[v].vehicle.base===m){ fromVehicle=true; return v; }
-  }
   if(has(dev)) return dev;
   if(has(S.manualScreen)) return S.manualScreen;
-  if(has(S.carScreen)) return S.carScreen;
-  fromVehicle=false;
-  if(!S.connected && !S.held && has("attesa")){ fromAuto=true; return "attesa"; }   // nessun gioco: schermata di attesa
-  if(semiAuto()){ const v=vehicleScreen(); if(v){ fromVehicle=true; return v; } }
+  if(!S.connected && !S.held){   // nessun gioco: schermata di attesa (o il cruscotto che hai toccato per provarlo)
+    if(FREE && has(FREE.scr)) return FREE.scr;
+    if(has("attesa")){ fromAuto=true; return "attesa"; } }
+  FREE=null;
+  const v=curSetup(); if(v){ fromVehicle=true; return v.scr; }
   fromAuto=true;
-  return autoScreen();
+  const cc=curCat(); return cc ? autoScreenForCat(cc) : autoScreenRec();
 }
-function autoScreen(){
-  const cc=typeof curCat==="function"?curCat():"", p=cc?catPref(cc):{};
-  if(p.scr && CFG.screens[p.scr]) return p.scr;   // scelta per la categoria (Aspetto › categoria)
-  return autoScreenFor(autoStyle()); }
-function autoScreenFor(fam){
-  const base=autoScreenBase(), type=S.autoProfile || (CFG.screens[base]||{}).type;
-  if(fam==="tecnico") return base;
-  if(fam==="abbinato"){
-    const id=(MATCH_BY_GAME[S.gameId]||{})[type] || (MATCH_BY_CLASS[type]||{})[S.autoClass] || MATCH_SCREENS[type];
-    return CFG.screens[id] ? id : base;
-  }
-  if(fam==="digitale"||fam==="colori"||fam==="racing"){
-    const id=({colori:COLOR_SCREENS,racing:RACING_SCREENS,digitale:DIGITAL_SCREENS})[fam][type];
-    return CFG.screens[id] ? id : base;
-  }
-  // una schermata disegnata per questo stile e questo tipo di veicolo, se c'è
-  const own=Object.keys(CFG.screens).find(k=>{ const sc=CFG.screens[k]; return !sc.vehicle && sc.type===type && (sc.theme||{}).style===fam; });
-  return own || base;
+// cruscotto consigliato per il veicolo che stai guidando (gioco, classe, tipo)
+function autoScreenRec(){
+  const type=S.autoProfile, id=(MATCH_BY_GAME[S.gameId]||{})[type] || (MATCH_BY_CLASS[type]||{})[S.autoClass] || MATCH_SCREENS[type];
+  return CFG.screens[id] ? id : autoScreenBase();
 }
-// con lo stile automatico, le schermate che non sono di quello stile lo prendono
-function themeOf(s){
-  const t=(s&&s.theme)||{};
-  if(!fromAuto || editing) return t;
-  const fam=autoStyle();
-  if(fam==="tecnico" || fam==="abbinato" || fam==="digitale" || fam==="colori" || fam==="racing" || t.style===fam || !STYLES[fam]) return t;
-  const P=STYLES[fam];
-  return {bg:P.bg,tile:P.tile,text:P.text,accent:P.accent,button:P.button,font:P.font,radius:P.radius,gap:P.gap,style:fam};
-}
+function themeOf(s){ return (s&&s.theme)||{}; }
 function autoScreenBase(){
   const g = S.gameId && CFG.gameScreens[S.gameId];
   if(g && CFG.screens[g[S.autoProfile]]) return g[S.autoProfile];
@@ -195,10 +171,10 @@ function updStandby(el){
 //       LED a pillola in alto, LED o spie ai lati, spie stradali e riga info in basso -----
 const MX_DEFAULT=[["lap","lapCur","delta","waterTemp","oilTemp"],["position","lapLast","brakeBias","tc","abs"],["fuelLaps","lapBest","fuel","turbo","gLat"]];
 const MX_LEDS={road:["g","g","g","y","y","y","y","r","r","r"], race:["w","w","o","o","r","r","m","m","c","c"]};
-const MX_SIDE={road:[[["signals","signals","w"],["lights","low-beam","c"],["engineWarn","engine","m"]],[["warnFuel","fuel","y"],["warnOil","oil","r"],["warnWater","water","b"]]],
+const MX_SIDE={road:[[["signals","signals","w"],["lights","low-beam","g"],["engineWarn","engine","y"]],[["warnFuel","fuel","y"],["warnOil","oil","r"],["warnWater","water","r"]]],
   race:[[["drs","","m"],["revLimiter","","r"],["tcActive","","o"]],[["pitLimiter","","b"],["absActive","","c"],["drsAvail","","g"]]]};
 const MX_ICONS=[["warnBattery","battery","r"],["engineWarn","engine","y"],["warnOil","oil","r"],["handbrake","parking","r"],["absActive","abs","y"],["warnWater","water","r"],
-  ["tcActive","tc","y"],["pitLimiter","limiter","y"],["wipers","wiper","c"],["warnFuel","fuel","y"],["lights","low-beam","g"],["highBeam","high-beam","b"],["signalL","signal-left","g"],["signalR","signal-right","g"]];
+  ["tcActive","tc","y"],["pitLimiter","limiter","y"],["wipers","wiper","g"],["warnFuel","fuel","y"],["lights","low-beam","g"],["highBeam","high-beam","b"],["signalL","signal-left","g"],["signalR","signal-right","g"]];
 const MX_PROPS=[CASE_PROP,FLASH_PROP,{k:"layout",label:"Disposizione",type:"select",opts:[["road","Stradale (marcia in alto a sinistra, spie)"],["race","Pista (marcia a destra, LED colorati)"]]},
   {k:"theme",label:"Colore dello schermo",type:"select",opts:[["nero","Nero"],["acciaio","Acciaio chiaro"],["verde","Verde"],["notte","Blu notte"]]},
   {k:"icons",label:"Spie stradali in basso",type:"check",def:true},
@@ -207,7 +183,7 @@ function mxPages(w){
   const pages=[0,1,2].map(p=>[0,1,2,3,4].map(i=>{ const v=w["p"+(p+1)+"c"+(i+1)]; return v===undefined?MX_DEFAULT[p][i]:v; }));
   const used=pages.filter(pg=>pg.some(Boolean)); return used.length?used:[MX_DEFAULT[0]];
 }
-function mxLamp(k){ if(k==="signals") return lampState("signalL")===1||lampState("signalR")===1; if(k==="engineWarn") return !!(S.ignition&&S.engineOn===false); return lampState(k)===1; }
+function mxLamp(k){ if(k==="signals") return lampState("signalL")===1||lampState("signalR")===1; if(k==="engineWarn") return !!(S.checkEngine||(S.ignition&&S.engineOn===false)); return lampState(k)===1; }
 function mxHTML(w){
   const L=w.layout||"road", T=w.theme||(L==="road"?"nero":"acciaio");
   const cell=(i,cls)=>`<div class="mx-cell ${cls}" data-mc="${i}"><div class="mx-box"><span class="mx-v">—</span></div><span class="mx-l"></span></div>`;
@@ -346,7 +322,29 @@ const LAMP_SETS = {
   luci:["signalL","lights","highBeam","handbrake","signalR"], motore:["engineOn","warnOil","warnWater","warnBattery","warnFuel"],
   assistenze:["absActive","tcActive","pitLimiter","revLimiter","drs"], camion:["cruise","engineBrake","diffLock","beacon","warnAir"]};
 const LAMP_COLORS = {signalL:"c-g",signalR:"c-g",hazard:"c-r",highBeam:"c-b",lights:"c-g",handbrake:"c-r",warnOil:"c-r",warnWater:"c-r",warnBattery:"c-r",warnFuel:"c-y",
-  absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",p2p:"c-r",pitRequest:"c-y",tcOn:"c-y",absOn:"c-y",cruise:"c-g",engineBrake:"c-b",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g"};
+  absActive:"c-y",tcActive:"c-y",pitLimiter:"c-y",revLimiter:"c-r",drs:"c-g",p2p:"c-r",pitRequest:"c-y",tcOn:"c-g",absOn:"c-g",cruise:"c-g",engineBrake:"c-g",diffLock:"c-y",beacon:"c-y",warnAir:"c-r",engineOn:"c-g",
+  flashLights:"c-b",fogLights:"c-g",rainLights:"c-y",wipers:"c-g",ignition:"c-y",liftAxle:"c-y",twoStep:"c-y",checkEngine:"c-y",underglow:"c-g",
+  parkLights:"c-g",brakeLight:"c-r",reverse:"c-y",airEmergency:"c-r",warnAdblue:"c-y",retarderOn:"c-g",trailerLift:"c-y",trailerOn:"c-g",rangeLow:"c-y",awdOn:"c-g",doorOpen:"c-r"};
+// ----- pannello spie: tante spie con il nome; mostra solo quelle che il gioco può accendere -----
+const SPIE_GUIDA=["signalL","signalR","hazard","parkLights","lights","highBeam","fogLights","beacon","brakeLight","reverse","wipers","cruise","engineBrake","retarderOn"];
+const SPIE_AVVISI=["handbrake","warnAir","airEmergency","engineOn","checkEngine","warnOil","warnWater","warnBattery","warnFuel","warnAdblue","doorOpen","absActive","tcActive"];
+const SPIE_TRASM=["diffLock","rangeLow","awdOn","liftAxle","trailerLift","trailerOn"];
+const SPIE_SETS={tutte:[...SPIE_GUIDA,...SPIE_AVVISI,...SPIE_TRASM], guida:SPIE_GUIDA, avvisi:[...SPIE_AVVISI,...SPIE_TRASM]};
+const SPIE_NOMI={it:{signalL:"Sinistra",signalR:"Destra",hazard:"4 frecce",parkLights:"Posizione",lights:"Luci",highBeam:"Abbagl.",fogLights:"Nebbia",beacon:"Girofari",brakeLight:"Stop",reverse:"Retro",wipers:"Tergi",cruise:"Cruise",
+  engineBrake:"Freno mot.",retarderOn:"Retarder",handbrake:"Freno",warnAir:"Aria",airEmergency:"Aria STOP",engineOn:"Motore",checkEngine:"Avaria",warnOil:"Olio",warnWater:"Acqua",warnBattery:"Batteria",warnFuel:"Riserva",warnAdblue:"AdBlue",
+  doorOpen:"Portiera",absActive:"ABS",tcActive:"TC",diffLock:"Diff.",rangeLow:"Ridotte",awdOn:"4x4",liftAxle:"Asse su",trailerLift:"Asse rim.",trailerOn:"Rimorchio"},
+  en:{signalL:"Left",signalR:"Right",hazard:"Hazard",parkLights:"Side",lights:"Lights",highBeam:"High",fogLights:"Fog",beacon:"Beacon",brakeLight:"Brake",reverse:"Reverse",wipers:"Wipers",cruise:"Cruise",
+  engineBrake:"Eng. brake",retarderOn:"Retarder",handbrake:"Parking",warnAir:"Air",airEmergency:"Air STOP",engineOn:"Engine",checkEngine:"Check",warnOil:"Oil",warnWater:"Water",warnBattery:"Battery",warnFuel:"Fuel",warnAdblue:"AdBlue",
+  doorOpen:"Door",absActive:"ABS",tcActive:"TC",diffLock:"Diff",rangeLow:"Low range",awdOn:"4x4",liftAxle:"Lift axle",trailerLift:"Trl. axle",trailerOn:"Trailer"}};
+function updSpie(el,w){
+  const box=el.querySelector(".spie"), all=SPIE_SETS[w.set]||SPIE_SETS.tutte, known=S.connected&&!editing ? all.filter(k=>S[k]!==null&&S[k]!==undefined) : all;
+  const ks=known.length?known:all, key=ks.join()+"|"+lang()+"|"+innerWidth+"x"+innerHeight;
+  if(box._k!==key && box.clientWidth){ box._k=key; const names=w.nomi!==false, W=box.clientWidth, H=box.clientHeight, asp=names?1.18:1;
+    let best=1, size=0; for(let c=1;c<=ks.length;c++){ const z=Math.min(W/c, H/Math.ceil(ks.length/c)/asp); if(z>size+.5){ size=z; best=c; } }
+    box.style.gridTemplateColumns=`repeat(${best},minmax(0,1fr))`; box.style.setProperty("--sp",size+"px");
+    box.innerHTML=ks.map(k=>`<div class="sp ${LAMP_COLORS[k]||"c-y"}" data-lamp="${k}">${iconHTML("lib:"+LAMP_ICONS[k])}${names?`<span>${SPIE_NOMI[lang()][k]}</span>`:""}</div>`).join(""); }
+  for(const i of box.children) i.classList.toggle("on",lampState(i.dataset.lamp)===1);
+}
 const P_KEY = (pre,lab) => ({k:pre,label:lab,type:"key"});
 // marcia rossa vicino al limitatore: 0 = no, 1 = soglia superata, 2 = sul limitatore (lampeggia)
 const P_SHIFT = [{k:"shiftMode",label:"Diventa rossa vicino al limitatore",type:"select",opts:[["pct","Sì, alla percentuale qui sotto"],["game","Sì, quando lo dice il gioco"],["off","No"]]},
@@ -397,6 +395,8 @@ const WT = {
   lights:{name:"Spie",size:[6,2],props:[{k:"set",label:"Quali spie",type:"select",opts:[["luci","Luci e frecce"],["motore","Motore e avvisi"],["assistenze","Assistenze e box"],["camion","Camion"]]}],
     html:w=>`<div class="lamps">${(LAMP_SETS[w.set||"luci"]).map(k=>iconHTML("lib:"+LAMP_ICONS[k]).replace('class="ic"',`class="ic ${LAMP_COLORS[k]||""}" data-lamp="${k}"`)).join("")}</div>`,
     upd:(el)=>{ el.querySelectorAll("[data-lamp]").forEach(i=>{ i.classList.toggle("on",lampState(i.dataset.lamp)===1); }); }},
+  spie:{name:"Pannello spie (tante, col nome)",size:[10,8],props:[{k:"set",label:"Quali spie",type:"select",opts:[["tutte","Tutte"],["guida","Luci e guida"],["avvisi","Avvisi e trasmissione"]]},{k:"nomi",label:"Scrivi il nome sotto ogni spia",type:"check",def:true}],
+    html:()=>`<div class="spie"></div>`, upd:updSpie},
   digi:{name:"Display digitale (gara/rally)",size:[16,8],props:[...DIGI_PROPS,...P_SHIFT],html:digiHTML,upd:updDigi},
   standby:{name:"Schermata di attesa (nessun gioco)",size:[24,16],props:[],html:standbyHTML,upd:updStandby},
   mx:{name:"Display racing (banda giri curva)",size:[20,10],props:[...MX_PROPS.slice(0,2),...P_SHIFT,...MX_PROPS.slice(2)],html:mxHTML,upd:updMx},
@@ -478,7 +478,7 @@ function buttonHTML(w){
   const kn = ek.src==="wheel" ? `<span class="kn ok">${jn} → ${escapeHtml(keyName(ek.key,ek.mods))}</span>`
     : ek.src==="wheelmiss" ? `<span class="kn todo">${jn} · non trovato nel gioco</span>`
     : ek.key ? `<span class="kn${ek.src!=="own"?" ok":""}">${escapeHtml(keyName(ek.key,ek.mods))}${ek.src==="game"?" · dal gioco":ek.src==="def"?" · predefinito":""}</span>` : `<span class="kn todo">da assegnare</span>`;
-  const ob = typeof catOverride==="function" ? catOverride("btn") : undefined;
+  const ob = catOverride("btn");
   const bt = w.bt || (ob!==undefined ? ob : look(themeOf(scr()||{})).btn) || "";
   const knShow = editing || !ek.key || ek.src==="wheelmiss" ? kn : "";
   return `<div class="btn${w.color?" c-"+w.color:""}${ic?"":" noic"}${showLab?"":" iconly"}"${bt?` data-bt="${bt}"`:""}${w.bg?` style="background:${w.bg}"`:""}>${w.mode==="hold"&&editing?'<span class="hold">TIENI</span>':""}${ic}${showLab?`<span class="lab">${escapeHtml(w.label||"")}</span>`:""}${knShow}</div>`;
@@ -612,6 +612,10 @@ function render(){
   applyTheme(themeOf(s));
   KEYPG={n:1,page:0};
   let ws=visibleWidgets(autoLayoutOn() ? {...s, widgets:autoLayout(s.widgets.map(withAlt))} : s);
+  const paged=ws.filter(w=>w.type==="button" && w.pg!==undefined);
+  if(paged.length){ const n=Math.max(...paged.map(w=>w.pg))+1; keyPage=Math.min(keyPage,n-1);
+    KEYPG={n,page:keyPage,x0:Math.min(...paged.map(w=>w.x)),x1:Math.max(...paged.map(w=>w.x+w.w)),y0:Math.min(...paged.map(w=>w.y)),y1:ROWS};
+    ws=ws.filter(w=>w.type!=="button" || (w.pg||0)===keyPage); }
   if(bigDisp && !editing){ const dw=dispWidget(); if(dw) ws=[{...dw, x:0, y:0, w:COLS, h:ROWS, case:false}]; }   // display a tutto schermo, senza cornice
   // telefono in verticale: elementi impilati in colonna, si scorre col dito
   const flow = !editing && innerHeight>innerWidth && innerWidth<700;
@@ -633,7 +637,7 @@ function render(){
     attach(el,w,w0); st.appendChild(el); RENDERED.push([el,w]);
   }
   // più pagine di tasti: freccetta a destra (pagina dopo) o a sinistra (pagina prima), a metà della zona dei tasti
-  if(KEYPG.n>1 && !editing && !flow && !bigDisp){
+  if(KEYPG.n>1 && !flow && !bigDisp){
     const my=((KEYPG.y0+KEYPG.y1)/2-y0)*sy;
     const arrow=(dir,txt)=>{ const a=document.createElement("button"); a.type="button"; a.className="pgarrow "+(dir>0?"r":"l");
       a.textContent=txt; a.setAttribute("aria-label",dir>0?"Altri tasti":"Tasti di prima"); a.style.top=my+"%";
@@ -679,36 +683,24 @@ function swipeZone(x,y){
     if(x>=r.left-8 && x<=r.right+8 && y>=r.top-8 && y<=r.bottom+8) return "tasti"; }
   return document.elementFromPoint(x,y)?.closest(".pgarrow") ? "tasti" : "cruscotto";
 }
-function swipeAllowed(){ return !editing && !bigDisp && !$("stage").classList.contains("flow") && view==="dash" && !document.querySelector(".modal.on"); }
+function swipeAllowed(){ return !editing && !bigDisp && !$("stage").classList.contains("flow") && view==="dash" && !popKind && !document.querySelector(".modal.on"); }
 function goKeyPage(dir){
   const p=KEYPG.page+dir;
   if(KEYPG.n>1 && p>=0 && p<KEYPG.n){ keyPage=p; render(); updateAll(); return true; }
   return false;
 }
-function dashList(cc){   // tutti i cruscotti: prima quelli della categoria, poi gli altri
-  const own=(CAT_SCREENS[cc]||[]).filter(id=>CFG.screens[id]), seen=new Set(own), all=[...own];
-  for(const [k] of CATS) for(const id of (CAT_SCREENS[k]||[])) if(CFG.screens[id] && !seen.has(id)){ seen.add(id); all.push(id); }
-  return all;
-}
-function cycleDash(dir){
-  const cc=curCat();
-  if(!cc){ hint("Apri un gioco: il cruscotto si cambia per la categoria del veicolo che guidi",2500); return; }
-  const o=vehOverride();
-  if(o && o.copy){ hint((S.car||"Questo mezzo")+" ha una schermata personalizzata: in Aspetto tocca «Usa le scelte della categoria»",4000); return; }
-  if(o && o.prof && S.carKey){ post("/profile",{forget:true,carKey:S.carKey}); S.carScreen=null; }
-  const list=dashList(cc); if(!list.length) return;
-  let i=list.indexOf(screenId); i=i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length;
-  setCatPref(cc,{scr:list[i]});
-  if(store("screen")) store("screen",null);
-  if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
-  keyPage=0; refreshScreen(true); buildScreenSelect(); hint(CAT_NAME[cc]+": "+screenName(list[i]),1800);
+function cycleDash(dir){   // i cruscotti della categoria del veicolo (si scelgono in Custom)
+  const cc=curCat(), list=cc?catDash(cc):allDash(); if(!list.length) return;
+  const cur=isVehicleScr(screenId)?CFG.screens[screenId].vehicle.base:screenId;
+  let i=list.indexOf(cur); i=i<0?(dir>0?0:list.length-1):(i+dir+list.length)%list.length;
+  choose({scr:list[i]}); hint(dashName(list[i]),1300);
 }
 (function(){
   const st=$("stage");
   st.addEventListener("pointerdown",e=>{ SW.id=null; if(!swipeAllowed()) return; const z=swipeZone(e.clientX,e.clientY); if(z!=="cruscotto") return;
     SW.id=e.pointerId; SW.on=false; SW.sx=e.clientX; SW.sy=e.clientY; },true);
   addEventListener("pointermove",e=>{ if(e.pointerId!==SW.id||SW.on) return; const dx=e.clientX-SW.sx, dy=e.clientY-SW.sy;
-    if(Math.abs(dx)>30 && Math.abs(dx)>1.5*Math.abs(dy)) SW.on=true; },true);
+    if(Math.abs(dx)>14 && Math.abs(dx)>1.5*Math.abs(dy)){ SW.on=true; try{ st.setPointerCapture(e.pointerId); }catch(err){} } },true);   // così il gesto non si perde se la schermata si ridisegna
   const end=e=>{ if(e.pointerId!==SW.id) return; SW.id=null; if(!SW.on) return; SW.on=false; SW.end=Date.now();
     const dx=e.clientX-SW.sx; if(e.type==="pointerup" && Math.abs(dx)>=70) cycleDash(dx<0?1:-1); };
   addEventListener("pointerup",end,true); addEventListener("pointercancel",end,true);
@@ -753,7 +745,7 @@ const PROFILE_ROLES={
   stradale:["low-beam","high-beam","signal-left","hazard","signal-right","flash","wiper","horn","ignition","starter","engine","parking","handbrake","cruise","limiter","camera","reset"],
   camion:["low-beam","high-beam","signal-left","hazard","signal-right","flash","wiper","horn","engine","ignition","parking","engine-brake","engine-brake-down","engine-brake-up","retarder-down","retarder-up","cruise","trailer","diff-lock","lift-axle","beacon","gearbox"]};
 const ROLE_LABEL={"low-beam":"Luci","high-beam":"Abbaglianti","flash":"Lampeggio","rain-light":"Luce pioggia","beacon":"Lampeggianti",
-  "signal-left":"Freccia sx","hazard":"Quattro frecce","signal-right":"Freccia dx","ignition":"Accensione","starter":"Avviamento","engine":"Motore",
+  "signal-left":"Freccia sx","hazard":"Quattro frecce","signal-right":"Freccia dx","ignition":"Accensione","starter":"Avviamento","engine":"Start/Stop motore",
   "limiter":"Limitatore box","tc-down":"TC −","tc":"TC","tc-up":"TC +","abs-down":"ABS −","abs":"ABS","abs-up":"ABS +","bias-up":"Bias avanti",
   "bias-down":"Bias dietro","engine-brake-down":"Freno motore −","engine-brake":"Freno motore","engine-brake-up":"Freno motore +",
   "retarder-down":"Retarder −","retarder-up":"Retarder +","parking":"Freno stazionamento","handbrake":"Freno a mano","map-down":"Mappa −",
@@ -761,7 +753,7 @@ const ROLE_LABEL={"low-beam":"Luci","high-beam":"Abbaglianti","flash":"Lampeggio
   "diff-lock":"Blocco differenziale","lift-axle":"Asse sollevabile","gearbox":"Modalità cambio","wiper":"Tergicristalli","horn":"Clacson",
   "pit":"Richiesta box","radio":"Radio box","camera":"Telecamera","reset":"Rimetti in strada"};
 const ROLE_EN={"low-beam":"Lights","high-beam":"High beam","flash":"Flash","rain-light":"Rain light","beacon":"Beacon","signal-left":"Left signal","hazard":"Hazards","signal-right":"Right signal",
-  "ignition":"Ignition","starter":"Starter","engine":"Engine","limiter":"Pit limiter","tc-down":"TC −","tc":"TC","tc-up":"TC +","abs-down":"ABS −","abs":"ABS","abs-up":"ABS +","bias-up":"Bias fwd",
+  "ignition":"Ignition","starter":"Starter","engine":"Engine start/stop","limiter":"Pit limiter","tc-down":"TC −","tc":"TC","tc-up":"TC +","abs-down":"ABS −","abs":"ABS","abs-up":"ABS +","bias-up":"Bias fwd",
   "bias-down":"Bias rear","engine-brake-down":"Engine brake −","engine-brake":"Engine brake","engine-brake-up":"Engine brake +","retarder-down":"Retarder −","retarder-up":"Retarder +",
   "parking":"Parking brake","handbrake":"Handbrake","map-down":"Map −","map-up":"Map +","ers-down":"ERS −","ers-up":"ERS +","boost":"Overtake","drs":"DRS","cruise":"Cruise",
   "trailer":"Trailer","diff-lock":"Diff lock","lift-axle":"Lift axle","gearbox":"Gearbox mode","wiper":"Wipers","horn":"Horn","pit":"Pit request","radio":"Pit radio","camera":"Camera","reset":"Recover"};
@@ -776,8 +768,8 @@ const NOT_FOR={
   stradale:["drs","ers-down","ers-up","boost","retarder-down","retarder-up","trailer","lift-axle","beacon","pit","radio","map-down","map-up","bias-up","bias-down"],
   camion:["drs","ers-down","ers-up","boost","tc-down","tc","tc-up","abs-down","abs","abs-up","bias-up","bias-down","map-down","map-up","limiter","pit","radio","handbrake"]};
 function autoKeysPref(){ return store("autoTasti")!=="0"; }   // interruttore del dispositivo (⚙)
-function autoLayoutWanted(s){ const lo=typeof catOverride==="function"&&s===scr()?catOverride("lay"):undefined;
-  return !!(s && autoKeysPref() && (lo!==undefined ? lo!=="cru" : s.autoLayout!==false) && S.connected && S.gameId); }
+function autoLayoutWanted(s){ 
+  return !!(s && autoKeysPref() && s.autoLayout!==false && S.connected && S.gameId); }
 function autoLayoutOn(){ return !editing && autoLayoutWanted(scr()); }
 // comandi del gioco letti dal file: allora so con certezza quali funzioni hanno un tasto della tastiera
 function keysKnown(){ return !!(BIND.ok && BIND.game===S.gameId && (BIND.actions||[]).length); }
@@ -794,7 +786,7 @@ function defaultKeyFor(role){
 }
 function bngIcon(a){
   const t=(a.id+" "+a.name).toLowerCase();
-  const m=[[/light|luci|lamp|beacon|strobe/,"low-beam"],[/horn|clacson|siren/,"horn"],[/4wd|4x4|awd|trazione/,"awd"],[/diff/,"diff-lock"],
+  const m=[[/fog|nebbia/,"fog"],[/light|luci|lamp|beacon|strobe/,"low-beam"],[/horn|clacson|siren/,"horn"],[/4wd|4x4|awd|trazione/,"awd"],[/diff/,"diff-lock"],[/tpsm|tire|tyre|gomm/,"tyre"],[/range|ridott/,"range"],[/transfer/,"awd"],[/sunvisor/,"sunvisor"],[/two ?step|2-step/,"limiter"],
     [/trailer|coupl|aggancia|hitch/,"trailer"],[/door|porta|hatch|tailgate|trunk|bed|cassone|ramp/,"door"],[/seat|walking|scendi/,"seat"],
     [/nitro|boost/,"boost"],[/camera|telecamera|look/,"camera"],[/cruise/,"cruise"],[/axle|asse|suspension|sospens|height|ride|lift/,"lift-axle"],
     [/gear|marcia|shift|cambio/,"gearbox"],[/engine|motore|ignition|starter/,"engine"],[/brake|freno/,"parking"],[/fuel|benzina/,"fuel"]];
@@ -836,24 +828,26 @@ function bngLabel(n){
   t=t.toLowerCase(); return t.charAt(0).toUpperCase()+t.slice(1);
 }
 // Gruppi dei tasti, in quest'ordine. I comandi del veicolo (BeamNG) vanno nel gruppo del loro tipo.
-const KEY_GROUPS=["luci","frecce","motore","aiuti","freni","mappe","trasmissione","gomme","guida","altro","veicolo","carrozzeria"];
+const KEY_GROUPS=["motore","luci","frecce","aiuti","freni","mappe","trasmissione","gomme","cruise","partenza","guida","altro","veicolo","carrozzeria"];
 // BeamNG: comandi delle marce (non si mettono), comandi uguali ad altri, spie vere per alcuni comandi
 const BNG_NOGEAR=/^(gear[NRP0-9]|gear_?\w*|shift(Up|Down|ToGear\w*)|toggleShifterMode|shifterMode\w*)$/i;
-const BNG_SAME=new Set(["reset_physics","disable_cc","previousESCMode"]);
-const BNG_LAMP={toggle_foglights:"fogLights"};
+const BNG_SAME=new Set(["reset_physics","disable_cc","previousESCMode","setIgnitionLevel0"]);   // start/stop e cruise fanno già acceso/spento
+const BNG_LAMP={toggle_foglights:"fogLights",toggle_underglow:"underglow"};
 const ROLE_GRP={}; ROLE_GROUPS.forEach((g,i)=>g.forEach((r,j)=>ROLE_GRP[r]=[["luci","frecce","motore","aiuti","freni","mappe","guida","altro"][i],j]));
-Object.assign(ROLE_GRP,{"diff-lock":["trasmissione",0],"gearbox":["trasmissione",1],"lift-axle":["trasmissione",2]});
+Object.assign(ROLE_GRP,{"cruise":["cruise",0],"diff-lock":["trasmissione",0],"gearbox":["trasmissione",1],"lift-axle":["trasmissione",2]});
+// gruppo e posizione nel gruppo: i comandi che vanno insieme (− e +, apri e chiudi, ant. e post.) restano vicini
 function bngGroup(n){ const t=String(n).toLowerCase();
-  if(/diff|transfer|rangebox|range|4wd|awd|4x4|locker|axle|ridott|differenz|trazione|riduttore/.test(t)) return "trasmissione";
-  if(/tire|tyre|pressure|inflat|tpsm|gomm|pression/.test(t)) return "gomme";
-  if(/door|tailgate|hood|bonnet|trunk|boot|sunvisor|window|roof|mirror|hatch|ramp|\bbed\b|gate|cover|seat|walk|scend|sali|portier|aletta|sponda/.test(t)) return "carrozzeria";
-  if(/light|beacon|siren|strobe|lamp|luci|fendinebbia|underglow/.test(t)) return "luci";
-  if(/hitch|tow|coupl|trailer|gancio/.test(t)) return "guida";
-  return "veicolo"; }
-function groupOf(it){
-  const rg=it.role?ROLE_GRP[it.role]:null, name=rg?rg[0]:(it.grp||"veicolo");
-  const i=KEY_GROUPS.indexOf(name); return [i<0?KEY_GROUPS.length:i, rg?rg[1]:100];
-}
+  const end=(/rear|post/.test(t)?20:/front|ant/.test(t)?10:0)+(/second/.test(t)?4:/third/.test(t)?6:0)+(/right|_r\b|_r_|dx/.test(t)?2:0)+(/increase|_up\b|open|apri|\+/.test(t)?1:0);
+  if(/cruise|_cc_/.test(t)) return ["cruise",10+end];
+  if(/two ?step|2-step|launch|transbrake|line ?lock/.test(t)) return ["partenza",end];
+  if(/diff|transfer|range|4wd|awd|4x4|locker|axle|ridott|trazione|riduttore/.test(t)) return ["trasmissione",(/diff/.test(t)?100:/range|ridott/.test(t)?200:300)+end];
+  if(/tire|tyre|pressure|inflat|tpsm|gomm/.test(t)) return ["gomme",(/increase|decrease/.test(t)?0:100)+end];
+  if(/door|tailgate|hood|bonnet|trunk|boot|sunvisor|window|roof|mirror|hatch|ramp|\bbed\b|gate|cover|seat|walk|scend|sali|portier|aletta|sponda/.test(t))
+    return ["carrozzeria",(/door|portier/.test(t)?100:/tailgate|gate|sponda/.test(t)?200:/walk|scend/.test(t)?900:/sunvisor|aletta/.test(t)?500:300)+end];
+  if(/light|beacon|siren|strobe|lamp|luci|fendinebbia|underglow/.test(t)) return ["luci",100+end];
+  if(/hitch|tow|coupl|trailer|gancio/.test(t)) return ["guida",100];
+  return ["veicolo",end]; }
+function groupOf(it){ const g=(it.role&&ROLE_GRP[it.role])||it.grp||["veicolo",100], i=KEY_GROUPS.indexOf(g[0]); return [i<0?KEY_GROUPS.length:i, g[1]]; }
 function capOff(role){ const c=CAP_OF_ROLE[role]; return !!c && (S.has||{})[c]===false; }
 // pagine dei tasti quando non ci stanno tutti (KEYPG = quante pagine, quale si vede, zona dei tasti)
 let keyPage=0, KEYPG={n:1,page:0};
@@ -879,7 +873,7 @@ function autoLayout(ws){
     if(!usable(b)) continue;                                  // nessun tasto che funzioni
     if(r) seen.add(r);
     const p = r && prio.includes(r) ? prio.indexOf(r) : (r ? 50 : 30);   // i tuoi tasti personali restano in mezzo
-    items.push({w: r && !b.joy && keysKnown() ? {...b, def:true} : b, role:r, p});   // usa il tasto che c'è nel gioco
+    items.push({w: r && !b.joy && keysKnown() ? {...b, def:true, ...(r==="engine"?{label:roleLabel(r)}:{})} : b, role:r, p});   // usa il tasto che c'è nel gioco
   }
   // tutti i comandi utilizzabili del veicolo: prima quelli importanti per il tipo di mezzo, poi gli altri
   const extra=Object.keys(ROLE_LABEL).filter(r=>!prio.includes(r) && !(NOT_FOR[prof]||[]).includes(r));
@@ -900,11 +894,11 @@ function autoLayout(ws){
     if(/diff/.test(vtxt)) dropGen.add("toggleDiffMode");
     if(/rangebox|range/.test(vtxt)) dropGen.add("toggleRangeStatus");
     if(/transfercase|4wd|awd/.test(vtxt)) dropGen.add("toggle4WDStatus");
-    for(let i=items.length-1;i>=0;i--){ const k=items[i].w.key||""; if(k.startsWith("@bng:") && (dropGen.has(k.slice(5)) || BNG_NOGEAR.test(k.slice(5)))) items.splice(i,1); }
-    const have=new Set(items.map(it=>it.w.key).filter(Boolean));
+    for(let i=items.length-1;i>=0;i--){ const k=effKey(items[i].w).key||""; if(k.startsWith("@bng:") && (dropGen.has(k.slice(5)) || BNG_NOGEAR.test(k.slice(5)))) items.splice(i,1); }
+    const have=new Set(items.map(it=>effKey(it.w).key).filter(Boolean));
     // niente comandi "da tenere premuto" del veicolo: sono fatti per interruttori veri, non per il touch
     bngDedup((BIND.actions||[]).filter(a=>!a.role && !a.hold && a.keys.length && !have.has(a.keys[0][0]) && !dropGen.has(a.id) && !BNG_NOGEAR.test(a.id) && !BNG_SAME.has(a.id))).forEach((a,i)=>{
-      const tog=/^toggle\b/i.test(a.name) && !BNG_LAMP[a.id], press=/increase|decrease|raise|lower|extend|retract|_up$|_down$|\bup\b|\bdown\b/i.test(a.id+" "+a.name);
+      const tog=/^toggle/i.test(a.name)||/toggle/i.test(a.id), press=/increase|decrease|raise|lower|extend|retract|_up$|_down$|\bup\b|\bdown\b/i.test(a.id+" "+a.name);
       items.push({role:"", p:(a.vehicle?60:200)+i, w:{type:"button", id:"auto-bng-"+a.id, label:bngLabel(a.name), icon:bngIcon(a), key:a.keys[0][0], mods:[],
         def:false, mode:press?"hold":"tap", lamp:BNG_LAMP[a.id]||(tog?"latch":"")}, grp:bngGroup(a.id+" "+a.name)});
     });
@@ -924,10 +918,14 @@ function autoLayout(ws){
   const cap=Math.max(1,count(rows));
   // ordine per gruppi su tutto l'elenco (così un gruppo resta insieme anche tra le pagine), poi la pagina
   items.sort((a,b)=>{ const A=groupOf(a),B=groupOf(b); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
-  const npages=Math.max(1,Math.ceil(items.length/cap));
+  // un gruppo non si spezza tra due pagine, se questo non ne aggiunge un'altra
+  const split=whole=>{ const ps=[[]]; for(let i=0;i<items.length;){ const g=groupOf(items[i])[0]; let j=i; while(j<items.length && groupOf(items[j])[0]===g) j++;
+      let p=ps[ps.length-1]; if(whole && p.length && p.length+(j-i)>cap && j-i<=cap) ps.push(p=[]);
+      for(;i<j;i++){ if(p.length>=cap) ps.push(p=[]); p.push(items[i]); } } return ps; };
+  const plain=split(false), whole=split(true), pages=whole.length<=plain.length?whole:plain, npages=pages.length;
   keyPage=Math.min(Math.max(0,keyPage),npages-1);
   KEYPG={n:npages, page:keyPage, x0:bx0, x1:bx1, y0:by0, y1:ROWS};
-  const kept=items.slice(keyPage*cap,(keyPage+1)*cap);
+  const kept=pages[keyPage].slice();
   // ordine per gruppi, poi per la posizione nel gruppo
   const gi=it=>groupOf(it);
   kept.sort((a,b)=>{ const A=gi(a),B=gi(b); return A[0]-B[0]||A[1]-B[1]||a.p-b.p; });
@@ -1011,10 +1009,10 @@ function updateAll(){
   applyCaps();
   for(const [el,w] of RENDERED){
     if(w.type==="button"){
-      const b=el.firstElementChild;
-      if(w.lamp==="latch"){ b.classList.toggle("lit",!!TOGGLED[(S.carKey||"")+"|"+w.id]); continue; }
-      const lamp=lampOf(w); if(!lamp){ b.classList.remove("lit"); continue; }
-      b.classList.toggle("lit",lampState(lamp)===1); continue;
+      const b=el.firstElementChild, sw=String(w.key||"").startsWith("@bng:")?w.key.slice(5):"", known=w.lamp==="latch" && sw in (S.sw||{}),
+        latch=w.lamp==="latch" && !known, lamp=known?"sw:"+sw:latch?"latch":lampOf(w);
+      const on=latch ? !!TOGGLED[(S.carKey||"")+"|"+w.id] : !!lamp && lampState(lamp)===1;
+      b.classList.toggle("lit",on); const lc=lamp?lampColor(lamp):""; if((b.dataset.lc||"")!==lc) b.dataset.lc=lc; continue;
     }
     el.querySelectorAll("[data-f]").forEach(e=>{
       const k=e.dataset.f; let v=derived(k), t=fmtField(k,v);
@@ -1034,25 +1032,30 @@ function saveScreen(now){ clearTimeout(saveT);
   if(pendingVehicle && screenId===pendingVehicle.id) pendingVehicle.dirty=true;
   const go=()=>{ const id=screenId, pv=pendingVehicle && pendingVehicle.id===id ? pendingVehicle : null;
     return post("/screen",{id,screen:scr()}).then(r=>{ if(!r.ok){ hint("Salvataggio non riuscito"+(r.error?": "+r.error:"")); return; }
-      if(pv){ pendingVehicle=null; CFG.vehicleScreens={...(CFG.vehicleScreens||{}),[pv.key]:id}; return post("/vehicle-screen",{key:pv.key,id}); } }); };
+      if(pv){ pendingVehicle=null; const e=vsEntry(), it=e&&e.list.find(x=>x.id===pv.setup);   // entra nella memoria del veicolo
+        if(it){ it.scr=id; delete it.btn; e.last=it.id; setVSel(it.id); vsSave(vehicleKey()); } else addSetup(id); return vsFlush(); } }); };
   if(now) return go(); saveT=setTimeout(go,400); }
 // in modifica con la schermata automatica: si lavora su una copia per questo veicolo, con i tasti che vedi
 function startVehicleCopy(){
-  const base=scr(); if(!base || !S.connected || !vehicleKey() || isVehicleScr(screenId)) return;
-  const auto=autoLayoutWanted(base);
-  // copia per il veicolo: con la schermata automatica in Semi-Auto, oppure quando i tasti sono disposti in automatico
-  // (così in modifica vedi solo i tasti che vedi guidando, mai quelli nascosti)
-  if(!(auto || (semiAuto() && fromAuto))) return;
-  const shown=(auto ? autoLayout(base.widgets.map(withAlt)) : base.widgets.map(withAlt))
+  const base=scr(); if(!base || !S.connected || !vehicleKey() || aspFixed()) return;
+  const cur=curSetup();
+  if(isVehicleScr(screenId)){   // già una copia: la pulsantiera scelta dal menu entra nella schermata
+    if(cur && cur.scr===screenId && cur.btn!==undefined){ base.theme={...(base.theme||{}),btn:cur.btn}; delete cur.btn; vsSave(vehicleKey()); }
+    return; }
+  const btn=cur?cur.btn:catPref(curCat()).btn;
+  let list=base.widgets.map(withAlt);
+  if(autoLayoutWanted(base)){   // tutti i tasti che vedi guidando, pagina per pagina (w.pg)
+    const keep=keyPage, src=list; list=[]; let n=1;
+    for(let pg=0;pg<n;pg++){ keyPage=pg; const l=autoLayout(src); n=KEYPG.n; l.forEach(w=>{ if(w.type==="button") list.push({...w,pg}); else if(!pg) list.push(w); }); }
+    keyPage=keep; }
+  const shown=list
     .map(w=>{ const c=JSON.parse(JSON.stringify(w)); delete c._auto; delete c._alt; delete c.alt; return c; });
-  let h=0; for(const ch of vehicleKey()) h=(h*31+ch.charCodeAt(0))>>>0;
-  const id="veicolo-"+h.toString(36);
+  const id="veicolo-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const gname=(GAMES[S.gameId]||{}).name||S.game||S.gameId;
-  CFG.screens[id]={...JSON.parse(JSON.stringify(base)), name:(S.car||"Veicolo")+" · "+gname, theme:{...themeOf(base)}, widgets:shown, autoLayout:false,
+  CFG.screens[id]={...JSON.parse(JSON.stringify(base)), name:(S.car||"Veicolo")+" · "+gname, theme:{...themeOf(base),...(btn!==undefined?{btn}:{})}, widgets:shown, autoLayout:false,
     vehicle:{game:S.gameId, carKey:S.carKey, car:S.car||"", base:screenId}};
-  pendingVehicle={id, key:vehicleKey(), prev:screenId, dirty:false};
+  pendingVehicle={id, setup:cur?cur.id:null, prev:screenId, dirty:false};
   screenId=id; fromAuto=false; fromVehicle=true;
-  hint("Modifiche solo per "+(S.car||"questo veicolo")+" in "+gname+": le ricordo la prossima volta (Semi-Auto). Aggiungi tasti con ＋ Aggiungi.",6000);
 }
 function selW(){ const s=scr(); return s && s.widgets.find(w=>w.id===selId); }
 function updateEdbar(){ ["eProp","eDup","eDel"].forEach(id=>$(id).disabled=!selW()); }
@@ -1060,8 +1063,8 @@ function select(id){ selId=id; document.querySelectorAll(".w").forEach(e=>e.clas
 function setEditing(on){
   if(on && bigDisp){ bigDisp=false; document.body.classList.remove("bigdisp"); }
   editing=on; document.body.classList.toggle("editing",on); $("edit").classList.toggle("on",on); $("edit").textContent=on?"✓ Fatto":"✎ Modifica";
-  if(on){ if(view!=="dash") setView("dash"); startVehicleCopy(); if(!pendingVehicle) hint("Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa l'angolo giallo per ridimensionarlo. Doppio tocco = proprietà.",5000); }
-  else { selId=null; clearTimeout(saveT);
+  if(on){ if(view!=="dash") setView("dash"); startVehicleCopy(); hint("Tocca un elemento per sceglierlo, trascinalo per spostarlo, usa l'angolo giallo per ridimensionarlo. Doppio tocco = proprietà.",5000); }
+  else { selId=null; clearTimeout(saveT); $("hint").style.display="none";
     if(pendingVehicle && !pendingVehicle.dirty){ delete CFG.screens[pendingVehicle.id]; screenId=pendingVehicle.prev; pendingVehicle=null; curScreenKey=""; }   // nessuna modifica: resta l'automatica
     else saveScreen(true).then(()=>loadConfig()); }
   render();
@@ -1114,6 +1117,7 @@ $("addGrid").onclick=e=>{
   Object.assign(w, freeSpot(w.w,w.h));
   if(t==="button") Object.assign(w,{label:"Nuovo tasto",key:"",mods:[],mode:"tap",color:"",lamp:"auto",icon:"",showLabel:true,def:false});
   if(t==="value") w.field="speed";
+  if(w.type==="button" && KEYPG.n>1) w.pg=keyPage;
   scr().widgets.push(w); closeM("mAdd"); selId=w.id; render(); saveScreen();
   if(t==="button") openProps();
 };
@@ -1367,74 +1371,38 @@ $("sDel").onclick=async()=>{ if(!confirm("Eliminare la schermata \""+scr().name+
 $("sReset").onclick=async()=>{ if(!confirm("Rimettere questa schermata com'era all'inizio?")) return; const r=await post("/screen-reset",{id:screenId}); if(!r.ok){ hint("Questa schermata l'hai creata tu: non ha un originale"); return; } closeM("mScr"); await loadConfig(); render(); };
 
 // ===================== scelta schermata =====================
-function buildScreenSelect(){
-  const sel=$("scrSel"); if(!CFG) return; const auto=autoScreen();
-  const opt=k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`;
-  const styleName=k=>STYLES[k].name.split(" (")[0];
-  const TYPES=[["formula","Formula"],["gara","Gara / GT"],["rally","Rally"],["stradale","Stradale"],["camion","Camion"]];
-  const allIds=Object.keys(CFG.screens), ids=allIds.filter(k=>!CFG.screens[k].vehicle), vids=allIds.filter(k=>CFG.screens[k].vehicle), typed=new Set(TYPES.map(t=>t[0]));
-  sel.innerHTML=`<optgroup label="Automatica (cambia con il veicolo)"><option value="auto:abbinato">Automatica · Grafica adatta al veicolo</option><option value="auto:digitale">Automatica · Display digitale</option><option value="auto:colori">Automatica · Display a colori (TFT)</option><option value="auto:racing">Automatica · Display racing (banda curva)</option>`+
-    Object.keys(STYLES).map(k=>`<option value="auto:${k}">Automatica · ${escapeHtml(styleName(k))}</option>`).join("")+`</optgroup>`+
-    TYPES.map(([t,n])=>{ const l=ids.filter(k=>CFG.screens[k].type===t); return l.length?`<optgroup label="${n}">${l.map(opt).join("")}</optgroup>`:""; }).join("")+
-    (ids.some(k=>!typed.has(CFG.screens[k].type)) ? `<optgroup label="Altre">${ids.filter(k=>!typed.has(CFG.screens[k].type)).map(opt).join("")}</optgroup>` : "")+
-    (vids.length ? `<optgroup label="Veicoli modificati (Semi-Auto)">${vids.map(opt).join("")}</optgroup>` : "");
-  sel.value=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:"auto:"+autoStyle();
-  labelAuto();
-  $("devScr").innerHTML='<option value="">Come gli altri dispositivi</option>'+Object.keys(CFG.screens).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`).join("");
+function buildScreenSelect(){   // ⚙ › schermata per questo dispositivo
+  if(!CFG) return;
+  $("devScr").innerHTML='<option value="">Automatica (segue il veicolo)</option>'+Object.keys(CFG.screens).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(screenName(k))}</option>`).join("");
   $("devScr").value=store("screen")||"";
 }
-function labelAuto(){
-  const sel=$("scrSel"); if(!sel) return;
-  for(const o of sel.options){ if(!o.value.startsWith("auto:")) continue;
-    const f=o.value.slice(5), base = f==="abbinato" ? "Automatica · Grafica adatta al veicolo" : f==="digitale" ? "Automatica · Display digitale" : f==="colori" ? "Automatica · Display a colori (TFT)" : f==="racing" ? "Automatica · Display racing (banda curva)" : "Automatica · "+STYLES[f].name.split(" (")[0];
-    const t = o.value===sel.value ? base+" — "+(fromVehicle&&isVehicleScr(screenId) ? "✎ "+(S.car||"veicolo")+" (modificata)" : screenName(autoScreen())) : base;
-    if(o.textContent!==t) o.textContent=t; }
-}
-$("scrSel").onchange=()=>{
-  const v=$("scrSel").value||"";
-  if(v.startsWith("auto:")){ store("stileAuto", v.slice(5)); S.manualScreen=null; post("/profile",{profile:null}); }
-  else { S.manualScreen=v; post("/profile",{profile:v}); }
-  refreshScreen(true); labelAuto();
-};
-$("pin").onclick=()=>{ if(!S.carKey) return; post("/profile",{profile:S.manualScreen,remember:true,carKey:S.carKey}).then(()=>{ hint("\""+screenName(S.manualScreen)+"\" ricordata per "+(S.car||"questa auto")); loadConfig(); }); };
 function refreshScreen(force){
-  const id=pickScreen(); const key=id+"|"+devMode;
-  if(force || key!==curScreenKey){ screenId=id; curScreenKey=key; render(); }
-  const sel=$("scrSel"); if(document.activeElement!==sel){ const want=S.manualScreen&&CFG.screens[S.manualScreen]?S.manualScreen:"auto:"+autoStyle(); if(sel.value!==want) sel.value=want; labelAuto(); }
-  $("pin").style.display=(S.manualScreen && S.connected && S.carKey && S.carScreen!==S.manualScreen)?"block":"none";
-  const autoSel=!S.manualScreen && !store("screen");
-  $("semi").style.display=autoSel?"block":"none";
-  const st=semiAuto()?"SEMI-AUTO":"AUTO"; if($("semi").textContent!==st) $("semi").textContent=st; $("semi").classList.toggle("on",semiAuto());
-  const vb=fromVehicle && isVehicleScr(screenId); $("vbadge").style.display=vb?"block":"none";
+  const id=pickScreen(), key=id+"|"+devMode+"|"+(catOverride("btn")??"*");
+  if(force || key!==curScreenKey){ screenId=id; curScreenKey=key; render(); updateAll(); }
   aspButton();
 }
-$("semi").onclick=()=>{ store("semiAuto",semiAuto()?"0":"1"); refreshScreen(true);
-  hint(semiAuto()?"Semi-Auto: schermata automatica, ma i veicoli che modifichi restano come li hai lasciati":"Auto: sempre la schermata automatica (le modifiche dei veicoli restano salvate, tornano con Semi-Auto)",4500); };
-$("vbadge").onclick=()=>{ const id=screenId; if(!isVehicleScr(id)) return;
-  if(!confirm("Questa schermata è stata modificata per "+(S.car||"questo veicolo")+".\nVuoi tornare a quella automatica? (le modifiche di questo veicolo vengono cancellate)")) return;
-  post("/screen-delete",{id}).then(()=>{ delete CFG.screens[id]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===id) delete vs[k]; buildScreenSelect(); refreshScreen(true); hint("Tornato alla schermata automatica"); }); };
 
-// ===================== Aspetto (pagina con colonna) e Personalizza =====================
-// Stesse impostazioni di prima: stileAuto e semiAuto (dispositivo), screen (solo questo dispositivo),
-// /profile (schermata per tutti), carProfiles (usa sempre con questa auto), schermate dei veicoli.
-// Nuovo: catPref (dispositivo) = per ogni categoria cruscotto, tipo di tasti e disposizione; "*" = sempre.
-const ASP_GAMES={ets2:"ETS2",ats:"ATS",acc:"ACC",ac:"Assetto Corsa",iracing:"iRacing",lmu:"LMU",beamng:"BeamNG",ccd:"City Car Driving",r3e:"RaceRoom",rf2:"rFactor 2",ams2:"Automobilista 2",acevo:"AC EVO",acr:"AC Rally"};
-const ASP_FAM=[["abbinato","Adatto al veicolo","Cambia con l’auto che guidi"],["digitale","Display digitale","Su ogni veicolo"],["colori","Display a colori","Su ogni veicolo"],["racing","Display racing","Su ogni veicolo"],["tecnico","Tecnico","Su ogni veicolo"]];
+// ===================== Aspetto: memoria per veicolo, menu rapidi e pagina Custom =====================
+// Automatico = la categoria del veicolo decide cruscotto e tasti (catPref, su questo dispositivo).
+// Questo veicolo 1,2,3... = combinazioni salvate per il veicolo (CFG.vehicleSetups, sul PC): ogni scelta
+// fatta guidando si salva da sola. vSel (dispositivo) = quale sto usando per ogni veicolo.
 const CATS=[["formula","Formula"],["gara","Gara / GT"],["endurance","Endurance"],["rally","Rally"],["fuoristrada","Fuoristrada"],["drift","Drift"],["stradale","Stradale"],["camion","Camion"]];
 const CAT_NAME=Object.fromEntries(CATS);
-// cruscotti proposti per ogni categoria (solo quelli che esistono davvero nella configurazione)
+// cruscotti di partenza di ogni categoria: in Custom se ne possono aggiungere e togliere
 const CAT_SCREENS={
-  formula:["stile-monoposto","display-racing-verde","display-formula","formula","stile-classica"],
-  gara:["stile-sportiva","stile-supercar","display-pista","display-colori-pista","display-racing-pista","gara","stile-classica"],
+  formula:["stile-monoposto","display-racing-verde","display-formula","display-colori-pista","formula"],
+  gara:["stile-sportiva","stile-supercar","display-racing-pista","display-pista","display-colori-pista","gara"],
   endurance:["stile-prototipo","display-racing-pista","display-pista","display-colori-pista","gara"],
-  rally:["stile-rally","display-rally","display-colori-rally","display-racing-notte","rally","stile-fuoristrada"],
-  fuoristrada:["stile-fuoristrada","stile-rally","display-colori-rally","display-rally","stradale"],
-  drift:["stile-drift","display-racing-strada","display-colori-strada","stile-supercar","stradale"],
-  stradale:["stile-lusso","stile-classica","stile-elettrica","stile-ottanta","stile-supercar","display-colori-strada","display-racing-strada","stradale"],
-  camion:["stile-camion","stile-usa","camion"]};
+  rally:["stile-rally","display-racing-notte","display-rally","display-colori-rally"],
+  fuoristrada:["stile-fuoristrada","stile-rally","display-rally","display-colori-rally"],
+  drift:["stile-drift","stile-supercar","display-racing-strada","display-colori-strada"],
+  stradale:["stile-lusso","stile-elettrica","stile-supercar","stile-classica","stile-ottanta","display-racing-strada","display-colori-strada","stradale"],
+  camion:["stile-camion","camion-spie","camion-usa-spie","camion-digitale","stile-usa","camion","display-colori-strada"]};
 const CAT_TYPE={formula:"formula",gara:"gara",endurance:"gara",rally:"rally",fuoristrada:"stradale",drift:"stradale",stradale:"stradale",camion:"camion"};
+const CAT_AUTO={endurance:"stile-prototipo",drift:"stile-drift",fuoristrada:"stile-fuoristrada"};
 // categoria del veicolo che stai guidando, dal tipo e dalla classe che SimDash riconosce
 function curCat(){
+  if(!S.connected) return "";
   const t=S.autoProfile||"", c=S.autoClass||"";
   if(t==="camion"||t==="formula") return t;
   if(t==="rally") return c==="fuoristrada"?"fuoristrada":"rally";
@@ -1444,309 +1412,202 @@ function curCat(){
   if(t==="gara") return "gara";
   return t==="stradale"?"stradale":"";
 }
-function catPrefs(){ try{ return JSON.parse(store("catPref")||"{}")||{}; }catch(e){ return {}; } }
-function catPref(k){ return catPrefs()[k]||{}; }
-function setCatPref(k,ch){ const all=catPrefs(), c={...(all[k]||{}),...ch}; for(const x in c) if(c[x]===null) delete c[x];
+function jstore(k){ try{ return JSON.parse(store(k)||"{}")||{}; }catch(e){ return {}; } }
+function catPref(k){ return jstore("catPref")[k]||{}; }
+function setCatPref(k,ch){ const all=jstore("catPref"), c={...(all[k]||{}),...ch}; for(const x in c) if(c[x]===null) delete c[x];
   if(Object.keys(c).length) all[k]=c; else delete all[k]; store("catPref",JSON.stringify(all)); }
-// tipo di tasti e disposizione scelti per la categoria (o "sempre"): valgono sui cruscotti automatici,
-// non sulle auto modificate da te e non mentre modifichi
-let PREVIEW=null;   // anteprima dal passo 2 di Personalizza
-function catOverride(k){
-  if(PREVIEW && k in PREVIEW) return PREVIEW[k];
-  if(editing || fromVehicle) return undefined;
-  const c=catPref(curCat()), g=catPref("*");
-  return c[k]!==undefined ? c[k] : g[k];
-}
-function aspFixed(){ return !!(store("screen")&&CFG.screens[store("screen")]) || !!(S.manualScreen&&CFG.screens[S.manualScreen]); }
-function aspFixedId(){ const d=store("screen"); return d&&CFG.screens[d] ? d : (S.manualScreen&&CFG.screens[S.manualScreen] ? S.manualScreen : null); }
-const MINI=new Set(["attesa", "camion", "camion-ats", "camion-beamng", "camion-ets2", "display-colori-pista", "display-colori-rally", "display-colori-strada", "display-formula", "display-pista", "display-racing-notte", "display-racing-pista", "display-racing-strada", "display-racing-verde", "display-rally", "formula", "formula-ac", "formula-acc", "formula-iracing", "formula-lmu", "gara", "gara-ac", "gara-acc", "gara-iracing", "gara-lmu", "rally", "rally-beamng", "stile-camion", "stile-classica", "stile-drift", "stile-elettrica", "stile-fuoristrada", "stile-lusso", "stile-monoposto", "stile-ottanta", "stile-prototipo", "stile-rally", "stile-sportiva", "stile-supercar", "stile-usa", "stradale", "stradale-beamng", "stradale-ccd"]);
-function aspThumbId(id){ let k=id, n=0; while(k && !MINI.has(k) && n++<4){ const sc=CFG.screens[k]; k = sc && sc.vehicle ? sc.vehicle.base : null; } return k && MINI.has(k) ? k : null; }
-function btSwatch(bt){ // anteprima del tipo di tasti: zona tasti di un cruscotto che li usa
-  let id=null; for(const k of MINI){ const sc=CFG.screens[k]; if(sc && !sc.vehicle && (look(themeOf(sc)).btn||"")===(bt||"")){ id=k; break; } }
-  return id ? `background:#000 url(miniature/${encodeURIComponent(id)}.jpg) center 92%/260% auto no-repeat` : "";
-}
-function aspThumb(id){
-  const t=aspThumbId(id); if(t) return `<img src="miniature/${encodeURIComponent(t)}.jpg" alt="" loading="lazy">`;
-  const sc=CFG.screens[id]||{}, th=sc.theme||{}, bg=th.bg||"#14171d", ac=th.accent||"#2fd36b";
-  return `<div class="ph" style="background:linear-gradient(135deg,${bg},#1b2028);color:${ac}">${escapeHtml((sc.name||"?").slice(0,1))}</div>`;
-}
-function aspStyleScreen(k){ return Object.keys(CFG.screens).find(id=>{ const sc=CFG.screens[id]; return !sc.vehicle && (sc.theme||{}).style===k && /^stile-/.test(id); })
-  || Object.keys(CFG.screens).find(id=>{ const sc=CFG.screens[id]; return !sc.vehicle && (sc.theme||{}).style===k; }); }
-function btnName(b){ if(b===undefined) return "Del cruscotto"; if(b==="") return "Piatti"; const x=BTN_TYPES.find(t=>t[0]===b); return x?x[1].split(" (")[0]:b; }
+// cruscotti che si possono scegliere: niente copie per veicolo, versioni per gioco e doppioni
+// ("rally" ha gli stessi dati di "gara"); restano comunque tutti nella configurazione
+const DUP_SCREENS=new Set(["attesa","rally"]);
+function allDash(){ const g=gameScreenIds(), ids=Object.keys(CFG.screens).filter(id=>!CFG.screens[id].vehicle && !g.has(id) && !DUP_SCREENS.has(id));
+  const rank=id=>/^stile-|^camion-(spie|usa-spie|digitale)$/.test(id)?0:/^display-racing/.test(id)?1:/^display-colori/.test(id)?2:/^display-/.test(id)?3:TYPES[id]?4:5;
+  return ids.sort((a,b)=>rank(a)-rank(b)); }
+function catDash(k){ const l=(catPref(k).list||CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]); return l.length?l:(CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]); }
+function dashName(id){ return TYPES[id] ? "Tecnico · "+TYPES[id] : screenName(id); }
+function btnName(b){ if(b===undefined||b===null) return "Del cruscotto"; if(b==="") return "Piatti"; const x=BTN_TYPES.find(t=>t[0]===b); return x?x[1].split(" (")[0]:b; }
 function gameScreenIds(){ return new Set(Object.values(CFG.gameScreens||{}).flatMap(m=>Object.values(m||{}))); }
-function gameOf(id){ for(const g in (CFG.gameScreens||{})) for(const t in CFG.gameScreens[g]) if(CFG.gameScreens[g][t]===id) return ASP_GAMES[g]||((GAMES[g]||{}).name)||g; return ""; }
+// cruscotto automatico di una categoria: quello scelto in Custom, altrimenti quello consigliato
+function autoScreenForCat(k){ const p=catPref(k); if(p.scr && CFG.screens[p.scr]) return p.scr; return recForCat(k); }
+function recForCat(k){ const id=k===curCat() ? autoScreenRec() : CAT_AUTO[k]||MATCH_SCREENS[CAT_TYPE[k]]; return CFG.screens[id] ? id : catDash(k)[0]; }
+
+// ---------- memoria per veicolo ----------
+let FREE=null;          // scelta fatta senza nessun gioco aperto: vale finché la pagina resta aperta
+let vsDirty=new Map(), vsRev=0, vsTimer=0;   // veicoli con scelte non ancora salvate sul PC
+function vsEntry(k){ k=k||vehicleKey(); return k ? (CFG.vehicleSetups||{})[k] : null; }
+function vSel(k){ const e=vsEntry(k), v=jstore("vSel")[k||vehicleKey()]; if(v==="auto") return "auto";
+  if(e && e.list.some(x=>x.id===v)) return v; return e && e.list.length ? (e.list.some(x=>x.id===e.last)?e.last:e.list[0].id) : "auto"; }
+function curSetup(){ const e=vsEntry(); if(!e) return null; const v=vSel(); return v==="auto" ? null : e.list.find(x=>x.id===v && CFG.screens[x.scr])||null; }
+function setVSel(v,k){ k=k||vehicleKey(); const a=jstore("vSel"); a[k]=v; store("vSel",JSON.stringify(a)); }
+function vsSave(k){ vsDirty.set(k,++vsRev); clearTimeout(vsTimer); vsTimer=setTimeout(vsFlush,500); }
+function vsFlush(){ clearTimeout(vsTimer); const ks=[...vsDirty];
+  return Promise.all(ks.map(([k,rev])=>post("/veicoli",{key:k,entry:(CFG.vehicleSetups||{})[k]||null}).then(()=>{ if(vsDirty.get(k)===rev) vsDirty.delete(k); }).catch(()=>{}))); }
+addEventListener("pagehide",()=>{ if(vsDirty.size) vsFlush(); });
+// aggiunge una combinazione al veicolo (o riusa quella identica) e la mette in uso
+function addSetup(scr,btn){
+  const k=vehicleKey(); CFG.vehicleSetups=CFG.vehicleSetups||{};
+  const e=CFG.vehicleSetups[k]=CFG.vehicleSetups[k]||{car:S.car||"",game:S.gameId||"",last:0,list:[]};
+  let it=e.list.find(x=>x.scr===scr && x.btn===btn);
+  if(!it){ it={id:Math.max(0,...e.list.map(x=>x.id))+1,scr}; if(btn!==undefined) it.btn=btn; e.list.push(it); }
+  e.car=S.car||e.car; e.last=it.id; setVSel(it.id); vsSave(k); return it;
+}
+function setupNo(it){ const e=vsEntry(); return e?e.list.indexOf(it)+1:0; }
+// scelta di un cruscotto o di una pulsantiera guidando: cambia subito e resta nella memoria del veicolo
+function choose(ch){
+  store("screen",null); if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
+  const has="btn" in ch;
+  if(!S.connected || !vehicleKey()){ FREE={...(FREE||{scr:"stile-sportiva"}),...ch}; keyPage=0; refreshScreen(true); return; }
+  const cur=curSetup(), eff=cur?cur.btn:catOverride("btn");
+  // una schermata modificata a mano non si sovrascrive: il cruscotto nuovo diventa un'altra combinazione
+  if(cur && !(ch.scr && isVehicleScr(cur.scr))){ if(ch.scr) cur.scr=ch.scr; if(has){ if(ch.btn===undefined) delete cur.btn; else cur.btn=ch.btn; } vsEntry().last=cur.id; vsSave(vehicleKey()); }
+  else addSetup(ch.scr||screenId, has?ch.btn:eff);
+  keyPage=0; refreshScreen(true);
+}
+// tasto della barra: Automatico -> Questo veicolo 1 -> 2 -> ... -> Automatico
+function cycleMode(){
+  store("screen",null); if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
+  if(!S.connected || !vehicleKey()){ FREE=null; refreshScreen(true); return; }
+  const e=vsEntry(), cur=curSetup();
+  if(!e || !e.list.length) addSetup(screenId, catOverride("btn"));
+  else { const i=cur?e.list.indexOf(cur)+1:0; if(i<e.list.length){ e.last=e.list[i].id; setVSel(e.last); vsSave(vehicleKey()); } else setVSel("auto"); }
+  keyPage=0; refreshScreen(true);
+}
+function delSetup(k,id){
+  const e=vsEntry(k); if(!e) return; const it=e.list.find(x=>x.id===id); e.list=e.list.filter(x=>x.id!==id);
+  if(!e.list.length) delete CFG.vehicleSetups[k];
+  if(vSel(k)===id) setVSel("auto",k);
+  const a=jstore("vSel"); if(a[k]===id){ a[k]="auto"; store("vSel",JSON.stringify(a)); }
+  vsSave(k);
+  if(it && isVehicleScr(it.scr)) vsFlush().then(()=>post("/screen-delete",{id:it.scr})).then(()=>{ delete CFG.screens[it.scr]; });
+}
+// tipo di tasti in uso: quello della combinazione del veicolo o della categoria; undefined = quello del cruscotto
+function catOverride(k){
+  if(editing || k!=="btn") return undefined;
+  if(!S.connected) return FREE ? FREE.btn : undefined;
+  const c=curSetup(); if(c) return c.btn;
+  return fromAuto ? catPref(curCat()).btn : undefined;
+}
+function effBtn(scrId,btn){ return btn!==undefined&&btn!==null ? btn : look((CFG.screens[scrId]||{}).theme).btn; }
+
+// ---------- anteprime ----------
+const MINI_DASH=new Set(["attesa", "camion", "camion-digitale", "camion-spie", "camion-usa-spie", "display-colori-pista", "display-colori-rally", "display-colori-strada", "display-formula", "display-pista", "display-racing-notte", "display-racing-pista", "display-racing-strada", "display-racing-verde", "display-rally", "formula", "gara", "stile-camion", "stile-classica", "stile-drift", "stile-elettrica", "stile-fuoristrada", "stile-lusso", "stile-monoposto", "stile-ottanta", "stile-prototipo", "stile-rally", "stile-sportiva", "stile-supercar", "stile-usa", "stradale"]);
+function thumbId(id){ let k=id, n=0; while(k && !MINI_DASH.has(k) && n++<4){ const sc=CFG.screens[k]; k=sc&&sc.vehicle?sc.vehicle.base:null; } return k&&MINI_DASH.has(k)?k:null; }
+function dashImg(id){ const t=thumbId(id); if(t) return `<img class="di" src="miniature/cru-${encodeURIComponent(t)}.jpg" alt="">`;
+  const sc=CFG.screens[id]||{}, th=sc.theme||{}; return `<div class="di ph" style="background:${escapeHtml(th.bg||"#14171d")};color:${escapeHtml(th.accent||"#2fd36b")}">${escapeHtml((sc.name||"?").slice(0,1))}</div>`; }
+function keysImg(bt){ return `<img class="ki" src="miniature/tasti-${bt||"piatti"}.jpg" alt="">`; }
+function combo(scr,btn){ return `<span class="combo">${dashImg(scr)}${keysImg(effBtn(scr,btn))}</span>`; }
+
+// ---------- barra in alto ----------
+let bigDispSeen="";
 function aspButton(){
   if(!CFG || !$("asp")) return;
-  const fixed=aspFixed(), mod=fromVehicle&&isVehicleScr(screenId), cc=curCat();
-  const t=aspThumbId(screenId); const src=t?"miniature/"+encodeURIComponent(t)+".jpg":"";
-  if($("aspImg").getAttribute("src")!==src){ if(src) $("aspImg").setAttribute("src",src); else $("aspImg").removeAttribute("src"); }
-  let sub = mod ? "La mia auto" : fixed ? "Scelto a mano" : S.carScreen&&screenId===S.carScreen ? "Per quest’auto" : (cc&&catPref(cc).scr ? CAT_NAME[cc] : "Automatico");
-  if($("aspSub").textContent!==sub) $("aspSub").textContent=sub;
-  $("asp").classList.toggle("mod",mod);
+  const cur=S.connected?curSetup():null, fixed=aspFixed();
+  const h=combo(screenId, catOverride("btn")); if($("asp")._h!==h){ $("asp")._h=h; $("asp").innerHTML=h+'<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>'; }
+  const t=fixed?"Fisso":cur?"Questo veicolo "+setupNo(cur):"Automatico"; if($("mode").textContent!==t) $("mode").textContent=t;
+  $("mode").classList.toggle("on",!!cur);
   const dw=!!dispWidget(); $("dispBtn").classList.toggle("show",dw && !editing);
   if(bigDisp && !dw) setBigDisp(false);
   if(dw && store("bigDispStart")==="1" && bigDispSeen!==screenId && !editing){ bigDispSeen=screenId; setTimeout(()=>setBigDisp(true),0); }   // "apri sempre col display grande"
 }
-let bigDispSeen="";
-// ---------- la pagina Aspetto ----------
-let aspSec="auto", aspTabMie="auto";
-function openAspetto(){ if(!CFG) return; aspSec="auto"; aspRender(); $("mAsp").classList.add("on"); document.body.classList.add("asp-open"); }
-function closeAspetto(){ $("mAsp").classList.remove("on"); document.body.classList.remove("asp-open"); }
-function aspNav(){
-  const cc=curCat(), vs=Object.keys(CFG.screens).filter(k=>CFG.screens[k].vehicle).length;
-  const it=(sec,name,sub,em)=>`<button class="ni${aspSec===sec?" on":""}" data-sec="${sec}"><span><b>${escapeHtml(name)}</b>${sub?`<small>${escapeHtml(sub)}</small>`:""}</span>${em?`<em>${em}</em>`:""}</button>`;
-  let h=`<div class="nh"><h2>Aspetto</h2><button class="tbtn aclose" id="aspClose" aria-label="Chiudi">✕</button></div>`;
-  h+=it("auto","Automatico",aspFixed()?"Ora: scelto a mano":"In uso adesso");
-  h+=`<div class="nl">CATEGORIE</div>`+CATS.map(([k,n])=>it("cat:"+k,n,catPref(k).scr||catPref(k).btn!==undefined?"Scelta tua":"",k===cc?"ora":"")).join("");
-  h+=`<div class="nl">LE MIE AUTO E SCHERMATE</div>`+it("mie",vs+(vs===1?" auto modificata":" auto modificate")+" · altre","Tecnico per gioco, attesa, le tue");
-  h+=`<button class="pz" id="aspPers">Personalizza…</button>`;
-  h+=`<button class="pz orig" id="aspOrig" title="Toglie le modifiche e le scelte fatte per questo veicolo e questa categoria">↺ Torna all’originale</button>`;
-  $("aspNav").innerHTML=h;
-}
-function vehOverride(){ const copy=fromVehicle&&isVehicleScr(screenId)?screenId:null; const prof=S.carScreen&&CFG.screens[S.carScreen]?S.carScreen:null; return (copy||prof)?{copy,prof}:null; }
-async function clearVehOverride(){
-  const o=vehOverride(); if(!o) return;
-  if(o.copy){ await post("/screen-delete",{id:o.copy}); delete CFG.screens[o.copy]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===o.copy) delete vs[k]; }
-  if(o.prof && S.carKey){ await post("/profile",{forget:true,carKey:S.carKey}); S.carScreen=null; }
-  fromVehicle=false; await loadConfig(); refreshScreen(true); buildScreenSelect();
-}
-function vehBanner(){ const o=vehOverride(); if(!o) return "";
-  const who=escapeHtml(S.car||"Questo mezzo");
-  return `<div class="banner warn"><span><b>${who}</b> ${o.copy?"ha una schermata personalizzata da te":"è legato sempre al cruscotto «"+escapeHtml(screenName(o.prof))+"»"}: per lui le scelte delle categorie non valgono.</span><button class="abtn" id="aspClearVeh">Usa le scelte della categoria</button></div>`; }
-function keysCard(attr,bt,name,on){ const st=btSwatch(bt); return `<button class="card2 keys${on?" on":""}" ${attr} aria-pressed="${!!on}"><div class="kprev" style="${st}"></div><span>${escapeHtml(name)}</span></button>`; }
-function dashCard(attr,id,name,sub,on){ return `<button class="card2 dash${on?" on":""}" ${attr} aria-pressed="${!!on}">${aspThumb(id)}<span>${escapeHtml(name)}${sub?`<small>${escapeHtml(sub)}</small>`:""}</span></button>`; }
-function card(attr,id,name,sub,on){ return `<button class="card2${on?" on":""}" ${attr} aria-pressed="${!!on}">${aspThumb(id)}<span>${escapeHtml(name)}${sub?`<small>${escapeHtml(sub)}</small>`:""}</span></button>`; }
-function aspRender(){
-  aspNav(); const b=$("aspBody"); let h="";
-  if(aspSec==="auto"){
-    const fixed=aspFixedId(), cc=curCat();
-    h+=`<div class="atitle"><h2>Automatico</h2></div><div class="asub">SimDash riconosce il veicolo e la sua categoria, e usa il cruscotto e la pulsantiera scelti per quella categoria. I tasti del veicolo sono riconosciuti e raggruppati da soli. Tocca una categoria per cambiare la sua scelta.</div>`;
-    h+=vehBanner();
-    if(fixed) h+=`<div class="banner"><span>Stai usando sempre «${escapeHtml(screenName(fixed))}», scelto a mano${store("screen")?" su questo dispositivo":""}.</span><button class="abtn" id="aspBackAuto">Torna all’automatico</button></div>`;
-    if(cc) h+=`<div class="banner"><span>Adesso: <b>${escapeHtml(S.car||"veicolo")}</b> · categoria <b>${escapeHtml(CAT_NAME[cc])}</b></span><button class="abtn" data-gocat="${cc}">Cambia per ${escapeHtml(CAT_NAME[cc])}</button></div>`;
-    h+=`<div class="alb">Cosa usa ogni categoria</div><div class="cats">`+CATS.map(([k,n])=>{ const p=catPref(k), id=autoScreenForCat(k);
-      return card(`data-gocat="${k}"`,id,n,(p.scr&&CFG.screens[p.scr]?screenName(p.scr):"Cruscotto automatico")+" · tasti "+btnName(p.btn!==undefined&&p.btn!==null?p.btn:undefined),k===cc); }).join("")+`</div>`;
-    const mod=fromVehicle&&isVehicleScr(screenId);
-    h+=`<div class="afoot"><button class="tog${semiAuto()?" on":""}" id="aspSemi" aria-pressed="${semiAuto()}"><span class="t"><b>Ricorda le modifiche di ogni auto</b><small>Se modifichi un cruscotto con ✎ Modifica, quell’auto lo ritrova la volta dopo.</small></span><i></i></button>
-      <button class="abtn" id="aspUndo"${mod?"":" disabled"}>Annulla le modifiche di questa auto</button></div>`;
-  } else if(aspSec.startsWith("cat:")){
-    const k=aspSec.slice(4), p=catPref(k), n=CAT_NAME[k], rec=autoScreenForCat(k,true);
-    h+=`<div class="atitle"><h2>${escapeHtml(n)}</h2></div><div class="asub">Vale per tutti i veicoli di questa categoria, in qualsiasi gioco${k===curCat()?" · è la categoria del veicolo che stai guidando":""}. Tocca una pulsantiera o un cruscotto: cambia subito.</div>`;
-    if(k===curCat()) h+=vehBanner();
-    const pb=(p.btn===undefined||p.btn===null)?undefined:p.btn;
-    h+=`<div class="alb">Pulsantiera</div><div class="cards keysrow">`+keysCard(`data-cbtn="*"`,look(themeOf(CFG.screens[p.scr&&CFG.screens[p.scr]?p.scr:rec]||{})).btn,"Come il cruscotto",pb===undefined)
-      +BTN_TYPES.map(t=>keysCard(`data-cbtn="${t[0]}"`,t[0],btnName(t[0]),pb===t[0])).join("")+`</div>`;
-    h+=`<div class="alb">Cruscotto</div><div class="cards small">`+dashCard(`data-cscr=""`,rec,"Automatico","Consigliato",!p.scr);
-    const own=(CAT_SCREENS[k]||[]).filter(id=>CFG.screens[id]), seen=new Set(own);
-    h+=own.map(id=>dashCard(`data-cscr="${escapeHtml(id)}"`,id,screenName(id),"",p.scr===id)).join("")+`</div>`;
-    for(const [k2,n2] of CATS){ if(k2===k) continue; const l=(CAT_SCREENS[k2]||[]).filter(id=>CFG.screens[id]&&!seen.has(id)); if(!l.length) continue; l.forEach(id=>seen.add(id));
-      h+=`<div class="lbl2">Da ${escapeHtml(n2)}</div><div class="cards small">`+l.map(id=>dashCard(`data-cscr="${escapeHtml(id)}"`,id,screenName(id),"",p.scr===id)).join("")+`</div>`; }
-  } else if(aspSec==="mie"){
-    h+=`<div class="atitle"><h2>Le mie auto e schermate</h2><button class="abtn" id="mieNew">+ Nuova schermata</button></div>`;
-    h+=`<div class="tabs">`+[["auto","Auto modificate"],["game","Tecnico per gioco"],["mine","Create da me e attesa"]].map(([k,n])=>`<button data-mtab="${k}" class="${aspTabMie===k?"on":""}">${n}</button>`).join("")+`</div>`;
-    const ids=Object.keys(CFG.screens);
-    const vcard=(id,sub,acts)=>`<div class="vcard${id===screenId?" cur":""}">${aspThumb(id)}<div class="vb"><b>${escapeHtml(screenName(id))}</b><small>${escapeHtml(sub)}</small><div class="va">${acts}</div></div></div>`;
-    const A=(a,id,l,c)=>`<button data-act="${a}" data-id="${escapeHtml(id)}"${c?` class="${c}"`:""}>${l}</button>`;
-    if(aspTabMie==="auto"){
-      const v=ids.filter(k=>CFG.screens[k].vehicle);
-      h+=v.length?`<div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">`+v.map(id=>{ const ve=CFG.screens[id].vehicle; return vcard(id,(ASP_GAMES[ve.game]||ve.game)+(id===screenId?" · in uso adesso":""),A("edit",id,"Modifica")+A("ren",id,"Rinomina")+A("dup",id,"Duplica")+A("undo",id,"Annulla modifiche","del")); }).join("")+`</div>`
-        :`<div class="note2">Nessuna auto modificata. Quando modifichi un cruscotto mentre guidi, lo trovi qui.</div>`;
-    } else if(aspTabMie==="game"){
-      const g=gameScreenIds(), cur=aspFixedId();
-      h+=`<div class="asub">Il cruscotto Tecnico con i tasti già sistemati per un gioco. Di solito li sceglie l’Automatico da solo: toccane uno per usarlo sempre.</div>`;
-      for(const [t,n] of Object.entries(TYPES)){ const l=ids.filter(id=>g.has(id)&&CFG.screens[id].type===t); if(!l.length) continue;
-        h+=`<div class="grow"><span class="gl">${n}</span>`+l.map(id=>`<button class="chip${cur===id?" on":""}" data-use="${escapeHtml(id)}">${escapeHtml(gameOf(id)||screenName(id))}</button>`).join("")+`</div>`; }
-    } else {
-      const typed=new Set(Object.keys(TYPES)), mine=ids.filter(k=>!CFG.screens[k].vehicle && !typed.has(CFG.screens[k].type));
-      h+=`<div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">`+mine.map(id=>vcard(id,id==="attesa"?"Quando nessun gioco è aperto":"Creata da te",A("use",id,"Usa sempre")+A("edit",id,"Modifica")+A("ren",id,"Rinomina")+(id==="attesa"?A("reset",id,"Ripristina"):A("del",id,"Elimina","del")))).join("")+`</div>`;
-    }
-    h+=`<div class="asub">Ogni cruscotto di partenza si può anche ripristinare: Personalizza › Colori e dettagli › Ripristina.</div>`;
-  }
-  b.innerHTML=h;
-}
-// tasti rapidi: tutte le pulsantiere, un tocco e cambia per la categoria del veicolo
-function openKp(){
-  const pop=$("kpPop"); if(pop.classList.contains("on")){ pop.classList.remove("on"); return; }
-  const cc=curCat()||"*", p=catPref(cc), cur=(p.btn===undefined||p.btn===null)?undefined:p.btn;
-  pop.innerHTML=[[undefined,"Come il cruscotto"],...BTN_TYPES.map(t=>[t[0],btnName(t[0])])].map(([b,n])=>`<button data-kp="${b===undefined?"*":b}" class="${cur===b?"on":""}"><div class="kprev" style="${btSwatch(b===undefined?look(themeOf(scr()||{})).btn:b)}"></div><span>${escapeHtml(n)}</span></button>`).join("");
-  pop.classList.add("on");
-}
-document.addEventListener("click",e=>{
-  if(e.target.closest("#kpBtn")){ openKp(); return; }
-  const b=e.target.closest("#kpPop [data-kp]");
-  if(b){ const v=b.dataset.kp, cc=curCat()||"*"; setCatPref(cc,{btn:v==="*"?null:v}); $("kpPop").classList.remove("on");
-    const o=vehOverride(); if(o && o.copy) hint((S.car||"Questo mezzo")+" ha una schermata personalizzata: in Aspetto tocca «Usa le scelte della categoria»",4000);
-    else { if(o && o.prof) clearVehOverride(); keyPage=0; render(); updateAll(); hint("Tasti: "+(v==="*"?"come il cruscotto":btnName(v)),1500); }
-    return; }
-  if(!e.target.closest("#kpPop")) $("kpPop").classList.remove("on");
-});
-function catChosen(k){
-  const o=vehOverride();
-  if(o && !o.copy && k===curCat()){ clearVehOverride().then(()=>aspRender()); return; }   // il legame "usa sempre" cade da solo
-  refreshScreen(true); aspRender();
-  if(o && o.copy && k===curCat()) hint("Scelta salvata per la categoria; questo mezzo ha una schermata tua: tocca «Usa le scelte della categoria»",4000);
-}
-function autoScreenForCat(k,auto){ // cruscotto automatico che userebbe una categoria
-  const p=catPref(k); if(!auto && p.scr && CFG.screens[p.scr]) return p.scr;
-  const fam=autoStyle(), t=CAT_TYPE[k];
-  if(fam==="abbinato"){ const byC={endurance:"stile-prototipo",drift:"stile-drift",fuoristrada:"stile-fuoristrada"}[k]; if(byC&&CFG.screens[byC]) return byC;
-    const m=MATCH_SCREENS[t]; if(m&&CFG.screens[m]) return m; }
-  if(fam==="digitale"&&DIGITAL_SCREENS[t]&&CFG.screens[DIGITAL_SCREENS[t]]) return DIGITAL_SCREENS[t];
-  if(fam==="racing"&&RACING_SCREENS[t]&&CFG.screens[RACING_SCREENS[t]]) return RACING_SCREENS[t];
-  if(STYLES[fam]&&fam!=="tecnico"){ const s=aspStyleScreen(fam); if(s) return s; }
-  return (CAT_SCREENS[k]||[]).find(id=>CFG.screens[id]) || t;
-}
-function aspSetAuto(fam){
-  store("stileAuto",fam); store("screen",null); S.manualScreen=null; post("/profile",{profile:null});
-  refreshScreen(true); buildScreenSelect(); aspRender();
-}
-function useFixed(id,thisOnly){
-  if(thisOnly){ store("screen",id); if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); } }
-  else { store("screen",null); S.manualScreen=id; post("/profile",{profile:id}); }
-  refreshScreen(true); buildScreenSelect();
-}
-function undoVehicle(id){
-  if(!isVehicleScr(id)) return;
-  if(!confirm("Cancello le modifiche fatte per "+screenName(id)+"?\nQuell’auto tornerà al cruscotto automatico.")) return;
-  post("/screen-delete",{id}).then(()=>{ delete CFG.screens[id]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===id) delete vs[k];
-    buildScreenSelect(); refreshScreen(true); aspRender(); hint("Modifiche cancellate"); });
-}
-// "Torna all'originale": il cruscotto e i tasti che SimDash sceglie da solo per questo veicolo,
-// con il cruscotto com'era all'inizio
-async function backToOriginal(){
-  const cc=curCat(), vid=isVehicleScr(screenId)?screenId:(vehicleScreen&&vehicleScreen());
-  const cosa=(S.car?S.car:"questo veicolo")+(cc?" e la categoria "+CAT_NAME[cc]:"");
-  if(!confirm("Tornare alla combinazione originale per "+cosa+"?\nCancello le modifiche e le scelte fatte qui: torna tutto automatico.")) return;
-  if(vid && CFG.screens[vid] && CFG.screens[vid].vehicle){ await post("/screen-delete",{id:vid}); delete CFG.screens[vid]; const vs=CFG.vehicleScreens||{}; for(const k in vs) if(vs[k]===vid) delete vs[k]; }
-  if(cc) setCatPref(cc,{scr:null,btn:null,lay:null}); setCatPref("*",{scr:null,btn:null,lay:null});
-  store("screen",null); store("stileAuto",null); if(S.manualScreen){ S.manualScreen=null; post("/profile",{profile:null}); }
-  if(S.carKey) post("/profile",{forget:true,carKey:S.carKey});
-  fromVehicle=false; refreshScreen(true);
-  if(screenId && CFG.screens[screenId] && !CFG.screens[screenId].vehicle) await post("/screen-reset",{id:screenId});
-  await loadConfig(); refreshScreen(true); buildScreenSelect(); aspRender(); hint("Tornato all’originale");
-}
-function startEditOn(id){ closeAspetto(); closePers(); screenId=id; fromAuto=false; curScreenKey=""; render(); setEditing(true); }
-$("asp").onclick=openAspetto;
-$("mAsp").addEventListener("keydown",e=>{ if(e.key==="Escape") closeAspetto(); });
-$("aspNav").onclick=e=>{
-  if(e.target.closest("#aspClose")){ closeAspetto(); return; }
-  if(e.target.closest("#aspPers")){ closeAspetto(); openPers(); return; }
-  if(e.target.closest("#aspOrig")){ backToOriginal(); return; }
-  const n=e.target.closest("[data-sec]"); if(n){ aspSec=n.dataset.sec; aspRender(); $("aspBody").scrollTop=0; }
-};
-$("aspBody").onclick=e=>{
-  const q=s=>e.target.closest(s);
-  let x;
-  if(q("#aspBackAuto")){ store("screen",null); S.manualScreen=null; post("/profile",{profile:null}); refreshScreen(true); buildScreenSelect(); aspRender(); return; }
-  if((x=q("[data-auto]"))){ aspSetAuto(x.dataset.auto); return; }
-  if(q("#aspClearVeh")){ clearVehOverride().then(()=>{ aspRender(); hint("Ora usa le scelte della categoria"); }); return; }
-  if((x=q("[data-gocat]"))){ aspSec="cat:"+x.dataset.gocat; aspRender(); return; }
-  if(q("#aspSemi")){ store("semiAuto",semiAuto()?"0":"1"); refreshScreen(true); aspRender(); return; }
-  if(q("#aspUndo")){ undoVehicle(screenId); return; }
-  const k=aspSec.startsWith("cat:")?aspSec.slice(4):null;
-  if(k && (x=q("[data-cscr]"))){ setCatPref(k,{scr:x.dataset.cscr||null}); catChosen(k); return; }
-  if(k && (x=q("[data-cbtn]"))){ const v=x.dataset.cbtn; setCatPref(k,{btn:v==="*"?null:v}); catChosen(k); return; }
-  if(k && (x=q("[data-clay]"))){ setCatPref(k,{lay:x.dataset.clay||null}); refreshScreen(true); aspRender(); return; }
-  if((x=q("[data-mtab]"))){ aspTabMie=x.dataset.mtab; aspRender(); return; }
-  if((x=q("[data-use]"))){ useFixed(x.dataset.use,false); aspRender(); hint("«"+screenName(x.dataset.use)+"» si usa sempre. Per tornare: Aspetto › Automatico.",3500); return; }
-  if(q("#mieNew")){ closeAspetto(); openScreenSettings(); openM("mScr"); hint("Usa “Nuova vuota” o “Duplica schermata”",3500); return; }
-  if((x=q("[data-act]"))){ const id=x.dataset.id, a=x.dataset.act;
-    if(a==="edit"){ startEditOn(id); return; }
-    if(a==="use"){ useFixed(id,false); aspRender(); return; }
-    if(a==="undo"){ undoVehicle(id); return; }
-    if(a==="ren"){ const n=prompt("Nuovo nome",screenName(id)); if(n&&n.trim()){ CFG.screens[id].name=n.trim(); post("/screen",{id,screen:CFG.screens[id]}).then(()=>{ buildScreenSelect(); aspRender(); }); } return; }
-    if(a==="dup"||a==="reset"||a==="del"){ const keep=screenId; screenId=id; curScreenKey=""; closeAspetto(); openScreenSettings(); openM("mScr");
-      hint(a==="dup"?"Tocca “Duplica schermata”":a==="reset"?"Tocca “Ripristina originale”":"Tocca “Elimina”",3500); return; }
-  }
-};
-// ---------- Personalizza: 1 cruscotto, 2 tasti, 3 un tasto o un dato ----------
-let pers=null;   // {step, filt, scr, scope, btn, lay}
-function persScopes(){ const cc=curCat(), l=[];
-  if(S.connected&&S.carKey) l.push(["auto","Questa auto"]);
-  if(cc) l.push(["cat","Tutte le "+CAT_NAME[cc]]);
-  l.push(["sempre","Sempre"]); return l; }
-function openPers(){
-  if(!CFG) return; const base=isVehicleScr(screenId)?CFG.screens[screenId].vehicle.base:screenId;
-  const sc=persScopes();
-  pers={step:1, filt:"tutti", scr:CFG.screens[base]?base:screenId, scope:sc[0][0], btn:catOverride("btn"), lay:catOverride("lay")||"", thisOnly:false};
-  persRender(); $("mPers").classList.add("on"); document.body.classList.add("asp-open");
-}
-function closePers(){ PREVIEW=null; pers=null; $("mPers").classList.remove("on","side"); document.body.classList.remove("asp-open"); refreshScreen(true); }
-function persRender(){
-  const p=pers; if(!p) return;
-  const side=p.step===2; $("mPers").classList.toggle("side",side); document.body.classList.toggle("asp-open",!side);
-  document.querySelectorAll("#persSteps span").forEach(s=>s.classList.toggle("on",+s.dataset.s===p.step));
-  $("persTitle").textContent = p.step===1 ? "Personalizza" : "Tasti · "+screenName(p.scr);
-  const scopes=persScopes(), seg=`<div class="seg" id="persScope">`+scopes.map(([k,n])=>`<button data-sc="${k}" class="${p.scope===k?"on":""}">${escapeHtml(n)}</button>`).join("")+`</div>`;
-  let h="", f="";
-  if(p.step===1){
-    const fl=[["tutti","Tutti"],...CATS,["display","Display"]];
-    h+=`<div class="flt">`+fl.map(([k,n])=>`<button data-f="${k}" class="${p.filt===k?"on":""}">${escapeHtml(n)}</button>`).join("")+`</div>`;
-    const gids=gameScreenIds();
-    let ids=Object.keys(CFG.screens).filter(id=>!CFG.screens[id].vehicle && !gids.has(id) && id!=="attesa");
-    if(p.filt==="display") ids=ids.filter(id=>/^display-/.test(id));
-    else if(p.filt!=="tutti"){ const l=CAT_SCREENS[p.filt]||[]; ids=ids.filter(id=>l.includes(id)); }
-    h+=`<div class="gal">`+ids.map(id=>card(`data-ps="${escapeHtml(id)}"`,id,screenName(id),"Tasti: "+btnName(look(themeOf(CFG.screens[id])).btn),p.scr===id)).join("")+`</div>`;
-    f+=`<span class="lbl2">VALE PER</span>`+seg;
-    if(p.scope==="sempre") f+=`<label class="chk" style="margin:0"><input type="checkbox" id="persThis"${p.thisOnly?" checked":""}> solo su questo dispositivo</label>`;
-    f+=`<span style="flex:1"></span><button class="sec2" id="persColors">Colori e dettagli</button><button class="pri2" id="persNext">Avanti: i tasti</button>`;
+function aspFixed(){ return !!(store("screen")&&CFG.screens[store("screen")]) || !!(S.manualScreen&&CFG.screens[S.manualScreen]); }
+
+// ---------- menu a tendina: cruscotti e pulsantiere ----------
+let popKind="";
+function closePop(){ $("pop").classList.remove("on"); popKind=""; }
+function openPop(kind){
+  if(popKind===kind){ closePop(); return; }
+  popKind=kind; const pop=$("pop"); let h="";
+  if(kind==="tasti"){
+    const cur=catOverride("btn"), own=effBtn(screenId);
+    const t=(v,b,n)=>`<button data-kp="${v}" class="${(v==="*"?cur===undefined:cur===b)?"on":""}">${keysImg(b)}<span>${escapeHtml(n)}</span></button>`;
+    h=`<div class="pg">`+t("*",own,"Del cruscotto")+BTN_TYPES.map(x=>t(x[0],x[0],btnName(x[0]))).join("")+`</div>`;
   } else {
-    const bts=[undefined,"",...BTN_TYPES.map(t=>t[0]).filter(x=>x)];
-    h+=`<div class="lbl2">TIPO DI TASTI</div>`+bts.map(x=>`<button class="bt${p.btn===x?" on":""}" data-pb="${x===undefined?"*":x}"><i style="${btSwatch(x===undefined?look(themeOf(CFG.screens[p.scr]||{})).btn:x)}"></i><span><b>${escapeHtml(btnName(x))}</b>${x===undefined?`<small>${escapeHtml(btnName(look(themeOf(CFG.screens[p.scr]||{})).btn))}, come nel cruscotto</small>`:""}</span></button>`).join("");
-    h+=`<div class="lbl2" style="margin-top:6px">COME LI DISPONGO</div><div class="seg" id="persLay"><button data-l="" class="${p.lay!=="cru"?"on":""}">Raggruppati</button><button data-l="cru" class="${p.lay==="cru"?"on":""}">Come nel cruscotto</button></div>
-      <div class="note2">Si vedono subito sul cruscotto qui accanto. Raggruppati: solo i tasti che l’auto ha, ogni gruppo insieme.</div>`;
-    h+=`<div class="lbl2" style="margin-top:6px">VALE PER</div>`+seg;
-    f+=`<button class="sec2" id="persDone">Finito</button><button class="pri2" id="persStep3">Cambia un tasto o un dato</button>`;
+    const cc=curCat(), mine=cc?catDash(cc):[], rest=allDash().filter(id=>!mine.includes(id));
+    const t=id=>`<button data-dp="${escapeHtml(id)}" class="${id===screenId?"on":""}">${dashImg(id)}<span>${escapeHtml(dashName(id))}</span></button>`;
+    h=`<div class="pg"><button class="cust" data-custom="1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Custom</span></button>${mine.map(t).join("")}</div>`;
+    if(rest.length) h+=(mine.length?`<div class="pl">Altri cruscotti</div>`:"")+`<div class="pg">${rest.map(t).join("")}</div>`;
   }
-  $("persBody").innerHTML=h; $("persFoot").innerHTML=f;
-  if(p.step===2){ PREVIEW={btn:p.btn, lay:p.lay||undefined}; refreshScreen(true); }
+  pop.innerHTML=h; pop.scrollTop=0; pop.classList.add("on");
 }
-function persApplyScreen(){
-  const p=pers, id=p.scr; if(!CFG.screens[id]) return;
-  if(p.scope==="auto" && S.carKey){ post("/profile",{profile:S.manualScreen, remember:true, carKey:S.carKey, screen:id}).then(()=>loadConfig()); S.carScreen=id; }
-  else if(p.scope==="cat"){ setCatPref(curCat(),{scr:id}); }
-  else useFixed(id,p.thisOnly);
-  refreshScreen(true); buildScreenSelect();
+$("asp").onclick=()=>openPop("cruscotti");
+$("kpBtn").onclick=()=>openPop("tasti");
+$("mode").onclick=()=>{ closePop(); cycleMode(); };
+$("pop").onclick=e=>{ const x=e.target.closest("button"); if(!x) return;
+  if(x.dataset.custom){ closePop(); openAspetto(); return; }
+  if(x.dataset.dp) choose({scr:x.dataset.dp}); else if("kp" in x.dataset) choose({btn:x.dataset.kp==="*"?undefined:x.dataset.kp});
+  closePop(); };
+document.addEventListener("pointerdown",e=>{ if(popKind && !e.target.closest("#pop,#asp,#kpBtn")) closePop(); });
+
+// ---------- pagina Custom ----------
+let aspSec="cat";
+function openAspetto(){ if(!CFG) return; aspSec="cat"; aspRender(); $("mAsp").classList.add("on"); document.body.classList.add("asp-open"); }
+function closeAspetto(){ $("mAsp").classList.remove("on"); document.body.classList.remove("asp-open"); refreshScreen(true); }
+function aspNav(){
+  const cc=curCat(), nv=Object.keys(CFG.vehicleSetups||{}).length;
+  const it=(sec,name,sub,em)=>`<button class="ni${aspSec===sec?" on":""}" data-sec="${sec}"><span><b>${escapeHtml(name)}</b>${sub?`<small>${escapeHtml(sub)}</small>`:""}</span>${em?`<em>${em}</em>`:""}</button>`;
+  $("aspNav").innerHTML=`<div class="nh"><h2>Custom</h2><button class="tbtn aclose" id="aspClose" aria-label="Chiudi">✕</button></div>`
+    +it("cat","Automatico","Cosa vedi per ogni categoria")
+    +`<div class="nl">Cruscotti per categoria</div>`+CATS.map(([k,n])=>it("cat:"+k,n,catDash(k).length+" cruscotti",k===cc?"ora":"")).join("")
+    +`<div class="nl">Salvati</div>`+it("vei","Veicoli salvati",nv?String(nv):"Ancora nessuno")+it("mie","Le mie schermate","");
 }
-function persApplyKeys(){
-  const p=pers; PREVIEW=null;
-  const lay=p.lay||null, btn=p.btn===undefined?null:p.btn;
-  if(p.scope==="auto" && vehicleKey()){
-    // solo per quest'auto: copia per il veicolo (come quando la modifichi) con il tipo di tasti scelto
-    refreshScreen(true);
-    let id=screenId;
-    if(!isVehicleScr(id)){
-      const base=scr(); const shown=(autoLayoutWanted(base)?autoLayout(base.widgets.map(withAlt)):base.widgets.map(withAlt)).map(w=>{ const c=JSON.parse(JSON.stringify(w)); delete c._auto; delete c._alt; delete c.alt; return c; });
-      let h=0; for(const ch of vehicleKey()) h=(h*31+ch.charCodeAt(0))>>>0; id="veicolo-"+h.toString(36);
-      const gname=(GAMES[S.gameId]||{}).name||S.game||S.gameId;
-      CFG.screens[id]={...JSON.parse(JSON.stringify(base)), name:(S.car||"Veicolo")+" · "+gname, theme:{...themeOf(base)}, widgets:shown, autoLayout:false,
-        vehicle:{game:S.gameId, carKey:S.carKey, car:S.car||"", base:screenId}};
-      pendingVehicle={id, key:vehicleKey(), prev:screenId, dirty:true}; screenId=id;
-    }
-    const s=CFG.screens[id]; s.theme={...(s.theme||{})}; if(btn===null) delete s.theme.btn; else s.theme.btn=btn;
-    if(lay==="cru") s.autoLayout=false;
-    saveScreen(true).then(()=>loadConfig());
-  } else if(p.scope==="cat") setCatPref(curCat(),{btn,lay});
-  else setCatPref("*",{btn,lay});
-  refreshScreen(true);
+function tile(attr,inner,name,o){ o=o||{}; return `<div class="tl${o.on?" on":""}"><button class="tm" ${attr} aria-pressed="${!!o.on}">${inner}<span>${escapeHtml(name)}${o.sub?`<small>${escapeHtml(o.sub)}</small>`:""}</span></button>${o.corner||""}</div>`; }
+function aspRender(){
+  aspNav(); let h="";
+  const cc=curCat();
+  if(aspSec==="cat"){
+    h+=`<div class="asub">Quando SimDash riconosce un veicolo, in Automatico usa la combinazione della sua categoria. Cambiala con le frecce.</div><div class="ccs">`+CATS.map(([k,n])=>{ const p=catPref(k), id=autoScreenForCat(k);
+      const st=(w,l)=>`<div class="stp"><button data-step="${k}|${w}|-1" aria-label="Prima">‹</button><span>${escapeHtml(l)}</span><button data-step="${k}|${w}|1" aria-label="Dopo">›</button></div>`;
+      return `<div class="cc${k===cc?" cur":""}"><div class="cch"><b>${escapeHtml(n)}</b>${k===cc?"<em>ora</em>":""}</div><button class="ccp" data-sec2="cat:${k}" aria-label="Apri ${escapeHtml(n)}">${combo(id,p.btn)}</button>${st("scr",dashName(id))}${st("btn","Tasti: "+btnName(p.btn))}</div>`; }).join("")+`</div>`;
+  } else if(aspSec.startsWith("cat:")){
+    const k=aspSec.slice(4), p=catPref(k), n=CAT_NAME[k], id=autoScreenForCat(k), mine=catDash(k), rest=allDash().filter(x=>!mine.includes(x));
+    h+=`<div class="atitle"><h2>${escapeHtml(n)}</h2>${Object.keys(p).length?`<button class="abtn" id="catReset">Rimetti come all’inizio</button>`:""}</div>`;
+    h+=`<div class="ahd"><b>Cruscotti di questa categoria</b><small>Sono quelli che scorri col dito e i primi del menu. Tocca quello da usare in Automatico.</small></div><div class="tls">`
+      +mine.map(x=>tile(`data-cscr="${escapeHtml(x)}"`,dashImg(x),dashName(x),{on:x===id,sub:x===id?"In Automatico":"",corner:mine.length>1?`<button class="co" data-crem="${escapeHtml(x)}" aria-label="Togli ${escapeHtml(dashName(x))}">−</button>`:""})).join("")+`</div>`;
+    h+=`<div class="ahd"><b>Aggiungi un cruscotto</b></div>`+(rest.length?`<div class="tls">`+rest.map(x=>tile(`data-cadd="${escapeHtml(x)}"`,dashImg(x),dashName(x),{corner:`<span class="co add" aria-hidden="true">+</span>`})).join("")+`</div>`:`<div class="asub">Li hai già tutti in questa categoria.</div>`);
+    h+=`<div class="ahd"><b>Pulsantiera in Automatico</b></div><div class="tls">`+tile(`data-cbtn="*"`,keysImg(effBtn(id)),"Del cruscotto",{on:p.btn===undefined})
+      +BTN_TYPES.map(t=>tile(`data-cbtn="${t[0]}"`,keysImg(t[0]),btnName(t[0]),{on:p.btn===t[0]})).join("")+`</div>`;
+  } else if(aspSec==="vei"){
+    const ks=Object.keys(CFG.vehicleSetups||{}), cur=vehicleKey(); ks.sort((a,b)=>(b===cur)-(a===cur)||(CFG.vehicleSetups[a].car||"").localeCompare(CFG.vehicleSetups[b].car||""));
+    h+=`<div class="atitle"><h2>Veicoli salvati</h2></div>`;
+    if(!ks.length) h+=`<div class="asub">Quando cambi cruscotto o tasti mentre guidi, la combinazione si salva qui da sola per quel veicolo.</div>`;
+    for(const k of ks){ const e=CFG.vehicleSetups[k], here=k===cur&&S.connected, use=here?vSel():null, K=escapeHtml(k);
+      h+=`<div class="ahd row"><b>${escapeHtml(e.car||k)}</b><small>${escapeHtml(((GAMES[e.game]||{}).name)||e.game||"")}${here?" · lo stai guidando":""}</small><button class="abtn del" data-vdel="${K}">Elimina veicolo</button></div><div class="tls big">`
+        +e.list.map((x,i)=>`<div class="tl${use===x.id?" on":""}"><button class="tm" ${here?`data-vuse="${x.id}"`:"disabled"}>${combo(x.scr,x.btn)}<span>Questo veicolo ${i+1}<small>${escapeHtml(isVehicleScr(x.scr)?"Modificato a mano":dashName(x.scr))}</small></span></button>
+          <div class="ta">${isVehicleScr(x.scr)||here?`<button data-vedit="${K}|${x.id}">Modifica</button>`:""}<button class="del" data-vrem="${K}|${x.id}">Elimina</button></div></div>`).join("")+`</div>`; }
+  } else {
+    const g=gameScreenIds(), mine=Object.keys(CFG.screens).filter(id=>!CFG.screens[id].vehicle && !g.has(id) && (id==="attesa" || !TYPES[CFG.screens[id].type]));
+    h+=`<div class="atitle"><h2>Le mie schermate</h2><button class="abtn" id="mieNew">+ Nuova schermata</button></div><div class="asub">La schermata di attesa e quelle create da te. Quelle create da te si possono aggiungere a ogni categoria.</div><div class="tls big">`
+      +mine.map(id=>`<div class="tl"><div class="tm">${dashImg(id)}<span>${escapeHtml(screenName(id))}<small>${id==="attesa"?"Quando nessun gioco è aperto":"Creata da te"}</small></span></div><div class="ta"><button data-medit="${escapeHtml(id)}">Modifica</button></div></div>`).join("")+`</div>`;
+  }
+  $("aspBody").innerHTML=h;
 }
-$("persBack").onclick=()=>{ if(pers&&pers.step===2){ PREVIEW=null; pers.step=1; persRender(); refreshScreen(true); } else closePers(); };
-$("persSteps").onclick=e=>{ const s=e.target.closest("[data-s]"); if(!s||!pers) return; const n=+s.dataset.s;
-  if(n===2&&pers.step===1){ persApplyScreen(); pers.step=2; persRender(); } else if(n===1&&pers.step===2){ PREVIEW=null; pers.step=1; persRender(); }
-  else if(n===3){ if(pers.step===1) persApplyScreen(); else persApplyKeys(); closePers(); setEditing(true); } };
-$("mPers").addEventListener("click",e=>{
-  const p=pers; if(!p) return; const q=s=>e.target.closest(s); let x;
-  if((x=q("#persBody [data-f]"))){ p.filt=x.dataset.f; persRender(); return; }
-  if((x=q("[data-ps]"))){ p.scr=x.dataset.ps; document.querySelectorAll("#persBody [data-ps]").forEach(b=>b.classList.toggle("on",b.dataset.ps===p.scr)); return; }
-  if((x=q("#persScope [data-sc]"))){ p.scope=x.dataset.sc; persRender(); return; }
-  if((x=q("#persThis"))){ p.thisOnly=x.checked; return; }
-  if(q("#persColors")){ persApplyScreen(); const id=p.scr; closePers(); screenId=id; curScreenKey=""; render(); openScreenSettings(); openM("mScr"); return; }
-  if(q("#persNext")){ persApplyScreen(); p.step=2; persRender(); return; }
-  if((x=q("[data-pb]"))){ const v=x.dataset.pb; p.btn=v==="*"?undefined:v; persRender(); return; }
-  if((x=q("#persLay [data-l]"))){ p.lay=x.dataset.l; persRender(); return; }
-  if(q("#persDone")){ persApplyKeys(); closePers(); hint("Fatto",1500); return; }
-  if(q("#persStep3")){ persApplyKeys(); closePers(); setEditing(true); hint("Tocca un tasto o un dato: doppio tocco apre le sue proprietà",5000); return; }
-});
+function startEditOn(id){ closeAspetto(); screenId=id; fromAuto=false; curScreenKey=""; render(); setEditing(true); }
+$("mAsp").addEventListener("keydown",e=>{ if(e.key==="Escape") closeAspetto(); });
+$("aspNav").onclick=e=>{ if(e.target.closest("#aspClose")){ closeAspetto(); return; }
+  const n=e.target.closest("[data-sec]"); if(n){ aspSec=n.dataset.sec; aspRender(); $("aspBody").scrollTop=0; } };
+$("aspBody").onclick=e=>{
+  const q=s=>e.target.closest(s); let x;
+  const done=()=>{ const t=$("aspBody").scrollTop; aspRender(); $("aspBody").scrollTop=t; };
+  if((x=q("[data-step]"))){ const [k,w,d]=x.dataset.step.split("|"), p=catPref(k);
+    const l=w==="scr"?catDash(k):[undefined,...BTN_TYPES.map(t=>t[0])], c=w==="scr"?autoScreenForCat(k):p.btn;
+    const v=l[((Math.max(0,l.indexOf(c))+ +d)%l.length+l.length)%l.length]; setCatPref(k,{[w]:v===undefined?null:v}); done(); return; }
+  if((x=q("[data-sec2]"))){ aspSec=x.dataset.sec2; aspRender(); $("aspBody").scrollTop=0; return; }
+  const k=aspSec.startsWith("cat:")?aspSec.slice(4):null;
+  if(k){
+    if(q("#catReset")){ setCatPref(k,{scr:null,btn:null,list:null}); done(); return; }
+    if((x=q("[data-crem]"))){ const id=x.dataset.crem; const l=catDash(k).filter(i=>i!==id), auto=autoScreenForCat(k); setCatPref(k,{list:l, ...(auto===id?{scr:l[0]}:{})}); done(); return; }
+    if((x=q("[data-cadd]"))){ setCatPref(k,{list:[...catDash(k),x.dataset.cadd]}); done(); return; }
+    if((x=q("[data-cscr]"))){ setCatPref(k,{scr:x.dataset.cscr}); done(); return; }
+    if((x=q("[data-cbtn]"))){ const v=x.dataset.cbtn; setCatPref(k,{btn:v==="*"?null:v}); done(); return; }
+  }
+  if((x=q("[data-vuse]"))){ const id=+x.dataset.vuse; setVSel(id); vsEntry().last=id; vsSave(vehicleKey()); done(); return; }
+  if((x=q("[data-vedit]"))){ const [vk,id]=splitKey(x.dataset.vedit); const e2=vsEntry(vk), it=e2&&e2.list.find(i=>i.id===+id); if(!it) return;
+    if(vk===vehicleKey()) setVSel(it.id); if(isVehicleScr(it.scr)) startEditOn(it.scr); else { closeAspetto(); setEditing(true); } return; }
+  if((x=q("[data-vrem]"))){ const [vk,id]=splitKey(x.dataset.vrem); delSetup(vk,+id); done(); return; }
+  if((x=q("[data-vdel]"))){ const vk=x.dataset.vdel, e2=vsEntry(vk); if(!e2||!confirm("Eliminare tutte le combinazioni salvate per "+(e2.car||vk)+"?")) return; [...e2.list].forEach(i=>delSetup(vk,i.id)); done(); return; }
+  if((x=q("[data-medit]"))){ startEditOn(x.dataset.medit); return; }
+  if(q("#mieNew")){ closeAspetto(); newScreen(false); return; }
+};
+function splitKey(s){ const i=s.lastIndexOf("|"); return [s.slice(0,i),s.slice(i+1)]; }   // "gioco|veicolo|numero"
 // ---------- display a tutto schermo: tasto "Display" o doppio tocco sul display ----------
 let bigDisp=false, exitT=0;
 function dispWidget(){ const s=scr(); if(!s) return null; return (s.widgets||[]).find(w=>w.type==="digi"||w.type==="tft"||w.type==="mx")||null; }
@@ -1924,9 +1785,11 @@ setInterval(()=>linkCheck(false),1000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) linkCheck(true); });
 // scelte di questo dispositivo che tornano come all'inizio (categorie, Personalizza, stile automatico, schermata fissa)
 (function(){ try{ if(!store("defTasti2")){ store("autoTasti",null); const c=JSON.parse(store("catPref")||"{}"); for(const k in c) if(c[k]) delete c[k].lay; store("catPref",JSON.stringify(c)); store("defTasti2","1"); } }catch(e){} })();
-function deviceReset(){ ["catPref","stileAuto","semiAuto","screen"].forEach(k=>store(k,null)); }
+function deviceReset(){ ["catPref","vSel","stileAuto","semiAuto","screen"].forEach(k=>store(k,null)); }
 function loadConfig(){
-  return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{ CFG=j.config; KEYS=j.keys; GAMES=j.games||{};
+  return fetch("/config",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+    const keep={}; for(const k of vsDirty.keys()) keep[k]=((CFG||{}).vehicleSetups||{})[k];   // scelte non ancora salvate
+    CFG=j.config; CFG.vehicleSetups=CFG.vehicleSetups||{}; for(const k in keep){ if(keep[k]) CFG.vehicleSetups[k]=keep[k]; else delete CFG.vehicleSetups[k]; } KEYS=j.keys; GAMES=j.games||{};
     const rg=String(CFG.resetGen||0); if(CFG.resetGen && store("resetGen")!==rg){ deviceReset(); store("resetGen",rg); }   // ripristino fatto sul PC: anche questo dispositivo riparte da capo
     buildScreenSelect(); $("autoAssign").checked=CFG.assegnaTastiAuto!==false; });
 }

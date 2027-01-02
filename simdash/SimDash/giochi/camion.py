@@ -8,10 +8,10 @@ O = dict(sdkActive=0, paused=4, time=8, game=52, gears=68, retarderSteps=76,
          speed=948, rpm=952, steer=956, throttle=960, brake=964, clutch=968,
          cruiseSpeed=988, airPressure=992, brakeTemp=996, fuel=1000, fuelAvg=1004,
          fuelRange=1008, oilPressure=1016, oilTemp=1020, waterTemp=1024, speedLimit=1068,
-         parkBrake=1566, motorBrake=1567, warnAir=1568, warnFuel=1570, warnOil=1572,
+         parkBrake=1566, motorBrake=1567, warnAir=1568, airEmergency=1569, warnFuel=1570, warnAdblue=1571, warnOil=1572,
          warnWater=1573, warnBattery=1574, electric=1575, engineOn=1576, wipers=1577,
          signalL=1578, signalR=1579, blinkL=1580, blinkR=1581, parking=1582, lowBeam=1583, highBeam=1584,
-         beacon=1585, hazard=1588, cruise=1589, diffLock=1608, liftAxle=1609,
+         beacon=1585, brakeLight=1586, reverse=1587, hazard=1588, cruise=1589, diffLock=1608, liftAxle=1609, trailerLift=1611, trailerOn=6080,
          truckBrand=2364, truckName=2492)
 NEED = 2560
 
@@ -31,7 +31,7 @@ class SCSReader:
     def read(self, procs):
         if not self.mem.open():
             return None
-        b = Buf(self.mem.read(NEED))
+        b = Buf(self.mem.read(O["trailerOn"] + 1))
         if len(b.d) < NEED or not b.u8(O["sdkActive"]):
             return None
         if self.st.stale(struct_time(b)):
@@ -73,10 +73,13 @@ class SCSReader:
         f["signalR"] = bool(b.u8(O["signalR"]))
         f["engineOn"] = bool(b.u8(O["engineOn"]))
         f["ignition"] = bool(b.u8(O["electric"]))
-        for k in ("warnAir", "warnFuel", "warnOil", "warnWater", "warnBattery"):
+        for k in ("warnAir", "warnFuel", "warnOil", "warnWater", "warnBattery", "airEmergency", "warnAdblue",
+                  "brakeLight", "reverse", "trailerLift"):
             f[k] = bool(b.u8(O[k]))
         f["lights"] = bool(b.u8(O["lowBeam"]) or b.u8(O["parking"]))
+        f["parkLights"] = bool(b.u8(O["parking"]))
         f["highBeam"] = bool(b.u8(O["highBeam"]))
+        f["trailerOn"] = bool(b.u8(O["trailerOn"])) if len(b.d) > O["trailerOn"] else None
         f["beacon"] = bool(b.u8(O["beacon"]))
         f["hazard"] = bool(b.u8(O["hazard"]))
         f["cruise"] = bool(b.u8(O["cruise"]))
@@ -89,6 +92,7 @@ class SCSReader:
         steps = b.u(O["retarderSteps"])
         if steps:
             f["retarder"], f["retarderMax"] = b.u(O["retarderLevel"]), steps
+            f["retarderOn"] = f["retarder"] > 0
         return f
 
 

@@ -263,53 +263,61 @@ con le loro assegnazioni (tastiera, volante, controller). Scegline uno:
   tastiera IN PIÙ: il pulsante del volante continua a funzionare.
   Il gioco deve essere chiuso. Prima di modificare il file SimDash ne
   salva una copia accanto (nome che finisce con .bak).
-ASPETTO (IL PULSANTE IN ALTO CON LA MINIATURA)
-- Automatico: SimDash riconosce il veicolo e la sua categoria (Formula, Gara / GT, Endurance,
-  Rally, Fuoristrada, Drift, Stradale, Camion) e usa il cruscotto e la pulsantiera scelti per
-  quella categoria; di partenza quelli consigliati. I tasti sono riconosciuti e raggruppati da soli.
-  La pagina mostra cosa usa ogni categoria; "Ricorda le modifiche di ogni auto" e "Annulla le
-  modifiche di questa auto" sono in fondo.
-- Una categoria: scegli la pulsantiera (o "Come il cruscotto") e il cruscotto, anche fra quelli
-  delle altre categorie. "Automatico" = quello consigliato. Vale su quel dispositivo.
-- Le mie auto e schermate: auto modificate, Tecnico per gioco, schermate create da te e attesa.
-- Personalizza (pulsante verde): 1 Cruscotto, 2 Tasti: scegli il tipo di tasti, vedi subito il risultato a destra.
-  3 Un tasto o un dato: entra in ✎ Modifica per cambiare il singolo tasto o
-    il dato sul display.
+AUTOMATICO, QUESTO VEICOLO 1, 2, 3 (PULSANTE IN ALTO)
+- Automatico: SimDash riconosce la categoria del veicolo (Formula, Gara / GT, Endurance, Rally,
+  Fuoristrada, Drift, Stradale, Camion) e usa il cruscotto e i tasti scelti per quella categoria.
+- Questo veicolo 1, 2, 3...: le combinazioni salvate per il veicolo che guidi. Ogni volta che
+  cambi cruscotto o pulsantiera (dai menu o scorrendo) la scelta si salva da sola: partendo da
+  Automatico nasce una combinazione nuova, altrimenti si aggiorna quella in uso. La volta dopo
+  il veicolo riparte con l'ultima usata. Il pulsante passa da una all'altra.
+- Se modifichi a mano una schermata (✎ Modifica), anche quella entra nella memoria del veicolo;
+  cambiando poi cruscotto non viene sovrascritta: nasce la combinazione dopo.
+- Le combinazioni sono sul PC (valgono per tutti i dispositivi); quale usare si sceglie su ogni
+  dispositivo. Le categorie valgono per il singolo dispositivo.
 
-SECONDA PAGINA DI TASTI E SCORRIMENTO
-- Se i tasti del veicolo non ci stanno, SimDash prima li rimpicciolisce (sempre leggibili).
-  Solo se non bastano li mette su più pagine: freccetta a destra (pagina dopo) e, nella
-  seconda pagina, a sinistra (pagina prima). I puntini dicono in che pagina sei.
-- I tasti partono al tocco. Sui tasti non si scorre.
-- Scorrendo col dito in orizzontale sulla parte del cruscotto (non sui tasti) cambi cruscotto:
-  prima quelli della categoria del veicolo, poi quelli delle altre. La scelta vale per la
-  categoria, su quel dispositivo, come in Aspetto.
-- Comandi "da tenere premuto" dei veicoli BeamNG (fatti per interruttori veri) non vengono messi.
-- Gruppi dei tasti: luci, frecce, motore, aiuti, freni, mappe, trasmissione (differenziali,
-  riduttore, ridotte), gomme (pressione), carrozzeria (portiere, sponda, cofano…), il resto.
-- Tasti automatici e raggruppati sono accesi di partenza.
+ASPETTO (LA MINIATURA CRUSCOTTO + TASTI) E TASTI
+- La miniatura apre il menu: Custom, i cruscotti della categoria, poi tutti gli altri.
+- "▦ Tasti" apre tutte le pulsantiere. Un tocco e cambia.
+- Scorrendo col dito sul cruscotto (non sui tasti) passi ai cruscotti della categoria.
 
-PULSANTIERA RAPIDA E MEZZI PERSONALIZZATI
-- "▦ Tasti" nella barra in alto: tutte le pulsantiere con l'anteprima; un tocco e cambia per la
-  categoria del veicolo che guidi.
-- In Aspetto le anteprime mostrano solo quello che cambia: i tasti per la pulsantiera, il
-  cruscotto per i cruscotti.
-- Se il mezzo che guidi ha una schermata personalizzata o è legato sempre a un cruscotto, le
-  scelte delle categorie (e lo scorrimento sul cruscotto) per lui non valgono: Aspetto lo dice in
-  alto, con il pulsante "Usa le scelte della categoria". Il legame "usa sempre" cade da solo
-  quando scegli qualcosa per la sua categoria.
-- BeamNG: la categoria viene dal tipo di mezzo (camion, autobus…). Niente tasti per le marce
-  (folle, retro, marcia +/−, modalità cambio). Se il mezzo ha i suoi comandi per differenziali,
-  ridotte o riduttore, i comandi generali uguali non vengono messi. Pressione gomme +/−,
-  cruise +/− e simili restano premuti finché tieni il dito. Portiere, alette, sponda e
-  "scendi / sali" vanno per ultimi.
+CUSTOM
+- Automatico: per ogni categoria, con le frecce, il cruscotto e i tasti da usare.
+- Ogni categoria: aggiungi o togli cruscotti, scegliendo fra tutti; tocca quello da usare in
+  Automatico; sotto, la pulsantiera. "Rimetti come all'inizio" annulla le scelte.
+- Veicoli salvati: tutte le combinazioni, da usare, modificare o eliminare.
+- Le mie schermate: attesa e schermate create da te.
+I cruscotti "per gioco" e "Rally" tecnico avevano gli stessi dati di altri: non sono più nei menu,
+ma ci sono ancora in ⚙ > schermata per questo dispositivo.
+Per ripartire da zero su tutto (solo dal PC): http://127.0.0.1:8800/ripristina-tutto. Prima SimDash
+salva una copia: config-copia-prima-del-ripristino-<data>.json.
 
-TORNA ALL'ORIGINALE
-In Aspetto, sotto Personalizza, "↺ Torna all'originale" cancella le modifiche e le scelte fatte
-per il veicolo che guidi e la sua categoria (cruscotto, tipo di tasti, disposizione, schermata
-fissa) e rimette il cruscotto com'era all'inizio: torna tutto automatico.
-Per ripartire da zero su tutto (solo dal PC): apri http://127.0.0.1:8800/ripristina-tutto.
-Prima SimDash salva una copia: config-copia-prima-del-ripristino-<data>.json.
+SECONDA PAGINA DI TASTI
+Se i tasti non ci stanno, SimDash prima li rimpicciolisce; solo se non bastano li mette su più pagine
+(freccette a destra e a sinistra). I tasti partono al tocco. Ordine: motore, luci, frecce, aiuti,
+freni, mappe, trasmissione, gomme, cruise, partenza, il resto, e per ultimi portiere, alette, sponda,
+scendi/sali.
+
+BEAMNG: COSA FANNO I TASTI
+- Start/Stop motore: un tocco avvia, un altro spegne.
+- Cruise control: un tocco lo mette alla velocità attuale (sopra i 30 km/h), un altro lo spegne.
+- Luci = anabbaglianti sì/no; Abbaglianti ha il suo tasto.
+- Le spie di differenziali, ridotte, riduttore, gomme e portiere mostrano lo stato vero del mezzo.
+  Serve la versione nuova del mod: SimDash la installa da solo, poi BeamNG va riavviato.
+- Niente tasti per le marce e niente comandi per interruttori veri.
+
+CRUSCOTTI PER CAMION CON TUTTE LE SPIE
+Tre cruscotti: "Camion · tutte le spie", "Camion americano · strumenti e spie", "Camion · digitale
+con spie". Il pannello mostra solo le spie che il gioco può accendere, con il nome sotto.
+- ETS2 / ATS: anche AdBlue, aria freni in emergenza, posizione, stop, retromarcia, retarder, asse
+  sollevato di camion e rimorchio, rimorchio agganciato.
+- BeamNG: anche ridotte, 4x4, portiera aperta, stop, retromarcia, avaria motore. La spia dell'acqua
+  è ricavata dalla temperatura (da 115 °C), perché il gioco non ce l'ha.
+Il pannello si può mettere su qualsiasi schermata: Modifica > Aggiungi > Pannello spie.
+
+COLORI DELLE SPIE
+Verde: anabbaglianti, frecce, fendinebbia, cruise, motore acceso. Blu: abbaglianti. Giallo: blocco
+differenziale, ridotte, riserva, ABS/TC in azione, spia motore. Rosso: freno a mano, quattro frecce,
+olio, acqua, batteria, aria freni.
 
 DISPLAY A TUTTO SCHERMO
 Sui cruscotti con un display (digitale, a colori, racing) in alto compare
@@ -396,7 +404,7 @@ quindi se la cambi dal gioco la luce può non corrispondere: un tocco la rimette
 Sui tasti c'è solo l'icona e un nome corto, nella lingua del sistema (⚙ > Lingua dei tasti per
 sceglierla); il tasto della tastiera si vede in ✎ Modifica.
 Come sempre puoi modificare la schermata di un veicolo
-(Semi-Auto la ricorda per quel veicolo). Il mod manda anche i dati del cruscotto.
+(resta nella memoria di quel veicolo). Il mod manda anche i dati del cruscotto.
 
 NUMERO DI VERSIONE
 La versione si legge come 1.4.46: 1 = versione principale, 4 = gruppo di
@@ -430,22 +438,6 @@ Cosa manda ogni gioco (oltre a quanto già c'era):
 Clacson, radio, telecamera, mappe, ripartitore ecc. non hanno uno stato:
 si illuminano solo mentre li premi. In ✎ Modifica > tasto > "Si illumina
 quando" puoi scegliere tu la spia di qualsiasi tasto.
-
-RICORDA LE MODIFICHE DI OGNI AUTO (era SEMI-AUTO)
-In Aspetto › Automatico c'è "Ricorda le modifiche di ogni auto" (acceso di
-partenza). Se premi ✎ Modifica mentre guidi un veicolo, modifichi
-una copia SOLO per quel veicolo in quel gioco, con i tasti che stai vedendo
-(niente tasti nascosti). Puoi spostare, togliere, cambiare e aggiungere
-tasti con "＋ Aggiungi". La prossima volta che carichi lo stesso veicolo
-nello stesso gioco ritrovi la tua schermata; gli altri veicoli restano
-automatici. Se esci da Modifica senza cambiare niente, non viene salvato
-niente.
-Quando il cruscotto è uno di questi, sotto Aspetto c'è scritto "✎ modificata";
-in Aspetto › Automatico "Annulla le modifiche di questa auto" le cancella e
-torna all'automatico. Puoi modificarla ancora quando vuoi con ✎ Modifica.
-Se spegni "Ricorda le modifiche di ogni auto" si vede sempre il cruscotto
-automatico (le modifiche restano salvate e tornano riaccendendolo).
-Le trovi anche in Aspetto › Le mie auto e schermate.
 
 TASTI DISPOSTI IN AUTOMATICO PER OGNI VEICOLO
 Mentre guidi, SimDash sistema da solo i tasti per il veicolo:

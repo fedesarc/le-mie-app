@@ -2,6 +2,7 @@
 """BeamNG.drive - protocollo OutGauge via UDP (Opzioni > Other > Protocols)
 e mod "simdash" (installato da SimDash): veicolo guidato, suoi comandi ed esecuzione dei tasti."""
 import json
+import re
 import math
 import socket
 import struct
@@ -28,6 +29,103 @@ def vehicle_kind(st):
     k = (st.get("kind") or "").strip()
     heavy = BNG_HEAVY.get((st.get("veh") or "").lower(), "")
     return (k + " " + heavy).strip()
+
+
+def mod_states(f, st):
+    """Spie dal mod SimDash (più precise di OutGauge). Un dato che il veicolo non ha resta com'è."""
+    e = st.get("e") or {}
+    if not e:
+        return
+    for field, key in (("highBeam", "highbeam"), ("fogLights", "fog"), ("hazard", "hazard_enabled"),
+                       ("beacon", "lightbar"), ("underglow", "underglow"), ("engineOn", "engineRunning"),
+                       ("absActive", "absActive"), ("warnOil", "oil"), ("warnBattery", "battery"),
+                       ("warnFuel", "lowfuel"), ("warnAir", "lowpressure"), ("checkEngine", "checkengine"),
+                       ("p2p", "nitrousOxideActive"), ("twoStep", "twoStep")):
+        if key in e:
+            f[field] = bool(e[key])
+    if "lights_state" in e:
+        f["lights"] = (e.get("lights_state") or 0) >= 1
+    if "parkingbrake" in e:
+        f["handbrake"] = (e.get("parkingbrake") or 0) > 0.5
+    if "ignitionLevel" in e:
+        f["ignition"] = (e.get("ignitionLevel") or 0) >= 1
+    f["cruise"] = bool(e.get("cruiseControlActive"))      # il gioco crea il dato solo al primo uso
+    if f["cruise"] and isinstance(e.get("cruiseControlTarget"), (int, float)):
+        f["cruiseSpeed"] = e["cruiseControlTarget"] * 3.6
+    if "gearIndex" in e or "reverse" in e:
+        f["reverse"] = bool(e.get("reverse")) or (e.get("gearIndex") or 0) < 0
+    if "brake" in e:
+        f["brakeLight"] = (e.get("brake") or 0) > 0.03
+    if isinstance(e.get("watertemp"), (int, float)):
+        f["warnWater"] = e["watertemp"] >= 115          # BeamNG non ha questa spia: la ricavo dalla temperatura
+    if "tcsActive" in e or "escActive" in e:
+        f["tcActive"] = bool(e.get("tcsActive")) or bool(e.get("escActive"))
+    dev = st.get("m") if isinstance(st.get("m"), dict) else {}
+    rng = [v for v in dev.values() if isinstance(v, list) and v and v[0] == "rangeBox"]
+    if rng:
+        f["rangeLow"] = any(device_on(v) for v in rng)
+    awd = [v for k, v in dev.items() if isinstance(v, list) and v and (v[0] in ("splitShaft", "shaft") or "transfer" in k.lower())]
+    if awd:
+        f["awdOn"] = any(device_on(v) for v in awd)
+    ex = st.get("x") if isinstance(st.get("x"), dict) else {}
+    doors = [v for k, v in ex.items() if k.endswith("_notAttached") and re.search(r"door|tailgate|hood|trunk", k.lower())]
+    if doors:
+        f["doorOpen"] = any(doors)
+    diffs = [v for v in dev.values() if isinstance(v, list) and v and v[0] == "differential"]
+    if diffs:
+        f["diffLock"] = any(device_on(v) for v in diffs)
+    f["sw"] = switch_states(st)
+
+
+LOCKED = {"locked", "activeLock", "dually", "connected", "low", "on", "enabled"}
+
+
+def device_on(v):
+    """v = [tipo, modalità, modalità di partenza]: acceso = bloccato / inserito / ridotte."""
+    return len(v) > 1 and v[1] in LOCKED
+
+
+def _side(text):
+    t = text.lower()
+    if re.search(r"front|_f\b|_f\d|ant", t):
+        return "f"
+    if re.search(r"rear|_r\b|_r\d|_rr?\d?\b|post", t):
+        return "r"
+    return ""
+
+
+def switch_states(st):
+    """Stato dei comandi propri del veicolo: id del comando -> acceso/spento (solo quelli che si possono sapere)."""
+    acts = LINK.actions.get(st.get("veh") or "", ("", []))[1]
+    dev = {k: v for k, v in (st.get("m") or {}).items() if isinstance(v, list)} if isinstance(st.get("m"), dict) else {}
+    ex = st.get("x") if isinstance(st.get("x"), dict) else {}
+    out = {}
+    for a in acts:
+        if not a.get("veh"):
+            continue
+        cmd, aid = a.get("cmd") or "", a["id"]
+        txt = (aid.split("__", 1)[-1] + " " + (a.get("title") or "")).lower()
+        quoted = set(re.findall(r"['\"]([^'\"]+)['\"]", cmd))
+        # 1) il comando nomina il pezzo della trasmissione
+        hit = [v for k, v in dev.items() if k in quoted]
+        # 2) altrimenti dal nome: differenziale ant./post., ridotte, riduttore
+        if not hit and "diff" in txt:
+            sd = _side(txt)
+            hit = [v for k, v in dev.items() if v[0] == "differential" and "transfer" not in k.lower() and (not sd or _side(k) == sd)]
+        if not hit and "range" in txt:
+            hit = [v for v in dev.values() if v[0] == "rangeBox"]
+        if not hit and ("transfer" in txt or "4wd" in txt):
+            hit = [v for k, v in dev.items() if "transfer" in k.lower() or v[0] in ("splitShaft", "shaft")]
+        if hit:
+            out[aid] = any(device_on(v) for v in hit)
+            continue
+        # 3) gomme (gruppo attivo) e portiere/sponde (aperte = non agganciate)
+        for k, v in ex.items():
+            base = k.rsplit("_", 1)[0]
+            if base in quoted or any(base.endswith("_" + q) for q in quoted):
+                out[aid] = bool(v)
+                break
+    return out
 
 
 class ModLink:
@@ -95,8 +193,23 @@ class ModLink:
         except OSError:
             return False
 
+    def resolve(self, action_id):
+        """Comandi che in BeamNG vanno tradotti: start/stop motore, cruise acceso/spento, luci.
+        - il motorino di BeamNG parte solo tenendo premuto oltre mezzo secondo: qui lo avvio (livello 3) o lo spengo (0)
+        - set_cc_speed imposta soltanto: se il cruise è già attivo lo spengo"""
+        e = self.status.get("e") or {}
+        if action_id == "activateStarterMotor":
+            return "setIgnitionLevel0" if e.get("engineRunning") else "setIgnitionLevel3"
+        if action_id == "set_cc_speed":
+            return "disable_cc" if e.get("cruiseControlActive") else "set_cc_speed"
+        if action_id == "toggle_headlights" and int(self.status.get("v") or 1) >= 2:
+            return "simdash_lights"        # solo anabbaglianti sì/no: gli abbaglianti hanno il loro tasto
+        return action_id
+
     def press(self, action_id, how):
         """how: tap / down / up"""
+        if how == "tap":
+            action_id = self.resolve(action_id)
         if how in ("down", "tap"):
             self.send({"a": action_id, "v": 1})
         if how == "tap":
@@ -176,31 +289,7 @@ class BeamNGReader:
         f["warnOil"] = bool(on & DL_OILWARN) if avail & DL_OILWARN else None
         f["warnBattery"] = bool(on & DL_BATTERY) if avail & DL_BATTERY else None
         f["engineOn"] = rpm > 300
-        e = st.get("e") or {}
-        if e:       # stati letti dal mod (più precisi di OutGauge)
-            b = lambda k: bool(e.get(k)) if k in e else None
-            if "lights_state" in e:
-                f["lights"] = (e.get("lights_state") or 0) >= 1
-            if b("highbeam") is not None:
-                f["highBeam"] = b("highbeam")
-            if b("fog") is not None:
-                f["fogLights"] = b("fog")
-            if b("hazard_enabled") is not None:
-                f["hazard"] = b("hazard_enabled")
-            if "parkingbrake" in e:
-                f["handbrake"] = (e.get("parkingbrake") or 0) > 0.5
-            if b("lightbar") is not None:
-                f["beacon"] = b("lightbar")
-            if "ignitionLevel" in e:
-                f["ignition"] = (e.get("ignitionLevel") or 0) >= 1
-            if b("engineRunning") is not None:
-                f["engineOn"] = b("engineRunning")
-            if b("cruiseControlActive") is not None:
-                f["cruise"] = b("cruiseControlActive")
-            if b("twoStep") is not None:
-                f["twoStep"] = b("twoStep")
-            if b("nitrousOxideActive") is not None:
-                f["p2p"] = b("nitrousOxideActive")
+        mod_states(f, st)
         return f
 
     def read_mod(self):
@@ -241,25 +330,10 @@ class BeamNGReader:
         f["turbo"] = num("turboBoost") / 14.5038 if "turboBoost" in e else None    # psi -> bar
         f["waterTemp"] = num("watertemp") or None
         f["oilTemp"] = num("oiltemp") or None
-        b = lambda k: bool(e.get(k)) if k in e else None
-        f["signalL"], f["signalR"] = b("signal_L"), b("signal_R")
-        f["lights"] = (num("lights_state") >= 1) if "lights_state" in e else None
-        f["highBeam"] = b("highbeam")
-        f["fogLights"] = b("fog")
-        f["hazard"] = b("hazard_enabled")
-        f["handbrake"] = (num("parkingbrake") > 0.5) if "parkingbrake" in e else None
-        f["beacon"] = b("lightbar")
-        f["ignition"] = (num("ignitionLevel") >= 1) if "ignitionLevel" in e else None
-        f["engineOn"] = b("engineRunning") if "engineRunning" in e else rpm > 300
-        f["cruise"] = b("cruiseControlActive")
-        f["absActive"] = b("absActive")
-        f["tcActive"] = b("tcsActive") if "tcsActive" in e else b("escActive")
-        f["warnOil"] = b("oil")
-        f["warnBattery"] = b("battery")
-        f["warnFuel"] = b("lowfuel")
-        f["checkEngine"] = b("checkengine")
-        f["p2p"] = b("nitrousOxideActive")
-        f["twoStep"] = b("twoStep")
+        f["signalL"] = bool(e["signal_L"]) if "signal_L" in e else None
+        f["signalR"] = bool(e["signal_R"]) if "signal_R" in e else None
+        f["engineOn"] = rpm > 300
+        mod_states(f, st)
         f["shiftUp"] = mx > 2000 and rpm >= mx * 0.95
         return f
 

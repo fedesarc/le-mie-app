@@ -719,7 +719,7 @@ BNG_MOD = {
     "toggle_lightbar_signal": ("beacon", "Lampeggianti"), "toggleLightbarMode": ("", "Modalità lampeggianti"),
     "toggle_underglow": ("", "Luci sotto la scocca"), "horn": ("horn", "Clacson"),
     "parkingbrake_toggle": ("parking", "Freno stazionamento"), "parkingbrake": ("handbrake", "Freno a mano"),
-    "activateStarterMotor": ("engine", "Motore (accensione)"), "setIgnitionLevel0": ("", "Spegni quadro"),
+    "activateStarterMotor": ("engine", "Motore start/stop"), "setIgnitionLevel0": ("", "Spegni quadro"),
     "toggleShifterMode": ("gearbox", "Modalità cambio"), "shiftUp": ("", "Marcia +"), "shiftDown": ("", "Marcia −"),
     "gearN": ("", "Folle"), "gearR": ("", "Retromarcia"),
     "toggleESCMode": ("tc", "ESC / modalità di guida"), "previousESCMode": ("", "Modalità di guida −"),
@@ -758,6 +758,10 @@ def read_beamng_mod():
         return None
     ctrl = (link.status.get("c") or {}) if isinstance(link.status.get("c"), dict) else {}
     out = []
+    if int(link.status.get("v") or 1) >= 2:      # abbaglianti sì/no: comando del mod SimDash
+        act = _action("simdash_highbeams", [["@bng:simdash_highbeams", []]], [], writable=False)
+        act.update(role="high-beam", name="Abbaglianti", vehicle=False, desc="", hold=False)
+        out.append(act)
     for a in acts:
         aid = a.get("id") or ""
         if aid in BNG_SKIP or a.get("kind") == "change" and not a.get("veh") and aid not in BNG_MOD:
