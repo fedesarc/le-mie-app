@@ -43,3 +43,8 @@ Servono Playwright con Chromium (percorso scritto in `prove/shot.js`), gcc e Pyt
 
 ## Licenze
 ICT-FaceKit Light (MIT), MHR (Apache 2.0), dati MakeHuman (CC0). I testi sono in `materiali/umano/`.
+
+## Scimmie della Giungla
+`js/tre-scimmie.js`: modelli 3D, pelo a strati, ossa libere. Oranghi a masse vere su liane, gibbone che si sposta di mano in mano, scimpanzé che cammina sulle nocche. Prove: `prove/scim.js`, `gib.js`, `sci2.js`, `muso.js`, `capp.js`, `slancio.js`.
+
+A ogni pubblicazione alzare `VERSIONE` in `js/lingua.js` e `CACHE` in `sw.js`: la pagina aperta si ricarica da sola.
