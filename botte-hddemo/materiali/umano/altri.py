@@ -15,12 +15,15 @@ def leggi_(id):
     I=np.frombuffer(b,'<u2' if n<65536 else '<u4',H['ni'],o).reshape(-1,3).astype(int);o=a4(o+H['ni']*(2 if n<65536 else 4));X=np.frombuffer(b,'u1',n*4,o).reshape(-1,4) if H.get('v')==2 else None;w=np.zeros((n,56));np.add.at(w,(np.arange(n)[:,None],S),W);return H,P,nz(N),U,w,I,X
 def quattro(w):
     i4=np.argsort(-w,1)[:,:4];x=np.take_along_axis(w,i4,1);x/=x.sum(1,keepdims=True)+1e-9;y=np.round(x*255).astype(int);y[:,0]+=255-y.sum(1);return i4.astype(np.uint8),y.astype(np.uint8)
+def diritto(R):
+    # i visi guardano avanti: occhiali e visiere ingannano la profondita' e piegavano il cranio fino a 52 gradi, cosi' la mandibola si apriva in dentro
+    p=np.degrees(np.arctan2(R[2,1],R[1,1]));q=np.radians(np.clip(p,-3,9)-p);R=np.array([[1,0,0],[0,np.cos(q),-np.sin(q)],[0,np.sin(q),np.cos(q)]])@R;y=np.degrees(np.arctan2(R[0,2],R[0,0]));q=np.radians(np.clip(y,-4,4)-y);return np.array([[np.cos(q),0,np.sin(q)],[0,1,0],[-np.sin(q),0,np.cos(q)]])@R
 def fit(V):
     K0=np.linalg.norm(V[:,:2]-V[:,:2].mean(0),axis=1).mean()/np.linalg.norm(Ni[ii0][:,:2]-Ni[ii0][:,:2].mean(0),axis=1).mean()
     w3=np.stack([np.ones(468),np.ones(468),np.full(468,.25)],1);w3[sum(OC,[]),:2]=2.5;w3[[61,291,13,14,0,17],:2]=2;al=np.zeros(30);iq=ii0
     for _ in range(25):
-        S=Ni[iq]+np.einsum('i,ivc->vc',al,Ii[:,iq]);ww=w3.mean(1);am,bm=(S*ww[:,None]).sum(0)/ww.sum(),(V*ww[:,None]).sum(0)/ww.sum();U_,S_,Vt=np.linalg.svd(((V-bm)*ww[:,None]).T@(S-am));R=U_@np.diag([1,1,np.sign(np.linalg.det(U_@Vt))])@Vt;k=S_.sum()/((S-am)**2*ww[:,None]).sum();k=np.clip(k,.92*K0,1.12*K0);A=np.einsum('ab,ivb->iva',R*k,Ii[:,iq]);A_=(A*np.sqrt(w3)).reshape(30,-1).T;y=((V-bm-(Ni[iq]-am)@R.T*k)*np.sqrt(w3)).ravel();al=np.linalg.solve(A_.T@A_+np.eye(30)*4*(k/1.95)**2,A_.T@y)
-    P=(Ni+np.einsum('i,ivc->vc',al,Ii)-am)@R.T*k+bm;r=(V-P[iq])*[1,1,.6];u,kq=np.unique(iq,return_index=True);P=P+RBFInterpolator(P[u],r[kq],kernel='gaussian',epsilon=1/(4.5*k/1.95),smoothing=1.,degree=-1)(P);return P,R*k,np.abs(P[iq]-V)[:,:2].mean()
+        S=Ni[iq]+np.einsum('i,ivc->vc',al,Ii[:,iq]);ww=w3.mean(1);am,bm=(S*ww[:,None]).sum(0)/ww.sum(),(V*ww[:,None]).sum(0)/ww.sum();U_,S_,Vt=np.linalg.svd(((V-bm)*ww[:,None]).T@(S-am));R=U_@np.diag([1,1,np.sign(np.linalg.det(U_@Vt))])@Vt;R=diritto(R);k=S_.sum()/((S-am)**2*ww[:,None]).sum();k=np.clip(k,.92*K0,1.12*K0);A=np.einsum('ab,ivb->iva',R*k,Ii[:,iq]);A_=(A*np.sqrt(w3)).reshape(30,-1).T;y=((V-bm-(Ni[iq]-am)@R.T*k)*np.sqrt(w3)).ravel();al=np.linalg.solve(A_.T@A_+np.eye(30)*4*(k/1.95)**2,A_.T@y)
+    P=(Ni+np.einsum('i,ivc->vc',al,Ii)-am)@R.T*k+bm;r=(V-P[iq])*[1,1,.6];u,kq=np.unique(iq,return_index=True);P0_=P.copy();P=P+RBFInterpolator(P[u],r[kq],kernel='gaussian',epsilon=1/(4.5*k/1.95),smoothing=1.,degree=-1)(P);P[11144:21451]=P0_[11144:21451]+np.median(r[[0,13,14,17]],0);return P,R*k,np.abs(P[iq]-V)[:,:2].mean()
 def dividi(A,F):
     e=np.sort(np.stack([F,np.roll(F,-1,1)],2).reshape(-1,2),1);u,i=np.unique(e,axis=0,return_inverse=True);i=i.ravel().reshape(-1,3)+len(A);A=np.vstack([A,(A[u[:,0]]+A[u[:,1]])/2]);a,b,c=F.T;x,y,z=i.T;return A,np.vstack([np.c_[a,x,z],np.c_[x,b,y],np.c_[z,y,c],np.c_[x,y,z]])
 def comp(A,F):u,i=np.unique(F,return_inverse=True);return A[u],i.ravel().reshape(-1,3)
@@ -72,7 +75,7 @@ def fai(id):
     if X4 is None:X4=np.zeros((n,4),np.uint8);
     A=np.c_[P,N,U,w,X4.astype(float)];corpo=np.ones(len(I),bool)
     if id not in MUTI:
-        Pf,Rk,err=fit(V);kf=np.linalg.norm(Rk[0]);k0=kf/1.95;info=f'scala {kf:.2f} scarto {err:.2f}';M_=np.einsum('vmc,dc->vmd',EV,Rk)
+        Pf,Rk,err=fit(V);kf=np.linalg.norm(Rk[0]);k0=kf/1.95;info=f'scala {kf:.2f} scarto {err:.2f}';M_=np.einsum('vmc,dc->vmd',EV,Rk);M_[:,9]*=dict(katia=.62).get(id,1)
         # zona del viso sul modello
         lar=abs(V[454][0]-V[234][0])/2;zf=V[1][2];xm=V[1][0];tes=(w[:,3]>.35)&(P[:,1]>V[152][1]-10*k0)&(P[:,2]>zf-lar*2.2);fv=tes[I].all(1);corpo=~fv;B,F=comp(A,I[fv]);B,F=dividi(B,F)
         Nf=norm(Pf,Tp[FA]);vis_=np.flatnonzero(FAv&(Nf[:,2]>.0))
@@ -137,7 +140,9 @@ def fai(id):
             if y_.mean()>ym_:b_=y_.min();e_=y_-b_
             else:b_=y_.max();e_=b_-y_
             Pq[z_,2]-=sm(e_,lc*.85,lc*1.5)*3.2*k0
-        gd=ub>=14062;Pq[gd,0]=xb+(Pq[gd,0]-xb)*.88;Pq[gd,2]-=sm(np.abs(Pq[gd,0]-xb)/hw,.45,1.)*1.3*k0
+        gd=ub>=14062;Pq[gd,0]-=(np.quantile(Pq[gd,0],.02)+np.quantile(Pq[gd,0],.98))/2-xb;Pq[gd,0]=xb+(Pq[gd,0]-xb)*dict(zorp=.74).get(id,.88);Pq[gd,2]-=sm(np.abs(Pq[gd,0]-xb)/hw,.45,1.)*1.3*k0
+        # l'arcata sta subito dietro le labbra, e gira con loro: se restasse indietro la coprirebbe il fondo scuro
+        zc_=lambda x:float(np.median(zsup(np.array([[x,np.interp(x,lx,ly)+o_] for o_ in(-2.5*k0,0,2.5*k0)]))));zs_,zd_,zm_=zc_(xb-hw*.7),zc_(xb+hw*.7),zc_(xb);pe=np.clip((zd_-zs_)/(1.4*hw),-.5,.5);zt_=Pq[gd];fr_=np.abs(zt_[:,0]-xb)<hw*.5;gi_=lambda s_:np.quantile(zt_[(s_*(zt_[:,0]-xb)>hw*.45)&(np.abs(zt_[:,0]-xb)<hw*.95),2],.9);pd=(gi_(1)-gi_(-1))/(1.4*hw);Pq[gd,2]+=np.clip(pe-pd,-.6,.6)*(Pq[gd,0]-xb);av=(zm_-2.6*k0)-np.quantile(Pq[gd][np.abs(Pq[gd,0]-xb)<hw*.5,2],.95);print('ARCATA',id,'pendenza labbra',round(pe,2),'denti',round(pd,2),'indietro',round(av,1),flush=True);Pq[gd,2]+=np.clip(av,-1.5*k0,7*k0)
         # il fondo della bocca e' largo quanto la bocca
         bg=ub<13294;wb_=np.abs(Pq[bg,0]-xb).max();Pq[bg,0]=xb+(Pq[bg,0]-xb)*np.clip(1.15*hw/wb_,1,1.4)
         # imbuto scuro dal bordo interno dei labbri al fondo: dalla bocca non si vede mai attraverso

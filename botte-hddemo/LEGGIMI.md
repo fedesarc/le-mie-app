@@ -57,3 +57,11 @@ A ogni pubblicazione alzare `VERSIONE` in `js/lingua.js` e `CACHE` in `sw.js`: l
 - **Catena dei modelli**: `materiali/lottatori/corpo1.sh id...` rifa' tutto (vesti, gengive, colli, gonne, mantelli). Non rilanciare `viso.sh` da solo su chi ha `gonna` nel file: la tavola dei colori e' allungata di un quinto.
 - **Prove** in `materiali/prove/`: `esame.js` (incontro intero, misure e foto dei difetti), `colpi.js`, `volti.js`, `costo.js`, `giro.sh` per tutti.
 - Lo studio sul corpo umano sta nel progetto, `claude/studio-corpo-umano.md`.
+
+## Versione 1.1.91
+
+- **Colpi bassi e in volo personali**: `Moto3.suoBasso` porta sul corpo vero la famiglia di ciascuno (`BASSI`, `AEREI`, via `famigliaDi` in movenze.js).
+- **Pugni ad arco**: nei colpi il braccio gira attorno alla spalla con una velocita' massima; i colpi leggeri sono un gesto solo.
+- **Visi**: in `altri.py` il cranio adattato resta diritto (`diritto`), denti e lingua sono rigidi e seguono le labbra.
+- **Lupo e yeti**: `materiali/lottatori/pelo.py` (non `corpo1.sh`).
+- **Prove**: `bassi.js` fotografa colpi bassi e in volo, `carica45.js` controlla che nessuno ripieghi sul modello vecchio.

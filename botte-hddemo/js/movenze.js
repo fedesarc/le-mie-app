@@ -255,12 +255,14 @@ const STILE={};for(const k in MOV_STILE)STILE[k]=riga(MOV_STILE[k]);
 const movCache=new Map;
 function movOf(c){const casa=CASA[c.id];if(casa)return casa;const key=(c.style||'')+'|'+(c.name||'')+'|'+(c.id||'');let r=movCache.get(key);if(r)return r;const S=STILE[c.style]||STILE.velocita;let h=2166136261;for(const q of key)h=Math.imul(h^q.charCodeAt(0),16777619)>>>0;r={};VOCI.forEach((v,i)=>{const a=S[v].split('/');r[v]=a[(Math.imul(h,i*2+3)>>>8)%a.length]});if(movCache.size>400)movCache.clear();movCache.set(key,r);return r}
 {const s0=schoolOf,w0=winOf;hitDi=(c,mv)=>HITS[CASA[c.id]?.h?.[mv]||s0(c)[mv]];vinceDi=c=>WINS[CASA[c.id]?.win]||w0(c)}
-var hitDi,vinceDi;
+var hitDi,vinceDi,famigliaDi;
 idlePose=function(f,time){const G=GUARDIE[movOf(f.c).idle]||GUARDIE.pugile;let a=time*G[0]+(f.i||0)*2;if(G[5])a=Math.round(a/.8)*.8;const p=osc(G[1],a,G[2],G[3]);p[11]=Math.min(0,p[11]);p[13]=Math.min(0,p[13]);return p};
 walkPose=function(f,time,ph,fwd){const G=passoOf(f.c),a=ph*TAU,h=(fwd?STRIDE*.58:STRIDE*.5)*strideOf(f.c),l=fwd?G.l:G.l*.6,p=P.idle.slice(),s=Math.cos(a),c=Math.sin(a),B4=(BRACCIA[G.a]||BRACCIA.guardia)(fwd?s:s*.55,c);
  if(G.fl){const w=Math.sin(time*.08);p[10]=-22+w*4;p[11]=-34-w*6;p[12]=-46;p[13]=-26+w*8;p[1]=-122+w*7;p.fa=[.7,.8]}else{const A=footAt(ph,h,l),C=footAt(ph+.5,h,l);p[10]=A[0]+5;p[11]=A[1];p[12]=C[0]-5;p[13]=C[1];p.fa=[A[2],C[2]];p[1]=-102+(G.y||0)+Math.cos(a*2+.7)*G.b*.55}
  p[0]=-2+c*(G.sw||0)*30;p[2]=G.le*(fwd?1:-.4)+c*(G.sw||0);p[3]=4+p[2]*14;p[4]=Math.cos(a*2)*2;p[5]=c*.035-(G.sw||0)*c*.7-Math.max(0,G.le-.3)*.5;[p[6],p[7],p[8],p[9]]=B4;if(G.a==='robot')p[5]=Math.sign(c)*.08;return p};
 {const vai=(P1,mv)=>typeof P1==='string'?P[P1]:P1,p0=poseOf,ult=(m,t)=>{const o=['slp','shk','shp','slk'][Math.floor(t/5)%4];return o};
+// colpo basso o in volo della famiglia di ciascuno: [posa di partenza del gioco, posa sua]. Serve al corpo vero (moto3.js)
+famigliaDi=(c,mv)=>{const m=movOf(c),t=mv[0]==='c'?BASSI:AEREI,n=+(mv[0]==='c'?m.low:m.air)||0;return[vai(t[0][mv]),vai(t[n]?.[mv])||vai(t[0][mv]),n]};
 poseOf=function(f,time,ph=0){const t=f.t,c=f.c,m=movOf(c),I=()=>idlePose(f,time);if(c.dummy)return p0(f,time,ph);
  switch(f.st){
   case'idle':return f.intro>0&&f.intro<96?(ENTRATE[m.intro]||ENTRATE.nessuna)(f.intro,I()):I();
