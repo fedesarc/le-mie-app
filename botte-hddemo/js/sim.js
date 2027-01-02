@@ -116,8 +116,8 @@ class Match{
    case'atk':this.atk(f);break;
    case'hit':case'block':case'cblock':f.vx*=.86;if(--f.stun<=0){f.st='idle';f.t=0;f.combo=0}break;
    case'launch':break;
-   case'down':f.vx*=.8;if(f.hp>0&&f.t>(f.c.dummy?4:30)){f.st='rise';f.t=0;f.inv=26}else if(f.hp<=0){f.st='ko'}break;
-   case'rise':if(f.t>16){f.st='idle';f.t=0;f.combo=0}break;
+   case'down':f.vx*=.8;if(f.hp>0&&f.t>(f.c.dummy?4:24)){f.st='rise';f.t=0;f.inv=f.c.dummy?26:60}else if(f.hp<=0){f.st='ko'}break;
+   case'rise':if(f.t>(f.c.dummy?16:50)){f.st='idle';f.t=0;f.combo=0}break;
   }
   this.phys(f);
  }

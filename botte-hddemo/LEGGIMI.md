@@ -26,13 +26,20 @@ Servono Playwright con Chromium (percorso scritto in `prove/shot.js`), gcc e Pyt
 - `umano/fisico.py`: misure del corpo in centimetri (MHR; serve `pip install mhr` e `mhr-download-assets --lod 1`). Il risultato è già in `dati/fisico.npz`.
 - `umano/umano.py`: monta Bruno. Usa `testa.py`, `fondi.py`, `corpo.py`, `pezzi.py`, `peli.py` (capelli e baffi), `fine.py` (vestiti, borsello, scrittura dei file).
 - `umano/altri.py id...`: gli altri 44. Legge `/home/claude/tutti/`, cioè `versione-per-il-gioco.zip` scompattato. Lo zip (58 MB) sta solo sul PC dell'utente: `Documents\FS APP\Botte! COMFY\lottatori-3d\`.
-- `lottatori/ripara.py id...`: ripara i 44 modelli unici (toglie le membrane sotto le braccia, chiude i buchi, rifa' i pesi). Parte sempre dagli originali in `/home/claude/lott_orig/` (i file di `lott/` nel commit prima del 1 gennaio sera) e dalle pose di `lottatori/pose.js`. galassia e tex restano originali.
+- `lottatori/ripara.py id...`: ripara i 44 modelli unici (toglie le membrane sotto le braccia, chiude i buchi, rifa' i pesi). Parte sempre dagli originali in `/home/claude/lott_orig/` (i file di `lott/` nel commit prima del 1 gennaio sera) e dalle pose di `lottatori/pose.js`. Passo superato da `vesti.py`.
+- `lottatori/corpi.py id...` e poi `vesti.py id...`: la catena che ha rifatto i 44 (2 gennaio). Il primo adatta il corpo MHR alle misure di ciascuno (`corpi/<id>.npz`), il secondo ci avvolge pelle, maniche e calzoni veri, mani con cinque dita, e una tavola di colori nuova 2048x4096; del modello generato restano testa, scarpe, gonne e accessori. Parte da `/home/claude/lott_orig/`. Prima compilare: `gcc -O3 -shared -fPIC veste.c -o veste.so -lm`. Circa mezzo minuto a lottatore; mai due giri insieme, la memoria non basta.
+- `tempio.py`: colori, rilievo e profondita' del tempio della Giungla.
 - `dritto.py`: raddrizza i modelli nati storti da Comfy e mette un telo intero ai banchi; lo chiama `fai.sh`, che porta un modello di Comfy in `ogg/`.
 - `prove/ogg.js`: oggetti nuovi da quattro lati. `prove/testa.js`: teste del pubblico da vicino. `prove/albumg.js n`: ritratti dei menu, cinque lottatori per volta.
 - `prove/gf.sh`: foglio di pose. Campi: `c` lottatore, `st` stato, `mv` mossa, `n` fotogramma, `z` ingrandimento, `x` `y` centro, `gira` gradi, `vx` velocità, `d` -1 girato a sinistra.
 - `prove/menu.js`: prova vera di menu, selezione e partita. `gioca.js`: tre partite. `album.js` (con `ROOT=/home/claude/prova3d`): rifà ritratti e figure, da copiare in `img3/`; lento, da lanciare da solo.
 
 - `prove/scivola.js arene secondi`: piedi che scivolano, scatti e doppioni nel pubblico. `tremo.js`: tremolio dei lottatori. `scatti.js arena a b`: cosa si carica durante il combattimento. `tinte.js`: vestiti ricolorati. `tel.js`: primi piani dei gesti. `viste.js`: testa da cinque lati. Tutte con `ROOT=/home/claude/prova3d GRADO=5`, altrimenti provano Botte! HD.
+- `prove/rialza.js foglio id,...`: come ci si rialza. `braccio2.js id`: l'avambraccio non deve cambiare spessore. `luce.js arena`: cosa resta acceso a luci spente, e se il pubblico e' piu' chiaro dello sfondo. `bestie.js`, `volo.js`: animali da vicino.
+
+## Animali e pubblico
+- `js/tre-bestie.js`: animali con scheletro (uccelli con penne vere, pipistrelli, scimmie, scimpanze', gatto, cavallo). Un animale nuovo si aggiunge li'.
+- `Gente.LU` in `js/tre-gente.js`: luce del pubblico per ogni arena (rosso, verde, blu, saturazione).
 
 ## Licenze
 ICT-FaceKit Light (MIT), MHR (Apache 2.0), dati MakeHuman (CC0). I testi sono in `materiali/umano/`.
