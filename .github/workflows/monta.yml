@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, windows-latest, ubuntu-latest]
+        os: [macos-latest, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -54,6 +54,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      # programma che carica i plugin VST3 e, su Windows e Mac, la loro finestra
+      - name: Ospite dei plugin VST3
+        shell: bash
+        working-directory: .
+        run: |
+          git clone -q --recursive --depth 1 --shallow-submodules https://github.com/steinbergmedia/vst3sdk "$RUNNER_TEMP/vst3sdk"
+          PY=$(command -v python3 || command -v python); $PY monta/plugin-host/finestra.py "$RUNNER_TEMP/vst3sdk"
+          F=ON; T=editorhost; if [ "$RUNNER_OS" = Linux ]; then F=OFF; T=; sudo apt-get update -qq; sudo apt-get install -y -qq libx11-dev libxcb1-dev; fi
+          cmake -S monta/plugin-host -B ospite "-DVST3=$RUNNER_TEMP/vst3sdk" -DPROVE=OFF -DFINESTRA=$F -DCMAKE_BUILD_TYPE=Release
+          cmake --build ospite --config Release --parallel 4 --target monta-plugin $T
+          mkdir -p monta/plugin-host/bin
+          cp "$(find ospite -type f \( -name monta-plugin -o -name monta-plugin.exe \) | head -1)" monta/plugin-host/bin/
+          if [ "$RUNNER_OS" = Windows ]; then cp "$(find ospite -type f -name editorhost.exe | head -1)" monta/plugin-host/bin/; fi
+          if [ "$RUNNER_OS" = macOS ]; then cp -R "$(find ospite -type d -name editorhost.app | head -1)" monta/plugin-host/bin/; fi
+          ls -la monta/plugin-host/bin
       - run: npm install
       - run: npm run dist
         env:

@@ -344,3 +344,39 @@ face-api - volti - https://github.com/vladmandic/face-api (MIT)
 TensorFlow.js - https://github.com/tensorflow/tfjs (Apache-2.0)
 RNNoise - https://github.com/xiph/rnnoise (BSD-3-Clause)
 ONNX Runtime - https://github.com/microsoft/onnxruntime (MIT)
+
+======================================================================
+VST3 SDK - programma che carica i plugin audio e la loro finestra (plugin-host) - https://github.com/steinbergmedia/vst3sdk
+
+MIT License
+
+Copyright (c) 2026, Steinberg Media Technologies GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+VST e' un marchio registrato di Steinberg Media Technologies GmbH.
+
+======================================================================
+MediaPipe Pose - passi e movimenti delle persone (ui/ia/posa) - https://github.com/google/mediapipe
+
+Copyright The MediaPipe Authors. Licenza Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+======================================================================
+TinyCLIP ViT-39M/16, parte testuale - le descrizioni in modelli/concetti.json sono state calcolate con la parte testuale dello stesso modello usato per la somiglianza tra inquadrature - https://github.com/wkcn/TinyCLIP (MIT)

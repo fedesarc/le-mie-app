@@ -82,21 +82,21 @@ function mostra(t) {
 async function suona() {
   if (lett.corre || !lett.dur) return; if (lett.t >= lett.dur - 0.05) lett.t = 0; const gen = lett, U = (await Promise.all((lett.uscite?.() || []).map(async u => ({ ...u, b: await audioBuf(u.f).catch(() => null) })))).filter(u => u.b); if (gen !== lett) return; await ac.resume();
   lett.corre = true; lett.da = lett.t; lett.t0 = ac.currentTime + 0.06;
-  for (const u of U) { const s = ac.createBufferSource(), g = ac.createGain(), n = ac.createStereoPanner(); s.buffer = u.b; g.gain.value = u.guad ?? 1; n.pan.value = u.pan || 0; s.connect(g).connect(n).connect(ac.destination); s.start(lett.t0, Math.max(0, lett.t)); sorg.push(s); }
+  for (const u of U) { const s = ac.createBufferSource(), g = ac.createGain(), n = ac.createStereoPanner(); s.buffer = u.b; g.gain.value = u.guad ?? 1; n.pan.value = u.pan || 0; if (u.multi) { const D = ac.destination, c = Math.min(D.maxChannelCount, u.b.numberOfChannels); D.channelCount = c; D.channelInterpretation = c >= u.b.numberOfChannels ? 'discrete' : 'speakers'; s.connect(g).connect(D); } else { if (ac.destination.channelInterpretation !== 'speakers') { ac.destination.channelInterpretation = 'speakers'; ac.destination.channelCount = 2; } s.connect(g).connect(n).connect(ac.destination); } s.start(lett.t0, Math.max(0, lett.t)); sorg.push(s); }
   const passo = () => { if (!lett.corre) return; const t = Math.max(lett.da, tempo()); lett.t = t; mostra(t); if (t >= lett.dur) return ferma(); giro = requestAnimationFrame(passo); }; passo(); lett.suStato?.();
 }
 const salta = (t) => { const c = lett.corre; if (c) ferma(); lett.t = Math.max(0, Math.min(lett.dur, t)); mostra(lett.t); if (c) suona(); };
 const Play = () => { const b = E('button', { title: 'Riproduci o ferma (spazio)', onclick: () => lett.corre ? ferma() : suona() }, '▶ Riproduci'); b.agg = () => b.textContent = lett.corre ? '❚❚ Ferma' : '▶ Riproduci'; return b; };
 
 /* ---------- pagine ---------- */
-const PAGINE = [['scansione', 'Scansione'], ['sync', 'Sync'], ['scene', 'Scene'], ['montaggio', 'Montaggio'], ['colore', 'Colore'], ['mix', 'Audio'], ['esporta', 'Esporta']];
-function vai(p) { ferma(); pag = p; lett.t = 0; disegna(); }
+const PAGINE = [['scansione', 'Scansione'], ['sync', 'Sync'], ['scene', 'Scene'], ['montaggio', 'Montaggio'], ['colore', 'Colore'], ['suoni', 'Suoni'], ['mix', 'Audio'], ['esporta', 'Esporta']];
+let ultimoT = 0; const TLP = ['montaggio', 'colore', 'mix']; function vai(p) { ferma(); if (TLP.includes(pag)) ultimoT = lett.t; pag = p; lett.t = TLP.includes(p) ? ultimoT : 0; disegna(); }
 function disegna() {
   const pos = lett.t; ferma(); if (quadro) { quadro.chiudi(); quadro = null; vasca.clear(); } window.ridisegna = window.rifaiLato = window.rifaiBanco = null; const pg = $('#pagina'), scr = [...pg.querySelectorAll('.col')].map(c => c.scrollTop); $('#nomeProg').textContent = P().nome || 'Senza titolo';
   const dub = V().filter(v => stato(v)[0] === 'controlla').length;
   $('#pagine').replaceChildren(...PAGINE.map(([k, t]) => E('button', { 'aria-current': k === pag ? 'page' : null, onclick: () => vai(k) }, t, k === 'sync' && dub ? E('small', { title: 'da controllare' }, String(dub)) : null)));
   pg.className = ''; if (!scene().has(selS)) selS = [...scene().keys()][0] || null; if (!M(selV)) selV = V()[0]?.id || null; lett.t = pos;
-  pg.replaceChildren(); if (!V().length && !A().length) pg.append(Vuoto()); else ({ scansione: pScansione, sync: pSync, scene: pScene, montaggio: () => pMonta('clip'), colore: () => pMonta('colore'), mix: () => pMonta('mix'), esporta: pEsporta })[pag](pg);
+  pg.replaceChildren(); if (!V().length && !A().length && pag !== 'suoni' && !(P().raw || []).length) pg.append(Vuoto()); else ({ scansione: pScansione, sync: pSync, scene: pScene, montaggio: () => pMonta('clip'), colore: () => pMonta('colore'), mix: () => pMonta('mix'), suoni: pSuoni, esporta: pEsporta })[pag](pg);
   [...pg.querySelectorAll('.col')].forEach((c, i) => c.scrollTop = scr[i] || 0);
 }
 const Vuoto = (t, d, ...b) => t ? E('div', { class: 'vuoto' }, E('h2', {}, t), E('p', {}, d), E('div', { class: 'azioni' }, b)) : E('div', { class: 'vuoto' }, E('h1', {}, 'Trascina qui la cartella delle riprese'), E('p', {}, 'Video e audio insieme, anche in sottocartelle. I file originali non vengono mai modificati.'), E('div', { class: 'azioni' }, E('button', { class: 'forte', onclick: async () => importa(await api.scegli('cartella')) }, 'Scegli la cartella'), E('button', { onclick: async () => importa(await api.scegli('file')) }, 'Scegli i file'), E('button', { onclick: prova(async () => { if (await api.progetto('riprendi')) { await aggiorna(); if (Object.keys(P().scene).length) vai('montaggio'); mancanti(); } else avviso('Non c’è ancora un progetto da riprendere.'); }) }, 'Riprendi l’ultimo progetto'), E('button', { onclick: () => menu('apri') }, 'Apri un progetto')));

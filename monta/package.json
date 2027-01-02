@@ -1,8 +1,8 @@
 {
   "name": "monta",
   "productName": "Monta",
-  "version": "0.2.1",
-  "description": "Montaggio di film e cortometraggi con sync, montaggio, colore e mix guidati dall’AI",
+  "version": "0.3.0",
+  "description": "Montaggio di film e cortometraggi con sync, montaggio, colore, sonorizzazione e mix surround guidati dall’AI",
   "author": "Monta",
   "license": "UNLICENSED",
   "private": true,
@@ -38,6 +38,7 @@
       "LICENZE.md",
       "motore/**",
       "ui/**",
+      "plugin-host/bin/**",
       "modelli/**",
       "build/icon.png",
       "node_modules/**"

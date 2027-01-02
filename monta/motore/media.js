@@ -14,7 +14,7 @@ function esegui(bin, args, { max = Infinity, suDati, segnale, cwd } = {}) {
     p.stdout.on('data', d => { if (suDati) suDati(d); else if ((tot += d.length) < max) pezzi.push(d); });
     p.stderr.on('data', d => { err = (err + d).slice(-4000); });
     p.on('error', no);
-    p.on('close', c => c === 0 ? ok(Buffer.concat(pezzi)) : no(new Error(err.trim().split('\n').slice(-3).join(' ') || 'codice ' + c)));
+    p.on('close', c => c === 0 ? ok(Buffer.concat(pezzi)) : no((process.env.PM_ERR && console.log(err), new Error(err.trim().split('\n').slice(-3).join(' ') || 'codice ' + c))));
   });
 }
 const numero = (r) => { if (!r) return 0; const [a, b] = String(r).split('/').map(Number); return b ? a / b : a || 0; };

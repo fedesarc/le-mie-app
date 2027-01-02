@@ -1,7 +1,7 @@
 'use strict';
 /* AI dell'audio: misura ogni clip e calcola correzioni su misura, tutte modificabili. In fondo, la catena che le applica. */
 const { fft } = require('./fft'), FS = 48000, db = (x) => Math.pow(10, x / 20), dB = (x) => 20 * Math.log10(Math.max(1e-7, x)), cl = (x, a, b) => Math.max(a, Math.min(b, x));
-const CLIP = { pulizia: 80, tagliaBassi: 75, corpo: 0, fango: 0, nasale: 0, presenza: 0, aria: 0, deesser: 0, ronzio: false, livello: 0, fuori: 0, compressione: 35 };
+const CLIP = { pulizia: 80, tagliaBassi: 75, corpo: 0, fango: 0, nasale: 0, presenza: 0, aria: 0, deesser: 0, ronzio: false, livello: 0, fuori: 0, compressione: 35, riverbero: 0, click: false, distorto: false };
 const PAR = { uniforma: 70, chiarezza: 50, pulizia: 100, fuori: 100, livelloVoce: -20, dinamica: 65 }; // quanto deve agire l'AI
 const FASCE = [[80, 160], [160, 300], [300, 600], [600, 1200], [1200, 2400], [2400, 4800], [4800, 9000], [9000, 16000]], VOCE = [-7, 0, 0, -6, -11, -15, -20, -28]; // equilibrio tipico di una voce ben ripresa
 function analizza(x, battute, da, a) {
@@ -33,4 +33,6 @@ function catena(x, p, attivo) { // x: pezzo di voce a 48 kHz; attivo(i) dice se 
   if (c.fuori < 0) { const g0 = db(c.fuori); let g = g0; const su = 1 / (.05 * FS), giu = 1 / (.25 * FS); for (let i = 0; i < x.length; i++) { const t = attivo(i) ? 1 : g0; g += Math.max(-giu, Math.min(su, t - g)); x[i] *= g; } }
   const L = db(c.livello); for (let i = 0; i < x.length; i++) x[i] *= L; return x;
 }
-module.exports = { CLIP, PAR, analizza, timbro, regola, catena, filtra, biq, db, dB };
+/* Toglie la coda della stanza: in ogni banda stima quanto del suono e' rimbalzo di quello di poco prima e lo abbassa. */
+function asciuga(x, forza) { const N = 1024, H = 256, n = x.length, T = Math.ceil((n + N) / H), B = N / 2 + 1, w = Float64Array.from({ length: N }, (_, i) => Math.sin(Math.PI * (i + .5) / N)), o = new Float32Array(n), re = new Float64Array(N), im = new Float64Array(N), D = 8, st = Array.from({ length: D }, () => new Float32Array(B)), coda = new Float32Array(B), g0 = new Float32Array(B).fill(1), k = forza / 100, dec = Math.exp(-6.9 * H / FS / .45 * 2), floor = 1 - k * .93; for (let t = 0; t < T; t++) { const a = t * H - N + H; for (let i = 0; i < N; i++) { const v = a + i; re[i] = v >= 0 && v < n ? x[v] * w[i] : 0; im[i] = 0; } fft(re, im); const vecchio = st[t % D]; for (let b = 0; b < B; b++) { const p = re[b] * re[b] + im[b] * im[b]; coda[b] = Math.max(coda[b] * dec, vecchio[b] * .32); let g = Math.max(floor, 1 - k * 1.25 * Math.sqrt(coda[b] / (p + 1e-12))); g = g0[b] = g > g0[b] ? g0[b] + (g - g0[b]) * .7 : g0[b] + (g - g0[b]) * .45; vecchio[b] = p; re[b] *= g; im[b] *= g; if (b && b < N / 2) { re[N - b] *= g; im[N - b] *= g; } } fft(re, im, true); for (let i = 0; i < N; i++) { const v = a + i; if (v >= 0 && v < n) o[v] += re[i] * w[i] * .5 / N; } } x.set(o); return x; }
+module.exports = { asciuga, CLIP, PAR, analizza, timbro, regola, catena, filtra, biq, db, dB };

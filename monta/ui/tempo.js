@@ -12,5 +12,17 @@
   // rettangolo della clip sul quadro, in frazioni: centro, mezze dimensioni, rotazione
   function riquadro(tr, sw, sh, W, H, k = 0) { tr = tr || {}; const m = tr.muovi, L = (a, b) => m ? (a ?? 0) + ((b ?? a ?? 0) - (a ?? 0)) * k : (a ?? 0), s = tr.adatta === 'riempi' ? Math.max(W / sw, H / sh) : Math.min(W / sw, H / sh), z = L(tr.z ?? 100, m?.z) / 100; return { w: sw * s * z, h: sh * s * z, x: W * (.5 + L(tr.x, m?.x) / 100), y: H * (.5 + L(tr.y, m?.y) / 100), r: L(tr.r, m?.r), f: !!tr.specchio }; }
   const identico = (tr) => !tr || ((tr.z ?? 100) === 100 && !tr.x && !tr.y && !tr.r && !tr.specchio && !tr.muovi);
-  return { dur, disponi, sorg, indice, base, alfa, sale, riquadro, identico, TRANS };
+  // fotogrammi chiave: [{t, v, c}] con t in secondi dall'inizio della clip e c curva ('lineare','morbida','ferma')
+  function valore(K, t, base) { if (!K || !K.length) return base; if (t <= K[0].t) return K[0].v; const n = K.length; if (t >= K[n - 1].t) return K[n - 1].v; let i = 0; while (t > K[i + 1].t) i++; const a = K[i], b = K[i + 1], u = (t - a.t) / Math.max(1e-6, b.t - a.t); if (a.c === 'ferma') return a.v; const q = a.c === 'lineare' ? u : u * u * (3 - 2 * u); return a.v + (b.v - a.v) * q; }
+  // proprieta' della clip all'istante t (secondi dal suo inizio), con i fotogrammi chiave applicati
+  function adesso(c, t) { const K = c.kf; if (!K) return c; const o = { ...c }; let tr = false; for (const k in K) { if (!K[k]?.length || k === 'colore' || k === 'guadagno' || k === 'volume' || k.startsWith('pos.')) continue; const P = k.split('.'); let d = o; for (let i = 0; i < P.length - 1; i++) d = d[P[i]] = { ...d[P[i]] }; d[P.at(-1)] = valore(K[k], t, d[P.at(-1)] ?? BASEKF[k] ?? 0); if (P[0] === 'trasf') tr = true; } if (tr && o.trasf.muovi) o.trasf.muovi = null; return o; }
+  const BASEKF = { 'trasf.z': 100, opac: 100, 'comp.maschera.x': 50, 'comp.maschera.y': 50, 'comp.maschera.w': 50, 'comp.maschera.h': 60, 'comp.maschera.rot': 0 };
+  // colore animato: le due correzioni vicine e quanto pesa la seconda
+  function colori(c, t) { const K = c.kf?.colore; if (!K?.length) return { a: c.colore, b: null, k: 0 }; if (t <= K[0].t) return { a: K[0].v, b: null, k: 0 }; if (t >= K.at(-1).t) return { a: K.at(-1).v, b: null, k: 0 }; let i = 0; while (t > K[i + 1].t) i++; return { a: K[i].v, b: K[i + 1].v, k: valore([{ ...K[i], v: 0 }, { ...K[i + 1], v: 1 }], t, 0) }; }
+  const spostaKf = (c, d) => { if (c.kf) for (const k in c.kf) c.kf[k] = c.kf[k].map(x => ({ ...x, t: +(x.t - d).toFixed(4) })); return c; };
+  // maschera di forma, nel sistema delle finestre di colore
+  const forma = (m) => ({ tipo: m.tipo || 'ellisse', x: (m.x ?? 50) / 100, y: (m.y ?? 50) / 100, w: (m.w ?? 50) / 100, h: (m.h ?? 60) / 100, rot: m.rot || 0, sfuma: m.sfuma ?? 30, inverti: !!m.inverti });
+  const FUSIONI = { normale: 'Normale', moltiplica: 'Moltiplica', scherma: 'Scherma', sovrapponi: 'Sovrapponi', aggiungi: 'Aggiungi', scurisci: 'Scurisci', schiarisci: 'Schiarisci', differenza: 'Differenza' };
+  const ritaglio = (c) => { const k = c.comp; return !!k && !!(k.chiave?.on || k.persona?.on || k.maschera?.on); };
+  return { adesso, colori, spostaKf, forma, FUSIONI, ritaglio, BASEKF, valore, dur, disponi, sorg, indice, base, alfa, sale, riquadro, identico, TRANS };
 });

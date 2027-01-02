@@ -136,6 +136,13 @@
     return { inst: tot[0][0], conf: tot[0][1] / somma, forza: tot[0][1], tutti: tot };
   }
 
+  // Tutto quello che YAMNet sente (521 suoni): un elenco per ogni finestra di circa un secondo e la media sul pezzo.
+  async function ascolta(x, rate, minimo = .03) {
+    const { c, n } = await yamnet(), y = await ricampiona(x, rate, 16000), K = (self.IA_MODELLI.strumenti).classi; let mx = 0; for (const v of y) mx = Math.max(mx, Math.abs(v)); if (mx < 1e-4) return { finestre: [], media: [] };
+    const k = Math.min(12, .5 / mx), R = c.classify(k > 1 ? y.map(v => v * k) : y, 16000), p = new Float32Array(n), fin = []; for (const r of R) { const cat = r.classifications?.[0]?.categories || [], L = []; for (const q of cat) { p[q.index] += q.score / R.length; if (q.score > minimo) L.push([q.index, K[q.index], q.score]); } fin.push({ t: (r.timestampMs || 0) / 1000, L: L.sort((a, b) => b[2] - a[2]).slice(0, 15) }); }
+    return { finestre: fin, media: [...p].map((v, i) => [i, K[i], v]).filter(q => q[2] > .02).sort((a, b) => b[2] - a[2]).slice(0, 15) };
+  }
+
   // ---------- Note: Basic Pitch ----------
   let bpP = null;
   const basicPitch = () => bpP ??= (async () => {
@@ -418,5 +425,5 @@
     try { await script('modelli/' + nome + '.js'); return true; } catch { return false; }
   }
 
-  self.IA = { strumenti, note, pulisci, volti, parlante, trascrivi, testoPronto, ricampiona, suona, c_e, versione: '2' };
+  self.IA = { ascolta, strumenti, note, pulisci, volti, parlante, trascrivi, testoPronto, ricampiona, suona, c_e, versione: '2' };
 })();
