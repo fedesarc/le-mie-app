@@ -1,0 +1,29 @@
+name: Monta plugin (prova)
+on:
+  push:
+    branches: [monta-prova]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15, macos-14, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: git clone --recursive --depth 1 --shallow-submodules https://github.com/steinbergmedia/vst3sdk vst3sdk
+      - run: python3 monta/plugin-host/finestra.py vst3sdk || python monta/plugin-host/finestra.py vst3sdk
+        shell: bash
+      - run: cmake -S monta/plugin-host -B b -DVST3=$PWD/vst3sdk -DPROVE=OFF -DFINESTRA=ON -DCMAKE_BUILD_TYPE=Release && cmake --build b --config Release --target monta-plugin editorhost
+        shell: bash
+      - run: find b -name "monta-plugin*" -o -name "editorhost*" | grep -v "\.dir" | head -30
+        shell: bash
+      - uses: actions/upload-artifact@v5
+        with:
+          name: host-${{ matrix.os }}
+          path: |
+            b/**/monta-plugin.exe
+            b/**/editorhost.exe
+            b/**/Release/monta-plugin
+            b/monta-plugin
+            b/**/editorhost.app/**
