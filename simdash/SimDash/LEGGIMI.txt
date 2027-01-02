@@ -306,6 +306,8 @@ BEAMNG: COSA FANNO I TASTI
 - Le spie di differenziali, ridotte, riduttore, gomme e portiere mostrano lo stato vero del mezzo.
   Serve la versione nuova del mod: SimDash la installa da solo, poi BeamNG va riavviato.
 - Niente tasti per le marce e niente comandi per interruttori veri.
+- Luci sotto la scocca, fendinebbia, ESC e blocco differenziale compaiono solo se il veicolo li monta
+  (BeamNG offre il comando a tutti i veicoli, anche a chi non li ha).
 
 CRUSCOTTI PER CAMION CON TUTTE LE SPIE
 Tre cruscotti: "Camion · tutte le spie", "Camion americano · strumenti e spie", "Camion · digitale
