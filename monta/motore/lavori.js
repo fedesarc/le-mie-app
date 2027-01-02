@@ -201,6 +201,7 @@ class Lavori {
     const r = opz.modo === 'fila' ? { clip: g.slice().sort((a, b) => cmp(P.take[a.id].inquadratura, P.take[b.id].inquadratura) || P.take[a.id].take - P.take[b.id].take).map(v => ({ video: v.id, da: 0, a: v.durata, battute: [] })), battute: [], note: [] } : monta(Tk, { stile, copione: P.copioni[nome], par: { ...P.par.montaggio, ...prec.par } });
     let n = 0; const vecchi = new Map((prec.clip || []).filter(c => c.colore || c.audio).map(c => [c.video, c])); // colore e suono scelti restano sul take
     P.scene[nome] = { ...prec, musica: prec.musica || [], sopra: prec.sopra || [], stile, clip: r.clip.map(c => ({ id: 'c' + (++n) + '-' + Date.now().toString(36), ...c, ...(vecchi.has(c.video) ? { colore: vecchi.get(c.video).colore } : {}) })), battute: r.battute, alternative: r.alternative || [], note: r.note, daMixare: true, toccata: false };
+    if (!opz.modo) P.scene[nome].clip.push(...(prec.clip || []).filter(c => c.dettaglio)); // rimontando, i dettagli restano in coda
     return P.scene[nome];
   }
   tipo(m) { // ripresa | dettaglio per i video; voce | musica | ambiente per l'audio. Modificabile dalla Scansione

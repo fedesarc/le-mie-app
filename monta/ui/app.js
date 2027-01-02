@@ -12,7 +12,7 @@ const cambia = async (c, dis = true) => { await api.modifica(c); await aggiorna(
 let tSalva; const salvaAuto = () => { clearTimeout(tSalva); tSalva = setTimeout(() => api.progetto('auto').catch(() => {}), 1500); };
 const scene = () => { const m = new Map(); for (const v of V()) { const s = K(v.id).scena; if (!s) continue; (m.get(s) || m.set(s, []).get(s)).push(v); } for (const g of m.values()) g.sort((a, b) => cmp(K(a.id).inquadratura, K(b.id).inquadratura) || K(a.id).take - K(b.id).take); return new Map([...m].sort((a, b) => cmp(a[0], b[0]))); };
 const nomeScena = (n) => /^\d/.test(n) ? 'Scena ' + n : n;
-const stato = (v) => { const s = P().sync[v.id]; return !s ? ['', 'da analizzare'] : !s.length ? ['nessuno', 'senza audio'] : s[0].livello === 'sicuro' ? ['sicuro', 'a sync'] : ['controlla', 'da controllare']; };
+const stato = (v) => { const s = P().sync[v.id]; return !s ? ['', 'da analizzare'] : !s.length && K(v.id)?.guida ? ['sicuro', 'camera guida'] : !s.length ? ['nessuno', 'senza audio'] : s[0].livello === 'sicuro' ? ['sicuro', 'a sync'] : ['controlla', 'da controllare']; };
 const Stato = (v) => { const [c, t] = stato(v); return E('span', { class: 'st ' + c }, t); };
 
 /* ---------- lavori automatici ---------- */
